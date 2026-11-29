@@ -122,6 +122,11 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   und warnt, wenn ein Monat die freie Anzahl (einstellbar, derzeit 50) zu überschreiten droht – mit Vorschlag,
   Einzugsmonate zu verschieben. Ob eine Sammellastschrift als *eine* Buchung oder je Posten zählt, hängt von der Bank
   ab und ist einstellbar.
+- **Bank (geplant): Deutsche Skatbank, „TrumpfKonto Vereine“.** Laut Website (Stand 01.11.2026, noch nicht
+  bestätigt): 50 Buchungen je Monat frei, jede weitere 0,10 €; Lastschriften und Sammelbuchungen zählen mit;
+  Lastschriftvereinbarung 1 € je Monat; erstes Konto für **eingetragene** Vereine kostenlos, sonst 7,50 € je Monat.
+  Offen: Zählt eine Sammellastschrift als eine Buchung oder jeder Einzug einzeln? → bei der Bank erfragen und hier
+  eintragen.
 
 ### 2.3 Kasse & Buchungen (§ 3, § 7 Abs. 2 und 8)
 
