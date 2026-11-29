@@ -51,6 +51,7 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
 | `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
 | `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
+| `docs/mockups/`, `scripts/mockup-screenshots.js` | Mockups (HTML) und Screenshots (`node scripts/mockup-screenshots.js <datei>`) |
 | `.github/workflows/ci.yml` | Prüfungen und Veröffentlichung auf GitHub Pages (nur `main`) |
 
 ## Konventionen
