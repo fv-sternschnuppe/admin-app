@@ -33,7 +33,7 @@ Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
 | G1 ✅ | Projektgerüst & Pages | Vite + Preact + Signals, ESLint, `tsc` (JSDoc), Vitest, Playwright, `npm test`; CI wie raci-app; Deploy auf GitHub Pages; Seite „Förderverein Sternschnuppe – Verwaltung“ mit Version | `https://fv-sternschnuppe.github.io/admin-app/` zeigt die Seite; CI grün |
-| G2 🎨 | Design & App-Rahmen | Mockup [`g2-app-rahmen.html`](mockups/g2-app-rahmen.html) (zur Freigabe): Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
+| G2 ✅ | Design & App-Rahmen | Mockup [`g2-app-rahmen.html`](mockups/g2-app-rahmen.html) (freigegeben): Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
 | G3 | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
 | G4 | Anmeldung | Magic Link (und Passwort), Abmelden, Selbstregistrierung aus, eigener SMTP-Dienst, Konto nur per Einladung (Edge Function `einladen`), Anmeldeseite nach Mockup G2 | Testkonto einladen, Link aus E-Mail öffnen, angemeldet; fremde Adresse kann sich nicht registrieren |
 | G5 | Ämter & Berechtigungen | Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
@@ -138,6 +138,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-29: G2 umgesetzt (Design-Tokens, App-Rahmen, Navigation, Platzhalter, Anmeldeseiten als Vorschau, Druck-CSS).
 - 2026-11-29: G1 umgesetzt (Projektgerüst, CI, Pages).
 - 2026-11-29: Beitragsjahr ab Beitrittsmonat statt Kalenderjahr (50 freie Buchungen je Monat), vorbehaltlich MV-Beschluss.
 - 2026-11-29: Fragen F1–F10 entschieden, ADRs 0001–0008 angenommen; F10 abweichend: anfangs nur der Kassenwart als Administrator.

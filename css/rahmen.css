@@ -1,0 +1,44 @@
+/* App-Rahmen (Mockup G2): Kopfzeile, Navigation links (breit), Navigation unten + Blatt „Mehr“ (schmal) */
+.rahmen { display: grid; grid-template-columns: var(--navi-breite) 1fr; grid-template-rows: var(--kopf-hoehe) 1fr; min-height: 100vh; min-height: 100dvh; }
+.zum-inhalt { position: absolute; left: var(--abstand-2); top: -3rem; background: var(--farbe-flaeche); padding: var(--abstand-2) var(--abstand-3); z-index: 10; }
+.zum-inhalt:focus { top: var(--abstand-2); }
+
+.kopf { grid-column: 1 / -1; background: var(--farbe-kopf); color: var(--farbe-kopf-text); display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); padding: 0 var(--abstand-6); position: sticky; top: 0; z-index: 3; }
+.kopf .logo:focus-visible { box-shadow: var(--fokus); }
+.kopf-hinweis { font-size: var(--text-s); opacity: .8; text-align: right; }
+.nur-schmal { display: none; }
+
+.navi { background: var(--farbe-flaeche); border-right: 1px solid var(--farbe-rand); padding: var(--abstand-4) var(--abstand-3); display: flex; flex-direction: column; gap: var(--abstand-1); position: sticky; top: var(--kopf-hoehe); height: calc(100dvh - var(--kopf-hoehe)); overflow-y: auto; }
+.navi-gruppe { display: flex; flex-direction: column; gap: var(--abstand-1); }
+.navi .gruppe { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--farbe-text-leise); padding: var(--abstand-4) var(--abstand-3) var(--abstand-1); }
+.navi a { display: flex; align-items: center; gap: var(--abstand-3); padding: .5rem .75rem; border-radius: var(--radius-klein); color: var(--farbe-text); text-decoration: none; font-weight: 500; }
+.navi a:hover { background: var(--farbe-flaeche-2); }
+.navi a[aria-current="page"] { background: var(--farbe-akzent-zart); color: var(--farbe-akzent); font-weight: 700; box-shadow: inset 3px 0 0 var(--farbe-stern); }
+.navi-gruppe.unten { margin-top: auto; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-3); }
+.navi-version { color: var(--farbe-text-leise); font-size: .75rem; padding: var(--abstand-2) var(--abstand-3) 0; }
+
+.inhalt { padding: var(--abstand-8); max-width: calc(var(--breite-inhalt) + 4rem); width: 100%; }
+.inhalt:focus { box-shadow: none; }
+
+.unten-navi { display: none; }
+.blatt { border: 0; border-radius: 16px 16px 0 0; padding: var(--abstand-3) var(--abstand-4) 2rem; margin: auto 0 0; width: 100%; max-width: 100%; background: var(--farbe-flaeche); color: var(--farbe-text); box-shadow: 0 -4px 20px rgb(0 0 0 / .2); }
+.blatt::backdrop { background: rgb(5 8 20 / .5); }
+.blatt-kopf { display: flex; justify-content: space-between; align-items: center; }
+.blatt h2 { font-size: var(--text-m); margin: 0; }
+.blatt > a { display: flex; align-items: center; gap: var(--abstand-3); padding: .75rem .25rem; border-bottom: 1px solid var(--farbe-rand); color: var(--farbe-text); text-decoration: none; }
+.blatt > a[aria-current="page"] { color: var(--farbe-akzent); font-weight: 700; }
+.blatt-ende { display: flex; justify-content: space-between; gap: var(--abstand-3); margin-top: var(--abstand-4); font-size: var(--text-s); color: var(--farbe-text-leise); }
+
+@media (max-width: 48rem) {
+  .rahmen { grid-template-columns: 1fr; grid-template-rows: var(--kopf-hoehe) 1fr auto; }
+  .kopf { padding: 0 var(--abstand-4); }
+  .nur-breit { display: none; }
+  .nur-schmal { display: block; }
+  .kopf-hinweis { font-size: .75rem; max-width: 10rem; }
+  .navi { display: none; }
+  .inhalt { padding: var(--abstand-4); }
+  .unten-navi { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--farbe-flaeche); border-top: 1px solid var(--farbe-rand); padding-bottom: env(safe-area-inset-bottom); position: sticky; bottom: 0; z-index: 3; }
+  .unten-navi a, .unten-navi button { display: grid; justify-items: center; gap: 2px; padding: .5rem 0 .375rem; font: 500 .75rem/1.2 var(--schrift); color: var(--farbe-text-leise); text-decoration: none; background: none; border: 0; cursor: pointer; position: relative; min-height: 3.25rem; }
+  .unten-navi [aria-current="page"] { color: var(--farbe-akzent); font-weight: 700; }
+  .unten-navi [aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--farbe-stern); }
+}

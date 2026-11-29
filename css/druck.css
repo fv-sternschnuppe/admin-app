@@ -1,0 +1,13 @@
+/*
+ * Druck (Mockup G2, S7): Rahmen und Navigation ausblenden, A4 mit Rändern nach DIN 5008.
+ * Briefkopf und Vorlagen kommen mit den Schritten, die drucken (z. B. M3 Aufnahmebestätigung).
+ */
+@page { size: A4; margin: 20mm 20mm 20mm 25mm; }
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #111; font-size: 11pt; }
+  .kopf, .navi, .unten-navi, .blatt, .zum-inhalt, .nicht-drucken { display: none !important; }
+  .rahmen { display: block; }
+  .inhalt { padding: 0; max-width: none; }
+  a { color: inherit; text-decoration: none; }
+}

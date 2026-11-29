@@ -1,0 +1,85 @@
+/*
+ * Seiten innerhalb des Rahmens: Übersicht, Platzhalter je Bereich (bis zum Roadmap-Schritt), Satzung, Rechtliches.
+ */
+import { bereich } from '../bereiche.js';
+import { adresse } from '../route.js';
+import { Texte } from '../texte.js';
+import { begruessung, datumLang, geschaeftsjahr } from '../zeit.js';
+import { Icon } from './icons.jsx';
+
+export function Uebersicht() {
+  const jetzt = new Date();
+  return (
+    <>
+      <div class="gruss">
+        <h1>{begruessung(jetzt)}</h1>
+        <p>{datumLang(jetzt)} · {Texte.start.geschaeftsjahr} {geschaeftsjahr(jetzt)}</p>
+      </div>
+      <p class="hinweis-text">{Texte.start.aufbau} <a href={Texte.roadmapUrl}>{Texte.roadmap}</a></p>
+    </>
+  );
+}
+
+/**
+ * Kopf einer Seite mit Pfad (Gruppe › Bereich) und Überschrift.
+ * @param {{ titel: string, gruppe?: string }} props
+ */
+function Seitentitel({ titel, gruppe }) {
+  return (
+    <>
+      {gruppe && <div class="pfad">{gruppe} › {titel}</div>}
+      <div class="seitentitel"><h1>{titel}</h1></div>
+    </>
+  );
+}
+
+/**
+ * Platzhalter (Mockup G2, S6) für einen Bereich, der noch nicht umgesetzt ist.
+ * @param {{ id: string }} props
+ */
+export function Platzhalter({ id }) {
+  const b = bereich(id);
+  if (!b) return null;
+  return (
+    <>
+      <Seitentitel titel={b.titel} gruppe={b.gruppe === 'unten' ? '' : b.gruppe} />
+      <div class="leer">
+        <Icon name="bau" />
+        <h2>{Texte.platzhalter.titel}</h2>
+        <p>{Texte.platzhalter.text(b.titel, b.schritt)}</p>
+        <a class="knopf sekundaer" href={Texte.roadmapUrl}>{Texte.roadmap}</a>
+      </div>
+    </>
+  );
+}
+
+export function Satzung() {
+  return (
+    <>
+      <Seitentitel titel="Satzung" />
+      <p>{Texte.satzung.text}</p>
+      <p><a class="knopf sekundaer" href={Texte.satzungUrl}><Icon name="satzung" />{Texte.satzung.link}</a></p>
+    </>
+  );
+}
+
+/** @param {{ titel: string }} props */
+export function Rechtliches({ titel }) {
+  return (
+    <>
+      <Seitentitel titel={titel} />
+      <p>{Texte.rechtliches.text(titel)}</p>
+    </>
+  );
+}
+
+/** @param {{ pfad: string }} props */
+export function Unbekannt({ pfad }) {
+  return (
+    <>
+      <Seitentitel titel={Texte.unbekannt.titel} />
+      <p>{Texte.unbekannt.text} <code>{pfad}</code></p>
+      <p><a class="knopf sekundaer" href={adresse('uebersicht')}>{Texte.unbekannt.zurueck}</a></p>
+    </>
+  );
+}

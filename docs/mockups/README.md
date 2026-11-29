@@ -10,7 +10,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 
 | Schritt | Mockup | Status |
 |---|---|---|
-| G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | zur Freigabe |
+| G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
 
 ---
 
@@ -31,10 +31,12 @@ Quelle: [`g2-app-rahmen.html`](g2-app-rahmen.html) (im Browser öffnen), Tokens:
 ### Was G2 davon umsetzt
 
 - Design-Tokens (`g2-tokens.css` → `css/tokens.css`), Logo, Kopfzeile, Navigation Desktop/mobil inkl. „Mehr“, Hash-Routing
-  für alle Bereiche, Platzhalter S6 je Bereich, Druck-CSS mit Briefkopf (S7 als Grundlage, ohne Inhalt).
+  für alle Bereiche, Platzhalter S6 je Bereich, Druck-CSS (A4-Ränder, Rahmen ausgeblendet). Der Briefkopf aus S7
+  kommt mit dem ersten Schritt, der einen Brief druckt (M3).
 - Die Startseite zeigt in G2 nur Begrüßung und Datum; **„Jetzt wichtig“ und die Kacheln kommen mit den jeweiligen
   Schritten** (im Mockup als „Beispielinhalt“ markiert).
-- Die Anmeldeseiten S1/S2 werden in G2 als Oberfläche gebaut, die Anmeldung selbst funktioniert erst mit G4.
+- Die Anmeldeseiten S1/S2 werden in G2 als Oberfläche gebaut, die Anmeldung selbst funktioniert erst mit G4 (bis dahin
+  mit Vorschau-Hinweis; „Mit Passwort anmelden“ kommt ebenfalls mit G4).
 - Person und Amt in der Kopfzeile sind bis G4/G5 ein Platzhalter.
 
 ### Entscheidungen zur Freigabe

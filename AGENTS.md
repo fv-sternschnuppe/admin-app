@@ -43,11 +43,15 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 
 | Pfad | Inhalt |
 |---|---|
-| `index.html`, `styles.css` | Einstieg, Stile (bindet `css/*.css` ein) |
-| `css/tokens.css` | Design-Tokens hell/dunkel (Grundstock, Ausbau mit G2) |
+| `index.html`, `styles.css` | Einstieg, Stile (bindet `css/*.css` in Kaskaden-Ebenen ein) |
+| `css/tokens.css` | Design-Tokens hell/dunkel (freigegeben mit Mockup G2) |
+| `css/basis.css`, `bausteine.css`, `rahmen.css`, `seiten.css`, `druck.css` | Grundstile, Schaltflächen/Felder/Logo, App-Rahmen mit Navigation (breit/schmal ab 48rem), Seiten, Druck (A4) |
 | `js/texte.js` | alle Texte der Oberfläche |
 | `js/version.js` | Versionsanzeige (Version aus `package.json`, Commit, Build-Datum über `define` in `vite.config.js`) |
-| `js/ui/` | Oberfläche (`main.js` Einstieg, `app.jsx` Startseite) |
+| `js/bereiche.js` | Bereiche der App: Titel, Gruppe, Symbol, Roadmap-Schritt, mobile Navigation |
+| `js/route.js` | Hash-Routing: `#/<bereich>`, `#/anmelden`, `#/anmelden/gesendet`, `#/impressum`, `#/datenschutz` |
+| `js/zeit.js` | Datum/Uhrzeit in Europe/Berlin (Begrüßung, Datum, Geschäftsjahr) |
+| `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `icons.jsx` |
 | `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
 | `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
 | `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
@@ -59,7 +63,7 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 - **Sprache:** Oberfläche, Kommentare, Dokumentation, Commits und PRs **deutsch**; Bezeichner im Code deutsch für
   Fachbegriffe (`mitglied`, `beitrag`, `buchung`), technische Begriffe dürfen englisch bleiben (ADR 0005).
 - **Satzung ist die Fachquelle:** Jede Regel, die aus der Satzung folgt, steht als reine Funktion in `js/regeln/` mit
-  JSDoc-Verweis (`@see Satzung § 4 Abs. 3`) und Unit-Test. Keine Satzungslogik in Komponenten oder SQL verstecken,
+  JSDoc-Verweis als eigene Zeile `Satzung: § 4 Abs. 3` (nicht als `@see` – tsc lehnt `§` dort ab) und Unit-Test. Keine Satzungslogik in Komponenten oder SQL verstecken,
   ohne dass sie dort ebenfalls getestet und auf den Paragraphen verwiesen ist.
 - **Geld in Cent** (`integer`/`bigint`), nie Gleitkomma. Datum ohne Uhrzeit als `date` bzw. `YYYY-MM-DD`; Fristen in
   der Zeitzone `Europe/Berlin`.
