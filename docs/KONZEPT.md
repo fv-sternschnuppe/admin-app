@@ -97,17 +97,31 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 
 ### 2.2 Beitrag (§ 4 Abs. 8–9, § 5)
 
-- **Beitragsjahr** = Kalenderjahr (§ 1 Abs. 4). Je Jahr ein **Mindestbeitrag** (derzeit 12,00 €), festgesetzt von der
-  MV (§ 5 Abs. 2, § 9) – in der App mit Verweis auf den Beschluss.
-- **Individueller Beitrag** je Mitglied ≥ Mindestbeitrag (§ 5 Abs. 1), Vorauszahlung für das Jahr (§ 5 Abs. 3).
+- **Beitragsjahr = 12 Monate ab dem Beitrittsmonat** (rollierend, nicht Kalenderjahr). Die Satzung definiert das
+  „Beitragsjahr“ nicht – anders als das Geschäftsjahr (§ 1 Abs. 4). Damit verteilen sich die Einzüge über das Jahr;
+  das Konto hat voraussichtlich nur **50 freie Buchungen je Monat**. *Vorbehaltlich Beschluss der MV* (Kap. 9, Nr. 6).
+  Beispiel: Aufnahme wirksam im März 2027 → Beitragsjahre März 2027–Februar 2028, März 2028–Februar 2029 …
+- **Fälligkeit:** jeweils zu Beginn des Beitragsjahres im Beitrittsmonat (Vorauszahlung, § 5 Abs. 3). Der
+  **Einzugsmonat** ist je Mitglied gespeichert (Standard: Monat, in dem die Mitgliedschaft wirksam wurde) und kann vom
+  Kassenwart verschoben werden, um Spitzen auszugleichen (z. B. viele Beitritte zum Kita-Jahr im August/September).
+- **Mindestbeitrag** (derzeit 12,00 €), festgesetzt von der MV (§ 5 Abs. 2, § 9) – in der App mit Verweis auf den
+  Beschluss und **Gültigkeitsdatum**: maßgeblich ist der Mindestbeitrag, der zu Beginn des jeweiligen Beitragsjahres gilt.
+- **Individueller Beitrag** je Mitglied ≥ Mindestbeitrag (§ 5 Abs. 1).
 - **Ermäßigung/Erlass** nur auf Antrag und durch Vorstand, wenn das Mitglied durch gemeinnützige Arbeit fördert
   (§ 4 Abs. 9) – mit Begründung und Beschluss.
-- **Sollstellung** je Jahr (Beitragslauf), **Zahlung** über Buchung, **Rückstand** und **Mahnung**.
-- **Ausschlussreife:** Rückstand > 6 Monate *trotz Mahnung* → Hinweis an den Vorstand (§ 4 Abs. 3), keine Automatik.
+- **Monatlicher Beitragslauf:** Sollstellung für alle Mitglieder mit Einzugsmonat *M*, daraus eine SEPA-Datei bzw.
+  eine Liste für Überweiser; **Zahlung** über Buchung, **Rückstand** ab Fälligkeit, **Mahnung**.
+- **Ausschlussreife:** Rückstand > 6 Monate ab Fälligkeit *trotz Mahnung* → Hinweis an den Vorstand (§ 4 Abs. 3),
+  keine Automatik.
 - **Einzug:** wahlweise Überweisung, bar oder SEPA-Lastschrift (Mandat, Mandatsreferenz, Gläubiger-ID; Export als
   `pain.008`-Datei für das Online-Banking). *Entschieden (F3): Lastschrift ja, sobald Konto und Gläubiger-ID vorhanden sind (Roadmap B5).*
-- **Beitrittsjahr:** Volle Jahreszahlung auch bei unterjährigem Eintritt (Satzung sieht keine Anteiligkeit vor);
-  einstellbar, falls die MV etwas anderes festlegt.
+- **Austritt:** Die Kündigung wirkt weiterhin zum 31.12. (§ 4 Abs. 3). Fällt in die Zeit bis dahin ein neuer
+  Einzugsmonat, wird der Beitrag nicht mehr eingezogen, wenn die Kündigung vorher eingegangen ist; bereits gezahlte
+  Beiträge werden nicht erstattet (§ 4 Abs. 5). Diese Regel wird mit dem Beschluss zum Beitragsjahr festgelegt.
+- **Buchungsbudget:** Die App zählt die Buchungen je Monat (aus dem Kontoauszug-Import und den geplanten Einzügen)
+  und warnt, wenn ein Monat die freie Anzahl (einstellbar, derzeit 50) zu überschreiten droht – mit Vorschlag,
+  Einzugsmonate zu verschieben. Ob eine Sammellastschrift als *eine* Buchung oder je Posten zählt, hängt von der Bank
+  ab und ist einstellbar.
 
 ### 2.3 Kasse & Buchungen (§ 3, § 7 Abs. 2 und 8)
 
@@ -452,6 +466,11 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 4. **Doppelte Nennung** der Einberufung in § 7 Abs. 2, Tippfehler „dass“ in § 4 Abs. 7 – redaktionell.
 5. **„Schriftlich“** bei Kündigung/Antrag: Ob eine E-Mail genügt, ist eine Auslegungsfrage; die App erfasst die Form
    (Brief, E-Mail, Formular) mit Eingangsdatum.
+6. **Beitragsjahr** (§ 5): nicht definiert. Die App nutzt 12 Monate ab Beitrittsmonat (Kap. 2.2). Empfehlung: in der
+   ersten MV (Q1 2027) beschließen, z. B. *„Das Beitragsjahr umfasst zwölf Monate und beginnt mit dem Monat, in dem die
+   Mitgliedschaft wirksam wird. Der Beitrag ist zu Beginn des Beitragsjahres fällig.“* – samt Regel für den Austritt.
+   Würde das Beitragsjahr als Kalenderjahr verstanden, wäre ein Einzug erst im Beitrittsmonat des Folgejahres keine
+   Vorauszahlung mehr (§ 5 Abs. 3).
 
 ---
 

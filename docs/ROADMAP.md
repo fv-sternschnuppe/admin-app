@@ -65,11 +65,11 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| B1 | Regeln Beitrag | `js/regeln/beitrag.js`: Mindestbeitrag je Jahr, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung) | Unit-Tests |
-| B2 🎨 | Beitragsjahre & Sollstellung | Mindestbeitrag je Jahr mit Beschlussverweis, Beitrag je Mitglied, Ermäßigung/Erlass mit Begründung (§ 4 Abs. 9), Beitragslauf für ein Jahr | Beitragslauf 2027 → Liste der Sollbeträge |
+| B1 | Regeln Beitrag | `js/regeln/beitrag.js`: Beitragsjahr ab Beitrittsmonat, Fälligkeit, Mindestbeitrag zum Beginn des Beitragsjahres, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung), kein Einzug nach Kündigung | Unit-Tests |
+| B2 🎨 | Beiträge & monatlicher Beitragslauf | Mindestbeitrag mit Gültigkeit und Beschlussverweis, Beitrag und Einzugsmonat je Mitglied, Ermäßigung/Erlass mit Begründung (§ 4 Abs. 9), Beitragslauf für einen Monat, Vorschau der Einzüge je Monat | Beitragslauf März 2027 → nur Mitglieder mit Einzugsmonat März |
 | B3 | Zahlungen erfassen | Zahlung manuell (bar/Überweisung) gegen Sollbetrag, Übersicht offen/bezahlt, Beitragsstatus am Mitglied | Zahlung buchen → Mitglied „bezahlt“ |
 | B4 | Mahnung | Mahnliste, Mahnschreiben (Druck/E-Mail-Vorlage), Mahndatum, Hinweis „Ausschluss möglich“ | Rückständiges Testmitglied erscheint nach Stichtag |
-| B5 | SEPA-Lastschrift | Mandate (IBAN nur für Kassenwart sichtbar, Prüfziffer), Mandatsreferenz, Gläubiger-ID, Export `pain.008` für das Online-Banking, Vorabinformation | Datei mit Validator prüfen und in Test-Banking importieren (Testplan) |
+| B5 | SEPA-Lastschrift | Mandate (IBAN nur für Kassenwart sichtbar, Prüfziffer), Mandatsreferenz, Gläubiger-ID, Export `pain.008` je monatlichem Beitragslauf, Vorabinformation | Datei mit Validator prüfen und in Test-Banking importieren (Testplan) |
 
 ---
 
@@ -79,7 +79,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 |---|---|---|---|
 | K1 🎨 | Konten & Buchungen | Konten (Giro, Bar), Buchung mit Kategorie und steuerlichem Bereich, Liste mit Filter und Summen, Kontostand | Einnahme und Ausgabe buchen, Kontostand stimmt |
 | K2 | Belege | Upload (Foto/PDF, Verkleinern im Browser) in privaten Storage, Ansicht über signierte URL, Pflicht bei Ausgaben | Beleg mit Handy fotografieren und anhängen |
-| K3 | Kontoauszug-Import | CSV der Bank (Format nach Bank des Vereins), Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen | Beispiel-Auszug importieren, Beiträge werden zugeordnet |
+| K3 | Kontoauszug-Import & Buchungsbudget | CSV der Bank (Format nach Bank des Vereins), Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen; Buchungen je Monat zählen, Warnung vor Überschreiten der freien Buchungen (einstellbar, 50), Vorschlag zum Verschieben von Einzugsmonaten | Beispiel-Auszug importieren; Monat mit 48 Buchungen + 5 geplanten Einzügen → Warnung |
 | K4 🎨 | Auslagenersatz | Antrag mit Beleg (auch durch Helfer), Freigabe durch anderes Vorstandsmitglied, Erstattung als Buchung | Eigener Antrag kann nicht selbst freigegeben werden |
 | K5 | Zweckbindung | Zweckgebundene Mittel (Spende, Projekt), Anzeige frei/gebunden, Verbrauch durch Ausgaben | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
 | K6 | Jahresrechnung & Abschluss | Einnahmen/Ausgaben je Bereich, Bestände, gebundene Mittel; Druck/PDF, CSV; Jahr sperren, danach nur Storno | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
@@ -138,4 +138,5 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-29: Beitragsjahr ab Beitrittsmonat statt Kalenderjahr (50 freie Buchungen je Monat), vorbehaltlich MV-Beschluss.
 - 2026-11-29: Fragen F1–F10 entschieden, ADRs 0001–0008 angenommen; F10 abweichend: anfangs nur der Kassenwart als Administrator.
