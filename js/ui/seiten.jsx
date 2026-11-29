@@ -5,6 +5,7 @@ import { bereich } from '../bereiche.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { begruessung, datumLang, geschaeftsjahr } from '../zeit.js';
+import { vereinStatus } from './core.js';
 import { Icon } from './icons.jsx';
 
 export function Uebersicht() {
@@ -16,7 +17,23 @@ export function Uebersicht() {
         <p>{datumLang(jetzt)} · {Texte.start.geschaeftsjahr} {geschaeftsjahr(jetzt)}</p>
       </div>
       <p class="hinweis-text">{Texte.start.aufbau} <a href={Texte.roadmapUrl}>{Texte.roadmap}</a></p>
+      <Verbindung />
     </>
+  );
+}
+
+/** Zustand der Datenbank-Verbindung mit Symbol und Text (nie nur Farbe). */
+function Verbindung() {
+  const s = vereinStatus.value;
+  const [art, icon, text] =
+    s.zustand === 'verbunden' ? ['ok', 'ok', Texte.start.verbunden(s.verein.name, `${s.verein.strasse}, ${s.verein.plz} ${s.verein.ort}`)]
+    : s.zustand === 'fehler' ? ['fehler', 'info', Texte.start.fehler]
+    : s.zustand === 'laedt' ? ['info', 'info', Texte.start.laedt]
+    : ['info', 'info', Texte.start.nichtEingerichtet];
+  return (
+    <p class={`verbindung ${art}`} data-testid="verbindung" data-zustand={s.zustand}>
+      <Icon name={icon} /><span><b>{Texte.start.datenbank}:</b> {text}</span>
+    </p>
   );
 }
 

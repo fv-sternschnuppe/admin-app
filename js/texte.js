@@ -24,6 +24,12 @@ export const Texte = {
 
   start: {
     geschaeftsjahr: 'Geschäftsjahr',
+    datenbank: 'Datenbank',
+    nichtEingerichtet: 'Noch nicht eingerichtet – die App läuft ohne gespeicherte Daten.',
+    laedt: 'Verbindung wird aufgebaut …',
+    /** @param {string} name @param {string} anschrift */
+    verbunden: (name, anschrift) => `Verbunden: ${name}, ${anschrift}`,
+    fehler: 'Nicht erreichbar. Bitte später erneut versuchen.',
     aufbau: 'Die Verwaltung wird Schritt für Schritt nach der Roadmap aufgebaut. Hinweise zu Fristen und Kennzahlen erscheinen hier, sobald die Bereiche fertig sind.',
   },
 

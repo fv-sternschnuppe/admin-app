@@ -12,9 +12,10 @@ export default defineConfig({
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
   },
-  // Getestet wird der Build (npm run build), so wie er auf GitHub Pages läuft
+  // Getestet wird ein Build wie auf GitHub Pages, aber mit --mode e2e (.env.e2e): Supabase zeigt auf eine
+  // Testadresse, die die Tests mit page.route nachbilden (tests/e2e/supabase.js)
   webServer: {
-    command: 'npx vite preview',
+    command: 'npx vite preview --mode e2e',
     url: 'http://localhost:4173/',
     reuseExistingServer: !process.env.CI,
   },

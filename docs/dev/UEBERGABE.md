@@ -1,0 +1,28 @@
+# Übergabe und Notfallzugang
+
+Nach [Konzept 10.1](../KONZEPT.md#101-folgen-aus-f10-ein-administrator): Anfangs ist nur der Kassenwart Administrator von
+GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der Verein trotzdem handlungsfähig bleibt.
+**In diese Datei gehören keine Zugangsdaten** – nur, *was* wo hinterlegt ist.
+
+## Notfallzugang (einmalig einrichten, bei Änderungen erneuern)
+
+- [ ] Zwei-Faktor-Anmeldung für GitHub und Supabase eingeschaltet
+- [ ] Versiegelter Umschlag beim Vorsitz mit:
+  - Zugangsdaten GitHub-Konto des Administrators und Wiederherstellungscodes (2FA)
+  - Zugangsdaten Supabase-Konto und Wiederherstellungscodes (2FA)
+  - Datenbank-Passwort des Supabase-Projekts
+  - später: Schlüssel der verschlüsselten Sicherung (D3), Zugang SMTP-Dienst (G4)
+- [ ] Hinterlegung im Vorstandsprotokoll vermerkt (Datum, Inhalt ohne Werte, wer hat den Umschlag)
+- [ ] Bei jeder Änderung eines Passworts oder Schlüssels: Umschlag erneuern, alten vernichten, Protokollvermerk
+
+## Übergabe bei Amtswechsel des Administrators
+
+- [ ] Neuen Administrator als Owner der GitHub-Organisation `fv-sternschnuppe` hinzufügen
+- [ ] Neuen Administrator als Owner der Supabase-Organisation hinzufügen
+- [ ] Bisherigen Administrator entfernen (GitHub, Supabase), eigene Access Tokens löschen
+- [ ] Datenbank-Passwort ändern → GitHub-Secret `SUPABASE_DB_PASSWORD` aktualisieren
+- [ ] Neuen Access Token erzeugen → GitHub-Secret `SUPABASE_ACCESS_TOKEN` aktualisieren
+- [ ] Workflow „DB ausrollen“ mit Probelauf starten (prüft die neuen Zugänge)
+- [ ] Notfallumschlag erneuern (oben)
+- [ ] Ämter in der App anpassen (ab G5)
+- [ ] Verpflichtung auf Vertraulichkeit unterschrieben (§ 11 Abs. 3 Satzung, ab G7)

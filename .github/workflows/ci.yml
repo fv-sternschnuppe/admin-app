@@ -37,8 +37,13 @@ jobs:
       - name: Unit-Tests (Vitest, mit Mindestabdeckung)
         run: npm run test:unit
 
+      # Supabase-Projekt aus den Repository-Variablen (öffentliche Werte, docs/dev/SUPABASE.md);
+      # ohne Variablen läuft die App „nicht eingerichtet“
       - name: Build (Vite)
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
 
       # Browser je Playwright-Version zwischenspeichern; Systembibliotheken werden immer installiert
       - name: Playwright-Version ermitteln
@@ -80,8 +85,28 @@ jobs:
         with:
           path: dist
 
+  # Datenbank: Migrationen auf ein frisches lokales Postgres anwenden, Lint, pgTAP-Tests (RLS)
+  datenbank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.1
+
+      - name: Datenbank starten (Migrationen anwenden)
+        run: supabase db start
+
+      - name: Lint (plpgsql_check)
+        run: supabase db lint --level warning --fail-on warning
+
+      - name: Datenbank-Tests (pgTAP)
+        run: supabase test db
+
   deploy:
-    needs: check
+    needs: [check, datenbank]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -4,7 +4,7 @@ Web-App für die Verwaltung des gemeinnützigen Fördervereins des Kindergartens
 Kasse, Spenden und Zuwendungsbestätigungen, Förderung der Kita sowie Vorstand und Mitgliederversammlung – nach der
 [Satzung](docs/satzung/SATZUNG.md), datenschutzgerecht und **kostenfrei betrieben** (GitHub Pages + Supabase Free Tier).
 
-> **Stand:** App-Rahmen mit Navigation (Schritt G2 der [Roadmap](docs/ROADMAP.md)); als Nächstes Supabase (G3).
+> **Stand:** App-Rahmen und Supabase-Grundlage (Schritte G2/G3 der [Roadmap](docs/ROADMAP.md)); als Nächstes Anmeldung (G4).
 
 | Dokument | Inhalt |
 |---|---|
@@ -25,6 +25,7 @@ npm run dev      # Entwicklungsserver, http://localhost:5173/
 npm run build    # Build nach dist/
 npm run preview  # gebaute App ansehen, http://localhost:4173/
 npm test         # Lint, Typprüfung, Unit-Tests, Build, Browser-Tests
+npm run db:start # lokales Supabase (Docker), dann npm run db:env – siehe docs/dev/SUPABASE.md
 ```
 
 Auf `main` veröffentlicht die CI die App auf GitHub Pages, sobald alle Prüfungen grün sind

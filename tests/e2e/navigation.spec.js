@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { vereinNachbilden } from './supabase.js';
+
+test.beforeEach(async ({ page }) => { await vereinNachbilden(page); });
 
 test.describe('Desktop', () => {
   test('Navigation links führt zu allen Bereichen, aktueller Bereich ist markiert', async ({ page }) => {
