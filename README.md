@@ -4,7 +4,7 @@ Web-App für die Verwaltung des gemeinnützigen Fördervereins des Kindergartens
 Kasse, Spenden und Zuwendungsbestätigungen, Förderung der Kita sowie Vorstand und Mitgliederversammlung – nach der
 [Satzung](docs/satzung/SATZUNG.md), datenschutzgerecht und **kostenfrei betrieben** (GitHub Pages + Supabase Free Tier).
 
-> **Stand:** Konzept abgestimmt, Entscheidungen angenommen. Es gibt noch keinen lauffähigen Code; der erste Schritt ist G1 der [Roadmap](docs/ROADMAP.md).
+> **Stand:** Projektgerüst (Schritt G1 der [Roadmap](docs/ROADMAP.md)); als Nächstes Design und App-Rahmen (G2).
 
 | Dokument | Inhalt |
 |---|---|
@@ -14,6 +14,21 @@ Kasse, Spenden und Zuwendungsbestätigungen, Förderung der Kita sowie Vorstand 
 | [AGENTS.md](AGENTS.md) | verbindliche Regeln für Mitwirkende und KI-Agenten |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ablauf für Beiträge |
 | [Mockups](docs/mockups/README.md) | Entwürfe der Oberfläche vor der Umsetzung |
+
+## Starten
+
+Lokal (Node.js ≥ 22):
+
+```sh
+npm ci           # einmalig
+npm run dev      # Entwicklungsserver, http://localhost:5173/
+npm run build    # Build nach dist/
+npm run preview  # gebaute App ansehen, http://localhost:4173/
+npm test         # Lint, Typprüfung, Unit-Tests, Build, Browser-Tests
+```
+
+Auf `main` veröffentlicht die CI die App auf GitHub Pages, sobald alle Prüfungen grün sind
+(einmalig: *Settings → Pages → Source: „GitHub Actions“*).
 
 ## Technik
 

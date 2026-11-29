@@ -15,11 +15,14 @@ Entscheidungen: [docs/adr/](docs/adr/README.md) · Satzung: [docs/satzung/SATZUN
 
 ## Befehle
 
-Gibt es ab Schritt G1 bzw. G3; bis dahin enthält das Repository nur Dokumentation.
+Node.js ≥ 22. Supabase-Befehle gibt es ab Schritt G3.
 
 | Zweck | Befehl |
 |---|---|
+| Abhängigkeiten | `npm ci` |
 | Alles prüfen | `npm test` (Lint, Typprüfung, Unit, Build, E2E) |
+| Einzeln | `npm run lint` · `npm run typecheck` · `npx vitest run [datei]` · `npm run build && npx playwright test [datei]` |
+| Gebaute App ansehen | `npm run build && npm run preview` → `http://localhost:4173/` |
 | Entwicklungsserver | `npm run dev` → `http://localhost:5173/` |
 | Lokales Supabase | `npx supabase start` (Docker) · `npx supabase db reset` (Migrationen + `seed.sql`) |
 | Datenbank-Tests | `npx supabase test db` (pgTAP) |
@@ -29,9 +32,26 @@ Gibt es ab Schritt G1 bzw. G3; bis dahin enthält das Repository nur Dokumentati
 **Vor jedem Push:** `npm test` und – bei Änderungen unter `supabase/` – `npx supabase test db` grün.
 Chromium ist in Agent-Umgebungen oft vorinstalliert; kein `playwright install` ohne Not.
 
+E2E-Tests laufen gegen `dist/` – nach Codeänderungen vorher bauen.
+**Lockfile:** npm 10 scheitert beim Neuauflösen (`npm install`) an den Peer-Abhängigkeiten von Vitest
+(„Cannot read properties of null (reading 'edgesOut')“). Abhängigkeiten daher mit `npx npm@11 install …` ändern;
+`npm ci` funktioniert mit npm 10 (CI).
+
 ## Struktur
 
-Siehe [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordner oder Module → Tabelle hier ergänzen.
+Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordner oder Module → Tabelle hier ergänzen.
+
+| Pfad | Inhalt |
+|---|---|
+| `index.html`, `styles.css` | Einstieg, Stile (bindet `css/*.css` ein) |
+| `css/tokens.css` | Design-Tokens hell/dunkel (Grundstock, Ausbau mit G2) |
+| `js/texte.js` | alle Texte der Oberfläche |
+| `js/version.js` | Versionsanzeige (Version aus `package.json`, Commit, Build-Datum über `define` in `vite.config.js`) |
+| `js/ui/` | Oberfläche (`main.js` Einstieg, `app.jsx` Startseite) |
+| `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
+| `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
+| `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
+| `.github/workflows/ci.yml` | Prüfungen und Veröffentlichung auf GitHub Pages (nur `main`) |
 
 ## Konventionen
 

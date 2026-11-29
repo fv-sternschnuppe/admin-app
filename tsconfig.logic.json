@@ -1,0 +1,7 @@
+{
+  // Strengere Prüfung der DOM-freien Logik (js/*.js, js/regeln/, js/daten/):
+  // zusätzlich keine impliziten any-Typen – jeder Parameter braucht eine Typangabe.
+  "extends": "./jsconfig.json",
+  "compilerOptions": { "noImplicitAny": true },
+  "include": ["js/*.js", "js/regeln/**/*.js", "js/daten/**/*.js", "types.d.ts"]
+}
