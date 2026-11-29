@@ -25,6 +25,8 @@ bauen mit `--mode e2e` und `.env.e2e`; die Supabase-API bilden sie mit `page.rou
 
 ## Regeln für Migrationen
 
+- Neue Objekte in `public` bekommen **keine** Standardrechte für `anon`/`authenticated` (erste Migration,
+  Test `standardrechte.test.sql`).
 - Jede Tabelle: `enable row level security`, Rechte ausdrücklich (`revoke all … from anon, authenticated`, dann nur
   das Nötige `grant`), Policies je Operation, pgTAP-Test für Zugriff **und** Ablehnung je Rolle
   (`supabase/tests/<tabelle>.test.sql`). `rls_ueberall.test.sql` schlägt fehl, sobald eine Tabelle ohne RLS existiert.
@@ -41,7 +43,7 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
 2. **Organisation** „Förderverein Sternschnuppe“ (Plan *Free*), **Projekt** `sternschnuppe`,
    Region **Central EU (Frankfurt)**, starkes Datenbank-Passwort (Passwort-Manager).
 3. **Auth → Sign In / Providers:** *Allow new users to sign up* **aus** (ADR 0004). Die übrige Auth-Einrichtung
-   (SMTP, Redirect-URLs) folgt mit G4.
+   (SMTP, Redirect-URLs, Mindestlänge für Passwörter 12 wie in `supabase/config.toml`) folgt mit G4.
 4. **Werte notieren** (Project Settings):
    - *Project ID / Reference* (General) → `SUPABASE_PROJECT_REF`
    - *Project URL* und *anon / publishable key* (API Keys) → `SUPABASE_URL`, `SUPABASE_ANON_KEY` (öffentlich vorgesehen)
@@ -57,7 +59,8 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
    | Secret | `SUPABASE_ACCESS_TOKEN` | Access Token aus Schritt 5 |
    | Secret | `SUPABASE_DB_PASSWORD` | Datenbank-Passwort aus Schritt 2 |
 
-   Optional: Settings → Environments → `produktion` → *Required reviewers* (Freigabe vor jedem Ausrollen).
+   Empfohlen: Settings → Environments → `produktion` → *Required reviewers* (Freigabe vor jedem Ausrollen – beim Push
+   auf `main` wird sonst ohne Probelauf ausgerollt).
 7. **Ausrollen:** Actions → „DB ausrollen“ → *Run workflow* mit „Probelauf“ (zeigt die Migrationen), danach ohne
    Probelauf. Danach Actions → „CI“ → *Run workflow* auf `main`, damit die App mit den Variablen neu gebaut wird.
 8. **Prüfen:** Die Übersicht der App zeigt „Datenbank: Verbunden: Förderverein Sternschnuppe Wildeshausen, …“.

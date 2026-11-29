@@ -1,6 +1,6 @@
 -- Tabelle verein: öffentlich lesbar, für niemanden über die API änderbar, genau eine Zeile.
 begin;
-select plan(13);
+select plan(16);
 
 select has_table('public', 'verein', 'Tabelle verein existiert');
 select results_eq(
@@ -35,7 +35,16 @@ set local role authenticated;
 select results_eq($$ select count(*)::int from public.verein $$, $$ values (1) $$, 'authenticated liest den Verein');
 select throws_ok($$ update public.verein set name = 'x' $$, '42501', null, 'authenticated darf nicht ändern');
 select throws_ok($$ delete from public.verein $$, '42501', null, 'authenticated darf nicht löschen');
+select throws_ok(
+  $$ insert into public.verein (id, name, kurzname, strasse, plz, ort, satzung_vom)
+     values (1, 'x', 'x', 'x', '12345', 'x', '2026-11-22') $$,
+  '42501', null, 'authenticated darf nicht anlegen'
+);
 reset role;
+
+-- Rechte genau festgeschrieben (auch truncate, references, trigger ausgeschlossen)
+select table_privs_are('public', 'verein', 'anon', array['SELECT'], 'anon hat nur SELECT');
+select table_privs_are('public', 'verein', 'authenticated', array['SELECT'], 'authenticated hat nur SELECT');
 
 select is(
   (select name from public.verein), 'Förderverein Sternschnuppe Wildeshausen',
