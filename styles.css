@@ -1,21 +1,8 @@
-@import './css/tokens.css';
-
-body {
-  margin: 0;
-  background: var(--farbe-hintergrund);
-  color: var(--farbe-text);
-  font-family: var(--schrift);
-  line-height: 1.5;
-}
-
-a { color: var(--farbe-akzent); }
-
-.start {
-  max-width: var(--breite-inhalt);
-  margin: 0 auto;
-  padding: calc(var(--abstand) * 3) var(--abstand);
-}
-
-.start h1 { margin-bottom: 0; }
-.start .untertitel { margin-top: 0; color: var(--farbe-text-leise); font-size: 1.25rem; }
-.start footer { margin-top: calc(var(--abstand) * 3); color: var(--farbe-text-leise); }
+/* Stile der App – Reihenfolge der Ebenen: Tokens, Basis, Bausteine, Rahmen, Seiten, Druck */
+@layer tokens, basis, bausteine, rahmen, seiten, druck;
+@import './css/tokens.css' layer(tokens);
+@import './css/basis.css' layer(basis);
+@import './css/bausteine.css' layer(bausteine);
+@import './css/rahmen.css' layer(rahmen);
+@import './css/seiten.css' layer(seiten);
+@import './css/druck.css' layer(druck);

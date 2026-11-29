@@ -4,7 +4,7 @@ Web-App für die Verwaltung des gemeinnützigen Fördervereins des Kindergartens
 Kasse, Spenden und Zuwendungsbestätigungen, Förderung der Kita sowie Vorstand und Mitgliederversammlung – nach der
 [Satzung](docs/satzung/SATZUNG.md), datenschutzgerecht und **kostenfrei betrieben** (GitHub Pages + Supabase Free Tier).
 
-> **Stand:** Projektgerüst (Schritt G1 der [Roadmap](docs/ROADMAP.md)); als Nächstes Design und App-Rahmen (G2).
+> **Stand:** App-Rahmen mit Navigation (Schritt G2 der [Roadmap](docs/ROADMAP.md)); als Nächstes Supabase (G3).
 
 | Dokument | Inhalt |
 |---|---|

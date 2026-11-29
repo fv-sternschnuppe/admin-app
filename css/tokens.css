@@ -1,22 +1,103 @@
 /*
- * Design-Tokens (Grundstock aus G1; ausgebaut mit G2 nach Mockup).
- * Farben nur hier, Komponenten nutzen die Variablen.
+ * Design-Tokens (freigegeben mit Mockup G2, docs/mockups/g2-tokens.css).
+ * Farben nur hier; Komponenten nutzen die Variablen. Hell/dunkel nach Systemeinstellung,
+ * erzwingbar über data-theme="hell" | "dunkel" (Mockups und Tests).
+ *
+ * Leitidee „Sternschnuppe“: Nachtblau als Grundfarbe, Sternengelb als Akzent für Marke und
+ * Hervorhebung – nie als einzige Information (Barrierefreiheit).
  */
 :root {
-  --farbe-hintergrund: #ffffff;
-  --farbe-text: #1f2937;
-  --farbe-text-leise: #6b7280;
-  --farbe-akzent: #1e3a8a;
-  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --abstand: 1rem;
-  --breite-inhalt: 40rem;
+  /* Flächen und Text */
+  --farbe-hintergrund: #f6f7fb;
+  --farbe-flaeche: #ffffff;
+  --farbe-flaeche-2: #eef1f8;
+  --farbe-rand: #d8dceb;
+  --farbe-text: #1b2140;
+  --farbe-text-leise: #565e80;
+
+  /* Marke */
+  --farbe-akzent: #26326f;          /* Nachtblau: Schaltflächen, aktive Navigation, Links */
+  --farbe-akzent-hover: #1c2659;
+  --farbe-akzent-text: #ffffff;
+  --farbe-akzent-zart: #e4e8fb;     /* Hintergrund aktiver Navigationspunkt */
+  --farbe-stern: #f2b705;           /* Sternengelb: Logo, Fortschritt, Markierung */
+  --farbe-kopf: #1e2858;            /* Kopfzeile */
+  --farbe-logo-grund: #1e2858;      /* Bildmarke: in beiden Schemata gleich */
+  --farbe-logo-stern: #f2b705;
+  --farbe-kopf-text: #ffffff;
+
+  /* Zustände – immer mit Symbol und Text */
+  --farbe-ok: #1d6b45;        --farbe-ok-zart: #e3f3ea;
+  --farbe-warnung: #8a5300;   --farbe-warnung-zart: #fdf0d9;
+  --farbe-fehler: #a4231b;    --farbe-fehler-zart: #fbe5e3;
+  --farbe-info: #23519a;      --farbe-info-zart: #e3ecfa;
+
+  /* Schrift: Systemschriften, keine externen Fonts */
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --schrift-zahlen: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", monospace;
+  --text-s: 0.875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.625rem;
+
+  /* Abstände, Radien, Schatten */
+  --abstand-1: 0.25rem;
+  --abstand-2: 0.5rem;
+  --abstand-3: 0.75rem;
+  --abstand-4: 1rem;
+  --abstand-6: 1.5rem;
+  --abstand-8: 2rem;
+  --radius: 10px;
+  --radius-klein: 6px;
+  --schatten: 0 1px 2px rgb(20 26 60 / 0.06), 0 2px 8px rgb(20 26 60 / 0.06);
+
+  /* Maße */
+  --kopf-hoehe: 3.5rem;
+  --navi-breite: 15rem;
+  --breite-inhalt: 64rem;
+  --fokus: 0 0 0 3px var(--farbe-stern);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --farbe-hintergrund: #111827;
-    --farbe-text: #f3f4f6;
-    --farbe-text-leise: #9ca3af;
-    --farbe-akzent: #93c5fd;
+  :root:not([data-theme="hell"]) {
+    --farbe-hintergrund: #0d1124;
+    --farbe-flaeche: #161b35;
+    --farbe-flaeche-2: #1d2344;
+    --farbe-rand: #2d345e;
+    --farbe-text: #edf0fb;
+    --farbe-text-leise: #a9b0d0;
+    --farbe-akzent: #a9b8ff;
+    --farbe-akzent-hover: #c3ceff;
+    --farbe-akzent-text: #0d1124;
+    --farbe-akzent-zart: #252d57;
+    --farbe-stern: #ffd447;
+    --farbe-kopf: #0a0e1f;
+    --farbe-kopf-text: #edf0fb;
+    --farbe-ok: #74d3a3;        --farbe-ok-zart: #16332a;
+    --farbe-warnung: #f3b552;   --farbe-warnung-zart: #3a2b12;
+    --farbe-fehler: #ff8f86;    --farbe-fehler-zart: #3d1a1a;
+    --farbe-info: #93b9ff;      --farbe-info-zart: #1a2950;
+    --schatten: 0 1px 2px rgb(0 0 0 / 0.3);
   }
+}
+
+:root[data-theme="dunkel"] {
+  --farbe-hintergrund: #0d1124;
+  --farbe-flaeche: #161b35;
+  --farbe-flaeche-2: #1d2344;
+  --farbe-rand: #2d345e;
+  --farbe-text: #edf0fb;
+  --farbe-text-leise: #a9b0d0;
+  --farbe-akzent: #a9b8ff;
+  --farbe-akzent-hover: #c3ceff;
+  --farbe-akzent-text: #0d1124;
+  --farbe-akzent-zart: #252d57;
+  --farbe-stern: #ffd447;
+  --farbe-kopf: #0a0e1f;
+  --farbe-kopf-text: #edf0fb;
+  --farbe-ok: #74d3a3;        --farbe-ok-zart: #16332a;
+  --farbe-warnung: #f3b552;   --farbe-warnung-zart: #3a2b12;
+  --farbe-fehler: #ff8f86;    --farbe-fehler-zart: #3d1a1a;
+  --farbe-info: #93b9ff;      --farbe-info-zart: #1a2950;
+  --schatten: 0 1px 2px rgb(0 0 0 / 0.3);
 }

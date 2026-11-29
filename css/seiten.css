@@ -1,0 +1,29 @@
+/* Übersicht, Platzhalter, Seitentitel, Anmeldung */
+.gruss h1 { font-size: var(--text-xl); margin: 0; }
+.gruss p { margin: var(--abstand-1) 0 var(--abstand-6); color: var(--farbe-text-leise); }
+.hinweis-text { max-width: 40rem; }
+.pfad { font-size: var(--text-s); color: var(--farbe-text-leise); margin-bottom: var(--abstand-2); }
+.seitentitel { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); margin-bottom: var(--abstand-4); }
+.seitentitel h1 { margin: 0; font-size: var(--text-xl); }
+
+.leer { text-align: center; padding: var(--abstand-8) var(--abstand-4); border: 2px dashed var(--farbe-rand); border-radius: var(--radius); background: var(--farbe-flaeche); max-width: 40rem; margin: var(--abstand-6) auto; }
+.leer svg.i { width: 3rem; height: 3rem; color: var(--farbe-text-leise); }
+.leer h2 { margin: var(--abstand-3) 0 var(--abstand-2); }
+.leer p { color: var(--farbe-text-leise); margin: 0 0 var(--abstand-4); }
+
+.anmeldung { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--abstand-6) var(--abstand-4);
+  background: radial-gradient(circle at 80% 10%, var(--farbe-akzent-zart), transparent 45%), var(--farbe-hintergrund); }
+.karte { width: 100%; max-width: 26rem; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: calc(var(--radius) + 4px); box-shadow: var(--schatten); padding: var(--abstand-8); display: grid; gap: var(--abstand-4); }
+.karte h1 { margin: var(--abstand-2) 0 0; font-size: var(--text-xl); }
+.karte p { margin: 0; color: var(--farbe-text-leise); overflow-wrap: anywhere; }
+.karte .formular { display: grid; gap: var(--abstand-4); }
+.karte .fuss { font-size: var(--text-s); display: flex; gap: var(--abstand-4); justify-content: center; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.karte .mitte { text-align: center; }
+.erfolg-symbol { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.erfolg-symbol svg.i { width: 1.5rem; height: 1.5rem; }
+
+@media (max-width: 48rem) {
+  .anmeldung { align-items: start; padding-top: 3rem; }
+  .karte { padding: var(--abstand-6); }
+  .gruss h1 { font-size: var(--text-l); }
+}

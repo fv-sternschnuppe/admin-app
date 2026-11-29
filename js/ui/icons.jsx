@@ -1,0 +1,41 @@
+/*
+ * Symbole und Bildmarke als Inline-SVG (keine externen Ressourcen). Strichstärke und Farbe über CSS (.i).
+ */
+
+/** @type {Record<string, preact.JSX.Element>} */
+const PFADE = {
+  start: <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  mitglieder: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14.3c2.6.2 4.4 2 5 4.7" /></>,
+  beitraege: <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M7 14h4" /></>,
+  kasse: <><rect x="2.5" y="6" width="19" height="13" rx="2" /><path d="M2.5 10h19" /><circle cx="16.5" cy="14.5" r="1.5" /></>,
+  spenden: <path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.6 12 20 12 20z" />,
+  foerderung: <path d="M12 3l2.6 5.6 6 .6-4.5 4.1 1.3 6L12 16.3 6.6 19.3l1.3-6L3.4 9.2l6-.6z" />,
+  gremien: <><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M3 9h18M8 2.5v3M16 2.5v3M7.5 13l2.5 2.5L16 12" /></>,
+  einstellungen: <><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></>,
+  satzung: <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M9 11h7M9 15h7M9 19h4" /></>,
+  mehr: <><circle cx="5" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="19" cy="12" r="1.3" /></>,
+  post: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>,
+  ok: <><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.7 2.7L16 9.5" /></>,
+  info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5h.01" /></>,
+  bau: <><path d="M3 21h18M5 21V10l7-5 7 5v11" /><path d="M9 21v-6h6v6" /></>,
+  schliessen: <path d="M6 6l12 12M18 6L6 18" />,
+};
+
+/**
+ * Symbol (dekorativ, für Screenreader ausgeblendet – die Bedeutung steht immer im Text daneben).
+ * @param {{ name: string }} props
+ */
+export function Icon({ name }) {
+  return <svg class="i" viewBox="0 0 24 24" aria-hidden="true">{PFADE[name]}</svg>;
+}
+
+/** Bildmarke: Stern mit Schweif auf Nachtblau (vorläufig, Mockup G2). */
+export function Bildmarke() {
+  return (
+    <svg class="marke" viewBox="0 0 32 32" aria-hidden="true">
+      <rect class="marke-grund" width="32" height="32" rx="8" />
+      <path class="marke-schweif" d="M4 24 C10 20 14 18 17 16" />
+      <path class="marke-stern" d="M20 6l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L20 17l-4.4 2.4 1.1-4.9-3.8-3.4 5-.5z" />
+    </svg>
+  );
+}
