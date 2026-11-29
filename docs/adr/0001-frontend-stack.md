@@ -1,6 +1,6 @@
 # ADR 0001: Frontend wie raci-app – Vite, Preact, Signals, JavaScript mit JSDoc
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Kontext

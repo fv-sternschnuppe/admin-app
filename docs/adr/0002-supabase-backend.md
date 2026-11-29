@@ -1,6 +1,6 @@
 # ADR 0002: Supabase als Backend (EU, Free Tier)
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Kontext
@@ -29,4 +29,5 @@ Migrationen (`supabase/migrations/`), lokale Entwicklung und CI mit `supabase st
 ## Datenschutz & Sicherheit
 
 AVV (DPA) mit Supabase abschließen und unter `docs/datenschutz/` dokumentieren. `service_role`-Key nur in Edge
-Functions bzw. GitHub-Secrets, nie im Frontend.
+Functions bzw. GitHub-Secrets, nie im Frontend. Administration anfangs nur durch den Kassenwart mit Zwei-Faktor-
+Anmeldung und versiegeltem Notfallzugang beim Vorsitz ([Konzept 10.1](../KONZEPT.md#101-folgen-aus-f10-ein-administrator)).

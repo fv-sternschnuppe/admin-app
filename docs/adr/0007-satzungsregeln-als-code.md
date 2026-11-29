@@ -1,6 +1,6 @@
 # ADR 0007: Satzungsregeln als reine, getestete Funktionen
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Kontext

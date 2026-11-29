@@ -1,12 +1,12 @@
 # ADR 0008: Lizenz MIT
 
-- **Status:** Vorgeschlagen (offene Frage F8)
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Entscheidung
 
-Der Code steht unter der MIT-Lizenz (wie die Vorlage raci-app), Rechteinhaber ist der Förderverein. Die Datei
-`LICENSE` wird nach Freigabe angelegt. Abhängigkeiten müssen MIT-kompatibel sein.
+Der Code steht unter der MIT-Lizenz (wie die Vorlage raci-app), Rechteinhaber ist der Förderverein. Der Lizenztext
+liegt in [`LICENSE`](../../LICENSE). Abhängigkeiten müssen MIT-kompatibel sein.
 
 ## Begründung
 

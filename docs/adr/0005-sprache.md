@@ -1,6 +1,6 @@
 # ADR 0005: Sprache – Deutsch
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Entscheidung

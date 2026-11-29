@@ -1,6 +1,6 @@
 # ADR 0003: Hosting auf GitHub Pages aus einem öffentlichen Repository
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Kontext

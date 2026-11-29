@@ -1,6 +1,6 @@
 # Vereinsverwaltung Förderverein Sternschnuppe – Konzept
 
-Stand: 2026-11-29 · Status: **Entwurf zur Abstimmung** · Grundlage: [Satzung vom 22.11.2026](satzung/SATZUNG.md)
+Stand: 2026-11-29 · Status: **Abgestimmt** (Fragen F1–F10 entschieden) · Grundlage: [Satzung vom 22.11.2026](satzung/SATZUNG.md)
 
 Dieses Dokument beschreibt *was* die App leisten soll und *wie* sie technisch aufgebaut ist. Die Umsetzung in kleinen,
 einzeln prüfbaren Schritten steht in der [Roadmap](ROADMAP.md), Entscheidungen mit Begründung in den [ADRs](adr/README.md),
@@ -52,8 +52,8 @@ Einarbeitung übernehmen kann.
 | **Interessent** | ohne Konto | Beitrittserklärung online ausfüllen (öffentliches Formular) |
 | **Kita-Leitung** (optional) | Ansprechpartner der Einrichtung | Wünsche/Förderanträge einreichen und Stand sehen |
 
-> **Offene Frage F1:** Sollen Mitglieder überhaupt ein eigenes Konto bekommen (Phase 2+) oder nutzt zunächst nur der
-> Vorstand die App? Empfehlung: zuerst nur Vorstand, Mitglieder-Selbstauskunft als späterer Schritt.
+> **Entschieden (F1):** Zunächst nutzt nur der Vorstand die App; Konten für Mitglieder (Selbstauskunft) kommen als
+> späterer Schritt (Roadmap D4), ebenso der Zugang der Kita-Leitung (F7, Roadmap F4).
 
 ---
 
@@ -75,7 +75,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Art:** natürliche Person oder juristische Person/Personenvereinigung (§ 4 Abs. 1).
 - **Stammdaten:** Name, Anschrift, E-Mail, Telefon (optional), bei Organisationen Ansprechpartner.
 - **Stimmrecht:** nur volljährige Mitglieder (§ 4 Abs. 7). Gespeichert wird nur „volljährig ja/nein“ bzw. das
-  Geburtsjahr, nicht das volle Geburtsdatum (Datensparsamkeit). *Offene Frage F2.*
+  Geburtsjahr, nicht das volle Geburtsdatum (Datensparsamkeit). *Entschieden (F2): nur „volljährig ja/nein“.*
 - **Lebenszyklus:**
 
 | Status | Übergang | Satzung |
@@ -105,7 +105,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Sollstellung** je Jahr (Beitragslauf), **Zahlung** über Buchung, **Rückstand** und **Mahnung**.
 - **Ausschlussreife:** Rückstand > 6 Monate *trotz Mahnung* → Hinweis an den Vorstand (§ 4 Abs. 3), keine Automatik.
 - **Einzug:** wahlweise Überweisung, bar oder SEPA-Lastschrift (Mandat, Mandatsreferenz, Gläubiger-ID; Export als
-  `pain.008`-Datei für das Online-Banking). *Offene Frage F3: Lastschrift gewünscht? Gläubiger-ID vorhanden?*
+  `pain.008`-Datei für das Online-Banking). *Entschieden (F3): Lastschrift ja, sobald Konto und Gläubiger-ID vorhanden sind (Roadmap B5).*
 - **Beitrittsjahr:** Volle Jahreszahlung auch bei unterjährigem Eintritt (Satzung sieht keine Anteiligkeit vor);
   einstellbar, falls die MV etwas anderes festlegt.
 
@@ -430,7 +430,7 @@ Eine eigene Staging-Instanz ist nicht nötig (Free Tier erlaubt zwei Projekte; b
 | GitHub Actions | unbegrenzt für öffentliche Repos | – | CI, Deploy, Keep-alive, Sicherung |
 | Supabase Free | ja | 500 MB DB, 1 GB Storage, 50.000 MAU, 2 Projekte | für einen Kita-Förderverein weit ausreichend; Belege komprimieren (Bilder verkleinern im Browser) |
 | Supabase Pausierung | – | **Pausiert nach 7 Tagen ohne Aktivität** | wöchentlicher Keep-alive-Workflow (einfache Abfrage) |
-| Supabase Auth-E-Mails | eingebauter Versand nur sehr begrenzt (wenige Mails/Stunde, nur für Test) | – | eigener SMTP-Dienst mit Free Tier (z. B. Brevo) – *Offene Frage F4: Absenderadresse/Domain?* |
+| Supabase Auth-E-Mails | eingebauter Versand nur sehr begrenzt (wenige Mails/Stunde, nur für Test) | – | eigener SMTP-Dienst mit Free Tier: Brevo mit Vereinsadresse (F4); bis dahin `mailto:`-Fallback |
 
 > Die Grenzen werden im jeweiligen Roadmap-Schritt gegen die aktuellen Bedingungen der Anbieter geprüft und hier
 > nachgetragen.
@@ -448,30 +448,50 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
    Stimmberechtigte“ (§ 8 Abs. 6), „anwesende Mitglieder“ (§ 10 Abs. 1). Die App rechnet je Beschlussart mit der
    jeweiligen Bezugsgröße und zeigt sie an.
 3. **Enthaltungen in der MV:** Für den Vorstand sind Enthaltungen ausdrücklich ungültig (§ 7 Abs. 5), für die MV nicht
-   geregelt. Die App wertet „Mehrheit der abgegebenen Stimmen“ ohne Enthaltungen (übliche Auslegung) – *Offene Frage F5*.
+   geregelt. Die App wertet „Mehrheit der abgegebenen Stimmen“ ohne Enthaltungen (übliche Auslegung) – *entschieden (F5)*.
 4. **Doppelte Nennung** der Einberufung in § 7 Abs. 2, Tippfehler „dass“ in § 4 Abs. 7 – redaktionell.
 5. **„Schriftlich“** bei Kündigung/Antrag: Ob eine E-Mail genügt, ist eine Auslegungsfrage; die App erfasst die Form
    (Brief, E-Mail, Formular) mit Eingangsdatum.
 
 ---
 
-## 10. Offene Fragen
+## 10. Entschiedene Fragen
 
-| Nr. | Frage | Empfehlung |
+Beantwortet vom Vorstand am 2026-11-29.
+
+| Nr. | Frage | Entscheidung |
 |---|---|---|
-| F1 | Bekommen Mitglieder ein eigenes Konto? | zunächst nur Vorstand; Selbstauskunft später (Phase 6) |
+| F1 | Bekommen Mitglieder ein eigenes Konto? | zunächst nur Vorstand; Selbstauskunft später (Roadmap D4) |
 | F2 | Geburtsdatum speichern oder nur „volljährig“? | nur „volljährig ja/nein“ |
-| F3 | SEPA-Lastschrift? Gläubiger-ID? | ja, sobald Konto und Gläubiger-ID da sind (Phase 2) |
-| F4 | Absender für E-Mails (eigene Domain?) und SMTP-Dienst | Brevo Free mit Vereinsadresse; bis dahin `mailto:`-Fallback |
+| F3 | SEPA-Lastschrift? Gläubiger-ID? | ja, sobald Konto und Gläubiger-ID da sind (Roadmap B5) |
+| F4 | Absender für E-Mails und SMTP-Dienst | Brevo Free mit Vereinsadresse; bis dahin `mailto:`-Fallback |
 | F5 | Enthaltungen in der MV | zählen nicht als abgegebene Stimmen |
-| F6 | Gibt es bereits Daten (Excel-Listen, Bank)? | einmaliger CSV-Import (Schritt M5) |
-| F7 | Soll die Kita-Leitung Zugang bekommen? | später (Phase 5), zunächst erfasst der Vorstand die Wünsche |
-| F8 | Lizenz des Codes | MIT (wie die Referenz-Apps), Rechteinhaber der Verein |
-| F9 | Name/Adresse der App (`fv-sternschnuppe.github.io/admin-app`)? | so lassen; eigene Domain später möglich |
-| F10 | Wer administriert Supabase und GitHub (mind. 2 Personen)? | Vorsitz + Kassenwart |
+| F6 | Gibt es bereits Daten (Excel-Listen, Bank)? | einmaliger CSV-Import (Roadmap M5) |
+| F7 | Soll die Kita-Leitung Zugang bekommen? | später (Roadmap F4), zunächst erfasst der Vorstand die Wünsche |
+| F8 | Lizenz des Codes | MIT, Rechteinhaber der Verein ([ADR 0008](adr/0008-lizenz.md)) |
+| F9 | Adresse der App | `fv-sternschnuppe.github.io/admin-app`; eigene Domain später möglich |
+| F10 | Wer administriert GitHub und Supabase? | **anfangs nur der Kassenwart** (abweichend von der Empfehlung „zwei Personen“), siehe Kap. 10.1 |
+
+### 10.1 Folgen aus F10: ein Administrator
+
+Der Kassenwart ist zugleich einziger Administrator von GitHub-Organisation, Repository und Supabase-Projekt. Daraus folgt:
+
+- **Ausfallrisiko:** Fällt der Administrator aus, kommt niemand an Datenbank, Sicherung oder Deployment. Gegenmaßnahme
+  (Roadmap G3/D3): **Notfallzugang** – Zugangsdaten des Supabase-Kontos, Wiederherstellungscodes der Zwei-Faktor-
+  Anmeldung und der Sicherungsschlüssel versiegelt beim Vorsitz hinterlegen; Hinterlegung und Datum im Vorstand
+  protokollieren. Die Übergabe an einen zweiten Administrator bleibt im [Backlog](ROADMAP.md#backlog).
+- **Zwei-Faktor-Anmeldung** für GitHub und Supabase ist Pflicht.
+- **Vier-Augen-Prinzip:** Über das Supabase-Dashboard (SQL-Editor) kann der Administrator RLS umgehen. Deshalb
+  laufen Änderungsprotokoll (G6) und Sperren abgeschlossener Jahre (K6) als **Datenbank-Trigger**, die auch bei
+  Änderungen im Dashboard greifen; der Kassenprüfer sieht das Änderungsprotokoll ein. Eigene Auslagen des Kassenwarts
+  gibt weiterhin ein anderes Vorstandsmitglied frei.
+- **Datenschutz:** Der Vollzugriff des Administrators wird im Verarbeitungsverzeichnis und in der Verpflichtung auf
+  Vertraulichkeit (G7) benannt.
+- **Amtswechsel:** Endet das Amt des Kassenwarts, werden die Administratorrechte im selben Zug übertragen
+  (Checkliste in `docs/dev/UEBERGABE.md`, Schritt G3).
 
 ---
 
 ## 11. Entscheidungen
 
-Siehe [docs/adr/](adr/README.md). Bis zur Freigabe durch den Vorstand haben alle ADRs den Status *Vorgeschlagen*.
+Siehe [docs/adr/](adr/README.md). Die ADRs 0001–0008 sind seit 2026-11-29 angenommen.

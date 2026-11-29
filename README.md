@@ -4,11 +4,11 @@ Web-App für die Verwaltung des gemeinnützigen Fördervereins des Kindergartens
 Kasse, Spenden und Zuwendungsbestätigungen, Förderung der Kita sowie Vorstand und Mitgliederversammlung – nach der
 [Satzung](docs/satzung/SATZUNG.md), datenschutzgerecht und **kostenfrei betrieben** (GitHub Pages + Supabase Free Tier).
 
-> **Stand:** Konzeptphase. Es gibt noch keinen lauffähigen Code; der erste Schritt ist G1 der [Roadmap](docs/ROADMAP.md).
+> **Stand:** Konzept abgestimmt, Entscheidungen angenommen. Es gibt noch keinen lauffähigen Code; der erste Schritt ist G1 der [Roadmap](docs/ROADMAP.md).
 
 | Dokument | Inhalt |
 |---|---|
-| [Konzept](docs/KONZEPT.md) | Ziele, fachliches Modell, Datenschutz, Rollen, Architektur, Betrieb, offene Fragen |
+| [Konzept](docs/KONZEPT.md) | Ziele, fachliches Modell, Datenschutz, Rollen, Architektur, Betrieb, entschiedene Fragen |
 | [Roadmap](docs/ROADMAP.md) | kleine, einzeln prüfbare Schritte bis zum Ziel |
 | [ADRs](docs/adr/README.md) | Architekturentscheidungen mit Begründung |
 | [AGENTS.md](AGENTS.md) | verbindliche Regeln für Mitwirkende und KI-Agenten |
@@ -21,3 +21,7 @@ Kasse, Spenden und Zuwendungsbestätigungen, Förderung der Kita sowie Vorstand 
 (Postgres mit Row Level Security, Auth, Storage, Edge Functions; Region Frankfurt) · GitHub Actions · GitHub Pages.
 Technische Vorlage: [method-commons/raci-app](https://github.com/method-commons/raci-app); Organisation von Repository
 und Vorgehen nach [runnelhq/runnel](https://github.com/runnelhq/runnel).
+
+## Lizenz
+
+[MIT](LICENSE) – © 2026 Förderverein Sternschnuppe Wildeshausen.

@@ -22,7 +22,7 @@ Oberfläche, Datenschutz). Hier nur, was die Roadmap betrifft:
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| K0 ✅ | Konzept & Regeln | `docs/KONZEPT.md`, `docs/ROADMAP.md`, `AGENTS.md`, ADRs (Vorgeschlagen), Satzung als Markdown, Prüf-Agenten | Dokumente lesen, offene Fragen F1–F10 beantworten, ADRs freigeben |
+| K0 ✅ | Konzept & Regeln | `docs/KONZEPT.md`, `docs/ROADMAP.md`, `AGENTS.md`, ADRs, Satzung als Markdown, Prüf-Agenten | Fragen F1–F10 entschieden, ADRs angenommen (2026-11-29) |
 
 ---
 
@@ -34,7 +34,7 @@ Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je 
 |---|---|---|---|
 | G1 | Projektgerüst & Pages | Vite + Preact + Signals, ESLint, `tsc` (JSDoc), Vitest, Playwright, `npm test`; CI wie raci-app; Deploy auf GitHub Pages; Seite „Förderverein Sternschnuppe – Verwaltung“ mit Version | `https://fv-sternschnuppe.github.io/admin-app/` zeigt die Seite; CI grün |
 | G2 🎨 | Design & App-Rahmen | Mockup: Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
-| G3 | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md` | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
+| G3 | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
 | G4 | Anmeldung | Magic Link (und Passwort), Abmelden, Selbstregistrierung aus, eigener SMTP-Dienst, Konto nur per Einladung (Edge Function `einladen`), Anmeldeseite nach Mockup G2 | Testkonto einladen, Link aus E-Mail öffnen, angemeldet; fremde Adresse kann sich nicht registrieren |
 | G5 | Ämter & Berechtigungen | Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
 | G6 | Änderungsprotokoll | Trigger `audit_log` für alle fachlichen Tabellen (wer, wann, was), Ansicht „Verlauf“ an Datensätzen | Mitglied ändern → Verlauf zeigt die Änderung |
@@ -96,7 +96,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | F1 🎨 | Förderwünsche | Wunsch erfassen, Status, Beschlussverweis, Kategorie nach § 2 Abs. 2 | Wunsch „Bewegungsbaustelle“ bis „beschlossen“ |
 | F2 | Umsetzung & Mittelverwendung | Projekt mit Budget, Ausgaben/Weiterleitung an den Träger zuordnen, Abrechnung, Übersicht für den Jahresbericht | Projekt abrechnen, Übersicht zeigt Verwendung |
 | F3 | Teilhabe-Fonds | Anonyme Kostenübernahmen (§ 2 Abs. 3) ohne Personendaten | Erfassen; es gibt kein Namensfeld |
-| F4 | Zugang Kita-Leitung (optional) | Rolle `kita`: Wünsche einreichen, Stand sehen | Als Kita anmelden, nur eigene Wünsche sichtbar |
+| F4 | Zugang Kita-Leitung (später, Frage F7) | Rolle `kita`: Wünsche einreichen, Stand sehen | Als Kita anmelden, nur eigene Wünsche sichtbar |
 
 ---
 
@@ -121,13 +121,14 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | D1 | Auskunft & Export | „Daten eines Mitglieds“ als PDF/JSON (Art. 15/20) | Export für Testmitglied vollständig |
 | D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung ausführen, Sperrvermerk | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
 | D3 | Sicherung | Wöchentlicher `pg_dump` + Storage, verschlüsselt, als Artefakt; Anleitung Wiederherstellung (Testplan) | Sicherung in lokales Supabase einspielen |
-| D4 | Mitglieder-Selbstauskunft (optional, F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen | Als Mitglied anmelden, nur eigene Daten |
+| D4 | Mitglieder-Selbstauskunft (später, Frage F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen | Als Mitglied anmelden, nur eigene Daten |
 | D5 | Jahresbericht | Bericht des Vorstands aus Mitgliederzahlen, Mittelverwendung, Jahresrechnung | Bericht 2027 drucken |
 
 ---
 
 ## Backlog
 
+- Zweiter Administrator für GitHub und Supabase (Frage F10, Konzept 10.1)
 - Veranstaltungen (Helferlisten, Kuchenspenden, Kassenabrechnung Barkasse)
 - Gründungs-Checkliste (Eintragung, Finanzamt, Konto)
 - PWA/Offline für die Anwesenheitsliste
@@ -137,3 +138,4 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-29: Fragen F1–F10 entschieden, ADRs 0001–0008 angenommen; F10 abweichend: anfangs nur der Kassenwart als Administrator.

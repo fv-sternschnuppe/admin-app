@@ -1,6 +1,6 @@
 # ADR 0006: Berechtigungen aus Ämtern, erzwungen per Row Level Security
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Kontext

@@ -1,6 +1,6 @@
 # ADR 0004: Anmeldung per Magic Link, Konten nur per Einladung
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-29)
 - **Datum:** 2026-11-29
 
 ## Kontext
