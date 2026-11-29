@@ -1,0 +1,143 @@
+# Vereinsverwaltung – Roadmap in kleinen Schritten
+
+Die Ziele aus dem [Konzept](KONZEPT.md) sind hier in **kleine, einzeln prüfbare Schritte** zerlegt. Nach jedem Schritt
+ist die App lauffähig und auf GitHub Pages veröffentlicht. Erledigte Schritte sind mit ✅ markiert.
+
+## Regeln für jeden Schritt
+
+Es gelten die Regeln aus [AGENTS.md](../AGENTS.md) (ein Schritt = ein PR, Tests, Doku im selben PR, Mockup vor
+Oberfläche, Datenschutz). Hier nur, was die Roadmap betrifft:
+
+- **Spalte „Prüfen“:** wie man das Ergebnis selbst ausprobiert – ohne Entwicklerwissen, wo möglich direkt in der
+  veröffentlichten App mit den fiktiven Testdaten.
+- **🎨 = Mockup zuerst:** Der Schritt beginnt mit einem Mockup-PR unter `docs/mockups/`; umgesetzt wird nach Freigabe.
+- **Nummern bleiben:** Präfix je Phase (G Grundlage, M Mitglieder, B Beiträge, K Kasse, S Spenden, F Förderung,
+  V Versammlungen/Vorstand, D Datenschutz & Betrieb, Q Qualität). Geteilte Schritte bekommen Ziffern (`M3a`, `M3b`),
+  verschobene Teile wandern mit Nummer ins [Backlog](#backlog).
+- **Reihenfolge:** Phasen bauen aufeinander auf; innerhalb einer Phase ist die Reihenfolge eine Empfehlung.
+
+---
+
+## Phase 0 – Konzept ✅ (dieser Stand)
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| K0 ✅ | Konzept & Regeln | `docs/KONZEPT.md`, `docs/ROADMAP.md`, `AGENTS.md`, ADRs, Satzung als Markdown, Prüf-Agenten | Fragen F1–F10 entschieden, ADRs angenommen (2026-11-29) |
+
+---
+
+## Phase 1 – Grundlage: leere App, Anmeldung, Rollen
+
+Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je nach Amt einen eigenen Startbildschirm.
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| G1 ✅ | Projektgerüst & Pages | Vite + Preact + Signals, ESLint, `tsc` (JSDoc), Vitest, Playwright, `npm test`; CI wie raci-app; Deploy auf GitHub Pages; Seite „Förderverein Sternschnuppe – Verwaltung“ mit Version | `https://fv-sternschnuppe.github.io/admin-app/` zeigt die Seite; CI grün |
+| G2 🎨 | Design & App-Rahmen | Mockup: Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
+| G3 | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
+| G4 | Anmeldung | Magic Link (und Passwort), Abmelden, Selbstregistrierung aus, eigener SMTP-Dienst, Konto nur per Einladung (Edge Function `einladen`), Anmeldeseite nach Mockup G2 | Testkonto einladen, Link aus E-Mail öffnen, angemeldet; fremde Adresse kann sich nicht registrieren |
+| G5 | Ämter & Berechtigungen | Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
+| G6 | Änderungsprotokoll | Trigger `audit_log` für alle fachlichen Tabellen (wer, wann, was), Ansicht „Verlauf“ an Datensätzen | Mitglied ändern → Verlauf zeigt die Änderung |
+| G7 | Datenschutz-Grundlagen | Impressum und Datenschutzerklärung in der App, `docs/datenschutz/` (Verarbeitungsverzeichnis, Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit), AVV mit Supabase dokumentiert | Seiten in der App aufrufbar; Dokumente im Vorstand abgestimmt |
+
+**Ergebnis Phase 1:** Leere, aber sichere App: Anmeldung, Rollen nach Amt, Protokoll, Datenschutz-Basis.
+
+---
+
+## Phase 2 – Mitglieder (§ 4)
+
+Ziel: Die Mitgliederliste wird nur noch in der App geführt.
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| M1 | Satzungsregeln Mitgliedschaft | `js/regeln/mitgliedschaft.js`: Statusübergänge, `kuendigungWirksamZum`, Stimmrecht, Ende eines Amts mit Mitgliedschaft – reine Funktionen mit Tests | `npm run test:unit`; Testfälle lesen sich wie die Satzung |
+| M2 🎨 | Mitgliederliste & Detail | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite, Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
+| M3 🎨 | Aufnahme | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
+| M4 | Austritt & Ende | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Tod/Erlöschen, Jahreswechsel setzt Status | Kündigung am 10.12. → wirksam zum 31.12. Folgejahr angezeigt |
+| M5 | Import & Export | CSV-Import vorhandener Listen mit Vorschau und Fehlermeldungen je Zeile; Export CSV; Adressliste/Etiketten zum Drucken | Beispiel-CSV unter `docs/beispiele/` importieren |
+| M6 | Online-Beitrittserklärung | Öffentliches Formular (ohne Anmeldung) mit Datenschutzhinweis, Edge Function mit Rate-Limit/Captcha, Antrag landet als `beantragt`, Benachrichtigung an den Vorstand | Formular ausfüllen → Antrag erscheint im Vorstand |
+
+**Ergebnis Phase 2:** Mitgliederverwaltung vollständig nach § 4.
+
+---
+
+## Phase 3 – Beiträge (§ 4 Abs. 8–9, § 5)
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| B1 | Regeln Beitrag | `js/regeln/beitrag.js`: Beitragsjahr ab Beitrittsmonat, Fälligkeit, Mindestbeitrag zum Beginn des Beitragsjahres, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung), kein Einzug nach Kündigung | Unit-Tests |
+| B2 🎨 | Beiträge & monatlicher Beitragslauf | Mindestbeitrag mit Gültigkeit und Beschlussverweis, Beitrag und Einzugsmonat je Mitglied, Ermäßigung/Erlass mit Begründung (§ 4 Abs. 9), Beitragslauf für einen Monat, Vorschau der Einzüge je Monat | Beitragslauf März 2027 → nur Mitglieder mit Einzugsmonat März |
+| B3 | Zahlungen erfassen | Zahlung manuell (bar/Überweisung) gegen Sollbetrag, Übersicht offen/bezahlt, Beitragsstatus am Mitglied | Zahlung buchen → Mitglied „bezahlt“ |
+| B4 | Mahnung | Mahnliste, Mahnschreiben (Druck/E-Mail-Vorlage), Mahndatum, Hinweis „Ausschluss möglich“ | Rückständiges Testmitglied erscheint nach Stichtag |
+| B5 | SEPA-Lastschrift | Mandate (IBAN nur für Kassenwart sichtbar, Prüfziffer), Mandatsreferenz, Gläubiger-ID, Export `pain.008` je monatlichem Beitragslauf, Vorabinformation | Datei mit Validator prüfen und in Test-Banking importieren (Testplan) |
+
+---
+
+## Phase 4 – Kasse (§ 3, § 7)
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| K1 🎨 | Konten & Buchungen | Konten (Giro, Bar), Buchung mit Kategorie und steuerlichem Bereich, Liste mit Filter und Summen, Kontostand | Einnahme und Ausgabe buchen, Kontostand stimmt |
+| K2 | Belege | Upload (Foto/PDF, Verkleinern im Browser) in privaten Storage, Ansicht über signierte URL, Pflicht bei Ausgaben | Beleg mit Handy fotografieren und anhängen |
+| K3 | Kontoauszug-Import & Buchungsbudget | CSV der Bank (Format nach Bank des Vereins), Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen; Buchungen je Monat zählen, Warnung vor Überschreiten der freien Buchungen (einstellbar, 50), Vorschlag zum Verschieben von Einzugsmonaten | Beispiel-Auszug importieren; Monat mit 48 Buchungen + 5 geplanten Einzügen → Warnung |
+| K4 🎨 | Auslagenersatz | Antrag mit Beleg (auch durch Helfer), Freigabe durch anderes Vorstandsmitglied, Erstattung als Buchung | Eigener Antrag kann nicht selbst freigegeben werden |
+| K5 | Zweckbindung | Zweckgebundene Mittel (Spende, Projekt), Anzeige frei/gebunden, Verbrauch durch Ausgaben | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
+| K6 | Jahresrechnung & Abschluss | Einnahmen/Ausgaben je Bereich, Bestände, gebundene Mittel; Druck/PDF, CSV; Jahr sperren, danach nur Storno | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
+| K7 | Kassenprüfung | Prüfvermerke an Buchungen, Prüfbericht für die MV | Als Schriftwart anmelden, Vermerk setzen, Bericht drucken |
+
+---
+
+## Phase 5 – Spenden & Förderung (§ 2)
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| S1 | Spender & Spenden | Spender (Mitglied oder extern), Spende aus Buchung, Sachspende mit Wertermittlung | Spende erfassen, beim Spender sichtbar |
+| S2 🎨 | Zuwendungsbestätigungen | Einzel- und Sammelbestätigung nach amtlichem Muster, laufende Nummer, Doppel gespeichert, Vereinfachter Nachweis ≤ 300 € | Bestätigung als PDF; Nummer läuft weiter |
+| F1 🎨 | Förderwünsche | Wunsch erfassen, Status, Beschlussverweis, Kategorie nach § 2 Abs. 2 | Wunsch „Bewegungsbaustelle“ bis „beschlossen“ |
+| F2 | Umsetzung & Mittelverwendung | Projekt mit Budget, Ausgaben/Weiterleitung an den Träger zuordnen, Abrechnung, Übersicht für den Jahresbericht | Projekt abrechnen, Übersicht zeigt Verwendung |
+| F3 | Teilhabe-Fonds | Anonyme Kostenübernahmen (§ 2 Abs. 3) ohne Personendaten | Erfassen; es gibt kein Namensfeld |
+| F4 | Zugang Kita-Leitung (später, Frage F7) | Rolle `kita`: Wünsche einreichen, Stand sehen | Als Kita anmelden, nur eigene Wünsche sichtbar |
+
+---
+
+## Phase 6 – Vorstand & Mitgliederversammlung (§§ 7–9)
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| V1 | Regeln Gremien | `js/regeln/gremien.js`: Fristen MV/Vorstand, Q1-Prüfung, 10 %-Verlangen, Beschlussfähigkeit, Mehrheiten je Beschlussart mit Bezugsgröße, Stichentscheid, Amtszeit | Unit-Tests je Paragraph |
+| V2 🎨 | Vorstandssitzungen | Termin, Einladung (Frist), Anwesenheit, Beschlussfähigkeit, TOPs, Beschlüsse mit Stimmen, Niederschrift als PDF | Sitzung mit 2 von 4 Anwesenden → „nicht beschlussfähig“ und Hinweis zweite Sitzung |
+| V3 | Umlaufbeschluss | Vorschlag an alle Vorstandsmitglieder, Zustimmung zum Verfahren und Abstimmung digital, Dokumentation | Ein Nein zum Verfahren → Umlaufbeschluss nicht möglich |
+| V4 🎨 | Mitgliederversammlung vorbereiten | Termin, Fristrechner, Tagesordnung, Einladung (E-Mail/Brief), Versandnachweis, Ergänzungsanträge | MV am 15.03. → Einladung spätestens 15.02. angezeigt |
+| V5 | Mitgliederversammlung durchführen | Anwesenheitsliste (mobil), Abstimmungen mit richtiger Mehrheit, Wahlen → Ämter mit Amtszeit, Entlastung, Protokoll | MV mit Testdaten durchspielen; Satzungsänderung ohne angekündigten TOP wird abgelehnt |
+| V6 | Ämter & Amtszeiten | Übersicht Vorstand, ablaufende Amtszeiten, Hinzuwahl bei Ausscheiden, Satzungsfassungen mit Historie | Amtszeit läuft ab → Hinweis auf Startseite |
+| V7 | E-Mail-Versand | Rundmail an Gruppen (alle, stimmberechtigt, Vorstand) über Edge Function + SMTP, Vorlagen | Testmail an Testgruppe |
+
+---
+
+## Phase 7 – Datenschutz-Funktionen & Betrieb
+
+| Nr. | Schritt | Inhalt | Prüfen |
+|---|---|---|---|
+| D1 | Auskunft & Export | „Daten eines Mitglieds“ als PDF/JSON (Art. 15/20) | Export für Testmitglied vollständig |
+| D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung ausführen, Sperrvermerk | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
+| D3 | Sicherung | Wöchentlicher `pg_dump` + Storage, verschlüsselt, als Artefakt; Anleitung Wiederherstellung (Testplan) | Sicherung in lokales Supabase einspielen |
+| D4 | Mitglieder-Selbstauskunft (später, Frage F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen | Als Mitglied anmelden, nur eigene Daten |
+| D5 | Jahresbericht | Bericht des Vorstands aus Mitgliederzahlen, Mittelverwendung, Jahresrechnung | Bericht 2027 drucken |
+
+---
+
+## Backlog
+
+- Zweiter Administrator für GitHub und Supabase (Frage F10, Konzept 10.1)
+- Veranstaltungen (Helferlisten, Kuchenspenden, Kassenabrechnung Barkasse)
+- Gründungs-Checkliste (Eintragung, Finanzamt, Konto)
+- PWA/Offline für die Anwesenheitsliste
+- Eigene Domain
+- PDF-Erzeugung mit Bibliothek statt Druck-CSS (falls Druck nicht reicht)
+
+## Verlauf
+
+- 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-29: G1 umgesetzt (Projektgerüst, CI, Pages).
+- 2026-11-29: Beitragsjahr ab Beitrittsmonat statt Kalenderjahr (50 freie Buchungen je Monat), vorbehaltlich MV-Beschluss.
+- 2026-11-29: Fragen F1–F10 entschieden, ADRs 0001–0008 angenommen; F10 abweichend: anfangs nur der Kassenwart als Administrator.

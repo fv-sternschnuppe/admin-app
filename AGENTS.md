@@ -1,0 +1,130 @@
+# AGENTS.md – Hinweise für KI-Agenten und Menschen
+
+Kompakte Projektregeln für KI-Coding-Agenten (Claude Code, Copilot, Codex u. a.) und Menschen. **Diese Datei ist die
+einzige verbindliche Quelle der Regeln;** [CONTRIBUTING.md](CONTRIBUTING.md) beschreibt den Ablauf, die
+[Roadmap](docs/ROADMAP.md) nur Schritt-spezifisches – beide verweisen hierher.
+
+## Projekt
+
+**Vereinsverwaltung des Fördervereins Sternschnuppe Wildeshausen** – Web-App für Mitglieder, Beiträge, Kasse, Spenden,
+Förderung und Gremienarbeit eines gemeinnützigen Kita-Fördervereins. Statisches Frontend (Vite, Preact, Signals) auf
+GitHub Pages, Supabase als Backend (Postgres mit RLS, Auth, Storage, Edge Functions), kostenfreier Betrieb.
+
+Konzept: [docs/KONZEPT.md](docs/KONZEPT.md) · Plan: [docs/ROADMAP.md](docs/ROADMAP.md) ·
+Entscheidungen: [docs/adr/](docs/adr/README.md) · Satzung: [docs/satzung/SATZUNG.md](docs/satzung/SATZUNG.md)
+
+## Befehle
+
+Node.js ≥ 22. Supabase-Befehle gibt es ab Schritt G3.
+
+| Zweck | Befehl |
+|---|---|
+| Abhängigkeiten | `npm ci` |
+| Alles prüfen | `npm test` (Lint, Typprüfung, Unit, Build, E2E) |
+| Einzeln | `npm run lint` · `npm run typecheck` · `npx vitest run [datei]` · `npm run build && npx playwright test [datei]` |
+| Gebaute App ansehen | `npm run build && npm run preview` → `http://localhost:4173/` |
+| Entwicklungsserver | `npm run dev` → `http://localhost:5173/` |
+| Lokales Supabase | `npx supabase start` (Docker) · `npx supabase db reset` (Migrationen + `seed.sql`) |
+| Datenbank-Tests | `npx supabase test db` (pgTAP) |
+| Neue Migration | `npx supabase migration new <name>` |
+| Typen aus der DB | `npx supabase gen types typescript --local > js/daten/db-typen.d.ts` |
+
+**Vor jedem Push:** `npm test` und – bei Änderungen unter `supabase/` – `npx supabase test db` grün.
+Chromium ist in Agent-Umgebungen oft vorinstalliert; kein `playwright install` ohne Not.
+
+E2E-Tests laufen gegen `dist/` – nach Codeänderungen vorher bauen.
+**Lockfile:** npm 10 scheitert beim Neuauflösen (`npm install`) an den Peer-Abhängigkeiten von Vitest
+(„Cannot read properties of null (reading 'edgesOut')“). Abhängigkeiten daher mit `npx npm@11 install …` ändern;
+`npm ci` funktioniert mit npm 10 (CI).
+
+## Struktur
+
+Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordner oder Module → Tabelle hier ergänzen.
+
+| Pfad | Inhalt |
+|---|---|
+| `index.html`, `styles.css` | Einstieg, Stile (bindet `css/*.css` ein) |
+| `css/tokens.css` | Design-Tokens hell/dunkel (Grundstock, Ausbau mit G2) |
+| `js/texte.js` | alle Texte der Oberfläche |
+| `js/version.js` | Versionsanzeige (Version aus `package.json`, Commit, Build-Datum über `define` in `vite.config.js`) |
+| `js/ui/` | Oberfläche (`main.js` Einstieg, `app.jsx` Startseite) |
+| `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
+| `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
+| `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
+| `.github/workflows/ci.yml` | Prüfungen und Veröffentlichung auf GitHub Pages (nur `main`) |
+
+## Konventionen
+
+- **Sprache:** Oberfläche, Kommentare, Dokumentation, Commits und PRs **deutsch**; Bezeichner im Code deutsch für
+  Fachbegriffe (`mitglied`, `beitrag`, `buchung`), technische Begriffe dürfen englisch bleiben (ADR 0005).
+- **Satzung ist die Fachquelle:** Jede Regel, die aus der Satzung folgt, steht als reine Funktion in `js/regeln/` mit
+  JSDoc-Verweis (`@see Satzung § 4 Abs. 3`) und Unit-Test. Keine Satzungslogik in Komponenten oder SQL verstecken,
+  ohne dass sie dort ebenfalls getestet und auf den Paragraphen verwiesen ist.
+- **Geld in Cent** (`integer`/`bigint`), nie Gleitkomma. Datum ohne Uhrzeit als `date` bzw. `YYYY-MM-DD`; Fristen in
+  der Zeitzone `Europe/Berlin`.
+- **Logik ohne DOM** in `js/regeln/` und `js/daten/`, Oberfläche in `js/ui/` (wie raci-app).
+- **Texte** nur in `js/texte.js`.
+- **Design-Tokens** aus `css/tokens.css`, keine Hex-Werte in Komponenten.
+- **Kein Vorgriff:** nur umsetzen, was der aktuelle Roadmap-Schritt verlangt.
+
+## Datenschutz & Sicherheit
+
+- **Keine echten Personendaten im Repository** – weder in Tests, Seeds, Screenshots, Mockups noch in Issues/PRs.
+  Testdaten sind fiktiv (Kap. „Beispieldaten“ unten).
+- **Keine Geheimnisse im Repository.** Der Supabase-`anon`-Key und die Projekt-URL dürfen ins Frontend; der
+  `service_role`-Key, SMTP-Zugänge und Sicherungsschlüssel nur als GitHub- bzw. Supabase-Secrets.
+- **Row Level Security auf jeder Tabelle** und jedem Storage-Bucket, ab der ersten Migration. Eine neue Tabelle ohne
+  Policies und ohne pgTAP-Test (Zugriff *und* Ablehnung je Rolle) wird nicht gemergt.
+- **Rechte folgen dem Amt** (`aemter` mit Zeitraum), nicht einer frei setzbaren Rolle; Ausnahme `admin` für Einrichtung.
+- **Vier-Augen-Prinzip** wo die Satzung oder das Konzept es vorsehen (z. B. Auslagen nicht selbst freigeben) – in der
+  Datenbank erzwingen, nicht nur in der Oberfläche.
+- **Keine Daten über Kinder** (Konzept Kap. 3.5).
+- **Keine externen Laufzeit-Ressourcen** (CDNs, Schriften, Tracker) außer Supabase.
+- **Edge Functions** prüfen Eingaben (Größe, Format), haben Rate-Limits bei öffentlichen Endpunkten und geben keine
+  internen Details in Fehlermeldungen zurück.
+
+## Oberfläche (UI)
+
+- **Erst Mockup, dann Umsetzung:** Vor jeder neuen oder deutlich geänderten Oberfläche (🎨 in der Roadmap) ein Mockup
+  unter `docs/mockups/` (statisches HTML mit den Design-Tokens, hell und dunkel, mobil und Desktop, dazu PNG-Screenshots)
+  als **eigener PR**. Umgesetzt wird nach Freigabe (Merge).
+- **Umsetzung folgt dem Mockup;** Abweichungen erst im Mockup ändern.
+- **Barrierearm:** Tastaturbedienung, Labels an allen Feldern, ausreichender Kontrast, keine Information nur über Farbe.
+- **Für Ehrenamtliche:** klare Begriffe aus der Satzung, Fristen und Hinweise sichtbar, nichts Wichtiges hinter Menüs.
+
+## Arbeitsweise
+
+- **Arten von PRs:** Schritt (ein Roadmap-Schritt), Mockup, ADR, Roadmap/Backlog, Fix, Qualität. Jeder PR hat genau
+  eine Art.
+- **Ein Roadmap-Schritt = ein PR.** Richtwert ≤ ca. 600 geänderte Zeilen Produktivcode (JS/JSX/SQL); Tests, Doku,
+  Mockups und Lockfiles zählen nicht. Größere Schritte vorher teilen (`M3a`, `M3b`) und in der Roadmap vermerken.
+- **Lauffähig nach jedem PR:** `main` baut, alle Tests grün, die veröffentlichte App funktioniert; jeder Schritt nennt
+  unter „Prüfen“, wie man das Ergebnis ausprobiert.
+- **Migrationen nur vorwärts:** veröffentlichte Migrationen nie ändern, sondern eine neue anlegen.
+- **Doku im selben PR:** Konzept, Roadmap (Schritt ✅), ADRs, README, CHANGELOG („Unveröffentlicht“).
+- **ADR nötig** bei: neuer Abhängigkeit oder neuem Dienst, neuer Tabelle mit Personendaten, geänderter Berechtigung,
+  neuer öffentlicher Schnittstelle (Formular, Edge Function), Abkehr von einer ADR. Nächste freie Nummer, in
+  `docs/adr/README.md` eintragen.
+- **Satzungsänderungen:** neue Fassung unter `docs/satzung/`, Agent `satzung-pruefer` prüft `js/regeln/` und Konzept.
+- **Neue Abhängigkeiten** nur mit Begründung, MIT-kompatible Lizenz, Version fest gepinnt.
+- **Commit-Nachrichten und PR-Titel deutsch**, Format `<Art oder Schritt>: <Inhalt>`, z. B. `M2: Mitgliederliste`,
+  `Mockup M2: …`, `ADR 0007: …`, `Fix: …`, `Q-Doku: …`.
+- **Pull Requests nur auf Nachfrage.** Keine Modellbezeichnungen in Commits, PRs oder Code.
+- **Nicht tun:** Tests überspringen oder abschwächen; RLS abschalten oder `service_role` im Frontend verwenden;
+  echte Daten in Tests; Änderungen an Deploy-/Sicherungs-Workflows ohne Auftrag.
+
+## Agenten
+
+Spezialisierte Prüf-Agenten liegen unter [`.claude/agents/`](.claude/agents/):
+
+| Agent | Wann |
+|---|---|
+| `satzung-pruefer` | bei Änderungen an `js/regeln/`, fachlichen Abläufen oder der Satzung |
+| `datenschutz-pruefer` | bei neuen/geänderten Tabellen, Policies, Storage, Edge Functions, Exporten |
+
+## Beispieldaten
+
+Fiktiv und durchgehend gleich (Seeds, Tests, Mockups): Vorstand *Anna Beispiel* (Vorsitz), *Ben Muster* (stellv.),
+*Carla Kasse* (Kassenwart), *David Schreiber* (Schriftwart/Kassenprüfer); Mitglieder *Familie Sonnenschein*,
+*Emil Regenbogen*, *Bäckerei Krümel GmbH* (juristische Person); Förderwunsch „Bewegungsbaustelle für die
+Igelgruppe“. Keine realen Namen, Adressen oder IBANs (für IBANs die offiziellen Test-IBANs verwenden).

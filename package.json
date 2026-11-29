@@ -1,0 +1,34 @@
+{
+  "name": "admin-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Vereinsverwaltung des Fördervereins Sternschnuppe Wildeshausen – Web-App auf GitHub Pages mit Supabase.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc -p jsconfig.json && tsc -p tsconfig.logic.json",
+    "test:unit": "vitest run --coverage --coverage.reporter=text-summary",
+    "test:e2e": "playwright test --trace off",
+    "test": "npm run lint && npm run typecheck && npm run test:unit && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "@vitest/coverage-v8": "5.0.5",
+    "eslint": "10.13.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.13.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.3",
+    "preact": "10.29.8"
+  }
+}

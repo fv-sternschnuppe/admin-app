@@ -1,0 +1,32 @@
+# Architekturentscheidungen (ADRs)
+
+Neue ADRs starten als *Vorgeschlagen* und werden per Merge eines PRs,
+der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 2026-11-29.
+
+| Nr. | Titel | Status |
+|---|---|---|
+| [0001](0001-frontend-stack.md) | Frontend wie raci-app: Vite, Preact, Signals, JavaScript mit JSDoc | Angenommen |
+| [0002](0002-supabase-backend.md) | Supabase als Backend (EU, Free Tier) | Angenommen |
+| [0003](0003-github-pages.md) | Hosting auf GitHub Pages aus einem öffentlichen Repository | Angenommen |
+| [0004](0004-anmeldung-einladung.md) | Anmeldung per Magic Link, Konten nur per Einladung | Angenommen |
+| [0005](0005-sprache.md) | Sprache: Deutsch in Oberfläche, Doku und Fachbegriffen im Code | Angenommen |
+| [0006](0006-berechtigungen-aemter-rls.md) | Berechtigungen aus Ämtern, erzwungen per Row Level Security | Angenommen |
+| [0007](0007-satzungsregeln-als-code.md) | Satzungsregeln als reine, getestete Funktionen | Angenommen |
+| [0008](0008-lizenz.md) | Lizenz MIT | Angenommen |
+
+## Vorlage
+
+```
+# ADR NNNN: Titel
+- **Status:** Vorgeschlagen | Angenommen | Abgelöst durch NNNN
+- **Datum:** JJJJ-MM-TT
+## Kontext
+## Entscheidung
+## Begründung
+## Konsequenzen
+## Datenschutz & Sicherheit
+```
+
+## Wann eine ADR?
+
+Siehe [AGENTS.md, „Arbeitsweise“](../../AGENTS.md#arbeitsweise).

@@ -1,0 +1,22 @@
+/*
+ * Design-Tokens (Grundstock aus G1; ausgebaut mit G2 nach Mockup).
+ * Farben nur hier, Komponenten nutzen die Variablen.
+ */
+:root {
+  --farbe-hintergrund: #ffffff;
+  --farbe-text: #1f2937;
+  --farbe-text-leise: #6b7280;
+  --farbe-akzent: #1e3a8a;
+  --schrift: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --abstand: 1rem;
+  --breite-inhalt: 40rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --farbe-hintergrund: #111827;
+    --farbe-text: #f3f4f6;
+    --farbe-text-leise: #9ca3af;
+    --farbe-akzent: #93c5fd;
+  }
+}
