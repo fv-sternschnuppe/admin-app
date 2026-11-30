@@ -115,6 +115,33 @@ den Versand ist nicht veröffentlicht; für einige Anmeldelinks am Tag reicht es
 `curl -X POST "$API_URL/auth/v1/invite" -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY"
 -H "Content-Type: application/json" -d '{"email":"carla.kasse@example.org"}'` (Werte aus `npx supabase status -o env`).
 
+## Ersteinrichtung von Mitglied, Amt und Administrator (G5a, einmalig)
+
+Nach dem Ausrollen der Migration `20261130200000_mitglieder_aemter.sql` hat noch niemand Rechte. Der Administrator
+richtet sich einmalig im Dashboard unter *SQL Editor* ein (Werte anpassen; die E-Mail ist die des eigenen Kontos):
+
+```sql
+-- 1. Sich selbst als Administrator eintragen (Konto muss existieren: Einladung angenommen)
+insert into public.administratoren (user_id)
+select id from auth.users where email = 'eigene.adresse@example.org';
+
+-- 2. Sich selbst als Mitglied anlegen, mit dem Konto verknüpfen und das Amt eintragen
+with m as (
+  insert into public.mitglieder (art, vorname, nachname, email, eingetreten_am)
+  values ('natuerlich', 'Vorname', 'Nachname', 'eigene.adresse@example.org', '2026-11-22')
+  returning id
+), p as (
+  insert into public.profile (user_id, mitglied_id)
+  select u.id, m.id from auth.users u, m where u.email = 'eigene.adresse@example.org'
+)
+insert into public.aemter (mitglied_id, amt, art, von)
+select id, 'kassenwart', 'gewaehlt', '2026-11-22' from m;
+```
+
+Ämter: `vorsitz`, `stv_vorsitz`, `kassenwart`, `schriftwart`. Weitere Vorstandsmitglieder genauso (ohne Schritt 1),
+bis Einladen und Pflege in der App möglich sind (G5c, Phase 2). Prüfen: *Table Editor* → `aemter` zeigt die Einträge;
+ein Doppelbesetzen desselben Amts lehnt die Datenbank ab.
+
 ## Betrieb
 
 - **Keep-alive** (`.github/workflows/keep-alive.yml`): Montag und Donnerstag eine Leseabfrage, damit das Projekt im
