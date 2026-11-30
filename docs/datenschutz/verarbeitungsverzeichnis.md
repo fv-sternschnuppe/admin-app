@@ -66,7 +66,7 @@ Abs. 4).
 |---|---|
 | Zweck | Nachvollziehbarkeit von Änderungen (Kassenprüfung, Entlastung, Integrität, Art. 5 Abs. 2 DSGVO) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
-| Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto bzw. Datenbankrolle, Zeitpunkt, betroffenes Mitglied |
+| Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto (nur im SQL Editor lesbar) bzw. Datenbankrolle, Mitglied der ändernden Person, Zeitpunkt, betroffenes Mitglied |
 | Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein; Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
 | Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `audit_log` |

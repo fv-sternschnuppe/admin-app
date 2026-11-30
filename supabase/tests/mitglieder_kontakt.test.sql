@@ -51,7 +51,7 @@ select ok(not bool_or(has_column_privilege('anon', 'public.mitglieder', c, 'SELE
   from unnest(array['strasse', 'plz', 'ort', 'telefon', 'ansprechperson', 'volljaehrig']) c;
 
 -- Prüfungen
-select lives_ok($$ update public.mitglieder set strasse = 'Regenbogenweg 7', plz = '27793', ort = 'Wildeshausen', telefon = '04431 000000', volljaehrig = true
+select lives_ok($$ update public.mitglieder set strasse = 'Regenbogenweg 7', plz = '27793', ort = 'Wildeshausen', telefon = '0000 123456', volljaehrig = true
   where nachname = 'Regenbogen' $$, 'vollständige Anschrift, Telefon, volljährig');
 select throws_ok($$ update public.mitglieder set plz = '2779' where nachname = 'Regenbogen' $$, '23514', null, 'PLZ hat fünf Ziffern');
 select throws_ok($$ update public.mitglieder set plz = 'ABCDE' where nachname = 'Regenbogen' $$, '23514', null, 'PLZ nur Ziffern');
@@ -59,8 +59,8 @@ select throws_ok($$ update public.mitglieder set ort = null where nachname = 'Re
 select throws_ok($$ update public.mitglieder set strasse = '   ' where nachname = 'Regenbogen' $$, '23514', null, 'Straße nicht leer');
 select lives_ok($$ update public.mitglieder set strasse = null, plz = null, ort = null where nachname = 'Regenbogen' $$, 'Anschrift ganz leeren (Altbestand)');
 select throws_ok($$ update public.mitglieder set telefon = 'ruf an' where nachname = 'Regenbogen' $$, '23514', null, 'Telefon nur Ziffern und Trennzeichen');
-select lives_ok($$ update public.mitglieder set telefon = '+49 4431 000000' where nachname = 'Regenbogen' $$, 'Telefon mit Ländervorwahl');
-select lives_ok($$ update public.mitglieder set telefon = '(04431) 000000' where nachname = 'Regenbogen' $$, 'Telefon mit Vorwahl in Klammern');
+select lives_ok($$ update public.mitglieder set telefon = '+49 000 123456' where nachname = 'Regenbogen' $$, 'Telefon mit Ländervorwahl');
+select lives_ok($$ update public.mitglieder set telefon = '(0000) 123456' where nachname = 'Regenbogen' $$, 'Telefon mit Vorwahl in Klammern');
 select throws_ok($$ update public.mitglieder set ansprechperson = 'Jemand' where nachname = 'Regenbogen' $$, '23514', null, 'Ansprechperson nur bei Organisationen');
 select lives_ok($$ update public.mitglieder set ansprechperson = 'Klara Krümel' where organisation = 'Bäckerei Krümel GmbH' $$, 'Ansprechperson einer Organisation');
 select throws_ok($$ update public.mitglieder set volljaehrig = true where organisation = 'Bäckerei Krümel GmbH' $$, '23514', null, 'volljährig nur bei natürlichen Personen');
@@ -82,7 +82,7 @@ reset role;
 
 -- Vorsitz ändert; ehemaliger Kassenwart (Amt beendet) liest und ändert nichts mehr
 select pg_temp.als('00000000-0000-4000-8000-000000000001');
-select is(pg_temp.zeilen($q$ update public.mitglieder set telefon = '04431 111111' where nachname = 'Regenbogen' $q$), 1, 'Vorsitz ändert Kontaktdaten');
+select is(pg_temp.zeilen($q$ update public.mitglieder set telefon = '0000 654321' where nachname = 'Regenbogen' $q$), 1, 'Vorsitz ändert Kontaktdaten');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000006');
 select is((select count(*)::int from public.mitglieder where strasse is not null), 0, 'ehemaliger Kassenwart liest keine fremden Anschriften');

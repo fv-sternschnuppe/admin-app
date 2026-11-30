@@ -12,7 +12,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 |---|---|---|
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
-| M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben (Umsetzung M2a/M2b) |
+| M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
 
 ---
 
@@ -127,6 +127,10 @@ Quelle: [`m2-mitglieder.html`](m2-mitglieder.html) (Rahmen und Farben aus G2). A
    E-Mail-Format; dieselben Regeln prüft die Datenbank.
 7. **Kein Löschen in der App** – Fehleingaben löscht der Administrator, das Löschkonzept folgt mit D2.
 8. **Suche** über Name, E-Mail und Ort; Standard „aktuelle Mitglieder“, sortiert nach Name.
+
+**Umsetzung (M2b):** Mobil steht der Filter „stimmberechtigt“ wie am Desktop als Umschalter (egal/ja/nein) statt als
+einzelner Knopf – gleiche Funktion, einheitlich. Die Volljährigkeit bleibt „nicht angegeben“, bis jemand das Häkchen
+setzt oder entfernt.
 
 **Technik (folgt mit der Umsetzung):** neue Spalten in `mitglieder` (Anschrift, Telefon, Ansprechperson,
 volljährig) mit Prüfungen und pgTAP-Tests, Lesen des Verlaufs aus `audit_log` (Policy aus G6), ADR-Nachtrag zu

@@ -46,6 +46,19 @@ Später kommen Beiträge, Buchungen und Beschlüsse dazu, bei denen das für Kas
 - Das Änderungsprotokoll kommt mit G7 ins Verarbeitungsverzeichnis.
 - Schreiblast: ein Eintrag je geänderter Zeile – für einen kleinen Verein unerheblich (Free-Plan 500 MB).
 
+## Nachtrag 2026-12-01 (M2b: Name im Verlauf)
+
+Der Verlauf am Mitglied zeigt, wer geändert hat. Das Konto (`geaendert_von`) kann nur zuordnen, wer `profile` lesen
+darf (Vorsitz, Stellv., Administrator). Deshalb hält der Trigger zusätzlich `geaendert_von_mitglied` fest (das Mitglied
+der ändernden Person, `intern.eigenes_mitglied()`); den Namen liest der Vorstand ohnehin aus `mitglieder`. Ohne
+Mitglied (SQL Editor, Edge Function, Supabase Auth) zeigt die App die Rolle als Quelle.
+
+Damit sich aus Konto und Mitglied nicht die Zuordnung aus `profile` nachbauen lässt (die nur Vorsitz, Stellv. und
+Administrator lesen), ist die Spalte `geaendert_von` über die API für niemanden mehr lesbar (Spaltenrechte); der
+Administrator sieht sie im SQL Editor. Bewusst in Kauf genommen: Der Vorstand sieht, welches Mitglied geändert hat –
+das sind nur Amtsträger und Administratoren, die ohnehin bekannt sind. Beim Löschen bzw. Anonymisieren eines
+Mitglieds (D2) wird `geaendert_von_mitglied` in den Einträgen über andere Mitglieder auf `null` gesetzt.
+
 ## Datenschutz & Sicherheit
 
 - RLS mit Policy je Tabellengruppe; keine Schreibrechte für `anon`, `authenticated`, `service_role`.

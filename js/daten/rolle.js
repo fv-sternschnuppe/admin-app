@@ -5,7 +5,7 @@
 import { aktuellesAmt } from '../regeln/aemter.js';
 
 /**
- * @typedef {{ art: 'vorstand', name: string, vorname: string, amt: import('../regeln/aemter.js').Amt }
+ * @typedef {{ art: 'vorstand', name: string, vorname: string, amt: import('../regeln/aemter.js').Amt, admin: boolean }
  *   | { art: 'admin', name: string, vorname: string }
  *   | { art: 'mitglied', name: string, vorname: string }
  *   | { art: 'ohne-mitglied' }
@@ -51,7 +51,7 @@ export async function ladeRolle(client, userId, heute) {
     if (aemter.error) throw new Error(aemter.error.code);
     const amt = aktuellesAmt(aemter.data ?? [], mitglied.ausgetreten_am, heute);
     const n = namen(mitglied);
-    if (amt) return { art: 'vorstand', ...n, amt };
+    if (amt) return { art: 'vorstand', ...n, amt, admin: !!admin.data };
     return admin.data ? { art: 'admin', ...n } : { art: 'mitglied', ...n };
   } catch (e) {
     console.warn('Rolle konnte nicht geladen werden', e instanceof Error ? e.message : typeof e);
@@ -65,4 +65,13 @@ export async function ladeRolle(client, userId, heute) {
  */
 export function verwaltet(r) {
   return r.art === 'vorstand' || r.art === 'admin';
+}
+
+/**
+ * Darf die Rolle Ein-/Austritt und die E-Mail von Amtsträgern ändern? Vorsitz, stellv. Vorsitz, Administrator –
+ * nur für die Anzeige (gesperrte Felder); die Datenbank erzwingt es (Trigger mitglied_daten_pruefen).
+ * @param {Rolle | null} r
+ */
+export function darfEintritt(r) {
+  return !!r && (r.art === 'admin' || (r.art === 'vorstand' && (r.admin || r.amt === 'vorsitz' || r.amt === 'stv_vorsitz')));
 }

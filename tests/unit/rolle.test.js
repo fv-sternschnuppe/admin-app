@@ -62,7 +62,7 @@ describe('ladeRolle', () => {
 
   it('Vorstand mit aktuellem Amt', async () => {
     const c = client({ profile: { data: { mitglied_id: 'm1', mitglieder: CARLA } }, administratoren: { data: null }, aemter: { data: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] } });
-    expect(await ladeRolle(c, 'u1', '2026-11-30')).toEqual({ art: 'vorstand', name: 'Carla Kasse', vorname: 'Carla', amt: 'kassenwart' });
+    expect(await ladeRolle(c, 'u1', '2026-11-30')).toEqual({ art: 'vorstand', name: 'Carla Kasse', vorname: 'Carla', amt: 'kassenwart', admin: false });
     expect(c.abfragen).toContainEqual(['aemter', 'amt, von, bis', 'mitglied_id', 'm1']);
     expect(c.abfragen[0]).toEqual(['profile', expect.stringContaining('mitglieder('), 'user_id', 'u1']);
   });
@@ -86,7 +86,7 @@ describe('ladeRolle', () => {
   });
 
   it('verwaltet: nur Vorstand und Administrator', () => {
-    expect(verwaltet({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz' })).toBe(true);
+    expect(verwaltet({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz', admin: false })).toBe(true);
     expect(verwaltet({ art: 'admin', name: '', vorname: '' })).toBe(true);
     expect(verwaltet({ art: 'mitglied', name: '', vorname: '' })).toBe(false);
     expect(verwaltet({ art: 'ohne-mitglied' })).toBe(false);

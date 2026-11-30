@@ -153,3 +153,44 @@ export async function kontenNachbilden(page, o = {}) {
   });
   return aufrufe;
 }
+
+/** Mitglieder für „Verein → Mitglieder“ (fiktiv, AGENTS.md) */
+export const MITGLIEDER = [
+  { id: 'm-anna', art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null, ansprechperson: null, strasse: 'Lindenweg 1', plz: '27793', ort: 'Wildeshausen', email: 'anna.beispiel@example.org', telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [{ amt: 'vorsitz', von: '2026-11-22', bis: null }] },
+  { id: 'm-carla', art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, ansprechperson: null, strasse: 'Kassenweg 2', plz: '27793', ort: 'Wildeshausen', email: 'carla.kasse@example.org', telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] },
+  { id: 'm-emil', art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ansprechperson: null, strasse: 'Regenbogenweg 7', plz: '27793', ort: 'Wildeshausen', email: 'emil.regenbogen@example.org', telefon: null, volljaehrig: null, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [] },
+  { id: 'm-kruemel', art: 'juristisch', vorname: null, nachname: null, organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel', strasse: 'Backstube 1', plz: '27793', ort: 'Wildeshausen', email: null, telefon: '0000 123456', volljaehrig: null, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [] },
+  { id: 'm-rita', art: 'natuerlich', vorname: 'Rita', nachname: 'Regenschirm', organisation: null, ansprechperson: null, strasse: null, plz: null, ort: 'Harpstedt', email: null, telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: '2026-11-25', aemter: [] },
+];
+
+/** Verlauf von Emil (Änderungsprotokoll) */
+const VERLAUF = [
+  { geaendert_am: '2026-11-30T19:42:00+00:00', tabelle: 'mitglieder', aktion: 'geaendert', alt: { email: 'emil.r@example.org' }, neu: { email: 'emil.regenbogen@example.org' }, geaendert_von_mitglied: 'm-carla', rolle: 'authenticated' },
+  { geaendert_am: '2026-11-22T20:15:00+00:00', tabelle: 'mitglieder', aktion: 'angelegt', alt: null, neu: { id: 'm-emil', nachname: 'Regenbogen' }, geaendert_von_mitglied: null, rolle: 'postgres' },
+];
+
+/**
+ * „Verein → Mitglieder“ nachbilden: Lesen, Anlegen, Ändern, Verlauf. Liefert die geschriebenen Zeilen.
+ * @param {import('@playwright/test').Page} page
+ * @param {{ speichern?: { status: number, json: object } }} [o]
+ */
+export async function mitgliederNachbilden(page, o = {}) {
+  /** @type {{ methode: string, url: string, inhalt: any }[]} */
+  const geschrieben = [];
+  await page.route(`${SUPABASE}/rest/v1/mitglieder*`, route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const filter = url.searchParams.get('id') ?? '';
+    const id = filter.startsWith('eq.') ? filter.slice(3) : undefined;
+    const ids = filter.startsWith('in.') ? filter.slice(4, -1).split(',').map(s => s.replace(/"/g, '')) : null;
+    if (req.method() === 'GET') return route.fulfill({ json: id ? MITGLIEDER.filter(m => m.id === id) : ids ? MITGLIEDER.filter(m => ids.includes(m.id)) : MITGLIEDER });
+    geschrieben.push({ methode: req.method(), url: req.url(), inhalt: req.postDataJSON() });
+    if (o.speichern) return route.fulfill(o.speichern);
+    const neu = { id: id ?? 'm-neu' };
+    return req.method() === 'POST'
+      ? route.fulfill({ json: neu, headers: { 'content-type': 'application/vnd.pgrst.object+json' } })
+      : route.fulfill({ json: [neu] });
+  });
+  await page.route(`${SUPABASE}/rest/v1/audit_log*`, route => route.fulfill({ json: route.request().url().includes('m-emil') ? VERLAUF : [] }));
+  return geschrieben;
+}

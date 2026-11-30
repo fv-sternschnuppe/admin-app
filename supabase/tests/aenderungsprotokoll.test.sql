@@ -39,7 +39,10 @@ insert into public.administratoren (user_id) values ('00000000-0000-4000-8000-00
 
 -- Rechte
 select table_privs_are('public', 'audit_log', 'anon', array[]::text[], 'anon ohne Rechte auf audit_log');
-select table_privs_are('public', 'audit_log', 'authenticated', array['SELECT'], 'audit_log über die API nur lesen');
+select table_privs_are('public', 'audit_log', 'authenticated', array[]::text[], 'audit_log: keine Tabellenrechte, nur Spalten lesen');
+select ok(has_column_privilege('authenticated', 'public.audit_log', 'geaendert_von_mitglied', 'SELECT')
+  and not has_column_privilege('authenticated', 'public.audit_log', 'geaendert_von', 'SELECT'),
+  'Konto der ändernden Person über die API nicht lesbar (sonst Zuordnung Konto ↔ Mitglied ohne Recht auf profile)');
 select table_privs_are('public', 'audit_log', 'service_role', array['SELECT'], 'auch Edge Functions ändern das Protokoll nicht');
 select ok(not has_table_privilege('service_role', 'public.mitglieder', 'truncate')
   and not has_table_privilege('service_role', 'public.mitglieder', 'trigger')
@@ -64,10 +67,13 @@ update public.mitglieder set email = 'emil.neu@example.org' where id = '10000000
 reset role;
 select is((select count(*)::int from public.audit_log where tabelle = 'mitglieder' and aktion = 'geaendert'), 1, 'Änderung protokolliert, Änderung ohne Wirkung nicht');
 select results_eq(
-  $$ select alt, neu, geaendert_von, rolle from public.audit_log where aktion = 'geaendert' $$,
+  $$ select alt, neu, geaendert_von, rolle from public.audit_log where aktion = 'geaendert' and tabelle = 'mitglieder' and neu ? 'email' and rolle = 'authenticated' $$,
   $$ values ('{"email": "emil.regenbogen@example.org"}'::jsonb, '{"email": "emil.neu@example.org"}'::jsonb,
             '00000000-0000-4000-8000-000000000003'::uuid, 'authenticated') $$,
   'geändert: nur das geänderte Feld, mit Konto und Rolle');
+select is((select geaendert_von_mitglied from public.audit_log where aktion = 'geaendert' and tabelle = 'mitglieder'),
+  '10000000-0000-4000-8000-000000000003'::uuid, 'Mitglied der ändernden Person für die Anzeige im Verlauf');
+select ok((select bool_and(geaendert_von_mitglied is null) from public.audit_log where rolle = 'postgres'), 'ohne Mitglied (SQL Editor): leer');
 
 -- Administrator löscht ein Mitglied
 select pg_temp.als('00000000-0000-4000-8000-0000000000a1');

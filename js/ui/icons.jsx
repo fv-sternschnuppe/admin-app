@@ -25,6 +25,13 @@ const PFADE = {
   schloss: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
   warnung: <><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></>,
   abmelden: <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" />,
+  suche: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l5 5" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  stift: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></>,
+  haus: <path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M9 11h.01M15 11h.01" />,
+  person: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6" /></>,
+  verlauf: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
+  haken: <path d="M4 12l5 5L20 6" />,
 };
 
 /**
