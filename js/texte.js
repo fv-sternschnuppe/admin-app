@@ -71,7 +71,10 @@ export const Texte = {
     fehler: 'Der Anmeldelink konnte nicht angefordert werden. Bitte später erneut versuchen.',
     linkAbgelaufen: 'Der Anmeldelink ist abgelaufen oder wurde schon benutzt. Bitte einen neuen anfordern.',
     linkUngueltig: 'Die Anmeldung über den Link hat nicht geklappt. Bitte einen neuen Link anfordern.',
-    wirdAbgeschlossen: 'Anmeldung wird abgeschlossen …',
+    linkText: 'Klicke auf „Jetzt anmelden“, um die Anmeldung auf diesem Gerät abzuschließen.',
+    einladungText: 'Klicke auf „Einladung annehmen“, um dich auf diesem Gerät anzumelden.',
+    jetztAnmelden: 'Jetzt anmelden',
+    einladungAnnehmen: 'Einladung annehmen',
     neuerLink: 'Neuen Anmeldelink anfordern',
   },
 

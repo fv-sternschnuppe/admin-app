@@ -87,18 +87,23 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
    - Sender email `fv.sternschnuppe@web.de`, Sender name `Förderverein Sternschnuppe`
    - Host `smtp.web.de`, Port `587`, Username `fv.sternschnuppe@web.de`, Password: Postfach-Passwort
    - *Minimum interval between emails* 60 Sekunden (passt zu „Erneut senden“ in der App)
+   - *Authentication → Rate Limits → Emails sent per hour*: niedrig, z. B. 15 – schützt das web.de-Postfach vor
+     einer Sperre, falls jemand massenhaft Anmeldelinks anfordert
 5. *Authentication → Emails → Templates:* Inhalt und Betreff aus dem Repository übernehmen:
    - *Invite user*: Betreff „Einladung zur Vereinsverwaltung“, Inhalt `supabase/templates/invite.html`
    - *Magic Link*: Betreff „Dein Anmeldelink“, Inhalt `supabase/templates/magic_link.html`
-   (jeweils ohne die Kommentarzeilen am Anfang)
-6. *Authentication → URL Configuration:* *Site URL* `https://fv-sternschnuppe.github.io/admin-app/`; unter
-   *Redirect URLs* dieselbe Adresse eintragen.
+   (jeweils ohne die Kommentarzeilen am Anfang). Die Vorlagen verlinken auf `{{ .SiteURL }}#/anmelden/link?…`
+   – die App löst den Link erst nach einem Klick ein (ADR 0004 Nachtrag).
+6. *Authentication → URL Configuration:* *Site URL* `https://fv-sternschnuppe.github.io/admin-app/` – **mit „/“ am
+   Ende**, die Vorlagen hängen `#/anmelden/link…` direkt an. Unter *Redirect URLs* nur dieselbe Adresse (kein
+   `localhost`).
 
 **Ausprobieren:**
 
 7. *Authentication → Users → Invite user* mit der eigenen Adresse. Die Einladung (deutsch) kommt von
-   `fv.sternschnuppe@web.de`; der Link öffnet die App angemeldet.
-8. Abmelden, auf der Anmeldeseite die Adresse eingeben → Mail „Dein Anmeldelink“ → Link öffnen → angemeldet.
+   `fv.sternschnuppe@web.de`; der Link öffnet die App, „Einladung annehmen“ meldet an. Einladungen gelten wie
+   Anmeldelinks eine Stunde – sonst im Dashboard erneut einladen.
+8. Abmelden, auf der Anmeldeseite die Adresse eingeben → Mail „Dein Anmeldelink“ → Link öffnen → „Jetzt anmelden“.
 9. Eine nicht eingeladene Adresse eingeben: Die App zeigt dieselbe Bestätigung, es kommt aber keine Mail.
 
 Weitere Vorstandsmitglieder lädt der Administrator bis G5 ebenso im Dashboard ein. Wer eingeladen ist, muss zuerst die

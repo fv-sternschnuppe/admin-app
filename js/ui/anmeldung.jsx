@@ -1,9 +1,9 @@
 /*
- * Anmeldeseiten nach Mockup G2 (S1, S2) und Rückkehr aus dem Anmeldelink.
+ * Anmeldeseiten nach Mockup G2 (S1, S2) und Einlösen des Anmeldelinks bzw. der Einladung aus der Mail.
  * S2 zeigt für jede Adresse dieselbe Meldung (verrät nicht, ob eine Adresse eingeladen ist).
  */
 import { useEffect, useState } from 'preact/hooks';
-import { linkAnfordern, rueckkehrAdresse } from '../daten/anmeldung.js';
+import { linkAnfordern, linkEinloesen } from '../daten/anmeldung.js';
 import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
@@ -21,7 +21,7 @@ export const WARTEZEIT = 60;
 function anfordern(email) {
   const client = supabase();
   if (!client) return Promise.resolve({ ergebnis: 'gesendet' });
-  return linkAnfordern(client.auth, email, rueckkehrAdresse(location));
+  return linkAnfordern(client.auth, email);
 }
 
 /** @param {import('../daten/anmeldung.js').LinkErgebnis['ergebnis']} e */
@@ -48,12 +48,10 @@ function Fehler({ text }) {
   return text ? <div class="kasten warnung" role="alert"><Icon name="info" />{text}</div> : null;
 }
 
-/** @param {{ linkFehler?: 'abgelaufen' | 'sonstiges' }} props */
-export function Anmelden({ linkFehler }) {
+export function Anmelden() {
   const [email, setEmail] = useState(anmeldeAdresse.value);
   const [sendet, setSendet] = useState(false);
-  const [meldung, setMeldung] = useState(
-    linkFehler === 'abgelaufen' ? Texte.anmeldung.linkAbgelaufen : linkFehler ? Texte.anmeldung.linkUngueltig : '');
+  const [meldung, setMeldung] = useState('');
   return (
     <Karte>
       <h1>{Texte.anmelden}</h1>
@@ -111,15 +109,37 @@ export function Gesendet() {
   );
 }
 
-/** Rückkehr aus dem Anmeldelink: supabase-js wertet den Link aus, danach leitet die App zur Übersicht. */
-export function Rueckkehr() {
-  const fertig = zugang.value === 'abgemeldet';
+/**
+ * Anmeldelink bzw. Einladung aus der Mail einlösen (#/anmelden/link?token_hash=…&type=…).
+ * Der Token wird sofort aus Adresse und Verlauf entfernt und erst beim Klick eingelöst (Mail-Scanner öffnen
+ * Links, klicken aber nicht).
+ * @param {{ tokenHash: string, art: import('../daten/anmeldung.js').LinkArt }} props
+ */
+export function Link({ tokenHash, art }) {
+  const [daten] = useState({ tokenHash, art });
+  const [laeuft, setLaeuft] = useState(false);
+  const [meldung, setMeldung] = useState(tokenHash ? '' : Texte.anmeldung.linkUngueltig);
+  useEffect(() => { history.replaceState(null, '', `${location.pathname}#/anmelden/link`); }, []);
+  const client = supabase();
+  const einladung = daten.art === 'invite';
   return (
     <Karte>
       <h1>{Texte.anmelden}</h1>
-      {fertig
-        ? <><Fehler text={Texte.anmeldung.linkUngueltig} /><a class="knopf primaer breit" href={adresse('anmelden')}>{Texte.anmeldung.neuerLink}</a></>
-        : <p role="status">{Texte.anmeldung.wirdAbgeschlossen}</p>}
+      {meldung
+        ? <><Fehler text={meldung} /><a class="knopf primaer breit" href={adresse('anmelden')}>{Texte.anmeldung.neuerLink}</a></>
+        : <>
+          <p>{einladung ? Texte.anmeldung.einladungText : Texte.anmeldung.linkText}</p>
+          <button class="knopf primaer breit" type="button" disabled={laeuft || !client} onClick={async () => {
+            if (!client) return;
+            setLaeuft(true);
+            const { ergebnis } = await linkEinloesen(client.auth, daten.tokenHash, daten.art);
+            setLaeuft(false);
+            if (ergebnis === 'angemeldet') gehe('#/');
+            else setMeldung(ergebnis === 'abgelaufen' ? Texte.anmeldung.linkAbgelaufen : Texte.anmeldung.linkUngueltig);
+          }}>
+            <Icon name="ok" />{einladung ? Texte.anmeldung.einladungAnnehmen : Texte.anmeldung.jetztAnmelden}
+          </button>
+        </>}
     </Karte>
   );
 }

@@ -61,7 +61,8 @@ export async function anmeldungStarten() {
 
 /** Abmelden und zur Anmeldeseite */
 export async function abmelden() {
-  await supabase()?.auth.signOut();
+  // Nur auf diesem Gerät abmelden (andere Geräte bleiben angemeldet)
+  await supabase()?.auth.signOut({ scope: 'local' });
   person.value = null;
   zugang.value = supabase() ? 'abgemeldet' : 'ohne-datenbank';
   gehe('#/anmelden');

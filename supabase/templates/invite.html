@@ -1,8 +1,10 @@
 <!-- Einladung (Supabase Auth „Invite user“). In der Produktion im Dashboard unter
-     Authentication → Emails → Invite user einfügen (docs/dev/SUPABASE.md). Betreff: „Einladung zur Vereinsverwaltung“ -->
+     Authentication → Emails → Invite user einfügen (docs/dev/SUPABASE.md). Betreff: „Einladung zur Vereinsverwaltung“.
+     Der Link führt in die App, die ihn erst nach einem Klick einlöst (token_hash, ADR 0004 Nachtrag).
+     {{ .SiteURL }} muss mit „/“ enden: https://fv-sternschnuppe.github.io/admin-app/ -->
 <p>Hallo,</p>
 <p>du wurdest zur Verwaltung des Fördervereins Sternschnuppe Wildeshausen eingeladen.</p>
-<p><a href="{{ .ConfirmationURL }}">Einladung annehmen und anmelden</a></p>
-<p>Später meldest du dich unter {{ .SiteURL }} mit deiner E-Mail-Adresse an – du bekommst dann jedes Mal einen Anmeldelink per E-Mail, ein Passwort brauchst du nicht.</p>
+<p><a href="{{ .SiteURL }}#/anmelden/link?token_hash={{ .TokenHash }}&amp;type=invite">Einladung annehmen</a></p>
+<p>Der Link gilt eine Stunde. Später meldest du dich unter {{ .SiteURL }} mit deiner E-Mail-Adresse an – du bekommst dann jedes Mal einen Anmeldelink per E-Mail, ein Passwort brauchst du nicht.</p>
 <p>Wenn du mit dieser Einladung nichts anfangen kannst, ignoriere diese E-Mail bitte.</p>
 <p>Förderverein Sternschnuppe Wildeshausen</p>

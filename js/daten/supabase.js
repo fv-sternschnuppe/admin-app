@@ -37,7 +37,8 @@ let client;
 export function supabase() {
   if (client === undefined) {
     const k = konfiguration(import.meta.env);
-    client = k ? createClient(k.url, k.schluessel) : null;
+    // Keine Tokens aus der URL übernehmen: Anmeldelinks werden ausdrücklich mit verifyOtp eingelöst (anmeldung.js)
+    client = k ? createClient(k.url, k.schluessel, { auth: { detectSessionInUrl: false } }) : null;
   }
   return client;
 }

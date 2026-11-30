@@ -1,14 +1,14 @@
 /*
  * Hash-Routing (GitHub Pages kennt keine Umleitungen): #/<bereich>, #/anmelden, #/anmelden/gesendet,
- * #/impressum, #/datenschutz. Dazu die Rückkehr aus dem Anmeldelink: Supabase hängt
- * #access_token=… bzw. #error=… an (wird von supabase-js ausgewertet). Ohne DOM, getestet.
+ * #/impressum, #/datenschutz und der Anmeldelink aus der Mail: #/anmelden/link?token_hash=…&type=email|invite
+ * (js/daten/anmeldung.js). Ohne DOM, getestet.
  */
 import { bereich, START } from './bereiche.js';
 
 /**
  * @typedef {{ seite: 'bereich', id: string }
  *   | { seite: 'anmelden' } | { seite: 'gesendet' } | { seite: 'impressum' } | { seite: 'datenschutz' }
- *   | { seite: 'rueckkehr' } | { seite: 'anmelden', linkFehler: 'abgelaufen' | 'sonstiges' }
+ *   | { seite: 'link', tokenHash: string, art: import('./daten/anmeldung.js').LinkArt }
  *   | { seite: 'unbekannt', pfad: string }} Route
  */
 
@@ -27,13 +27,13 @@ const SEITEN = /** @type {const} */ ({
  * @returns {Route}
  */
 export function routeAus(hash) {
-  const parameter = new URLSearchParams(hash.replace(/^#/, ''));
-  if (parameter.has('access_token')) return { seite: 'rueckkehr' };
-  if (parameter.has('error')) {
-    const code = parameter.get('error_code') ?? '';
-    return { seite: 'anmelden', linkFehler: code === 'otp_expired' ? 'abgelaufen' : 'sonstiges' };
+  const [vorne, abfrage = ''] = hash.split('?');
+  const pfad = vorne.replace(/^#\/?/, '').replace(/\/+$/, '');
+  if (pfad === 'anmelden/link') {
+    const p = new URLSearchParams(abfrage);
+    const art = p.get('type') === 'invite' ? 'invite' : 'email';
+    return { seite: 'link', tokenHash: p.get('token_hash') ?? '', art };
   }
-  const pfad = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
   if (pfad === '') return { seite: 'bereich', id: START };
   if (Object.hasOwn(SEITEN, pfad)) return /** @type {Route} */ ({ seite: SEITEN[/** @type {keyof typeof SEITEN} */ (pfad)] });
   if (bereich(pfad)) return { seite: 'bereich', id: pfad };

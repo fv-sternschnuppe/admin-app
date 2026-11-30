@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { angemeldet, authNachbilden, CARLA, rueckkehrHash, vereinNachbilden } from './supabase.js';
+import { angemeldet, authNachbilden, CARLA, vereinNachbilden } from './supabase.js';
 
 test.beforeEach(async ({ page }) => { await vereinNachbilden(page); });
 
@@ -19,7 +19,7 @@ test('ohne Anmeldung führt jeder Bereich zur Anmeldeseite, Impressum und Datens
 
 test('Anmeldelink anfordern: ohne neue Konten, Rückkehr zur App, Adresse nicht in der URL', async ({ page }) => {
   await page.clock.install();
-  const otp = await authNachbilden(page);
+  const { otp } = await authNachbilden(page);
   await page.goto('./#/anmelden');
   await expect(page).toHaveTitle('Anmelden – Förderverein Sternschnuppe – Verwaltung');
 
@@ -31,7 +31,6 @@ test('Anmeldelink anfordern: ohne neue Konten, Rückkehr zur App, Adresse nicht 
   expect(otp).toHaveLength(1);
   expect(otp[0].email).toBe(CARLA);
   expect(otp[0].create_user).toBe(false);
-  expect(new URL(page.url()).pathname).toBe('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prüfe dein Postfach');
   await expect(page.getByText(`Wenn ${CARLA} eingeladen ist`)).toBeVisible();
   await expect(page.getByRole('note')).toHaveCount(0); // kein Vorschau-Hinweis mit Datenbank
@@ -55,8 +54,16 @@ test('nicht eingeladene Adresse sieht dieselbe Bestätigung', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prüfe dein Postfach');
 });
 
-test('zu viele Versuche und Störungen werden gemeldet', async ({ page }) => {
+test('Sendesperre je Konto verrät nichts (sieht aus wie gesendet)', async ({ page }) => {
   await authNachbilden(page, { otp: { status: 429, json: { code: 429, error_code: 'over_email_send_rate_limit', msg: 'rate limit' } } });
+  await page.goto('./#/anmelden');
+  await page.getByLabel('E-Mail-Adresse').fill(CARLA);
+  await page.getByRole('button', { name: 'Anmeldelink senden' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Prüfe dein Postfach');
+});
+
+test('zu viele Versuche vom Anschluss und Störungen werden gemeldet', async ({ page }) => {
+  await authNachbilden(page, { otp: { status: 429, json: { code: 429, error_code: 'over_request_rate_limit', msg: 'rate limit' } } });
   await page.goto('./#/anmelden');
   await page.getByLabel('E-Mail-Adresse').fill(CARLA);
   await page.getByRole('button', { name: 'Anmeldelink senden' }).click();
@@ -70,7 +77,7 @@ test('zu viele Versuche und Störungen werden gemeldet', async ({ page }) => {
 });
 
 test('ungültige Adresse wird nicht abgeschickt', async ({ page }) => {
-  const otp = await authNachbilden(page);
+  const { otp } = await authNachbilden(page);
   await page.goto('./#/anmelden');
   await page.getByLabel('E-Mail-Adresse').fill('keine-adresse');
   await page.getByRole('button', { name: 'Anmeldelink senden' }).click();
@@ -78,18 +85,41 @@ test('ungültige Adresse wird nicht abgeschickt', async ({ page }) => {
   expect(otp).toHaveLength(0);
 });
 
-test('Rückkehr aus dem Anmeldelink meldet an und führt zur Übersicht', async ({ page }) => {
-  await authNachbilden(page);
-  await page.goto(`./${rueckkehrHash()}`);
+test('Anmeldelink aus der Mail: Token sofort aus der Adresse, Einlösen erst nach Klick', async ({ page }) => {
+  const { verify } = await authNachbilden(page);
+  await page.goto('./#/anmelden/link?token_hash=hash123&type=email');
+  const knopf = page.getByRole('button', { name: 'Jetzt anmelden' });
+  await expect(knopf).toBeVisible();
+  await expect(page).toHaveURL(/#\/anmelden\/link$/);
+  expect(await page.evaluate(() => location.href)).not.toContain('hash123');
+  expect(verify).toHaveLength(0); // nur Laden (z. B. Mail-Scanner) löst nichts ein
+  await knopf.click();
   await expect(page).toHaveURL(/#\/$/);
+  expect(verify[0]).toMatchObject({ token_hash: 'hash123', type: 'email' });
   await expect(page.locator('.person-name')).toContainText(CARLA);
 });
 
+test('Einladung aus der Mail annehmen', async ({ page }) => {
+  const { verify } = await authNachbilden(page);
+  await page.goto('./#/anmelden/link?token_hash=einladung1&type=invite');
+  await page.getByRole('button', { name: 'Einladung annehmen' }).click();
+  await expect(page).toHaveURL(/#\/$/);
+  expect(verify[0]).toMatchObject({ token_hash: 'einladung1', type: 'invite' });
+});
+
 test('abgelaufener oder benutzter Link wird erklärt', async ({ page }) => {
-  await authNachbilden(page);
-  await page.goto('./#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+  await authNachbilden(page, { verify: { status: 403, json: { code: 403, error_code: 'otp_expired', msg: 'Email link is invalid or has expired' } } });
+  await page.goto('./#/anmelden/link?token_hash=alt&type=email');
+  await page.getByRole('button', { name: 'Jetzt anmelden' }).click();
   await expect(page.getByRole('alert')).toHaveText('Der Anmeldelink ist abgelaufen oder wurde schon benutzt. Bitte einen neuen anfordern.');
+  await page.getByRole('link', { name: 'Neuen Anmeldelink anfordern' }).click();
   await expect(page.getByLabel('E-Mail-Adresse')).toBeVisible();
+});
+
+test('Link ohne Token wird als ungültig gemeldet', async ({ page }) => {
+  await authNachbilden(page);
+  await page.goto('./#/anmelden/link');
+  await expect(page.getByRole('alert')).toContainText('hat nicht geklappt');
 });
 
 test('Bestätigungsseite ohne Eingabe führt zurück zum Formular', async ({ page }) => {
@@ -106,9 +136,10 @@ test.describe('angemeldet', () => {
     await expect(page.locator('.person-name')).toContainText(`Angemeldet als${CARLA}`);
     const abmeldung = page.waitForRequest(r => r.url().includes('/auth/v1/logout'));
     await page.getByRole('button', { name: 'Abmelden' }).click();
-    await abmeldung;
+    const abmeldung_url = (await abmeldung).url();
     await expect(page).toHaveURL(/#\/anmelden$/);
     expect(await page.evaluate(() => localStorage.getItem('sb-beispiel-auth-token'))).toBeNull();
+    expect(new URL(abmeldung_url).searchParams.get('scope')).toBe('local');
     await page.goto('./#/kasse');
     await expect(page).toHaveURL(/#\/anmelden$/);
   });

@@ -27,4 +27,5 @@ GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der
 - [ ] Passwort des Vereinspostfachs ändern → im Supabase-Dashboard unter SMTP Settings eintragen
 - [ ] Notfallumschlag erneuern (oben)
 - [ ] Ämter in der App anpassen (ab G5)
+- [ ] Konto (Authentication → Users) ausgeschiedener Vorstandsmitglieder löschen
 - [ ] Verpflichtung auf Vertraulichkeit unterschrieben (§ 11 Abs. 3 Satzung, ab G7)

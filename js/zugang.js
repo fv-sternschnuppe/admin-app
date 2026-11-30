@@ -1,6 +1,10 @@
 /*
- * Welche Seite darf wer sehen (ADR 0004): Ohne Anmeldung nur Anmeldung, Impressum und Datenschutz.
+ * Welche Seite wird gezeigt (ADR 0004): Ohne Anmeldung nur Anmeldung, Impressum und Datenschutz.
  * Ohne eingerichtetes Supabase (lokale Vorschau) ist alles sichtbar. Ohne DOM, getestet.
+ *
+ * NUR NAVIGATION, KEIN ZUGRIFFSSCHUTZ: Daten schützt allein RLS in der Datenbank (Konzept 3.1, ADR 0006).
+ * „angemeldet“ heißt nur: gültige Sitzung irgendeines eingeladenen Kontos – Policies nie pauschal an
+ * `authenticated` vergeben.
  */
 
 /**
@@ -8,7 +12,7 @@
  */
 
 /** Seiten, die ohne Anmeldung erreichbar sind */
-const OFFEN = new Set(['anmelden', 'gesendet', 'rueckkehr', 'impressum', 'datenschutz']);
+const OFFEN = new Set(['anmelden', 'gesendet', 'link', 'impressum', 'datenschutz']);
 
 /**
  * Ziel für eine Route: dieselbe Route oder eine Umleitung (Hash).
@@ -19,9 +23,9 @@ const OFFEN = new Set(['anmelden', 'gesendet', 'rueckkehr', 'impressum', 'datens
  */
 export function ziel(r, zugang) {
   if (zugang === 'ohne-datenbank') return { zeigen: true };
-  if (zugang === 'laedt') return OFFEN.has(r.seite) && r.seite !== 'rueckkehr' ? { zeigen: true } : { zeigen: false, umleiten: null };
+  if (zugang === 'laedt') return OFFEN.has(r.seite) ? { zeigen: true } : { zeigen: false, umleiten: null };
   if (zugang === 'abgemeldet') return OFFEN.has(r.seite) ? { zeigen: true } : { zeigen: false, umleiten: '#/anmelden' };
   // angemeldet: Anmeldeseiten führen zur Übersicht
-  if (r.seite === 'anmelden' || r.seite === 'gesendet' || r.seite === 'rueckkehr') return { zeigen: false, umleiten: '#/' };
+  if (r.seite === 'anmelden' || r.seite === 'gesendet' || r.seite === 'link') return { zeigen: false, umleiten: '#/' };
   return { zeigen: true };
 }
