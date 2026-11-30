@@ -20,6 +20,7 @@
 - Satzungsregeln zur Mitgliedschaft als getestete Funktionen: Statusübergänge, Wirksamkeit mit Aushändigung, Kündigung zum 31.12. (spätester Eingang 3.12.), Ende je Grund, Stimmrecht, Ende eines Amts mit der Mitgliedschaft; Auslegungen im Konzept Kap. 9 Nr. 7–10 zur Bestätigung durch den Vorstand (M1).
 - Mitglieder: Anschrift, Telefon, Ansprechperson (Organisationen) und „volljährig ja/nein“ in der Datenbank mit Prüfungen und Tests je Rolle (M2a).
 - Verein → Mitglieder nach Mockup M2: Liste mit Suche und Filtern (Status, stimmberechtigt), Detail mit Kontakt, Stimmrecht und Verlauf aus dem Änderungsprotokoll, Anlegen und Bearbeiten (natürliche Person, Organisation) mit Prüfungen; gesperrte Felder für Ein-/Austritt und die E-Mail von Amtsträgern (M2b).
+- Aufnahme in der Datenbank: Status der Mitgliedschaft, Antrag, Beschluss des Vorstands, Aushändigung der Aufnahmebestätigung; erlaubte Übergänge nach der Satzung, Eintritt erst mit der Aushändigung (M3a).
 
 ### Behoben
 

@@ -55,7 +55,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | M1 ✅ | Satzungsregeln Mitgliedschaft | `js/regeln/mitgliedschaft.js`: Statusübergänge, `kuendigungWirksamZum`, Stimmrecht, Ende eines Amts mit Mitgliedschaft – reine Funktionen mit Tests | `npm run test:unit`; Testfälle lesen sich wie die Satzung |
 | M2a ✅ | Mitglieder: weitere Grunddaten (Datenbank) | Mockup [`m2-mitglieder.html`](mockups/m2-mitglieder.html) (freigegeben); Spalten Anschrift, Telefon, Ansprechperson, volljährig mit Prüfungen und pgTAP-Tests je Rolle; ADR 0009 Nachtrag | `supabase test db` grün |
 | M2b 🎨 ✅ | Mitgliederliste & Detail (Oberfläche) | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite mit „Verlauf“ (aus G6), Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen – nach Mockup M2 | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
-| M3 🎨 | Aufnahme | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
+| M3a ✅ | Aufnahme (Datenbank) | Mockup [`m3-aufnahme.html`](mockups/m3-aufnahme.html) (freigegeben); Status und Angaben zu Antrag, Beschluss, Aushändigung; Übergänge per Trigger (M1), Eintritt erst mit der Aushändigung, kein Amt für Antragsteller; pgTAP | `supabase test db` grün |
+| M3b 🎨 | Aufnahme (Oberfläche) | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
 | M4 | Austritt & Ende | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Tod/Erlöschen, Jahreswechsel setzt Status | Kündigung am 10.12. → wirksam zum 31.12. Folgejahr angezeigt |
 | M6 | Online-Beitrittserklärung | Öffentliches Formular (ohne Anmeldung) mit Datenschutzhinweis, Edge Function mit Rate-Limit/Captcha, Antrag landet als `beantragt`, Benachrichtigung an den Vorstand | Formular ausfüllen → Antrag erscheint im Vorstand |
 
@@ -146,6 +147,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-11-30: M5 (Import & Export) ins Backlog verschoben – vorerst nicht benötigt.
 - 2026-11-30: G5c umgesetzt (Einstellungen → Vorstand & Konten, Edge Function `einladen`, ADR 0010).
 - 2026-11-30: G5a ausgerollt und eingerichtet, G5b umgesetzt.
+- 2026-12-01: M3 geteilt in M3a (Datenbank) und M3b (Oberfläche).
 - 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
 - 2026-11-30: K3 geteilt in K3a Buchungsbudget (ohne Bankdatei) und K3b Kontoauszug-Import (erst mit einer Beispiel-CSV der Skatbank).

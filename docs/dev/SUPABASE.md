@@ -195,6 +195,11 @@ delete from auth.audit_log_entries where created_at < now() - interval '90 days'
 delete from auth.sessions where coalesce(refreshed_at, updated_at, created_at) < now() - interval '90 days';
 delete from public.audit_log where geaendert_am < now() - interval '2 years';
 delete from public.einladungen where eingeladen_am < now() - interval '2 years';
+-- abgelehnte und zurückgezogene Aufnahmeanträge nach 6 Monaten (samt Verlauf)
+with weg as (delete from public.mitglieder
+  where status in ('abgelehnt', 'zurueckgezogen') and coalesce(beschluss_am, antrag_am) < current_date - interval '6 months'
+  returning id)
+delete from public.audit_log where mitglied_id in (select id from weg);
 ```
 
 Wird ein Mitglied gelöscht, auch seine Protokolleinträge löschen:

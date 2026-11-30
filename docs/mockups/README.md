@@ -13,7 +13,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
 | M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
-| M3 | [Aufnahme](m3-aufnahme.html) | zur Freigabe |
+| M3 | [Aufnahme](m3-aufnahme.html) | freigegeben (Umsetzung M3a/M3b) |
 
 ---
 

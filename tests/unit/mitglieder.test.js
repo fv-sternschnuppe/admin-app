@@ -99,7 +99,9 @@ describe('Supabase-Zugriff', () => {
   afterEach(() => vi.restoreAllMocks());
   it('Liste und Einzelnes laden, Fehler und unbekannt', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect((await ladeMitglieder(client({ data: [ANNA] }), HEUTE))?.[0].name).toBe('Anna Beispiel');
+    const liste = client({ data: [ANNA] });
+    expect((await ladeMitglieder(liste, HEUTE))?.[0].name).toBe('Anna Beispiel');
+    expect(liste.aufrufe).toContainEqual(['not', 'eingetreten_am', 'is', null]);
     expect(await ladeMitglieder(client({ data: null }), HEUTE)).toEqual([]);
     expect(await ladeMitglieder(client({ error: { code: 'x' } }), HEUTE)).toBeNull();
     expect(await ladeMitglied(client({ data: null }), 'x', HEUTE)).toBe('unbekannt');
