@@ -1,13 +1,16 @@
 /* App-Rahmen (Mockup G2): Kopfzeile, Navigation links (breit), Navigation unten + Blatt „Mehr“ (schmal) */
 .rahmen { display: grid; grid-template-columns: var(--navi-breite) 1fr; grid-template-rows: var(--kopf-hoehe) 1fr; min-height: 100vh; min-height: 100dvh; }
+.rahmen.ohne-navi { grid-template-columns: 1fr; }
+.rahmen.ohne-navi .inhalt { margin: 0 auto; }
 .zum-inhalt { position: absolute; left: var(--abstand-2); top: -3rem; background: var(--farbe-flaeche); padding: var(--abstand-2) var(--abstand-3); z-index: 10; }
 .zum-inhalt:focus { top: var(--abstand-2); }
 
 .kopf { grid-column: 1 / -1; background: var(--farbe-kopf); color: var(--farbe-kopf-text); display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); padding: 0 var(--abstand-6); position: sticky; top: 0; z-index: 3; }
 .kopf .logo:focus-visible { box-shadow: var(--fokus); }
 .person { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--text-s); min-width: 0; }
-.person-name { display: grid; text-align: right; min-width: 0; }
+.person-name { display: grid; text-align: right; min-width: 0; line-height: 1.25; }
 .person-name small { opacity: .8; }
+.ohne-navi .abmelden { padding: .375rem .5rem; }
 .person-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .abmelden { color: var(--farbe-kopf-text); background: transparent; border: 1px solid rgb(255 255 255 / .35); border-radius: var(--radius-klein); padding: .375rem .75rem; font: inherit; display: inline-flex; gap: .375rem; align-items: center; cursor: pointer; min-height: 2.25rem; }
 .person-kurz { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgb(255 255 255 / .15); display: grid; place-items: center; font-weight: 700; font-size: var(--text-s); }

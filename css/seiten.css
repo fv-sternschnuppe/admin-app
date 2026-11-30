@@ -5,6 +5,8 @@
 .verbindung { display: flex; gap: var(--abstand-2); align-items: flex-start; max-width: 40rem; padding: var(--abstand-3); border-radius: var(--radius-klein); border-left: 4px solid; font-size: var(--text-s); background: var(--farbe-flaeche); }
 .verbindung.ok { border-color: var(--farbe-ok); } .verbindung.ok svg { color: var(--farbe-ok); }
 .verbindung.info { border-color: var(--farbe-info); } .verbindung.info svg { color: var(--farbe-info); }
+.verbindung.warnung { border-color: var(--farbe-warnung); } .verbindung.warnung svg { color: var(--farbe-warnung); }
+.verbindung + .hinweis-text, .verbindung + .verbindung { margin-top: var(--abstand-4); }
 .verbindung.fehler { border-color: var(--farbe-fehler); } .verbindung.fehler svg { color: var(--farbe-fehler); }
 .pfad { font-size: var(--text-s); color: var(--farbe-text-leise); margin-bottom: var(--abstand-2); }
 .seitentitel { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); margin-bottom: var(--abstand-4); }

@@ -71,9 +71,10 @@ describe('linkEinloesen', () => {
 
 describe('Hilfen', () => {
   it('Person aus der Sitzung', () => {
-    expect(personAus({ user: { email: 'a@b.de' } })).toEqual({ email: 'a@b.de' });
+    expect(personAus({ user: { id: 'u1', email: 'a@b.de' } })).toEqual({ id: 'u1', email: 'a@b.de' });
     expect(personAus(null)).toBeNull();
-    expect(personAus({ user: { email: null } })).toBeNull();
+    expect(personAus({ user: { id: 'u1', email: null } })).toBeNull();
+    expect(personAus({ user: { email: 'a@b.de' } })).toBeNull();
   });
 
   it('Kürzel aus der E-Mail-Adresse', () => {
@@ -82,6 +83,8 @@ describe('Hilfen', () => {
     expect(kuerzel('fv.beispiel@example.org')).toBe('FB');
     expect(kuerzel('anna@example.org')).toBe('AN');
     expect(kuerzel('@example.org')).toBe('?');
+    expect(kuerzel('Carla Kasse')).toBe('CK');
+    expect(kuerzel('Bäckerei Krümel GmbH')).toBe('BK');
   });
 });
 
@@ -117,6 +120,16 @@ describe('ziel (wer sieht was)', () => {
     expect(ziel(impressum, 'laedt')).toEqual({ zeigen: true });
     expect(ziel(link, 'laedt')).toEqual({ zeigen: true });
     expect(ziel(bereich, 'laedt')).toEqual({ zeigen: false, umleiten: null });
+  });
+
+  it('angemeldet ohne Verwaltung (Mitglied ohne Amt): nur Übersicht, Impressum, Datenschutz', () => {
+    const uebersicht = { seite: /** @type {const} */ ('bereich'), id: 'uebersicht' };
+    expect(ziel(uebersicht, 'angemeldet', 'nein')).toEqual({ zeigen: true });
+    expect(ziel(impressum, 'angemeldet', 'nein')).toEqual({ zeigen: true });
+    expect(ziel(bereich, 'angemeldet', 'nein')).toEqual({ zeigen: false, umleiten: '#/' });
+    expect(ziel(unbekannt, 'angemeldet', 'nein')).toEqual({ zeigen: false, umleiten: '#/' });
+    expect(ziel(bereich, 'angemeldet', 'laedt')).toEqual({ zeigen: false, umleiten: null });
+    expect(ziel(uebersicht, 'angemeldet', 'laedt')).toEqual({ zeigen: true });
   });
 
   it('abgemeldet: Bereiche und unbekannte Adressen führen zur Anmeldung', () => {

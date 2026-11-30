@@ -7,7 +7,9 @@ import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { kuerzel } from '../daten/anmeldung.js';
 import { buildInfo, versionText } from '../version.js';
-import { abmelden, person, zugang } from './core.js';
+import { AMT_NAMEN } from '../regeln/aemter.js';
+import { verwaltet } from '../daten/rolle.js';
+import { abmelden, person, rolle, zugang } from './core.js';
 import { Bildmarke, Icon } from './icons.jsx';
 
 /** @param {{ kurz?: boolean }} props */
@@ -20,25 +22,45 @@ export function Logo({ kurz = false }) {
   );
 }
 
-function Kopf() {
+/** @param {{ mitNavi: boolean }} props */
+function Kopf({ mitNavi }) {
   return (
     <header class="kopf">
       <span class="nur-breit"><Logo /></span>
       <span class="nur-schmal"><Logo kurz /></span>
-      <Person />
+      <Person mitNavi={mitNavi} />
     </header>
   );
 }
 
-/** Angemeldete Person (Amt folgt mit G5) mit „Abmelden“; mobil nur das Kürzel (Abmelden unter „Mehr“). */
-function Person() {
+/**
+ * Name und zweite Zeile (Amt · Vorstand, Administrator, Mitglied …) der angemeldeten Person.
+ * @param {import('../daten/anmeldung.js').Person} p
+ * @param {import('../daten/rolle.js').Rolle | null} r
+ * @returns {{ name: string, zeile: string }}
+ */
+export function personAnzeige(p, r) {
+  if (!r) return { name: p.email, zeile: Texte.rolle.laedt };
+  if (r.art === 'vorstand') return { name: r.name || p.email, zeile: `${AMT_NAMEN[r.amt]} · ${Texte.rolle.vorstand}` };
+  if (r.art === 'admin') return { name: r.name || p.email, zeile: Texte.rolle.admin };
+  if (r.art === 'mitglied') return { name: r.name || p.email, zeile: Texte.rolle.mitglied };
+  return { name: p.email, zeile: r.art === 'ohne-mitglied' ? Texte.rolle.ohneMitglied : '' };
+}
+
+/**
+ * Angemeldete Person mit Amt und „Abmelden“ (Mockup G2); mobil nur das Kürzel, „Abmelden“ unter „Mehr“
+ * – ohne Navigation (keine Verwaltung) bleibt „Abmelden“ auch mobil in der Kopfzeile.
+ * @param {{ mitNavi: boolean }} props
+ */
+function Person({ mitNavi }) {
   const p = person.value;
   if (!p) return zugang.value === 'ohne-datenbank' ? <span class="kopf-hinweis">{Texte.vorschauKopf}</span> : null;
+  const { name, zeile } = personAnzeige(p, rolle.value);
   return (
     <div class="person">
-      <span class="nur-breit person-name"><small>{Texte.angemeldetAls}</small><b>{p.email}</b></span>
-      <button type="button" class="abmelden nur-breit" onClick={abmelden}><Icon name="abmelden" />{Texte.abmelden}</button>
-      <span class="person-kurz nur-schmal" title={p.email} aria-label={`${Texte.angemeldetAls} ${p.email}`}>{kuerzel(p.email)}</span>
+      <span class="nur-breit person-name"><b>{name}</b><small>{zeile}</small></span>
+      <button type="button" class={mitNavi ? 'abmelden nur-breit' : 'abmelden'} onClick={abmelden}><Icon name="abmelden" />{Texte.abmelden}</button>
+      {mitNavi && <span class="person-kurz nur-schmal" title={`${name} – ${zeile}`} aria-label={`${Texte.angemeldetAls} ${name}`}>{kuerzel(name)}</span>}
     </div>
   );
 }
@@ -113,13 +135,16 @@ function NaviUnten({ aktiv }) {
  * @param {{ aktiv: string, children: preact.ComponentChildren }} props
  */
 export function Rahmen({ aktiv, children }) {
+  // Navigation nur für Vorstand und Administrator (bzw. Vorschau ohne Datenbank) – reine Anzeige, Daten schützt RLS
+  const r = rolle.value;
+  const mitNavi = zugang.value === 'ohne-datenbank' || (r !== null && verwaltet(r)) || r === null;
   return (
-    <div class="rahmen">
+    <div class={mitNavi ? 'rahmen' : 'rahmen ohne-navi'}>
       <a class="zum-inhalt" href="#inhalt" onClick={e => { e.preventDefault(); document.getElementById('inhalt')?.focus(); }}>{Texte.zumInhalt}</a>
-      <Kopf />
-      <NaviLinks aktiv={aktiv} />
+      <Kopf mitNavi={mitNavi} />
+      {mitNavi && <NaviLinks aktiv={aktiv} />}
       <main class="inhalt" id="inhalt" tabIndex={-1}>{children}</main>
-      <NaviUnten aktiv={aktiv} />
+      {mitNavi && <NaviUnten aktiv={aktiv} />}
     </div>
   );
 }

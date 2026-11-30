@@ -143,7 +143,7 @@ test.describe('angemeldet', () => {
 
   test('Kopfzeile zeigt die Person, Abmelden beendet die Sitzung', async ({ page }) => {
     await page.goto('./#/kasse');
-    await expect(page.locator('.person-name')).toContainText(`Angemeldet als${CARLA}`);
+    await expect(page.locator('.person-name')).toContainText('Carla Kasse');
     const abmeldung = page.waitForRequest(r => r.url().includes('/auth/v1/logout'));
     await page.getByRole('button', { name: 'Abmelden' }).click();
     const abmeldung_url = (await abmeldung).url();
@@ -169,7 +169,7 @@ test.describe('angemeldet', () => {
   test('mobil: Kürzel in der Kopfzeile, Abmelden unter „Mehr“', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('./');
-    await expect(page.getByLabel(`Angemeldet als ${CARLA}`)).toHaveText('CK');
+    await expect(page.getByLabel('Angemeldet als Carla Kasse')).toHaveText('CK');
     await page.getByRole('button', { name: 'Mehr' }).click();
     await page.getByRole('dialog').getByRole('button', { name: /Abmelden/ }).click();
     await expect(page).toHaveURL(/#\/anmelden$/);

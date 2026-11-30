@@ -1,0 +1,68 @@
+/*
+ * Rolle der angemeldeten Person für die Anzeige (ADR 0009): Vorstand (mit Amt), Administrator, Mitglied ohne Amt,
+ * Konto ohne Mitglied. Liest nur die eigenen Zeilen (RLS). Über Rechte entscheidet allein die Datenbank.
+ */
+import { aktuellesAmt } from '../regeln/aemter.js';
+
+/**
+ * @typedef {{ art: 'vorstand', name: string, vorname: string, amt: import('../regeln/aemter.js').Amt }
+ *   | { art: 'admin', name: string, vorname: string }
+ *   | { art: 'mitglied', name: string, vorname: string }
+ *   | { art: 'ohne-mitglied' }
+ *   | { art: 'fehler' }} Rolle
+ */
+
+/**
+ * Minimale Schnittstelle des Supabase-Clients für Abfragen (erleichtert Tests).
+ * @typedef {{ from: (tabelle: string) => any }} Abfrage
+ */
+
+/**
+ * Anzeigename eines Mitglieds: „Vorname Nachname“ bzw. Organisation.
+ * @param {{ art: string, vorname: string | null, nachname: string | null, organisation: string | null }} m
+ * @returns {{ name: string, vorname: string }}
+ */
+export function namen(m) {
+  if (m.art === 'juristisch') return { name: m.organisation ?? '', vorname: '' };
+  const vorname = m.vorname ?? '';
+  return { name: [vorname, m.nachname].filter(Boolean).join(' '), vorname };
+}
+
+/**
+ * Rolle laden.
+ * @param {Abfrage} client
+ * @param {string} userId
+ * @param {string} heute YYYY-MM-DD (Europe/Berlin)
+ * @returns {Promise<Rolle>}
+ */
+export async function ladeRolle(client, userId, heute) {
+  try {
+    const [profil, admin] = await Promise.all([
+      client.from('profile')
+        .select('mitglied_id, mitglieder(art, vorname, nachname, organisation, ausgetreten_am)')
+        .eq('user_id', userId).maybeSingle(),
+      client.from('administratoren').select('user_id').eq('user_id', userId).maybeSingle(),
+    ]);
+    if (profil.error || admin.error) throw new Error(profil.error?.code ?? admin.error?.code);
+    const mitglied = profil.data?.mitglieder ?? null;
+    if (!mitglied) return admin.data ? { art: 'admin', name: '', vorname: '' } : { art: 'ohne-mitglied' };
+
+    const aemter = await client.from('aemter').select('amt, von, bis').eq('mitglied_id', profil.data.mitglied_id);
+    if (aemter.error) throw new Error(aemter.error.code);
+    const amt = aktuellesAmt(aemter.data ?? [], mitglied.ausgetreten_am, heute);
+    const n = namen(mitglied);
+    if (amt) return { art: 'vorstand', ...n, amt };
+    return admin.data ? { art: 'admin', ...n } : { art: 'mitglied', ...n };
+  } catch (e) {
+    console.warn('Rolle konnte nicht geladen werden', e instanceof Error ? e.message : typeof e);
+    return { art: 'fehler' };
+  }
+}
+
+/**
+ * Darf die Rolle die Verwaltungsbereiche sehen? (Nur Navigation – Daten schützt RLS.)
+ * @param {Rolle} r
+ */
+export function verwaltet(r) {
+  return r.art === 'vorstand' || r.art === 'admin';
+}

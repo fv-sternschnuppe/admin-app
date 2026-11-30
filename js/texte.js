@@ -23,6 +23,13 @@ export const Texte = {
   vorschauKopf: 'Vorschau ohne Datenbank',
   abmelden: 'Abmelden',
   angemeldetAls: 'Angemeldet als',
+  rolle: {
+    vorstand: 'Vorstand',
+    admin: 'Administrator',
+    mitglied: 'Mitglied',
+    ohneMitglied: 'Konto ohne Zuordnung',
+    laedt: '…',
+  },
   einenMoment: 'Einen Moment …',
 
   start: {
@@ -34,6 +41,12 @@ export const Texte = {
     verbunden: (name, anschrift) => `Verbunden: ${name}, ${anschrift}`,
     fehler: 'Nicht erreichbar. Bitte später erneut versuchen.',
     aufbau: 'Die Verwaltung wird Schritt für Schritt nach der Roadmap aufgebaut. Hinweise zu Fristen und Kennzahlen erscheinen hier, sobald die Bereiche fertig sind.',
+    /** @param {string} vorname */
+    gruss: vorname => vorname ? `, ${vorname}` : '',
+    hinweisAdmin: 'Du bist als Administrator angemeldet, ohne Vorstandsamt. Du kannst Mitglieder, Ämter und Konten pflegen.',
+    hinweisMitglied: 'Du bist als Mitglied angemeldet. Die Verwaltung ist dem Vorstand vorbehalten; eigene Angaben ansehen und ändern kommt später.',
+    hinweisOhneMitglied: 'Dein Konto ist noch keinem Mitglied zugeordnet. Bitte wende dich an den Vorstand.',
+    hinweisFehler: 'Deine Rolle konnte nicht geladen werden. Bitte später erneut versuchen.',
   },
 
   platzhalter: {

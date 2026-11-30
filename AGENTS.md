@@ -33,7 +33,7 @@ Node.js ≥ 22; für Supabase lokal Docker. Anleitung: [docs/dev/SUPABASE.md](do
 Chromium ist in Agent-Umgebungen oft vorinstalliert; kein `playwright install` ohne Not.
 
 E2E-Tests bauen selbst (`npm run test:e2e` = `vite build --mode e2e` nach `dist-e2e/` mit `.env.e2e`) und bilden
-Supabase mit `page.route` nach (`tests/e2e/supabase.js`, angemeldet mit `angemeldet(page)`); einzeln: `npx vite build --mode e2e && npx playwright test <datei>`.
+Supabase mit `page.route` nach (`tests/e2e/supabase.js`, angemeldet mit `angemeldet(page, email, rolle)`, Standard Carla/Kassenwart); einzeln: `npx vite build --mode e2e && npx playwright test <datei>`.
 **Lockfile:** npm 10 scheitert beim Neuauflösen (`npm install`) an den Peer-Abhängigkeiten von Vitest
 („Cannot read properties of null (reading 'edgesOut')“). Abhängigkeiten daher mit `npx npm@11 install …` ändern;
 `npm ci` funktioniert mit npm 10 (CI).
@@ -51,9 +51,10 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `js/version.js` | Versionsanzeige (Version aus `package.json`, Commit, Build-Datum über `define` in `vite.config.js`) |
 | `js/bereiche.js` | Bereiche der App: Titel, Gruppe, Symbol, Roadmap-Schritt, mobile Navigation |
 | `js/route.js` | Hash-Routing: `#/<bereich>`, `#/anmelden`, `#/anmelden/gesendet`, `#/impressum`, `#/datenschutz` |
-| `js/zugang.js` | Wer sieht welche Seite: ohne Anmeldung nur Anmeldung, Impressum, Datenschutz |
+| `js/zugang.js` | Wer sieht welche Seite: ohne Anmeldung nur Anmeldung, Impressum, Datenschutz; ohne Verwaltung (Mitglied ohne Amt, Konto ohne Mitglied) nur Übersicht – reine Navigation |
+| `js/regeln/` | Satzungsregeln als reine Funktionen: `aemter.js` (aktuelles Amt, Bezeichnungen; § 7 Abs. 1) |
 | `js/zeit.js` | Datum/Uhrzeit in Europe/Berlin (Begrüßung, Datum, Geschäftsjahr) |
-| `js/daten/` | Zugriff auf Supabase: `supabase.js` (Client aus `VITE_SUPABASE_*`), `verein.js` (Stammdaten), `anmeldung.js` (Anmeldelink, Sitzung, keine Auskunft über eingeladene Adressen) |
+| `js/daten/` | Zugriff auf Supabase: `supabase.js` (Client aus `VITE_SUPABASE_*`), `verein.js` (Stammdaten), `anmeldung.js` (Anmeldelink, Sitzung, keine Auskunft über eingeladene Adressen), `rolle.js` (Vorstand/Administrator/Mitglied/Konto ohne Mitglied für die Anzeige) |
 | `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `icons.jsx` |
 | `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
 | `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |

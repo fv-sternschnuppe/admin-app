@@ -18,14 +18,18 @@ const OFFEN = new Set(['anmelden', 'gesendet', 'link', 'impressum', 'datenschutz
  * Ziel für eine Route: dieselbe Route oder eine Umleitung (Hash).
  * @param {import('./route.js').Route} r
  * @param {Zugang} zugang
+ * @param {'laedt' | 'ja' | 'nein'} [verwaltung] Darf die Person die Verwaltungsbereiche sehen (Vorstand, Administrator)?
+ *   Ohne Verwaltung nur Übersicht, Impressum, Datenschutz.
  * @returns {{ zeigen: true } | { zeigen: false, umleiten: string | null }}
- *   umleiten = null: noch warten (Sitzung wird geprüft)
+ *   umleiten = null: noch warten (Sitzung bzw. Rolle wird geprüft)
  */
-export function ziel(r, zugang) {
+export function ziel(r, zugang, verwaltung = 'ja') {
   if (zugang === 'ohne-datenbank') return { zeigen: true };
   if (zugang === 'laedt') return OFFEN.has(r.seite) ? { zeigen: true } : { zeigen: false, umleiten: null };
   if (zugang === 'abgemeldet') return OFFEN.has(r.seite) ? { zeigen: true } : { zeigen: false, umleiten: '#/anmelden' };
   // angemeldet: Anmeldeseiten führen zur Übersicht
   if (r.seite === 'anmelden' || r.seite === 'gesendet' || r.seite === 'link') return { zeigen: false, umleiten: '#/' };
-  return { zeigen: true };
+  const nurUebersicht = r.seite === 'impressum' || r.seite === 'datenschutz' || (r.seite === 'bereich' && r.id === 'uebersicht');
+  if (verwaltung === 'ja' || nurUebersicht) return { zeigen: true };
+  return verwaltung === 'laedt' ? { zeigen: false, umleiten: null } : { zeigen: false, umleiten: '#/' };
 }

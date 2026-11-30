@@ -74,8 +74,36 @@ export async function authNachbilden(page, antworten = {}) {
  * Als angemeldete Person starten: Sitzung vor dem Laden in den localStorage legen (wie supabase-js sie speichert).
  * @param {import('@playwright/test').Page} page
  * @param {string} [email]
+ * @param {keyof typeof ROLLEN | 'fehler'} [rolle] Rolle aus ROLLEN (Standard: Carla, Kassenwart)
  */
-export async function angemeldet(page, email = CARLA) {
+export async function angemeldet(page, email = CARLA, rolle = /** @type {keyof typeof ROLLEN | 'fehler'} */ ('kassenwart')) {
   await authNachbilden(page);
+  await rolleNachbilden(page, rolle);
   await page.addInitScript(s => { localStorage.setItem('sb-beispiel-auth-token', s); }, JSON.stringify(sitzung(email)));
+}
+
+/** Beispielrollen (fiktiv, AGENTS.md) – Antworten der Tabellen profile, administratoren, aemter */
+const ROLLEN = {
+  kassenwart: { mitglied: { art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, ausgetreten_am: null }, admin: false, aemter: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] },
+  admin: { mitglied: null, admin: true, aemter: [] },
+  mitglied: { mitglied: { art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ausgetreten_am: null }, admin: false, aemter: [] },
+  ehemalig: { mitglied: { art: 'natuerlich', vorname: 'David', nachname: 'Schreiber', organisation: null, ausgetreten_am: '2026-11-23' }, admin: false, aemter: [{ amt: 'schriftwart', von: '2026-11-22', bis: '2026-11-23' }] },
+  'ohne-mitglied': { mitglied: null, admin: false, aemter: [] },
+};
+
+/**
+ * Rolle der angemeldeten Person nachbilden (eigene Zeilen in profile, administratoren, aemter).
+ * @param {import('@playwright/test').Page} page
+ * @param {keyof typeof ROLLEN | 'fehler'} art
+ */
+export async function rolleNachbilden(page, art = 'kassenwart') {
+  if (art === 'fehler') {
+    await page.route(`${SUPABASE}/rest/v1/profile*`, r => r.fulfill({ status: 500, json: { code: 'XX000', message: 'x' } }));
+    await page.route(`${SUPABASE}/rest/v1/administratoren*`, r => r.fulfill({ json: [] }));
+    return;
+  }
+  const d = ROLLEN[art];
+  await page.route(`${SUPABASE}/rest/v1/profile*`, r => r.fulfill({ json: d.mitglied ? [{ mitglied_id: 'm1', mitglieder: d.mitglied }] : [] }));
+  await page.route(`${SUPABASE}/rest/v1/administratoren*`, r => r.fulfill({ json: d.admin ? [{ user_id: 'u1' }] : [] }));
+  await page.route(`${SUPABASE}/rest/v1/aemter*`, r => r.fulfill({ json: d.aemter }));
 }

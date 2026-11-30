@@ -6,7 +6,8 @@ import { bereich, START } from '../bereiche.js';
 import { Texte } from '../texte.js';
 import { ziel } from '../zugang.js';
 import { Anmelden, Gesendet, Link, RechtlichesOffen } from './anmeldung.jsx';
-import { gehe, route, zugang } from './core.js';
+import { verwaltet } from '../daten/rolle.js';
+import { gehe, rolle, route, zugang } from './core.js';
 import { Rahmen } from './rahmen.jsx';
 import { Platzhalter, Rechtliches, Satzung, Uebersicht, Unbekannt } from './seiten.jsx';
 
@@ -26,7 +27,9 @@ function tabTitel(r) {
 
 export function App() {
   const r = route.value;
-  const z = ziel(r, zugang.value);
+  const ro = rolle.value;
+  const verwaltung = zugang.value !== 'angemeldet' ? 'ja' : ro === null ? 'laedt' : verwaltet(ro) ? 'ja' : 'nein';
+  const z = ziel(r, zugang.value, verwaltung);
   const umleiten = z.zeigen ? null : z.umleiten;
   useEffect(() => { document.title = tabTitel(r); }, [r]);
   useEffect(() => { if (umleiten) gehe(umleiten); }, [umleiten]);

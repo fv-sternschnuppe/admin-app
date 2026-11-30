@@ -13,7 +13,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0006](0006-berechtigungen-aemter-rls.md) | Berechtigungen aus Ämtern, erzwungen per Row Level Security | Angenommen |
 | [0007](0007-satzungsregeln-als-code.md) | Satzungsregeln als reine, getestete Funktionen | Angenommen |
 | [0008](0008-lizenz.md) | Lizenz MIT | Angenommen |
-| [0009](0009-mitglieder-aemter-konten.md) | Mitglieder, Ämter und Konten | Vorgeschlagen |
+| [0009](0009-mitglieder-aemter-konten.md) | Mitglieder, Ämter und Konten | Angenommen |
 
 ## Vorlage
 

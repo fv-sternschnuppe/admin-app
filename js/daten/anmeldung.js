@@ -8,7 +8,7 @@
  */
 
 /**
- * @typedef {{ email: string }} Person
+ * @typedef {{ id: string, email: string }} Person
  * @typedef {{ ergebnis: 'gesendet' } | { ergebnis: 'zu-viele' } | { ergebnis: 'fehler' }} LinkErgebnis
  * @typedef {'email' | 'invite'} LinkArt
  * @typedef {{ ergebnis: 'angemeldet' } | { ergebnis: 'abgelaufen' } | { ergebnis: 'fehler' }} EinloeseErgebnis
@@ -70,21 +70,22 @@ export async function linkEinloesen(auth, tokenHash, art) {
 
 /**
  * Person aus der Sitzung (nur, was die Oberfläche braucht).
- * @param {{ user?: { email?: string | null } } | null | undefined} sitzung
+ * @param {{ user?: { id?: string, email?: string | null } } | null | undefined} sitzung
  * @returns {Person | null}
  */
 export function personAus(sitzung) {
+  const id = sitzung?.user?.id;
   const email = sitzung?.user?.email;
-  return email ? { email } : null;
+  return id && email ? { id, email } : null;
 }
 
 /**
- * Kürzel für die mobile Kopfzeile aus der E-Mail-Adresse, z. B. „carla.kasse@…“ → „CK“.
- * @param {string} email
+ * Kürzel für die mobile Kopfzeile aus Name oder E-Mail-Adresse, z. B. „Carla Kasse“ bzw. „carla.kasse@…“ → „CK“.
+ * @param {string} text
  * @returns {string}
  */
-export function kuerzel(email) {
-  const teile = email.split('@')[0].split(/[._-]+/).filter(Boolean);
+export function kuerzel(text) {
+  const teile = text.split('@')[0].split(/[._\s-]+/).filter(Boolean);
   const k = teile.length > 1 ? teile[0][0] + teile[1][0] : (teile[0] ?? '?').slice(0, 2);
   return k.toUpperCase();
 }

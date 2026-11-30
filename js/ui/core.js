@@ -3,6 +3,8 @@
  */
 import { signal } from '@preact/signals';
 import { personAus } from '../daten/anmeldung.js';
+import { ladeRolle } from '../daten/rolle.js';
+import { datumIso } from '../zeit.js';
 import { ladeVerein } from '../daten/verein.js';
 import { supabase } from '../daten/supabase.js';
 import { routeAus } from '../route.js';
@@ -41,13 +43,27 @@ export const zugang = signal(/** @type {import('../zugang.js').Zugang} */ ('laed
 /** Angemeldete Person (null = niemand) */
 export const person = signal(/** @type {import('../daten/anmeldung.js').Person | null} */ (null));
 
+/** Rolle der angemeldeten Person (null = wird geladen bzw. niemand angemeldet) */
+export const rolle = signal(/** @type {import('../daten/rolle.js').Rolle | null} */ (null));
+
 /**
  * Sitzung übernehmen (beim Start, nach dem Anmeldelink, beim Abmelden, aus anderen Tabs).
- * @param {{ user?: { email?: string | null } } | null} sitzung
+ * @param {{ user?: { id?: string, email?: string | null } } | null} sitzung
  */
 function sitzungUebernehmen(sitzung) {
+  const vorher = person.value?.id;
   person.value = personAus(sitzung);
   zugang.value = person.value ? 'angemeldet' : 'abgemeldet';
+  if (!person.value) { rolle.value = null; return; }
+  if (person.value.id === vorher && rolle.value) return;
+  rolle.value = null;
+  const id = person.value.id;
+  const client = supabase();
+  // Nicht im Callback von onAuthStateChange warten (supabase-js), daher entkoppelt
+  if (client) setTimeout(async () => {
+    const r = await ladeRolle(client, id, datumIso(new Date()));
+    if (person.value?.id === id) rolle.value = r;
+  }, 0);
 }
 
 /** Anmeldung beim Start prüfen und Änderungen verfolgen */
@@ -64,6 +80,7 @@ export async function abmelden() {
   // Nur auf diesem Gerät abmelden (andere Geräte bleiben angemeldet)
   await supabase()?.auth.signOut({ scope: 'local' });
   person.value = null;
+  rolle.value = null;
   zugang.value = supabase() ? 'abgemeldet' : 'ohne-datenbank';
   gehe('#/anmelden');
 }
