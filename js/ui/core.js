@@ -1,7 +1,8 @@
 /*
- * Zustand der Oberfläche: aktuelle Route (aus location.hash) und die zuletzt eingegebene Anmeldeadresse.
+ * Zustand der Oberfläche: aktuelle Route (aus location.hash), Anmeldung (Zugang, Person) und Vereinsdaten.
  */
 import { signal } from '@preact/signals';
+import { personAus } from '../daten/anmeldung.js';
 import { ladeVerein } from '../daten/verein.js';
 import { supabase } from '../daten/supabase.js';
 import { routeAus } from '../route.js';
@@ -32,4 +33,36 @@ export const vereinStatus = signal(/** @type {import('../daten/verein.js').Verei
 /** Verein laden (beim Start der App) */
 export async function vereinLaden() {
   vereinStatus.value = await ladeVerein(supabase());
+}
+
+/** Zugang: wird geprüft, abgemeldet, angemeldet oder ohne Datenbank (lokale Vorschau) */
+export const zugang = signal(/** @type {import('../zugang.js').Zugang} */ ('laedt'));
+
+/** Angemeldete Person (null = niemand) */
+export const person = signal(/** @type {import('../daten/anmeldung.js').Person | null} */ (null));
+
+/**
+ * Sitzung übernehmen (beim Start, nach dem Anmeldelink, beim Abmelden, aus anderen Tabs).
+ * @param {{ user?: { email?: string | null } } | null} sitzung
+ */
+function sitzungUebernehmen(sitzung) {
+  person.value = personAus(sitzung);
+  zugang.value = person.value ? 'angemeldet' : 'abgemeldet';
+}
+
+/** Anmeldung beim Start prüfen und Änderungen verfolgen */
+export async function anmeldungStarten() {
+  const client = supabase();
+  if (!client) { zugang.value = 'ohne-datenbank'; return; }
+  client.auth.onAuthStateChange((_ereignis, sitzung) => sitzungUebernehmen(sitzung));
+  const { data } = await client.auth.getSession();
+  sitzungUebernehmen(data.session);
+}
+
+/** Abmelden und zur Anmeldeseite */
+export async function abmelden() {
+  await supabase()?.auth.signOut();
+  person.value = null;
+  zugang.value = supabase() ? 'abgemeldet' : 'ohne-datenbank';
+  gehe('#/anmelden');
 }

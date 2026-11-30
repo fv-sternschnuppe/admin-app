@@ -11,7 +11,8 @@ GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der
   - Zugangsdaten GitHub-Konto des Administrators und Wiederherstellungscodes (2FA)
   - Zugangsdaten Supabase-Konto und Wiederherstellungscodes (2FA)
   - Datenbank-Passwort des Supabase-Projekts
-  - später: Schlüssel der verschlüsselten Sicherung (D3), Zugang SMTP-Dienst (G4)
+  - Zugangsdaten des Vereinspostfachs `fv.sternschnuppe@web.de` (auch SMTP-Versand der App, G4)
+  - später: Schlüssel der verschlüsselten Sicherung (D3)
 - [ ] Hinterlegung im Vorstandsprotokoll vermerkt (Datum, Inhalt ohne Werte, wer hat den Umschlag)
 - [ ] Bei jeder Änderung eines Passworts oder Schlüssels: Umschlag erneuern, alten vernichten, Protokollvermerk
 
@@ -23,6 +24,7 @@ GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der
 - [ ] Datenbank-Passwort ändern → GitHub-Secret `SUPABASE_DB_PASSWORD` aktualisieren
 - [ ] Neuen Access Token erzeugen → GitHub-Secret `SUPABASE_ACCESS_TOKEN` aktualisieren
 - [ ] Workflow „DB ausrollen“ mit Probelauf starten (prüft die neuen Zugänge)
+- [ ] Passwort des Vereinspostfachs ändern → im Supabase-Dashboard unter SMTP Settings eintragen
 - [ ] Notfallumschlag erneuern (oben)
 - [ ] Ämter in der App anpassen (ab G5)
 - [ ] Verpflichtung auf Vertraulichkeit unterschrieben (§ 11 Abs. 3 Satzung, ab G7)

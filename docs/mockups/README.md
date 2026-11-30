@@ -36,7 +36,8 @@ Quelle: [`g2-app-rahmen.html`](g2-app-rahmen.html) (im Browser öffnen), Tokens:
 - Die Startseite zeigt in G2 nur Begrüßung und Datum; **„Jetzt wichtig“ und die Kacheln kommen mit den jeweiligen
   Schritten** (im Mockup als „Beispielinhalt“ markiert).
 - Die Anmeldeseiten S1/S2 werden in G2 als Oberfläche gebaut, die Anmeldung selbst funktioniert erst mit G4 (bis dahin
-  mit Vorschau-Hinweis; „Mit Passwort anmelden“ kommt ebenfalls mit G4).
+  mit Vorschau-Hinweis). „Mit Passwort anmelden“ entfällt vorerst (Backlog, ADR 0004 Nachtrag); Name und Amt in der
+  Kopfzeile: in G4 die E-Mail-Adresse, Name und Amt ab G5.
 - Person und Amt in der Kopfzeile sind bis G4/G5 ein Platzhalter.
 
 ### Entscheidungen zur Freigabe

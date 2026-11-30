@@ -5,7 +5,9 @@ import { useRef } from 'preact/hooks';
 import { gruppen, mobileBereiche } from '../bereiche.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
+import { kuerzel } from '../daten/anmeldung.js';
 import { buildInfo, versionText } from '../version.js';
+import { abmelden, person, zugang } from './core.js';
 import { Bildmarke, Icon } from './icons.jsx';
 
 /** @param {{ kurz?: boolean }} props */
@@ -23,9 +25,21 @@ function Kopf() {
     <header class="kopf">
       <span class="nur-breit"><Logo /></span>
       <span class="nur-schmal"><Logo kurz /></span>
-      {/* Person und Amt folgen mit G4/G5 */}
-      <span class="kopf-hinweis">{Texte.vorschauKopf}</span>
+      <Person />
     </header>
+  );
+}
+
+/** Angemeldete Person (Amt folgt mit G5) mit „Abmelden“; mobil nur das Kürzel (Abmelden unter „Mehr“). */
+function Person() {
+  const p = person.value;
+  if (!p) return zugang.value === 'ohne-datenbank' ? <span class="kopf-hinweis">{Texte.vorschauKopf}</span> : null;
+  return (
+    <div class="person">
+      <span class="nur-breit person-name"><small>{Texte.angemeldetAls}</small><b>{p.email}</b></span>
+      <button type="button" class="abmelden nur-breit" onClick={abmelden}><Icon name="abmelden" />{Texte.abmelden}</button>
+      <span class="person-kurz nur-schmal" title={p.email} aria-label={`${Texte.angemeldetAls} ${p.email}`}>{kuerzel(p.email)}</span>
+    </div>
   );
 }
 
@@ -79,6 +93,11 @@ function NaviUnten({ aktiv }) {
             <Icon name={b.icon} />{b.titel}
           </a>
         ))}
+        {person.value && (
+          <button type="button" class="blatt-eintrag" onClick={() => { blatt.current?.close(); abmelden(); }}>
+            <Icon name="abmelden" />{Texte.abmelden}<small>{person.value.email}</small>
+          </button>
+        )}
         <div class="blatt-ende">
           <a href={adresse('impressum')} onClick={() => blatt.current?.close()}>{Texte.impressum}</a>
           <a href={adresse('datenschutz')} onClick={() => blatt.current?.close()}>{Texte.datenschutz}</a>

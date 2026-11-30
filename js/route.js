@@ -1,12 +1,14 @@
 /*
  * Hash-Routing (GitHub Pages kennt keine Umleitungen): #/<bereich>, #/anmelden, #/anmelden/gesendet,
- * #/impressum, #/datenschutz. Ohne DOM, getestet.
+ * #/impressum, #/datenschutz. Dazu die Rückkehr aus dem Anmeldelink: Supabase hängt
+ * #access_token=… bzw. #error=… an (wird von supabase-js ausgewertet). Ohne DOM, getestet.
  */
 import { bereich, START } from './bereiche.js';
 
 /**
  * @typedef {{ seite: 'bereich', id: string }
  *   | { seite: 'anmelden' } | { seite: 'gesendet' } | { seite: 'impressum' } | { seite: 'datenschutz' }
+ *   | { seite: 'rueckkehr' } | { seite: 'anmelden', linkFehler: 'abgelaufen' | 'sonstiges' }
  *   | { seite: 'unbekannt', pfad: string }} Route
  */
 
@@ -25,9 +27,15 @@ const SEITEN = /** @type {const} */ ({
  * @returns {Route}
  */
 export function routeAus(hash) {
+  const parameter = new URLSearchParams(hash.replace(/^#/, ''));
+  if (parameter.has('access_token')) return { seite: 'rueckkehr' };
+  if (parameter.has('error')) {
+    const code = parameter.get('error_code') ?? '';
+    return { seite: 'anmelden', linkFehler: code === 'otp_expired' ? 'abgelaufen' : 'sonstiges' };
+  }
   const pfad = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
   if (pfad === '') return { seite: 'bereich', id: START };
-  if (Object.hasOwn(SEITEN, pfad)) return { seite: SEITEN[/** @type {keyof typeof SEITEN} */ (pfad)] };
+  if (Object.hasOwn(SEITEN, pfad)) return /** @type {Route} */ ({ seite: SEITEN[/** @type {keyof typeof SEITEN} */ (pfad)] });
   if (bereich(pfad)) return { seite: 'bereich', id: pfad };
   return { seite: 'unbekannt', pfad };
 }

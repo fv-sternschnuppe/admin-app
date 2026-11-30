@@ -358,9 +358,9 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
 
 ### 5.5 Authentifizierung
 
-- **Magic Link per E-Mail** (kein Passwort zu merken), alternativ E-Mail + Passwort.
-- **Kein offenes Registrieren:** Konten entstehen nur durch Einladung durch den Vorstand (Edge Function), Selbst-
-  registrierung ist in Supabase abgeschaltet.
+- **Magic Link per E-Mail** (kein Passwort zu merken); Passwort-Anmeldung vorerst nicht (Backlog).
+- **Kein offenes Registrieren:** Konten entstehen nur durch Einladung (zunächst im Supabase-Dashboard durch den
+  Administrator, ab G5 in der App durch den Vorstand); Selbstregistrierung ist in Supabase abgeschaltet.
 - Redirect-URL auf die GitHub-Pages-Adresse; Sitzung im Browser (supabase-js).
 
 ### 5.6 Qualität & Tests
@@ -449,7 +449,7 @@ Eine eigene Staging-Instanz ist nicht nötig (Free Tier erlaubt zwei Projekte; b
 | GitHub Actions | unbegrenzt für öffentliche Repos | – | CI, Deploy, Keep-alive, Sicherung |
 | Supabase Free | ja | 500 MB DB, 1 GB Storage, 50.000 MAU, 2 Projekte | für einen Kita-Förderverein weit ausreichend; Belege komprimieren (Bilder verkleinern im Browser) |
 | Supabase Pausierung | – | **Pausiert nach 7 Tagen ohne Aktivität** | wöchentlicher Keep-alive-Workflow (einfache Abfrage) |
-| Supabase Auth-E-Mails | eingebauter Versand nur sehr begrenzt (wenige Mails/Stunde, nur für Test) | – | eigener SMTP-Dienst mit Free Tier: Brevo mit Vereinsadresse (F4); bis dahin `mailto:`-Fallback |
+| Supabase Auth-E-Mails | eingebauter Versand nur sehr begrenzt (wenige Mails/Stunde, nur für Test) | – | Versand über das web.de-Postfach des Vereins als SMTP (F4, ADR 0004 Nachtrag); für Rundmails (V7) ggf. eigene Domain |
 
 > Die Grenzen werden im jeweiligen Roadmap-Schritt gegen die aktuellen Bedingungen der Anbieter geprüft und hier
 > nachgetragen.
@@ -488,7 +488,7 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F1 | Bekommen Mitglieder ein eigenes Konto? | zunächst nur Vorstand; Selbstauskunft später (Roadmap D4) |
 | F2 | Geburtsdatum speichern oder nur „volljährig“? | nur „volljährig ja/nein“ |
 | F3 | SEPA-Lastschrift? Gläubiger-ID? | ja, sobald Konto und Gläubiger-ID da sind (Roadmap B5) |
-| F4 | Absender für E-Mails und SMTP-Dienst | Brevo Free mit Vereinsadresse; bis dahin `mailto:`-Fallback |
+| F4 | Absender für E-Mails und SMTP-Dienst | `fv.sternschnuppe@web.de` über SMTP von web.de (statt Brevo, siehe ADR 0004 Nachtrag) |
 | F5 | Enthaltungen in der MV | zählen nicht als abgegebene Stimmen |
 | F6 | Gibt es bereits Daten (Excel-Listen, Bank)? | einmaliger CSV-Import (Roadmap M5) |
 | F7 | Soll die Kita-Leitung Zugang bekommen? | später (Roadmap F4), zunächst erfasst der Vorstand die Wünsche |
