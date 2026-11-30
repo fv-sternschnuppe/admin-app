@@ -156,6 +156,19 @@ ein Doppelbesetzen desselben Amts lehnt die Datenbank ab.
   (es könnte z. B. das Konto des Administrators sein). Der Administrator prüft unter *Authentication → Users*, ob das
   Konto der Person gehört, und verknüpft es per SQL wie in der Ersteinrichtung (`insert into public.profile …`).
 
+## Änderungsprotokoll (G6)
+
+Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch
+Änderungen im SQL Editor (Rolle `postgres`). Ansehen im SQL Editor:
+
+```sql
+select geaendert_am, tabelle, aktion, alt, neu, rolle, u.email as von
+from public.audit_log l left join auth.users u on u.id = l.geaendert_von
+order by l.id desc limit 50;
+```
+
+Einträge lassen sich über die API nicht ändern oder löschen. Löschen nach 2 Jahren (Konzept 3.3) folgt mit D2.
+
 ## Betrieb
 
 - **Keep-alive** (`.github/workflows/keep-alive.yml`): Montag und Donnerstag eine Leseabfrage, damit das Projekt im

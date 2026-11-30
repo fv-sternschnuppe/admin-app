@@ -88,7 +88,8 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 - **Keine Geheimnisse im Repository.** Der Supabase-`anon`-Key und die Projekt-URL dürfen ins Frontend; der
   `service_role`-Key, SMTP-Zugänge und Sicherungsschlüssel nur als GitHub- bzw. Supabase-Secrets.
 - **Row Level Security auf jeder Tabelle** und jedem Storage-Bucket, ab der ersten Migration. Eine neue Tabelle ohne
-  Policies und ohne pgTAP-Test (Zugriff *und* Ablehnung je Rolle) wird nicht gemergt.
+  Policies und ohne pgTAP-Test (Zugriff *und* Ablehnung je Rolle) wird nicht gemergt. Jede fachliche Tabelle bekommt
+  den Trigger `protokoll` (`intern.protokollieren('<id-spalte>')`, Änderungsprotokoll, ADR 0011).
 - **Rechte folgen dem Amt** (`aemter` mit Zeitraum, ADR 0009), nicht einer frei setzbaren Rolle; Ausnahme
   `administratoren` für Einrichtung (nur per SQL pflegbar). In Policies `intern.hat_amt(…)`/`intern.ist_vorstand()`
   verwenden, nie pauschal `authenticated`.

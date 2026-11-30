@@ -254,7 +254,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Konto (Anmeldung) und Verknüpfung mit dem Mitglied | bis zum Ende von Amt bzw. Mitgliedschaft | Konto löschen (Übergabe-Checkliste) |
 | Protokoll der Einladungen (wer wen wann eingeladen hat) | 2 Jahre wie das Änderungsprotokoll; mit dem Mitglied gelöscht | Löschung (D2) |
 | Abgelehnte Aufnahmeanträge | 6 Monate | Löschung |
-| Änderungsprotokoll (Audit) | 2 Jahre | Löschung |
+| Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen | Löschung (D2) |
 
 Die App zeigt fällige Löschungen an; gelöscht wird erst nach Bestätigung durch den Vorstand.
 
@@ -358,7 +358,7 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
   Policies getrennt für `select/insert/update/delete`.
 - **Tests der Policies mit pgTAP** (`supabase test db`) – Zugriff und Ablehnung je Rolle.
 - **Integrität in der Datenbank:** Beträge in Cent (`bigint`), Prüfbedingungen (z. B. Beitrag ≥ Mindestbeitrag),
-  gesperrte Jahre per Trigger, Änderungsprotokoll (`audit_log`) per Trigger.
+  gesperrte Jahre per Trigger, Änderungsprotokoll (`audit_log`, ADR 0011) per Trigger auf jeder fachlichen Tabelle.
 - **Storage:** privater Bucket `belege` mit Policies analog zu den Buchungen; nur signierte URLs.
 - **Edge Functions** (Deno) nur für Dinge, die den Service-Key brauchen: Nutzer einladen, E-Mails versenden,
   öffentliches Beitrittsformular annehmen (mit Rate-Limit/Captcha).

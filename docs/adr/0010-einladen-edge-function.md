@@ -1,6 +1,6 @@
 # ADR 0010: Einladen in der App über die Edge Function `einladen`
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-30)
 - **Datum:** 2026-11-30
 - **Bezug:** [ADR 0004](0004-anmeldung-einladung.md), [ADR 0009](0009-mitglieder-aemter-konten.md), Mockup G5c, Frage F1
 
