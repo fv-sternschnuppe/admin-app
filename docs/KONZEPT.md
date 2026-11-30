@@ -497,7 +497,7 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F3 | SEPA-Lastschrift? Gläubiger-ID? | ja, sobald Konto und Gläubiger-ID da sind (Roadmap B5) |
 | F4 | Absender für E-Mails und SMTP-Dienst | `fv.sternschnuppe@web.de` über SMTP von web.de (statt Brevo, siehe ADR 0004 Nachtrag) |
 | F5 | Enthaltungen in der MV | zählen nicht als abgegebene Stimmen |
-| F6 | Gibt es bereits Daten (Excel-Listen, Bank)? | einmaliger CSV-Import (Roadmap M5) |
+| F6 | Gibt es bereits Daten (Excel-Listen, Bank)? | einmaliger CSV-Import (M5) – zurückgestellt (Backlog), Import/Export vorerst nicht benötigt |
 | F7 | Soll die Kita-Leitung Zugang bekommen? | später (Roadmap F4), zunächst erfasst der Vorstand die Wünsche |
 | F8 | Lizenz des Codes | MIT, Rechteinhaber der Verein ([ADR 0008](adr/0008-lizenz.md)) |
 | F9 | Adresse der App | `fv-sternschnuppe.github.io/admin-app`; eigene Domain später möglich |

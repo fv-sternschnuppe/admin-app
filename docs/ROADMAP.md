@@ -56,7 +56,6 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | M2 🎨 | Mitgliederliste & Detail | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite, Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
 | M3 🎨 | Aufnahme | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
 | M4 | Austritt & Ende | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Tod/Erlöschen, Jahreswechsel setzt Status | Kündigung am 10.12. → wirksam zum 31.12. Folgejahr angezeigt |
-| M5 | Import & Export | CSV-Import vorhandener Listen mit Vorschau und Fehlermeldungen je Zeile; Export CSV; Adressliste/Etiketten zum Drucken | Beispiel-CSV unter `docs/beispiele/` importieren |
 | M6 | Online-Beitrittserklärung | Öffentliches Formular (ohne Anmeldung) mit Datenschutzhinweis, Edge Function mit Rate-Limit/Captcha, Antrag landet als `beantragt`, Benachrichtigung an den Vorstand | Formular ausfüllen → Antrag erscheint im Vorstand |
 
 **Ergebnis Phase 2:** Mitgliederverwaltung vollständig nach § 4.
@@ -130,6 +129,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 ## Backlog
 
+- M5 Import & Export der Mitglieder (CSV-Import vorhandener Listen, Export, Adressliste/Etiketten) – vorerst nicht benötigt (2026-11-30)
 - Anmeldung mit Passwort inkl. „Passwort festlegen/vergessen“ (aus G4 verschoben, ADR 0004 Nachtrag)
 - Zweiter Administrator für GitHub und Supabase (Frage F10, Konzept 10.1)
 - Veranstaltungen (Helferlisten, Kuchenspenden, Kassenabrechnung Barkasse)
@@ -141,6 +141,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-30: M5 (Import & Export) ins Backlog verschoben – vorerst nicht benötigt.
 - 2026-11-30: G5c umgesetzt (Einstellungen → Vorstand & Konten, Edge Function `einladen`, ADR 0010).
 - 2026-11-30: G5a ausgerollt und eingerichtet, G5b umgesetzt.
 - 2026-11-30: G5 vor der Umsetzung geteilt (G5a Datenbank, G5b App, G5c Einladen). Nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) erst mit dem Schritt, der sie braucht (B5, S2).
