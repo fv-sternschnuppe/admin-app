@@ -61,21 +61,28 @@ test('Aufnahmebestätigung drucken und Aushändigung eintragen → Mitglied', as
   expect(geschrieben[0].inhalt).toEqual({ status: 'aktiv', ausgehaendigt_am: '2026-11-30', eingetreten_am: '2026-11-30', aushaendigung_art: 'persoenlich' });
 });
 
+test('Bestätigung erst nach der Annahme', async ({ page }) => {
+  await aufnahmeNachbilden(page);
+  await page.goto('./#/mitglieder/aufnahme/a-rita/bestaetigung');
+  await expect(page.getByText('erst, wenn der Vorstand den Antrag angenommen hat')).toBeVisible();
+  await expect(page.getByRole('article')).toHaveCount(0);
+});
+
 test('Antrag erfassen: Eingang statt Eintritt, Status „beantragt“', async ({ page }) => {
   const geschrieben = await aufnahmeNachbilden(page);
   await page.goto('./#/mitglieder/aufnahme');
   await page.getByRole('link', { name: 'Antrag erfassen' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Antrag erfassen');
   await expect(page.getByLabel('Mitglied seit')).toHaveCount(0);
-  await page.getByLabel('Vorname').fill('Ben');
-  await page.getByLabel('Nachname').fill('Muster');
-  await page.getByLabel('Straße und Hausnummer').fill('Musterweg 3');
+  await page.getByLabel('Vorname').fill('Sonja');
+  await page.getByLabel('Nachname').fill('Sonnenschein');
+  await page.getByLabel('Straße und Hausnummer').fill('Sonnenallee 1');
   await page.getByLabel('PLZ').fill('27793');
   await page.getByLabel('Ort').fill('Wildeshausen');
   await page.getByRole('radio', { name: 'E-Mail' }).check();
   await page.getByLabel(/Datenschutzhinweise/).check();
   await page.getByRole('button', { name: 'Antrag speichern' }).click();
   await expect(page).toHaveURL(/#\/mitglieder\/aufnahme\/a-neu$/);
-  expect(geschrieben[0].inhalt).toMatchObject({ status: 'beantragt', antrag_form: 'email', datenschutzhinweis: true, nachname: 'Muster' });
+  expect(geschrieben[0].inhalt).toMatchObject({ status: 'beantragt', antrag_form: 'email', datenschutzhinweis: true, nachname: 'Sonnenschein' });
   expect(geschrieben[0].inhalt).not.toHaveProperty('eingetreten_am');
 });

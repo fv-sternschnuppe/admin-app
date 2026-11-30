@@ -54,7 +54,7 @@ export const offeneAntraege = signal(0);
 /** Zahl offener Anträge neu laden (nach der Anmeldung und nach jedem Schritt der Aufnahme) */
 export async function offeneLaden() {
   const client = supabase();
-  if (client && rolle.value && verwaltet(rolle.value)) offeneAntraege.value = await zaehleOffene(client);
+  offeneAntraege.value = client && rolle.value && verwaltet(rolle.value) ? await zaehleOffene(client) : 0;
 }
 
 /**
@@ -65,7 +65,7 @@ function sitzungUebernehmen(sitzung) {
   const vorher = person.value?.id;
   person.value = personAus(sitzung);
   zugang.value = person.value ? 'angemeldet' : 'abgemeldet';
-  if (!person.value) { rolle.value = null; return; }
+  if (!person.value) { rolle.value = null; offeneAntraege.value = 0; return; }
   if (person.value.id === vorher && rolle.value) return;
   rolle.value = null;
   const id = person.value.id;

@@ -37,6 +37,8 @@ describe('§ 4 Abs. 1–2: Schritte der Aufnahme', () => {
   it('Löschfrist: 6 Monate nach Beschluss bzw. Antrag, nur für abgelehnt und zurückgezogen (Konzept 3.3)', () => {
     expect(loeschenAb({ status: 'abgelehnt', beschluss_am: '2026-11-22', antrag_am: '2026-11-10' })).toBe('2027-05-22');
     expect(loeschenAb({ status: 'zurueckgezogen', beschluss_am: null, antrag_am: '2026-08-31' })).toBe('2027-03-03');
+    // angenommen, dann vor der Aushändigung zurückgezogen: es zählt der Antrag, nicht der Beschluss
+    expect(loeschenAb({ status: 'zurueckgezogen', beschluss_am: '2026-11-25', antrag_am: '2026-11-20' })).toBe('2027-05-20');
     expect(loeschenAb({ status: 'zurueckgezogen', beschluss_am: null, antrag_am: null })).toBeNull();
     expect(loeschenAb({ status: 'beantragt', beschluss_am: null, antrag_am: '2026-11-10' })).toBeNull();
   });
@@ -67,6 +69,8 @@ describe('Supabase-Zugriff', () => {
     expect((await ladeAntraege(c, HEUTE))?.[0]).toMatchObject({ name: 'Sonja Sonnenschein', status: 'beantragt' });
     expect(c.aufrufe).toContainEqual(['in', 'status', ['beantragt', 'aufgenommen', 'abgelehnt', 'zurueckgezogen']]);
     expect(c.aufrufe).toContainEqual(['order', 'antrag_am', { ascending: false }]);
+    const spalten = c.aufrufe.find(a => a[0] === 'select')?.[1];
+    expect(spalten).not.toMatch(/strasse|email|telefon/);
     expect(await ladeAntraege(client({ data: null }), HEUTE)).toEqual([]);
     expect(await ladeAntraege(client({ error: { code: 'x' } }), HEUTE)).toBeNull();
   });

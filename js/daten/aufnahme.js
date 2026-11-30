@@ -9,6 +9,8 @@ import { aufbereiten, SPALTEN } from './mitglieder.js';
 /** Status, in denen noch keine Mitgliedschaft besteht */
 export const ANTRAG_STATUS = /** @type {const} */ (['beantragt', 'aufgenommen', 'abgelehnt', 'zurueckgezogen']);
 
+/** Für die Liste nur, was sie anzeigt (Datensparsamkeit) */
+const LISTEN_SPALTEN = 'id, art, vorname, nachname, organisation, ansprechperson, eingetreten_am, ausgetreten_am, status, antrag_am, antrag_form, beschluss_am';
 const AUFNAHME_SPALTEN = `${SPALTEN}, status, antrag_am, antrag_form, datenschutzhinweis, beschluss_am, beschluss_form, ausgehaendigt_am, aushaendigung_art`;
 
 /**
@@ -29,13 +31,13 @@ export function naechsterSchritt(a) {
 }
 
 /**
- * Ab wann darf ein abgelehnter oder zurückgezogener Antrag gelöscht werden? 6 Monate nach Beschluss bzw. Antrag
- * (Konzept 3.3); sonst null.
+ * Ab wann darf ein abgelehnter oder zurückgezogener Antrag gelöscht werden? Abgelehnt: 6 Monate nach dem Beschluss;
+ * zurückgezogen: 6 Monate nach dem Antrag – auch wenn er vorher angenommen war (Konzept 3.3). Sonst null.
  * @param {{ status: string, beschluss_am: string | null, antrag_am: string | null }} a
  */
 export function loeschenAb(a) {
   if (a.status !== 'abgelehnt' && a.status !== 'zurueckgezogen') return null;
-  const ab = a.beschluss_am ?? a.antrag_am;
+  const ab = a.status === 'abgelehnt' ? a.beschluss_am : a.antrag_am;
   if (!ab) return null;
   const d = new Date(`${ab}T00:00:00Z`);
   d.setUTCMonth(d.getUTCMonth() + 6);
@@ -49,10 +51,10 @@ export function loeschenAb(a) {
  * @returns {Promise<Antrag[] | null>}
  */
 export async function ladeAntraege(client, heute) {
-  const { data, error } = await client.from('mitglieder').select(AUFNAHME_SPALTEN)
+  const { data, error } = await client.from('mitglieder').select(LISTEN_SPALTEN)
     .in('status', ANTRAG_STATUS).order('antrag_am', { ascending: false });
   if (error) { console.warn('Anträge konnten nicht geladen werden', error.code); return null; }
-  return (data ?? []).map((/** @type {any} */ z) => /** @type {Antrag} */ (aufbereiten(z, heute)));
+  return (data ?? []).map((/** @type {any} */ z) => /** @type {Antrag} */ (aufbereiten({ aemter: [], ...z }, heute)));
 }
 
 /**

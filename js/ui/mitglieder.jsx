@@ -278,8 +278,8 @@ function Bearbeiten({ id, als = 'mitglied' }) {
     const client = supabase();
     if (!id) return;
     if (!client) { setM(null); return; }
-    ladeAntrag(client, id, heute()).then(x => { setM(x); if (x && x !== 'unbekannt') setF(formular(x, heute())); });
-  }, [id]);
+    (als === 'antrag' ? ladeAntrag : ladeMitglied)(client, id, heute()).then(x => { setM(x); if (x && x !== 'unbekannt') setF(formular(x, heute())); });
+  }, [id, als]);
 
   if (m === 'laedt') return <p class="leise" role="status">{T.laedt}</p>;
   if (m === null) return <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div>;

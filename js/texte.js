@@ -367,6 +367,7 @@ export const Texte = {
       drucken: 'Drucken',
       zurueck: 'Zurück zum Antrag',
       hinweis: 'Tipp: Im Druckdialog „Als PDF speichern“ wählen, wenn die Bestätigung per E-Mail gehen soll.',
+      erstNachAnnahme: 'Die Aufnahmebestätigung gibt es erst, wenn der Vorstand den Antrag angenommen hat.',
     },
   },
 
@@ -375,6 +376,7 @@ export const Texte = {
     vereinsEmail: 'fv.sternschnuppe@web.de',
     /** Anschrift, falls die Datenbank nicht erreichbar ist (wie Satzung § 1 und Tabelle verein) */
     anschriftErsatz: ['Heidloge 16', '27793 Wildeshausen'],
+    ortErsatz: 'Wildeshausen',
     quelltextUrl: 'https://github.com/fv-sternschnuppe/admin-app',
     impressum: {
       angaben: 'Angaben nach § 5 DDG',

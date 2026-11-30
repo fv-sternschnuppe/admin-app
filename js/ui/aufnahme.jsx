@@ -241,6 +241,8 @@ function Bestaetigung({ id }) {
   if (a === 'laedt') return <p class="leise" role="status">{A.laedt}</p>;
   if (a === null || a === 'unbekannt') return <p>{A.unbekannt}</p>;
   const B = A.brief;
+  // nur nach der Annahme (sonst gäbe es keinen Beschluss zu bestätigen)
+  if (a.status !== 'aufgenommen' && a.status !== 'aktiv') return <><a href={zuAntrag(a.id)}>{B.zurueck}</a><p>{B.erstNachAnnahme}</p></>;
   const v = vereinStatus.value.zustand === 'verbunden' ? vereinStatus.value.verein : null;
   const vereinName = v?.name ?? Texte.verein;
   const anschrift = v ? [v.strasse, `${v.plz} ${v.ort}`] : Texte.rechtliches.anschriftErsatz;
@@ -259,7 +261,7 @@ function Bestaetigung({ id }) {
         </header>
         <p class="absender">{vereinName} · {anschrift[0]} · {anschrift[1]}</p>
         <p class="empfaenger">{a.name}{a.ansprechperson && <><br />{a.ansprechperson}</>}<br />{a.strasse}<br />{a.plz} {a.ort}</p>
-        <p class="brief-datum">{B.ortDatum(v?.ort ?? 'Wildeshausen', datumKurz(heute()))}</p>
+        <p class="brief-datum">{B.ortDatum(v?.ort ?? Texte.rechtliches.ortErsatz, datumKurz(heute()))}</p>
         <h1>{B.titel}</h1>
         <p>{B.anrede(a.ansprechperson ?? a.name)}</p>
         <p>{B.text(datumKurz(a.antrag_am ?? ''), datumKurz(a.beschluss_am ?? ''))}</p>
