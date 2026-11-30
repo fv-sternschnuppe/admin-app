@@ -23,6 +23,7 @@
 - Aufnahme in der Datenbank: Status der Mitgliedschaft, Antrag, Beschluss des Vorstands, Aushändigung der Aufnahmebestätigung; erlaubte Übergänge nach der Satzung, Eintritt erst mit der Aushändigung (M3a).
 - Mitglieder → Aufnahme nach Mockup M3: Anträge erfassen, Entscheidung des Vorstands (annehmen, ablehnen ohne Begründung, zurückgezogen), Aufnahmebestätigung als Brief zum Drucken, Aushändigung macht zum Mitglied; Zahl offener Anträge an „Mitglieder“ (M3b).
 - Entscheidung F15: bestehende Mitglieder legt jedes Vorstandsmitglied direkt als „aktiv“ an.
+- Ende der Mitgliedschaft in der Datenbank: Kündigung mit berechnetem Austritt (31.12., ab 4.12. Folgejahr), Ausschluss mit Zweidrittelmehrheit, Tod bzw. Erlöschen; Ämter enden mit; nur Vorsitz, stellv. Vorsitz, Administrator (M4a).
 
 ### Behoben
 

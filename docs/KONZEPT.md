@@ -254,6 +254,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Ämter (wer hatte wann welches Amt) | dauerhaft wie Beschlüsse (Wahl, Entlastung) | – |
 | Konto (Anmeldung) und Verknüpfung mit dem Mitglied | bis zum Ende von Amt bzw. Mitgliedschaft | Konto löschen (Übergabe-Checkliste) |
 | Protokoll der Einladungen (wer wen wann eingeladen hat) | 2 Jahre wie das Änderungsprotokoll; mit dem Mitglied gelöscht | Löschung (D2) |
+| Angaben zum Ende (Eingang und Form der Kündigung; Datum, Form und Stimmen eines Ausschlusses) | wie die Stammdaten nach Austritt (Nachweis) | mit der Anonymisierung leeren (D2); der Ausschlussbeschluss bleibt im Protokoll der Vorstandssitzung |
 | Anmelde- und Sitzungsprotokolle (Supabase Auth: IP-Adresse, Browser) | 90 Tage | Löschung (bis D2 von Hand, SUPABASE.md) |
 | Abgelehnte und zurückgezogene Aufnahmeanträge | 6 Monate nach Beschluss (abgelehnt) bzw. Antrag (zurückgezogen) | Löschung samt Verlauf (bis D2 von Hand, SUPABASE.md) |
 | Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
@@ -504,6 +505,19 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
    das in M4 berücksichtigt. *Entschieden (F13).*
 10. **Ausschluss wirksam am Tag des Beschlusses** (§ 4 Abs. 3): Üblich ist auch „mit Zugang der Mitteilung“. Die App
     legt den Beschlusstag zugrunde; Amt und Stimmrecht bestehen bis zum Ende dieses Tages. *Entschieden (F14).*
+11. **Zweidrittelmehrheit beim Ausschluss** (§ 4 Abs. 4): Die Satzung nennt keine Bezugsgröße. Die App zählt wie bei
+    allen Vorstandsbeschlüssen nur gültige Stimmen, Enthaltungen nicht (§ 7 Abs. 5). Folge: 1 Ja, 0 Nein, 3
+    Enthaltungen wäre ein Ausschluss. Alternativen: ⅔ der anwesenden oder aller Vorstandsmitglieder (bei vier
+    Mitgliedern dann 3 Ja). *Vom Vorstand zu entscheiden.*
+12. **Beschlussfähigkeit und Umlauf beim Ausschluss** (§ 7 Abs. 4 und 7): Die App prüft nicht, ob mehr als die Hälfte
+    des Vorstands mitgestimmt hat bzw. alle dem Umlaufverfahren zugestimmt haben – das kommt mit den Sitzungen
+    (Phase 6). Bis dahin trägt der Vorstand nur ordnungsgemäß gefasste Beschlüsse ein. *Vom Vorstand zu bestätigen.*
+13. **Kündigung per E-Mail** (§ 4 Abs. 3, „schriftlich“, vgl. Nr. 5): Die App nimmt Brief und E-Mail an.
+    *Vom Vorstand zu entscheiden*, ob eine E-Mail genügt.
+14. **Späterer Wunschtermin bei der Kündigung** (F13): Die App setzt immer den frühestmöglichen Termin. Einen
+    späteren 31.12. auf Wunsch des Mitglieds kann sie mit einem eigenen Feld nachtragen. *Vom Vorstand zu entscheiden*,
+    ob das gebraucht wird.
+
 
 ---
 

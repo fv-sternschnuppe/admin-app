@@ -136,9 +136,9 @@ reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000001');
 select ok(intern.ist_vorstand(), 'Vorsitz ist Vorstand');
 select is((select count(*)::int from public.mitglieder), 9, 'Vorsitz liest alle Mitglieder');
-select lives_ok($$ update public.mitglieder set ausgetreten_am = intern.heute() - 1 where nachname = 'Schreiber' $$, 'Vorsitz trägt Austritt ein');
+select lives_ok($$ update public.mitglieder set status = 'verstorben', ausgetreten_am = intern.heute() - 1 where nachname = 'Schreiber' $$, 'Vorsitz trägt das Ende ein (seit M4 über den Status)');
 select is((select bis from public.aemter where amt = 'schriftwart' and mitglied_id = '10000000-0000-4000-8000-000000000004'), intern.heute() - 1, 'Austritt beendet das Amt (§ 7 Abs. 1)');
-select lives_ok($$ update public.mitglieder set ausgetreten_am = null where nachname = 'Schreiber' $$, 'Austritt zurückgenommen');
+select throws_ok($$ update public.mitglieder set ausgetreten_am = null where nachname = 'Schreiber' $$, '42501', null, 'Austritt nicht in der App zurücknehmen (seit M4)');
 select lives_ok(
   $$ insert into public.aemter (mitglied_id, amt, art, von, bis) values ('10000000-0000-4000-8000-000000000005', 'schriftwart', 'hinzugewaehlt', intern.heute(), intern.heute() + 29) $$,
   'Vorsitz trägt Hinzuwahl ein');

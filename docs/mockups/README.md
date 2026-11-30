@@ -14,7 +14,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
 | M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
 | M3 | [Aufnahme](m3-aufnahme.html) | freigegeben, umgesetzt (M3a/M3b) |
-| M4 | [Austritt & Ende](m4-austritt.html) | zur Freigabe |
+| M4 | [Austritt & Ende](m4-austritt.html) | freigegeben (Umsetzung M4a/M4b) |
 
 ---
 
