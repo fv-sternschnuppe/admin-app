@@ -91,6 +91,54 @@ export const Texte = {
     neuerLink: 'Neuen Anmeldelink anfordern',
   },
 
+  einstellungen: {
+    titel: 'Einstellungen',
+    reiterKonten: 'Vorstand & Konten',
+    reiterVerein: 'Verein',
+    hinweis: 'Ein Konto für die Verwaltung bekommen nur Vorstandsmitglieder. Die Einladung kommt per E-Mail von fv.sternschnuppe@web.de; der Link gilt eine Stunde. Ämter eintragen oder beenden: bis Schritt V6 der Administrator.',
+    nurEinladende: 'Konten verwalten und einladen können Vorsitz, stellvertretender Vorsitz und der Administrator.',
+    spalten: { amt: 'Amt', person: 'Person', seit: 'im Amt seit', konto: 'Konto', aktion: 'Aktion' },
+    unbesetzt: 'unbesetzt',
+    keineEmail: 'Keine E-Mail-Adresse hinterlegt',
+    /** @param {string} datum */
+    seit: datum => `seit ${datum}`,
+    status: {
+      aktiv: 'Konto aktiv',
+      /** @param {string} datum */
+      eingeladen: datum => datum ? `Eingeladen am ${datum}` : 'Eingeladen',
+      keins: 'Kein Konto',
+    },
+    einladen: 'Einladen',
+    erneut: 'Erneut einladen',
+    laedt: 'Vorstand wird geladen …',
+    ladeFehler: 'Der Vorstand konnte nicht geladen werden. Bitte später erneut versuchen.',
+    dialog: {
+      titel: 'Einladung senden',
+      person: 'Person',
+      email: 'E-Mail',
+      vorschau: '„Du wurdest zur Verwaltung des Fördervereins Sternschnuppe Wildeshausen eingeladen. [Einladung annehmen] Der Link gilt eine Stunde …“',
+      betreff: 'Betreff:',
+      betreffText: 'Einladung zur Vereinsverwaltung',
+      adresseFalsch: 'Stimmt die Adresse nicht? Erst im Bereich Mitglieder korrigieren (ab Schritt M2), dann einladen.',
+      abbrechen: 'Abbrechen',
+      senden: 'Einladung senden',
+      sendet: 'Wird gesendet …',
+    },
+    /** @param {string} email */
+    gesendet: email => `Einladung an ${email} gesendet.`,
+    /** @param {string} name */
+    verknuepft: name => `Das bestehende Konto wurde mit ${name} verknüpft.`,
+    fehler: {
+      'zu-viele': 'Zu viele Einladungen in kurzer Zeit. Bitte später erneut versuchen.',
+      'hat-konto': 'Diese Person hat bereits ein aktives Konto.',
+      'kein-vorstand': 'Konten gibt es nur für Personen mit einem Vorstandsamt.',
+      'keine-email': 'Für diese Person ist keine E-Mail-Adresse hinterlegt.',
+      'nicht-berechtigt': 'Einladen können nur Vorsitz, stellvertretender Vorsitz und der Administrator.',
+      'fehler': 'Die Einladung konnte nicht gesendet werden. Bitte später erneut versuchen.',
+    },
+    schliessen: 'Meldung schließen',
+  },
+
   rechtliches: {
     zurAnmeldung: 'Zur Anmeldung',
     /** @param {string} titel */

@@ -56,7 +56,7 @@ export default defineConfig(({ mode }) => ({
     coverage: {
       provider: 'v8',
       // DOM-freie Logik; Texte enthalten nur Textbausteine
-      include: ['js/*.js', 'js/regeln/**/*.js', 'js/daten/**/*.js'],
+      include: ['js/*.js', 'js/regeln/**/*.js', 'js/daten/**/*.js', 'supabase/functions/*/regeln.js'],
       exclude: ['js/texte.js'],
       reporter: ['text'],
       // Mindestabdeckung; ein Rückgang lässt `npm test` scheitern

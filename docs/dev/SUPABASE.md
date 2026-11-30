@@ -138,9 +138,19 @@ insert into public.aemter (mitglied_id, amt, art, von)
 select id, 'kassenwart', 'gewaehlt', '2026-11-22' from m;
 ```
 
-Ämter: `vorsitz`, `stv_vorsitz`, `kassenwart`, `schriftwart`. Weitere Vorstandsmitglieder genauso (ohne Schritt 1),
-bis Einladen und Pflege in der App möglich sind (G5c, Phase 2). Prüfen: *Table Editor* → `aemter` zeigt die Einträge;
+Ämter: `vorsitz`, `stv_vorsitz`, `kassenwart`, `schriftwart`. Weitere Vorstandsmitglieder: Mitglied und Amt per SQL anlegen (ohne Schritt 1 und ohne `profile`),
+dann in der App unter *Einstellungen → Vorstand & Konten* einladen (G5c). Mitglieder anlegen in der App folgt mit M2. Prüfen: *Table Editor* → `aemter` zeigt die Einträge;
 ein Doppelbesetzen desselben Amts lehnt die Datenbank ab.
+
+## Edge Function `einladen` (G5c)
+
+- **Ausrollen:** automatisch mit „DB ausrollen“, sobald sich `supabase/functions/` auf `main` ändert (oder von Hand
+  ohne Probelauf). Prüfen im Dashboard unter *Edge Functions*: `einladen` ist vorhanden.
+- **Optional:** *Edge Functions → Secrets* `ERLAUBTE_URSPRUENGE` = `https://fv-sternschnuppe.github.io` (ohne den
+  Eintrag gilt dieser Wert plus lokale Entwicklung).
+- **Lokal:** `npx supabase start` startet die Edge Runtime mit (Docker). Aufruf aus der App unter
+  *Einstellungen → Vorstand & Konten*; die Mail landet in Mailpit (http://127.0.0.1:54324).
+- **Fehlersuche:** Dashboard → *Edge Functions → einladen → Logs* (die App zeigt nur verständliche Meldungen).
 
 ## Betrieb
 
