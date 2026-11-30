@@ -1,7 +1,7 @@
 /*
  * Mitgliedschaft nach Satzung § 4: Status und erlaubte Übergänge, Beginn und Ende, Kündigungsfrist, Stimmrecht,
  * Ende eines Amts mit der Mitgliedschaft. Reine Funktionen ohne DOM; Daten als YYYY-MM-DD (Europe/Berlin).
- * Auslegungen, die der Vorstand bestätigen soll, stehen im Konzept Kap. 9 (Nr. 7–10).
+ * Auslegungen der Satzung: Konzept Kap. 9 Nr. 7–10, vom Vorstand entschieden (F11–F14).
  */
 
 /**
@@ -17,7 +17,7 @@ export const STATUS = Object.freeze(/** @type {const} */ ([
 
 /**
  * Sind juristische Personen und Personenvereinigungen stimmberechtigt? Auslegung von § 4 Abs. 6–7 (Konzept Kap. 9
- * Nr. 7, vom Vorstand zu bestätigen): Die Altersgrenze betrifft nur natürliche Personen.
+ * Nr. 7, entschieden F11): Die Altersgrenze betrifft nur natürliche Personen.
  */
 export const JURISTISCHE_PERSONEN_STIMMBERECHTIGT = true;
 
