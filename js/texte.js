@@ -418,14 +418,15 @@ export const Texte = {
       /** @param {number} ja @param {number} gueltig */
       verfehlt: (ja, gueltig) => `Keine Zweidrittelmehrheit (${ja} von ${gueltig} gültigen Stimmen) – der Ausschluss ist nicht beschlossen (§ 4 Abs. 4).`,
       stimmenFehlen: 'Ja- und Nein-Stimmen eintragen (ganze Zahlen).',
-      ausschlussText: 'Die Mitgliedschaft endet am Tag des Beschlusses (F14). Gründe stehen im Protokoll der Vorstandssitzung, nicht in der App. Nur ordnungsgemäß gefasste Beschlüsse eintragen: beschlussfähig (§ 7 Abs. 4), im Umlauf mit Zustimmung aller zum Verfahren (§ 7 Abs. 7, F17).',
+      ausschlussText: 'Gründe nach § 4 Abs. 3: schwerer Verstoß gegen Ziele und Interessen des Vereins, Schaden für das Ansehen oder Beitragsrückstand über ein halbes Jahr trotz Mahnung. Die Mitgliedschaft endet am Tag des Beschlusses (F14). Gründe stehen im Protokoll der Vorstandssitzung, nicht in der App. Nur ordnungsgemäß gefasste Beschlüsse eintragen: beschlussfähig (§ 7 Abs. 4), im Umlauf mit Zustimmung aller zum Verfahren (§ 7 Abs. 7, F17).',
       verstorbenAm: 'Verstorben am',
       erloschenAm: 'Erloschen am',
       todText: 'Die Mitgliedschaft endet mit dem Todestag. Die Daten werden nach dem Löschkonzept reduziert.',
       erloschenText: 'Verlust der Rechtspersönlichkeit bzw. Auflösung der Organisation; die Mitgliedschaft endet an diesem Tag. Die Daten werden nach dem Löschkonzept reduziert.',
       /** @param {string} name @param {string} amt @param {string} bis */
       amtEndet: (name, amt, bis) => `Amt endet: ${name} ist ${amt}. Mit der Mitgliedschaft endet auch das Amt, spätestens am ${bis} (§ 7 Abs. 1).`,
-      amtVertretung: 'Der Vorstand ergänzt sich bis zur nächsten Wahl durch Hinzuwahl (§ 7 Abs. 1); bis dahin vertritt die andere Person nach § 26 BGB den Verein allein. Impressum („vertreten durch“) aktualisieren.',
+      hinzuwahl: 'Der Vorstand ergänzt sich bis zur nächsten Wahl durch Hinzuwahl (§ 7 Abs. 1).',
+      amtVertretung: 'Bis dahin vertritt die andere Person nach § 26 BGB den Verein allein, sofern das Amt besetzt ist. Impressum („vertreten durch“) aktualisieren.',
       abbrechen: 'Abbrechen',
       eintragen: { kuendigung: 'Kündigung eintragen', tod: 'Eintragen', erloschen: 'Eintragen', ausschluss: 'Ausschluss eintragen' },
     },
@@ -439,7 +440,9 @@ export const Texte = {
       titel: 'Bestätigung Ihrer Kündigung',
       /** @param {string} eingang @param {string} ende */
       text: (eingang, ende) => `Ihre Kündigung der Mitgliedschaft ist am ${eingang} bei uns eingegangen. Nach § 4 Abs. 3 der Satzung endet Ihre Mitgliedschaft mit Ablauf des ${ende}. Bis dahin bleiben Sie Mitglied mit allen Rechten und Pflichten.`,
-      beitrag: 'Bereits gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5). Ihre Daten löschen wir nach Ende der gesetzlichen Aufbewahrungsfristen.',
+      /** @param {string} frist @param {string} ende */
+      spaet: (frist, ende) => `Ihre Kündigung ist nach dem ${frist} eingegangen, also weniger als 4 Wochen vor Jahresende; der nächste zulässige Termin ist daher der ${ende}.`,
+      beitrag: 'Geleistete Beiträge, Spenden oder sonstige Aufwendungen werden nicht zurückgezahlt (§ 4 Abs. 5). Ihre Daten löschen wir nach Ende der gesetzlichen Aufbewahrungsfristen.',
       gruss: 'Vielen Dank für Ihre Unterstützung des Fördervereins!',
       zurueck: 'Zurück zum Mitglied',
       keineKuendigung: 'Für dieses Mitglied ist keine Kündigung eingetragen.',

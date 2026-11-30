@@ -88,7 +88,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | `gekuendigt` | Kündigung eingegangen, wirksam zum Ende des Kalenderjahres (Frist 4 Wochen) | § 4 Abs. 3 |
 | `ausgeschlossen` | Vorstandsbeschluss mit ⅔-Mehrheit | § 4 Abs. 3–4 |
 | `verstorben` / `erloschen` | Tod bzw. Verlust der Rechtspersönlichkeit | § 4 Abs. 3 |
-| `ausgetreten` | Ende der Mitgliedschaft erreicht; Daten werden nach Löschkonzept reduziert | § 4 Abs. 5, § 11 |
+| `ausgetreten` | Ende der Mitgliedschaft erreicht; Daten werden nach Löschkonzept reduziert. Nach einer Kündigung bleibt der Status in der Datenbank „gekündigt“; maßgeblich ist das Austrittsdatum (Anzeige ab 1.1. als „ausgetreten“, Liste „ehemalig“, Stimmrecht und Ämter). Auf `ausgetreten` stellt erst das Löschkonzept (D2) um | § 4 Abs. 5, § 11 |
 
 - **Regeln (als reine Funktionen umgesetzt, Kap. 5.3):**
   - Kündigung eingegangen ≥ 4 Wochen vor dem 31.12. → wirksam zum 31.12. desselben Jahres, sonst zum 31.12. des
@@ -518,6 +518,15 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 14. **Späterer Wunschtermin bei der Kündigung** (F13): Die App setzt immer den frühestmöglichen Termin. Einen
     späteren 31.12. auf Wunsch des Mitglieds kann sie mit einem eigenen Feld nachtragen. *Entschieden (F19):* wird
     nicht gebraucht; ein Mitglied, das später gehen möchte, kündigt später.
+15. **Erlöschen bei Personenvereinigungen** (§ 4 Abs. 3): Die Satzung nennt nur den „Verlust der Rechtspersönlichkeit
+    bei juristischen Personen“. Die App behandelt auch die Auflösung einer Personenvereinigung (ohne
+    Rechtspersönlichkeit) als Erlöschen. *Vom Vorstand zu bestätigen (F20).*
+16. **Ausschluss im Umlaufverfahren** (§ 7 Abs. 7): „wenn alle Vorstandsmitglieder dem Gegenstand der
+    Beschlussfassung zustimmen“ lässt sich als Zustimmung zum Verfahren (dann gilt die Zweidrittelmehrheit) oder als
+    Einstimmigkeit in der Sache lesen (dann wäre ein Ausschluss im Umlauf nur einstimmig möglich). Die App folgt
+    bisher der ersten Lesart (Kap. 2.6). *Vom Vorstand zu entscheiden (F21).*
+17. **Ausschluss eines Vorstandsmitglieds** (§ 4 Abs. 4, § 7 Abs. 5): Ob das betroffene Vorstandsmitglied mitstimmt,
+    regelt die Satzung nicht. Die App zählt die eingetragenen Stimmen. *Vom Vorstand zu entscheiden (F22).*
 
 
 ---

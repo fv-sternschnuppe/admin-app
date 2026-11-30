@@ -42,6 +42,10 @@ describe('kuendigungHinweis', () => {
     expect(kuendigungHinweis('2026-12-04')).toEqual({ zum: '2027-12-31', spaet: true, frist: '2026-12-03' });
   });
   it('ungültiges Datum', () => expect(kuendigungHinweis('')).toBeNull());
+  it('über den Jahreswechsel', () => {
+    expect(kuendigungHinweis('2026-12-31')).toMatchObject({ zum: '2027-12-31', spaet: true });
+    expect(kuendigungHinweis('2027-01-01')).toMatchObject({ zum: '2027-12-31', spaet: false, frist: '2027-12-03' });
+  });
 });
 
 describe('mehrheit', () => {
@@ -79,5 +83,8 @@ describe('endenZumJahreswechsel', () => {
       m({}),
     ];
     expect(endenZumJahreswechsel(liste, HEUTE)).toBe(1);
+    // am 1.1. ist die zum 31.12.2026 beendet; jetzt zählt die zum 31.12.2027
+    expect(endenZumJahreswechsel(liste.slice(0, 1), '2027-01-01')).toBe(0);
+    expect(endenZumJahreswechsel(liste, '2027-01-01')).toBe(1);
   });
 });

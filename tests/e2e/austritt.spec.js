@@ -141,3 +141,13 @@ test('Kündigungsbestätigung über die Adresse nur für Vorsitz, Stellv., Admin
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emil Regenbogen');
   await expect(page.getByRole('article')).toHaveCount(0);
 });
+
+test('Kündigungsbestätigung bei verspätetem Eingang nennt den Grund für das Folgejahr', async ({ page }) => {
+  await angemeldet(page, 'anna.beispiel@example.org', 'vorsitz');
+  const spaet = { ...EMIL_GEKUENDIGT, kuendigung_am: '2025-12-10', ausgetreten_am: '2026-12-31' };
+  await mitgliederNachbilden(page, { liste: MITGLIEDER.map(m => m.id === 'm-emil' ? spaet : m) });
+  await page.goto('./#/mitglieder/m-emil/kuendigung');
+  const brief = page.getByRole('article', { name: 'Bestätigung Ihrer Kündigung' });
+  await expect(brief).toContainText('nach dem 03.12.2025 eingegangen');
+  await expect(brief).toContainText('der nächste zulässige Termin ist daher der 31.12.2026');
+});

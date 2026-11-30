@@ -4,7 +4,7 @@
  * wer eintragen darf) erzwingt die Datenbank (M4a); hier nur Anzeige und passende Änderungen.
  * Satzung: § 4 Abs. 3–4
  */
-import { ausschlussBeschlossen, kuendigungWirksamZum, spaetesterEingang, uebergangErlaubt } from '../regeln/mitgliedschaft.js';
+import { ausschlussBeschlossen, istMitglied, kuendigungWirksamZum, spaetesterEingang, uebergangErlaubt } from '../regeln/mitgliedschaft.js';
 
 /**
  * @typedef {'kuendigung' | 'ausschluss' | 'tod' | 'erloschen'} EndeArt
@@ -17,7 +17,8 @@ const ZIEL = /** @type {const} */ ({ kuendigung: 'gekuendigt', ausschluss: 'ausg
 
 /**
  * Stand der Mitgliedschaft an einem Tag für die Anzeige. Eine Kündigung bleibt bis zum 31.12. „gekündigt“ und gilt
- * danach als „ausgetreten“, auch wenn der Status in der Datenbank noch nicht umgestellt ist.
+ * danach als „ausgetreten“, auch wenn der Status in der Datenbank noch nicht umgestellt ist (Konzept 2.1).
+ * Satzung: § 4 Abs. 3
  * @param {Mitgliedschaft} m
  * @param {string} heute
  * @returns {{ stand: Stand, am: string | null }} am: letzter Tag der Mitgliedschaft
@@ -26,7 +27,8 @@ export function stand(m, heute) {
   const am = m.ausgetreten_am;
   if (m.status === 'ausgeschlossen' || m.status === 'verstorben' || m.status === 'erloschen') return { stand: m.status, am };
   if (am === null) return { stand: 'aktiv', am };
-  return { stand: am < heute ? 'ausgetreten' : 'gekuendigt', am };
+  // Mitglied bis einschließlich zum letzten Tag (wie istMitglied in den Regeln)
+  return { stand: istMitglied({ wirksamAb: heute, endeAm: am }, heute) ? 'gekuendigt' : 'ausgetreten', am };
 }
 
 /**
@@ -91,6 +93,7 @@ export function endeAenderung(art, w) {
 
 /**
  * Wie viele Mitgliedschaften enden durch Kündigung zum Ende dieses Jahres (Hinweis in der Liste)?
+ * Satzung: § 4 Abs. 3
  * @param {(Mitgliedschaft & { status: string })[]} liste
  * @param {string} heute
  */

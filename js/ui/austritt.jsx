@@ -122,6 +122,7 @@ function EndeDialog({ art, m, fertig }) {
         {m.amt && endeAm && (
           <div class="kasten-warnung"><Icon name="warnung" /><span>
             {D.amtEndet(m.name, AMT_NAMEN[m.amt], datumKurz(amtGiltBis(m.aemter.find(a => a.amt === m.amt)?.bis ?? null, endeAm) ?? endeAm))}
+            {' '}{D.hinzuwahl}
             {(m.amt === 'vorsitz' || m.amt === 'stv_vorsitz') && <> {D.amtVertretung}</>}
           </span></div>
         )}
@@ -164,5 +165,7 @@ export function Kuendigungsbestaetigung({ id }) {
   const B = E.brief;
   const zurueck = { href: adresse(`mitglieder/${m.id}`), text: B.zurueck };
   if (!hatKuendigung(m) || !m.kuendigung_am || !m.ausgetreten_am) return <><a href={zurueck.href}>{B.zurueck}</a><p>{B.keineKuendigung}</p></>;
-  return <Brief titel={B.titel} zurueck={zurueck} an={m} absaetze={[B.text(datumKurz(m.kuendigung_am), datumKurz(m.ausgetreten_am)), B.beitrag, B.gruss]} />;
+  const h = kuendigungHinweis(m.kuendigung_am);
+  const text = B.text(datumKurz(m.kuendigung_am), datumKurz(m.ausgetreten_am));
+  return <Brief titel={B.titel} zurueck={zurueck} an={m} absaetze={[h?.spaet ? `${text} ${B.spaet(datumKurz(h.frist), datumKurz(m.ausgetreten_am))}` : text, B.beitrag, B.gruss]} />;
 }
