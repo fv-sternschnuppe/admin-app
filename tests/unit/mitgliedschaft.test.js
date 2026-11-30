@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  amtGiltBis, endeDerMitgliedschaft, istMitglied, kuendigungWirksamZum, spaetesterEingang, STATUS, stimmberechtigt,
+  amtGiltBis, ausschlussBeschlossen, endeDerMitgliedschaft, istMitglied, kuendigungWirksamZum, spaetesterEingang, STATUS, stimmberechtigt,
   uebergangErlaubt, wirksamAb,
 } from '../../js/regeln/mitgliedschaft.js';
 
@@ -142,5 +142,22 @@ describe('§ 7 Abs. 1: ein Amt endet spätestens mit der Mitgliedschaft', () => 
     ['Amtszeit endet vor der Mitgliedschaft', '2027-06-30', '2027-12-31', '2027-06-30'],
   ])('%s', (_, amtBis, mitgliedBis, erwartet) => {
     expect(amtGiltBis(amtBis, mitgliedBis)).toBe(erwartet);
+  });
+});
+
+describe('§ 4 Abs. 4: Ausschluss mit Zweidrittelmehrheit des Vorstands (Enthaltungen ungültig, § 7 Abs. 5)', () => {
+  it.each([
+    ['3 ja, 1 nein', 3, 1, true],
+    ['2 ja, 1 nein (genau zwei Drittel)', 2, 1, true],
+    ['2 ja, 2 nein', 2, 2, false],
+    ['1 ja, 1 nein', 1, 1, false],
+    ['4 ja, 0 nein', 4, 0, true],
+    ['keine gültige Stimme', 0, 0, false],
+  ])('%s', (_, ja, nein, erwartet) => {
+    expect(ausschlussBeschlossen({ ja, nein })).toBe(erwartet);
+  });
+  it('ungültige Eingaben ergeben keinen Beschluss', () => {
+    expect(ausschlussBeschlossen({ ja: -1, nein: 0 })).toBe(false);
+    expect(ausschlussBeschlossen({ ja: 2.5, nein: 0 })).toBe(false);
   });
 });

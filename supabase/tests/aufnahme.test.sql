@@ -67,7 +67,7 @@ select lives_ok($$ update public.mitglieder set status = 'abgelehnt', beschluss_
 select throws_ok($$ update public.mitglieder set status = 'aufgenommen' where nachname = 'Regenschirm' $$, '23514', null, 'Ablehnung ist endgültig');
 select lives_ok($$ update public.mitglieder set status = 'aufgenommen', beschluss_am = '2026-11-20', beschluss_form = 'sitzung' where organisation = 'Bäckerei Krümel GmbH' $$, 'Organisation angenommen');
 select lives_ok($$ update public.mitglieder set status = 'zurueckgezogen' where organisation = 'Bäckerei Krümel GmbH' $$, 'nach der Annahme, vor der Aushändigung zurückgezogen (F12)');
-select throws_ok($$ update public.mitglieder set status = 'ausgeschlossen' where nachname = 'Regenbogen' $$, '23514', null, 'kein Ende der Mitgliedschaft vor M4');
+select throws_ok($$ update public.mitglieder set status = 'ausgeschlossen' where nachname = 'Regenbogen' $$, '42501', null, 'Kassenwart trägt kein Ende der Mitgliedschaft ein (M4)');
 select throws_ok($$ insert into public.aemter (mitglied_id, amt, von) values ('20000000-0000-4000-8000-000000000002', 'schriftwart', '2026-12-01') $$, '23514', null, 'kein Amt für abgelehnte Antragsteller');
 select throws_ok($$ update public.mitglieder set beschluss_form = 'brief' where nachname = 'Regenschirm' $$, '23514', null, 'Beschlussform nur Sitzung oder Umlauf (kein Freitext)');
 select is((select count(*)::int from public.mitglieder where nachname = 'Regenschirm' and status = 'abgelehnt'), 1, 'Vorstand liest Anträge');
@@ -78,7 +78,7 @@ reset role;
 -- Vorsitz: auch für den Vorsitz kein Ende vor M4; bestehenden Eintritt korrigieren darf der Vorsitz
 select pg_temp.als('00000000-0000-4000-8000-000000000001');
 select throws_ok($$ update public.mitglieder set status = 'erloschen' where nachname = 'Regenbogen' $$, '23514', null, 'natürliche Person erlischt nicht');
-select throws_ok($$ update public.mitglieder set status = 'gekuendigt' where nachname = 'Regenbogen' $$, '23514', null, 'Kündigung erst mit M4');
+select throws_ok($$ update public.mitglieder set status = 'gekuendigt' where nachname = 'Regenbogen' $$, '23514', null, 'Kündigung braucht den Eingang');
 select lives_ok($$ update public.mitglieder set eingetreten_am = '2026-11-21' where nachname = 'Regenbogen' $$, 'Vorsitz korrigiert einen bestehenden Eintritt');
 reset role;
 
@@ -89,7 +89,7 @@ delete from public.audit_log where mitglied_id in (select id from weg);
 select is((select count(*)::int from public.audit_log where mitglied_id in (select id from weg)), 0, 'Lösch-SQL: kein Verlauf und kein Löscheintrag bleibt');
 
 -- Der Administrator kann im SQL Editor korrigieren (postgres, außerhalb der App-Regeln); danach gelten die Regeln
-select lives_ok($$ update public.mitglieder set status = 'verstorben' where nachname = 'Regenbogen' $$, 'Korrektur per SQL');
+select lives_ok($$ update public.mitglieder set status = 'verstorben', ausgetreten_am = '2026-11-29' where nachname = 'Regenbogen' $$, 'Korrektur per SQL');
 select pg_temp.als('00000000-0000-4000-8000-000000000001');
 select throws_ok($$ update public.mitglieder set status = 'aktiv' where nachname = 'Regenbogen' $$, '23514', null, 'aus einem Endzustand kein Weg zurück');
 select throws_ok($$ update public.mitglieder set art = 'juristisch', organisation = 'X', nachname = null, volljaehrig = null where nachname = 'Regenbogen' $$, '23514', null, 'Art passt nach Tod nicht mehr');

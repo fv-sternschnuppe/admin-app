@@ -56,6 +56,19 @@ Neue Personendaten: Name, Organisation, E-Mail, Ein-/Austrittsdatum, Ämter. Zug
 Tests in `supabase/tests/mitglieder_aemter.test.sql` (Zugriff und Ablehnung je Rolle). Aufnahme ins
 Verarbeitungsverzeichnis und Löschkonzept mit G7/D2.
 
+## Nachtrag 2026-12-01 (M4a: Ende der Mitgliedschaft)
+
+- Angaben zur Kündigung (`kuendigung_am` Eingang, `kuendigung_form`) und zum Ausschluss (`ausschluss_am`,
+  `ausschluss_form`, Stimmen ja/nein/Enthaltungen – **keine Gründe**, die stehen im Protokoll).
+- Der Status-Trigger gibt die Endzustände frei – nur für Vorsitz, stellv. Vorsitz und Administrator – und setzt das
+  Austrittsdatum selbst: Kündigung → `intern.kuendigung_wirksam_zum` (31.12., ab 4.12. Folgejahr, F13), Ausschluss →
+  Beschlusstag (F14) nur bei Zweidrittelmehrheit der gültigen Stimmen (`intern.ausschluss_beschlossen`, § 4 Abs. 4,
+  § 7 Abs. 5), Tod/Erlöschen → angegebenes Datum (nicht in der Zukunft). Beide Funktionen spiegeln
+  `js/regeln/mitgliedschaft.js` und sind mit denselben Fällen getestet.
+- Ämter enden mit dem Austritt (Trigger aus G5a, jetzt auch, wenn der Status-Trigger das Datum setzt) – damit enden
+  auch die Rechte (`hat_amt`). Bestand: Mitglieder mit künftigem Austritt gelten als gekündigt.
+- Tests: `supabase/tests/austritt.test.sql`.
+
 ## Nachtrag 2026-12-01 (M3a: Aufnahme)
 
 - `mitglieder.status` (Enum wie `js/regeln/mitgliedschaft.js`) mit Angaben zum Antrag (`antrag_am`, `antrag_form`,

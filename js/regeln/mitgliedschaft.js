@@ -154,6 +154,19 @@ export function stimmberechtigt(m, tag) {
 }
 
 /**
+ * Ist ein Ausschluss beschlossen? Der Vorstand entscheidet mit Zweidrittelmehrheit (§ 4 Abs. 4); gezählt werden wie
+ * bei allen Vorstandsbeschlüssen nur gültige Stimmen – Enthaltungen gelten als ungültig (§ 7 Abs. 5). Ohne gültige
+ * Stimme gibt es keinen Beschluss.
+ *
+ * Satzung: § 4 Abs. 4
+ * @param {{ ja: number, nein: number }} stimmen
+ */
+export function ausschlussBeschlossen({ ja, nein }) {
+  if (!Number.isInteger(ja) || !Number.isInteger(nein) || ja < 0 || nein < 0) return false;
+  return ja + nein > 0 && ja * 3 >= (ja + nein) * 2;
+}
+
+/**
  * Bis wann gilt ein Amt? Bis zum Ende der Amtszeit, spätestens bis zum letzten Tag der Mitgliedschaft – ein Amt
  * können nur Mitglieder bekleiden (wie intern.hat_amt und aktuellesAmt in aemter.js).
  *
