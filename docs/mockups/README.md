@@ -13,6 +13,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
 | M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
+| M3 | [Aufnahme](m3-aufnahme.html) | zur Freigabe |
 
 ---
 
@@ -135,3 +136,43 @@ setzt oder entfernt.
 **Technik (folgt mit der Umsetzung):** neue Spalten in `mitglieder` (Anschrift, Telefon, Ansprechperson,
 volljährig) mit Prüfungen und pgTAP-Tests, Lesen des Verlaufs aus `audit_log` (Policy aus G6), ADR-Nachtrag zu
 ADR 0009 für die neuen Personendaten; Verarbeitungsverzeichnis anpassen.
+
+---
+
+## M3 – Aufnahme (Antrag → Annahme → Aufnahmebestätigung → aktiv)
+
+Quelle: [`m3-aufnahme.html`](m3-aufnahme.html) (Rahmen und Farben aus G2, Briefvorlage aus G2 S7). Alle Namen fiktiv.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Aufnahmeanträge**: Reiter „Aufnahme“ unter Mitglieder, Zahl offener Anträge an „Mitglieder“, Ablauf nach § 4 Abs. 1–2, Stand und nächster Schritt je Antrag | ![](m3-s1-antraege-hell.png) | ![](m3-s1-antraege-dunkel.png) |
+| S2 | **Antrag erfassen**: Eingang und Form (Papier, E-Mail; online ab M6), Angaben wie bei Mitgliedern, Datenschutzhinweise zur Kenntnis genommen | ![](m3-s2-erfassen-hell.png) | ![](m3-s2-erfassen-dunkel.png) |
+| S3 | **Antrag mit offener Entscheidung**: Schritte 1–4, Annehmen / Ablehnen / zurückgezogen | ![](m3-s3-entscheiden-hell.png) | ![](m3-s3-entscheiden-dunkel.png) |
+| S4 | **Annehmen** mit Datum des Vorstandsbeschlusses und Vermerk | ![](m3-s4-annehmen-hell.png) | ![](m3-s4-annehmen-dunkel.png) |
+| S5 | **Ablehnen** ohne Begründung, Hinweis auf Löschung nach 6 Monaten | ![](m3-s5-ablehnen-hell.png) | ![](m3-s5-ablehnen-dunkel.png) |
+| S6 | **Aufnahmebestätigung** (DIN A4, Druck über den Browser) | ![](m3-s6-bestaetigung-hell.png) | – |
+| S7 | **Aushändigung eintragen** → „Mitglied seit“, Status aktiv | ![](m3-s7-aushaendigen-hell.png) | ![](m3-s7-aushaendigen-dunkel.png) |
+| S8 | **Mobil**: Anträge als Karten mit nächstem Schritt | ![](m3-s8-mobil-hell.png) | ![](m3-s8-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Ort:** Mitglieder → Reiter „Aufnahme“; die Zahl an „Mitglieder“ (Navigation) zeigt Anträge mit offenem Schritt
+   (Entscheidung oder Aushändigung).
+2. **Ablauf nach § 4 Abs. 1–2** in vier sichtbaren Schritten: Antrag eingegangen → Entscheidung des Vorstands
+   (Annahme oder Ablehnung, mit Datum des Beschlusses) → Aufnahmebestätigung drucken und aushändigen → Mitglied.
+   **Erst die Aushändigung** macht die Mitgliedschaft wirksam; ihr Datum wird „Mitglied seit“ (M1: `wirksamAb`).
+3. **Wer:** Anträge erfassen und Entscheidungen eintragen kann jedes Vorstandsmitglied – es wird der **Beschluss
+   des Vorstands** (Datum, optional Vermerk) festgehalten, nicht die Meinung einer Person. Wer was eingetragen hat,
+   steht im Verlauf (G6). Die Sitzung mit Abstimmung kommt mit Phase 6 (V-Schritte).
+4. **Ablehnung ohne Begründung** (§ 4 Abs. 2) – es gibt kein Feld dafür. Abgelehnte Anträge werden nach
+   **6 Monaten** gelöscht (Konzept 3.3); bis D2 zeigt die Liste das Löschdatum.
+5. **Zurückgezogen** (F12) für Anträge, die sich vor der Aushändigung erledigen.
+6. **Aufnahmebestätigung:** Briefvorlage aus G2, **neutrale Anrede** („Guten Tag Vorname Name“) – wir speichern
+   keine Anrede (Datensparsamkeit). Beitrag und Einzugsmonat kommen mit Phase 3 in den Brief. Unterschrift durch den
+   Vorstand (§ 26 BGB, Namen aus dem Impressum).
+7. **Datenschutz:** Beim Antrag wird vermerkt, dass die Datenschutzhinweise für Mitglieder ausgehändigt bzw. zur
+   Kenntnis genommen wurden (Art. 13). Der Papierantrag selbst bleibt in den Vereinsunterlagen.
+
+**Technik (folgt mit der Umsetzung):** Status der Mitgliedschaft in `mitglieder` (beantragt, aufgenommen, aktiv,
+abgelehnt, zurückgezogen) mit Datumsfeldern (Eingang, Form, Beschluss, Aushändigung), `eingetreten_am` erst mit der
+Aushändigung; Übergänge nach `uebergangErlaubt` (M1) per Trigger erzwungen; Druck-CSS mit Briefkopf; pgTAP-Tests.
