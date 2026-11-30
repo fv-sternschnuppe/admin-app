@@ -35,10 +35,10 @@ test('Datenschutz: Verantwortlicher, Dienste, Rechte', async ({ page }) => {
   await authNachbilden(page);
   await page.goto('./#/datenschutz');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
-  for (const h of ['Verantwortlich', 'Aufruf der App', 'Anmeldung und Sitzung', 'Datenbank (Supabase)', 'E-Mails', 'Deine Rechte']) {
+  for (const h of ['Verantwortlich', 'Aufruf der App', 'Anmeldung und Sitzung', 'Datenbank und Serverfunktionen (Supabase)', 'E-Mails', 'Deine Rechte', 'Widerspruchsrecht']) {
     await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
   }
-  await expect(page.getByText(/gemeinsam genutzten Geräten deshalb immer ab/)).toBeVisible();
+  await expect(page.getByText(/gemeinsam genutzten Geräten immer ab/)).toBeVisible();
 });
 
 test('Impressum und Datenschutz ohne Anmeldung: ohne Navigation und Kopfzeile, Weg zurück zur Anmeldung', async ({ page }) => {

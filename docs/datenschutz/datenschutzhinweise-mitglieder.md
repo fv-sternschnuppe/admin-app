@@ -19,10 +19,12 @@ Zuwendungsbestätigungen und die Einladung zu Mitgliederversammlungen (Satzung �
 **Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft); für Buchungen und Zuwendungsbestätigungen
 Art. 6 Abs. 1 lit. c DSGVO (Aufbewahrungspflichten nach Abgabenordnung).
 
-**Wer Ihre Daten sieht:** nur die Vorstandsmitglieder, die sie für ihr Amt brauchen (z. B. die Bankverbindung nur der
-Kassenwart). Die Daten werden in der Vereinsverwaltung bei Supabase (Rechenzentrum Frankfurt am Main) als
-Auftragsverarbeiter gespeichert; Bankdaten erhält zum Einzug die Bank des Vereins. Eine Weitergabe an andere Dritte
-erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).
+**Wer Ihre Daten sieht:** nur die Vorstandsmitglieder, die sie für ihr Amt brauchen (z. B. bearbeitet die
+Bankverbindung der Kassenwart; Vorsitz und Kassenprüfer sehen sie zur Kontrolle), und der technische Administrator
+der Vereinsverwaltung. Gespeichert werden die Daten bei Supabase, Inc. als Auftragsverarbeiter (Rechenzentrum
+Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standardvertragsklauseln. E-Mails versenden wir
+über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Bankdaten erhält zum Einzug die Bank des Vereins. Eine
+Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).
 
 **Wie lange:** für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der
 Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht
@@ -32,6 +34,6 @@ bzw. anonymisiert.
 Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Sie können sich
 außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.
 
-**Pflichtangaben:** Name, Anschrift und Beitrittsdatum sind für die Mitgliedschaft erforderlich; ohne sie ist eine
+**Pflichtangaben:** Name und Anschrift sind für die Mitgliedschaft erforderlich; ohne sie ist eine
 Aufnahme nicht möglich. Die E-Mail-Adresse und die Bankverbindung sind freiwillig (ohne E-Mail erhalten Sie
 Einladungen per Post, ohne Lastschrift überweisen Sie den Beitrag selbst).

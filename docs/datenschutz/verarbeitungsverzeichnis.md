@@ -20,7 +20,7 @@ Abs. 4).
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft nach Satzung) |
 | Betroffene | Mitglieder (natürliche Personen; Ansprechpartner juristischer Personen) |
 | Daten | Art, Name bzw. Organisation, E-Mail-Adresse, Ein- und Austrittsdatum; weitere Felder folgen mit M2 (Anschrift) und B5 (Bankverbindung) |
-| Empfänger | Vorstand (je Amt, Konzept Kap. 4); Auftragsverarbeiter Supabase |
+| Empfänger | Vorstand (je Amt, Konzept Kap. 4), Administrator; später Mitglieder mit Konto die eigenen Daten (D4); Auftragsverarbeiter Supabase |
 | Drittland | kein Speicherort außerhalb der EU; Zugriff von Supabase aus den USA nur über Standardvertragsklauseln (siehe [Dienstleister](dienstleister.md)) |
 | Löschfrist | Konzept 3.3: nach Austritt Reduktion auf das steuerlich Nötige, dann Anonymisierung (D2) |
 | Tabellen | `mitglieder` |
@@ -33,7 +33,7 @@ Abs. 4).
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b und c DSGVO (Satzung, Vereinsregister § 67 BGB) |
 | Betroffene | Vorstandsmitglieder |
 | Daten | Amt, gewählt/hinzugewählt, Amtszeit |
-| Empfänger | Vorstand; Namen der Vertreter öffentlich im Impressum (§ 5 DDG) |
+| Empfänger | Vorstand, Administrator; Namen der Vertreter öffentlich im Impressum (§ 5 DDG) |
 | Löschfrist | dauerhaft (Vereinsgeschichte, Entlastung) |
 | Tabellen | `aemter`; Impressum: `verein.vertreten_durch` |
 
@@ -44,10 +44,10 @@ Abs. 4).
 | Zweck | Zugang des Vorstands zur Vereinsverwaltung, Schutz vor Missbrauch |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Tätigkeit im Vorstand) und lit. f (Sicherheit) |
 | Betroffene | Vorstandsmitglieder mit Konto, Administrator |
-| Daten | E-Mail-Adresse, Konto-ID, Zeitpunkte (Einladung, Bestätigung, letzte Anmeldung), Sitzungsdaten; Auth-Protokolle von Supabase (IP-Adresse, Zeitpunkt, Ereignis) |
-| Empfänger | Administrator; Auftragsverarbeiter Supabase |
-| Löschfrist | Konto bis zum Ende von Amt bzw. Mitgliedschaft (Übergabe-Checkliste); Auth-Protokolle nach den Fristen von Supabase (im Free-Plan wenige Tage) |
-| Tabellen | `auth.users`, `profile`, `administratoren` |
+| Daten | E-Mail-Adresse, Konto-ID, Zeitpunkte (Einladung, Bestätigung, letzte Anmeldung); Sitzungen (IP-Adresse, Browserkennung); Auth-Protokolle (IP-Adresse, Zeitpunkt, Ereignis); Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
+| Empfänger | Administrator; Verknüpfung Konto ↔ Mitglied auch Vorsitz und stellv. Vorsitz; Auftragsverarbeiter Supabase |
+| Löschfrist | Konto bis zum Ende von Amt bzw. Mitgliedschaft (Übergabe-Checkliste); Sitzungen und Auth-Protokolle 90 Tage (bis D2 von Hand, SUPABASE.md); Logs im Supabase-Dashboard nach den Fristen des Free-Plans (wenige Tage) |
+| Tabellen | `auth.users`, `auth.sessions`, `auth.refresh_tokens`, `auth.audit_log_entries`, `profile`, `administratoren` |
 
 ### 4. Einladungsprotokoll
 
@@ -57,7 +57,7 @@ Abs. 4).
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Daten | Mitglied, einladende Person, Zeitpunkt |
 | Empfänger | Vorsitz, stellv. Vorsitz, Administrator |
-| Löschfrist | 2 Jahre, mit dem Mitglied (Konzept 3.3, D2) |
+| Löschfrist | 2 Jahre, mit dem Mitglied (Konzept 3.3); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `einladungen` |
 
 ### 5. Änderungsprotokoll
@@ -68,7 +68,7 @@ Abs. 4).
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto bzw. Datenbankrolle, Zeitpunkt, betroffenes Mitglied |
 | Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein; Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
-| Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3, D2) |
+| Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `audit_log` |
 
 ### 6. E-Mail-Versand (Einladungen, Anmeldelinks)
@@ -79,7 +79,7 @@ Abs. 4).
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO |
 | Daten | E-Mail-Adresse, Inhalt (Link) |
 | Empfänger | WEB.DE (Postfach des Vereins, SMTP) – Bewertung siehe [Dienstleister](dienstleister.md) |
-| Löschfrist | Gesendet-Ordner des Postfachs: regelmäßig leeren (Vorschlag: 6 Monate) |
+| Löschfrist | Beim Versand per SMTP legt WEB.DE in der Regel keine Kopie im Gesendet-Ordner ab – prüfen; falls doch, regelmäßig leeren (Vorschlag: 6 Monate) |
 
 ### 7. Bereitstellung der App (GitHub Pages)
 
@@ -89,7 +89,7 @@ Abs. 4).
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Betroffene | alle, die die App aufrufen |
 | Daten | IP-Adresse, Zeitpunkt, aufgerufene Seite, Browserkennung (Protokolle von GitHub) |
-| Empfänger | GitHub, Inc. (USA) – EU-US Data Privacy Framework bzw. Standardvertragsklauseln |
+| Empfänger | GitHub, Inc. (USA) – nach eigenen Angaben unter dem EU-US Data Privacy Framework zertifiziert (prüfen, siehe [Dienstleister](dienstleister.md)) |
 | Löschfrist | nach den Fristen von GitHub |
 
 ## Technische und organisatorische Maßnahmen (Art. 32 DSGVO)

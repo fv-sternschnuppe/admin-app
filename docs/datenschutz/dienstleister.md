@@ -21,9 +21,12 @@ ablegen, nicht im Repository.
 - **Verarbeitung:** Beim Aufruf der App verarbeitet GitHub IP-Adresse und Zugriffsdaten (Auslieferung, Schutz vor
   Angriffen). Die App selbst enthält keine Personendaten; sie liegen nur in Supabase.
 - **Bewertung:** Für kostenlose GitHub-Konten gibt es keinen gesonderten AVV; GitHub verarbeitet die Zugriffsdaten nach
-  seiner Datenschutzerklärung (GitHub General Privacy Statement). Übermittlung in die USA: EU-US Data Privacy Framework
-  bzw. Standardvertragsklauseln. Rechtsgrundlage für den Verein: Art. 6 Abs. 1 lit. f DSGVO; in der
+  seiner Datenschutzerklärung (GitHub General Privacy Statement). Übermittlung in die USA: GitHub gibt an, unter dem
+  EU-US Data Privacy Framework zertifiziert zu sein. Rechtsgrundlage für den Verein: Art. 6 Abs. 1 lit. f DSGVO; in der
   Datenschutzerklärung der App genannt.
+- **To do (Administrator):**
+  - [ ] Zertifizierung von GitHub, Inc. auf <https://www.dataprivacyframework.gov> nachsehen und mit Datum hier
+        vermerken; falls nicht (mehr) zertifiziert, Datenschutzerklärung anpassen
 - **Alternative**, falls der Vorstand das nicht möchte: die App bei einem EU-Hoster mit AVV ablegen (statische Dateien,
   z. B. bei einem Webhosting-Paket) – Aufwand gering, nicht kostenfrei.
 
@@ -34,8 +37,8 @@ ablegen, nicht im Repository.
 - **Bewertung – offen:** Für das kostenlose WEB.DE-FreeMail ist kein Auftragsverarbeitungsvertrag bekannt, und es ist
   zu klären, ob die Nutzungsbedingungen die Nutzung durch einen Verein abdecken. Die Daten bleiben in Deutschland.
 - **To do (Vorstand):**
-  - [ ] Bei WEB.DE nachfragen (Datenschutz: `datenschutz@webde.de`), ob für die Vereinsnutzung ein AVV möglich ist
+  - [ ] Bei WEB.DE nachfragen (Kontakt des Datenschutzbeauftragten aus der aktuellen WEB.DE-Datenschutzerklärung), ob für die Vereinsnutzung ein AVV möglich ist
         bzw. ob WEB.DE hier als eigenverantwortlicher E-Mail-Dienst gilt; Antwort ablegen
   - [ ] Falls nein: Wechsel zu einem Anbieter mit AVV prüfen (z. B. E-Mail-Paket mit eigener Domain; auch nötig für
         Rundmails, V7) – das betrifft nur die SMTP-Einstellungen in Supabase und den Absender in den Vorlagen
-  - [ ] Gesendet-Ordner regelmäßig leeren (Vorschlag: Einträge älter als 6 Monate)
+  - [ ] Prüfen, ob per SMTP versandte Mails im Gesendet-Ordner landen; falls ja, regelmäßig leeren (Vorschlag: älter als 6 Monate)

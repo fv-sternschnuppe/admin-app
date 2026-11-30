@@ -1,6 +1,6 @@
 -- Tabelle verein: öffentlich lesbar, für niemanden über die API änderbar, genau eine Zeile.
 begin;
-select plan(18);
+select plan(19);
 
 select has_table('public', 'verein', 'Tabelle verein existiert');
 select results_eq(
@@ -18,6 +18,10 @@ select throws_ok(
   '23514', null, 'PLZ hat fünf Ziffern'
 );
 
+-- Alles in verein ist öffentlich (Policy using true): neue Spalten müssen hier bewusst ergänzt werden
+select columns_are('public', 'verein',
+  array['id', 'name', 'kurzname', 'strasse', 'plz', 'ort', 'satzung_vom', 'vertreten_durch', 'registereintrag'],
+  'nur öffentliche Spalten in verein (neue Spalte → prüfen, ob sie öffentlich sein darf)');
 select ok((select vertreten_durch is null and registereintrag is null from public.verein), 'Impressumsangaben anfangs leer (Namen nicht im Repository)');
 select throws_ok($$ update public.verein set vertreten_durch = '' $$, '23514', null, 'Vertretung nicht leer, wenn gesetzt');
 

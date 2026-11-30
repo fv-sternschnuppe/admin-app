@@ -168,7 +168,8 @@ update public.verein set
   registereintrag = 'Amtsgericht …, VR …';   -- bis zur Eintragung weglassen (null)
 ```
 
-Nach jeder Vorstandswahl aktualisieren ([Übergabe-Checkliste](UEBERGABE.md)).
+**Vor der Inbetriebnahme Pflicht** (§ 5 DDG verlangt die Namen der Vertretungsberechtigten), danach nach jeder
+Vorstandswahl ([Übergabe-Checkliste](UEBERGABE.md)). Nur Namen und Amt, keine privaten Anschriften.
 
 ## Änderungsprotokoll (G6)
 
@@ -181,7 +182,23 @@ from public.audit_log l left join auth.users u on u.id = l.geaendert_von
 order by l.id desc limit 50;
 ```
 
-Einträge lassen sich über die API nicht ändern oder löschen. Löschen nach 2 Jahren (Konzept 3.3) folgt mit D2.
+Einträge lassen sich über die API nicht ändern oder löschen.
+
+### Fristen von Hand löschen (bis D2, jedes Quartal)
+
+Die Datenschutzerklärung sagt zu: Anmelde- und Sitzungsprotokolle nach 90 Tagen, Änderungs- und Einladungsprotokoll
+nach 2 Jahren (Konzept 3.3). Bis D2 das automatisch erledigt, führt der Administrator im SQL Editor jedes Quartal aus
+(Termin im Vorstandskalender):
+
+```sql
+delete from auth.audit_log_entries where created_at < now() - interval '90 days';
+delete from auth.sessions where coalesce(refreshed_at, updated_at, created_at) < now() - interval '90 days';
+delete from public.audit_log where geaendert_am < now() - interval '2 years';
+delete from public.einladungen where eingeladen_am < now() - interval '2 years';
+```
+
+Wird ein Mitglied gelöscht, auch seine Protokolleinträge löschen:
+`delete from public.audit_log where mitglied_id = '<id>';` (Einladungen fallen mit dem Mitglied weg).
 
 ## Betrieb
 
