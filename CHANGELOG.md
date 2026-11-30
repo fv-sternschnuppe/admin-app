@@ -15,6 +15,8 @@
 - Kopfzeile mit Name und Amt, Begrüßung mit Vornamen; Verwaltungsbereiche nur für Vorstand und Administrator, Hinweise für Mitglieder ohne Amt und Konten ohne Zuordnung (G5b).
 - Einstellungen → Vorstand & Konten: Besetzung der Ämter, Konto-Status, Vorstandsmitglieder in der App einladen (Vorsitz, stellv. Vorsitz, Administrator; G5c). Die E-Mail von Amtsträgern ändern nur Vorsitz, stellv. Vorsitz und Administrator; bestehende Konten verknüpft weiterhin der Administrator.
 
+- Änderungsprotokoll: Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren wird mit Konto, Zeitpunkt und geänderten Feldern festgehalten, unveränderlich; lesen nach Amt (G6).
+
 ### Behoben
 
 - Vorstand & Konten: Bei unbesetzten Ämtern erklärt ein Hinweis, wie weitere Vorstandsmitglieder dazukommen (vorher gab es dann keinen Knopf und keine Erklärung).

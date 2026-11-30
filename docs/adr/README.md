@@ -14,7 +14,8 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0007](0007-satzungsregeln-als-code.md) | Satzungsregeln als reine, getestete Funktionen | Angenommen |
 | [0008](0008-lizenz.md) | Lizenz MIT | Angenommen |
 | [0009](0009-mitglieder-aemter-konten.md) | Mitglieder, Ämter und Konten | Angenommen |
-| [0010](0010-einladen-edge-function.md) | Einladen in der App über die Edge Function `einladen` | Vorgeschlagen |
+| [0010](0010-einladen-edge-function.md) | Einladen in der App über die Edge Function `einladen` | Angenommen |
+| [0011](0011-aenderungsprotokoll.md) | Änderungsprotokoll per Trigger | Vorgeschlagen |
 
 ## Vorlage
 
