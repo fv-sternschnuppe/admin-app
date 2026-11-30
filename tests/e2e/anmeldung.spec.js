@@ -10,11 +10,21 @@ test('ohne Anmeldung führt jeder Bereich zur Anmeldeseite, Impressum und Datens
     await expect(page).toHaveURL(/#\/anmelden$/);
   }
   await expect(page.locator('nav')).toHaveCount(0);
-  await page.goto('./#/impressum');
+});
+
+test('Impressum und Datenschutz ohne Anmeldung: ohne Navigation und Kopfzeile, Weg zurück zur Anmeldung', async ({ page }) => {
+  await authNachbilden(page);
+  await page.goto('./#/anmelden');
+  await page.getByRole('link', { name: 'Impressum' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Impressum');
   await expect(page.getByText('folgt mit Schritt G7')).toBeVisible();
-  await page.goto('./#/datenschutz');
+  await expect(page.locator('nav')).toHaveCount(0);
+  await expect(page.locator('header.kopf')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Datenschutz' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
+  await expect(page.locator('nav')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Zur Anmeldung' }).click();
+  await expect(page).toHaveURL(/#\/anmelden$/);
 });
 
 test('Anmeldelink anfordern: ohne neue Konten, Rückkehr zur App, Adresse nicht in der URL', async ({ page }) => {
@@ -142,6 +152,13 @@ test.describe('angemeldet', () => {
     expect(new URL(abmeldung_url).searchParams.get('scope')).toBe('local');
     await page.goto('./#/kasse');
     await expect(page).toHaveURL(/#\/anmelden$/);
+  });
+
+  test('Impressum angemeldet: im App-Rahmen mit Navigation', async ({ page }) => {
+    await page.goto('./#/impressum');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Impressum');
+    await expect(page.locator('nav.navi')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Zur Anmeldung' })).toHaveCount(0);
   });
 
   test('Anmeldeseite führt Angemeldete zur Übersicht', async ({ page }) => {

@@ -143,3 +143,17 @@ export function Link({ tokenHash, art }) {
     </Karte>
   );
 }
+
+/**
+ * Impressum bzw. Datenschutz ohne Anmeldung: als Karte wie die Anmeldeseite, ohne App-Rahmen und Navigation.
+ * @param {{ titel: string }} props
+ */
+export function RechtlichesOffen({ titel }) {
+  return (
+    <Karte>
+      <h1>{titel}</h1>
+      <p>{Texte.rechtliches.text(titel)}</p>
+      <a class="knopf sekundaer breit" href={adresse('anmelden')}>{Texte.rechtliches.zurAnmeldung}</a>
+    </Karte>
+  );
+}
