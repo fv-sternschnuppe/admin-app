@@ -16,7 +16,7 @@ test('Übersicht zeigt Begrüßung, Datum und Version ohne Fehler', async ({ pag
   await page.clock.setFixedTime(new Date('2026-11-29T19:00:00Z'));
   await page.goto('./');
   await expect(page).toHaveTitle('Förderverein Sternschnuppe – Verwaltung');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guten Abend');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Guten Abend, Carla');
   await expect(page.getByText('Sonntag, 29. November 2026 · Geschäftsjahr 2026')).toBeVisible();
   await expect(page.locator('.navi-version')).toContainText(/Version \d+\.\d+\.\d+/);
   await expect(page.getByRole('link', { name: 'Roadmap ansehen' })).toHaveAttribute('href', /ROADMAP\.md$/);
