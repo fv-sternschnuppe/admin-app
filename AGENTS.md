@@ -52,7 +52,7 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `js/bereiche.js` | Bereiche der App: Titel, Gruppe, Symbol, Roadmap-Schritt, mobile Navigation |
 | `js/route.js` | Hash-Routing: `#/<bereich>`, `#/anmelden`, `#/anmelden/gesendet`, `#/impressum`, `#/datenschutz` |
 | `js/zugang.js` | Wer sieht welche Seite: ohne Anmeldung nur Anmeldung, Impressum, Datenschutz; ohne Verwaltung (Mitglied ohne Amt, Konto ohne Mitglied) nur Übersicht – reine Navigation |
-| `js/regeln/` | Satzungsregeln als reine Funktionen: `aemter.js` (aktuelles Amt, Bezeichnungen; § 7 Abs. 1) |
+| `js/regeln/` | Satzungsregeln als reine Funktionen: `aemter.js` (aktuelles Amt, Bezeichnungen; § 7 Abs. 1), `mitgliedschaft.js` (Status und Übergänge, Wirksamkeit, Kündigung, Stimmrecht, Amt endet mit Mitgliedschaft; § 4, § 7 Abs. 1) |
 | `js/zeit.js` | Datum/Uhrzeit in Europe/Berlin (Begrüßung, Datum, Geschäftsjahr) |
 | `js/daten/` | Zugriff auf Supabase: `supabase.js` (Client aus `VITE_SUPABASE_*`), `verein.js` (Stammdaten), `anmeldung.js` (Anmeldelink, Sitzung, keine Auskunft über eingeladene Adressen), `rolle.js` (Vorstand/Administrator/Mitglied/Konto ohne Mitglied für die Anzeige), `konten.js` (Besetzung, Konto-Status, Einladen) |
 | `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `einstellungen.jsx` (Vorstand & Konten), `rechtliches.jsx` (Impressum, Datenschutz), `icons.jsx` |
