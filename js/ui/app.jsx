@@ -43,8 +43,8 @@ export function App() {
     const titel = r.seite === 'impressum' ? Texte.impressum : Texte.datenschutz;
     // Ohne Anmeldung ohne App-Rahmen (sonst sähe es aus, als wäre man angemeldet)
     if (zugang.value === 'laedt') return <p class="einen-moment" role="status">{Texte.einenMoment}</p>;
-    if (zugang.value === 'abgemeldet') return <RechtlichesOffen titel={titel} />;
-    return <Rahmen aktiv=""><Rechtliches titel={titel} /></Rahmen>;
+    if (zugang.value === 'abgemeldet') return <RechtlichesOffen titel={titel} seite={r.seite} />;
+    return <Rahmen aktiv=""><Rechtliches titel={titel} seite={r.seite} /></Rahmen>;
   }
   if (r.seite === 'unbekannt') return <Rahmen aktiv=""><Unbekannt pfad={r.pfad} /></Rahmen>;
   return (

@@ -7,6 +7,7 @@ import { Texte } from '../texte.js';
 import { begruessung, datumLang, geschaeftsjahr } from '../zeit.js';
 import { rolle, vereinStatus } from './core.js';
 import { Icon } from './icons.jsx';
+import { Datenschutz, Impressum } from './rechtliches.jsx';
 
 /** Hinweis je Rolle (Administrator, Mitglied ohne Amt, Konto ohne Mitglied); Vorstand braucht keinen. */
 function RollenHinweis() {
@@ -94,12 +95,12 @@ export function Satzung() {
   );
 }
 
-/** @param {{ titel: string }} props */
-export function Rechtliches({ titel }) {
+/** @param {{ titel: string, seite: 'impressum' | 'datenschutz' }} props */
+export function Rechtliches({ titel, seite }) {
   return (
     <>
       <Seitentitel titel={titel} />
-      <p>{Texte.rechtliches.text(titel)}</p>
+      {seite === 'impressum' ? <Impressum /> : <Datenschutz />}
     </>
   );
 }

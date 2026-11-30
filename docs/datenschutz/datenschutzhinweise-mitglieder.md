@@ -1,0 +1,39 @@
+# Datenschutzhinweise für Mitglieder (Art. 13 DSGVO)
+
+**Entwurf, Stand 1. Dezember 2026 – im Vorstand abstimmen; Teil der Beitrittserklärung (M3).** Felder in eckigen
+Klammern beim Druck ausfüllen.
+
+---
+
+**Datenschutzhinweise des Fördervereins Sternschnuppe Wildeshausen**
+
+**Verantwortlich:** Förderverein Sternschnuppe Wildeshausen, Heidloge 16, 27793 Wildeshausen,
+E-Mail fv.sternschnuppe@web.de, vertreten durch [Vorsitz] und [stellv. Vorsitz].
+
+**Welche Daten und wofür:** Wir verarbeiten die Angaben aus Ihrer Beitrittserklärung (Name bzw. Organisation,
+Anschrift, E-Mail-Adresse, Beitrittsdatum, gewählter Beitrag und Einzugsmonat, bei Lastschrift die Bankverbindung)
+sowie Angaben zu Beiträgen, Spenden und Ämtern. Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
+Zuwendungsbestätigungen und die Einladung zu Mitgliederversammlungen (Satzung §§ 4, 5, 8, 11).
+Über Kinder speichern wir keine Daten.
+
+**Rechtsgrundlage:** Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft); für Buchungen und Zuwendungsbestätigungen
+Art. 6 Abs. 1 lit. c DSGVO (Aufbewahrungspflichten nach Abgabenordnung).
+
+**Wer Ihre Daten sieht:** nur die Vorstandsmitglieder, die sie für ihr Amt brauchen (z. B. bearbeitet die
+Bankverbindung der Kassenwart; Vorsitz und Kassenprüfer sehen sie zur Kontrolle), und der technische Administrator
+der Vereinsverwaltung. Gespeichert werden die Daten bei Supabase, Inc. als Auftragsverarbeiter (Rechenzentrum
+Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standardvertragsklauseln. E-Mails versenden wir
+über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Bankdaten erhält zum Einzug die Bank des Vereins. Eine
+Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).
+
+**Wie lange:** für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der
+Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht
+bzw. anonymisiert.
+
+**Ihre Rechte:** Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und
+Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Sie können sich
+außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.
+
+**Pflichtangaben:** Name und Anschrift sind für die Mitgliedschaft erforderlich; ohne sie ist eine
+Aufnahme nicht möglich. Die E-Mail-Adresse und die Bankverbindung sind freiwillig (ohne E-Mail erhalten Sie
+Einladungen per Post, ohne Lastschrift überweisen Sie den Beitrag selbst).

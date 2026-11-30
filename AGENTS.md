@@ -55,13 +55,14 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `js/regeln/` | Satzungsregeln als reine Funktionen: `aemter.js` (aktuelles Amt, Bezeichnungen; § 7 Abs. 1) |
 | `js/zeit.js` | Datum/Uhrzeit in Europe/Berlin (Begrüßung, Datum, Geschäftsjahr) |
 | `js/daten/` | Zugriff auf Supabase: `supabase.js` (Client aus `VITE_SUPABASE_*`), `verein.js` (Stammdaten), `anmeldung.js` (Anmeldelink, Sitzung, keine Auskunft über eingeladene Adressen), `rolle.js` (Vorstand/Administrator/Mitglied/Konto ohne Mitglied für die Anzeige), `konten.js` (Besetzung, Konto-Status, Einladen) |
-| `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `einstellungen.jsx` (Vorstand & Konten), `icons.jsx` |
+| `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `einstellungen.jsx` (Vorstand & Konten), `rechtliches.jsx` (Impressum, Datenschutz), `icons.jsx` |
 | `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
 | `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
 | `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
 | `supabase/` | `config.toml`, `migrations/` (Schema, RLS), `tests/` (pgTAP), `templates/` (deutsche Auth-Mails), `functions/` (Edge Functions in Deno-JS ohne Bibliotheken; Regeln in `regeln.js`, mit Vitest getestet) – siehe docs/dev/SUPABASE.md. Hilfsfunktionen für Policies im Schema `intern` (`hat_amt`, `ist_vorstand`, `ist_admin`, `eigenes_mitglied`), nie `security definer` in `public` |
 | `scripts/db-env.js` | `.env.local` aus dem lokalen Supabase |
 | `scripts/supabase-pruefen.sh` | CI: prüft vor dem Build, ob das Supabase-Projekt aus den Repository-Variablen antwortet |
+| `docs/datenschutz/` | Verarbeitungsverzeichnis, Dienstleister/AVV, Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit – bei neuen Verarbeitungen mitpflegen |
 | `docs/dev/` | Entwickleranleitungen: `SUPABASE.md`, `UEBERGABE.md` (Notfallzugang, Amtswechsel) |
 | `docs/mockups/`, `scripts/mockup-screenshots.js` | Mockups (HTML) und Screenshots (`node scripts/mockup-screenshots.js <datei>`) |
 | `.github/workflows/ci.yml` | Prüfungen (Job `check`: Frontend, Job `datenbank`: Migrationen, Lint, pgTAP) und Veröffentlichung auf GitHub Pages (nur `main`) |

@@ -12,12 +12,13 @@ export const VEREIN = {
  * Antwort für die Tabelle verein festlegen.
  * @param {import('@playwright/test').Page} page
  * @param {'ok' | 'fehler' | 'haengt'} art
+ * @param {object} [zusatz] weitere Spalten (z. B. vertreten_durch)
  */
-export async function vereinNachbilden(page, art = 'ok') {
+export async function vereinNachbilden(page, art = 'ok', zusatz = {}) {
   await page.route(`${SUPABASE}/rest/v1/verein*`, async route => {
     if (art === 'haengt') return; // nie beantworten
     if (art === 'fehler') return route.fulfill({ status: 500, json: { message: 'Fehler' } });
-    return route.fulfill({ json: VEREIN, headers: { 'content-type': 'application/vnd.pgrst.object+json' } });
+    return route.fulfill({ json: { vertreten_durch: null, registereintrag: null, ...VEREIN, ...zusatz }, headers: { 'content-type': 'application/vnd.pgrst.object+json' } });
   });
 }
 

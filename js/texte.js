@@ -142,7 +142,76 @@ export const Texte = {
 
   rechtliches: {
     zurAnmeldung: 'Zur Anmeldung',
-    /** @param {string} titel */
-    text: titel => `${titel} folgt mit Schritt G7 der Roadmap.`,
+    vereinsEmail: 'fv.sternschnuppe@web.de',
+    /** Anschrift, falls die Datenbank nicht erreichbar ist (wie Satzung § 1 und Tabelle verein) */
+    anschriftErsatz: ['Heidloge 16', '27793 Wildeshausen'],
+    quelltextUrl: 'https://github.com/fv-sternschnuppe/admin-app',
+    impressum: {
+      angaben: 'Angaben nach § 5 DDG',
+      vertretenDurch: 'Vertreten durch',
+      vertretungAllgemein: 'den Vorstand nach § 26 BGB: Vorsitz und stellvertretender Vorsitz, jeweils einzeln vertretungsberechtigt (Satzung § 7)',
+      kontakt: 'Kontakt',
+      register: 'Registereintrag',
+      hinweisTitel: 'Hinweis',
+      hinweis: 'Diese Web-App ist die interne Verwaltung des Vereins und nur für den Vorstand bestimmt. Der Quelltext ist öffentlich (MIT-Lizenz):',
+      quelltext: 'Quelltext auf GitHub',
+    },
+    datenschutz: {
+      stand: 'Stand: 1. Dezember 2026',
+      einleitung: 'Diese Web-App ist die interne Verwaltung des Fördervereins und wird nur vom Vorstand genutzt. Hier steht, welche personenbezogenen Daten dabei verarbeitet werden. Für Mitglieder gelten zusätzlich die Datenschutzhinweise in der Beitrittserklärung.',
+      verantwortlich: 'Verantwortlich',
+      keinDsb: 'Einen Datenschutzbeauftragten muss der Verein nicht benennen, weil weniger als 20 Personen regelmäßig Daten verarbeiten (§ 38 BDSG).',
+      /** @type {{ titel: string, absaetze: string[] }[]} */
+      abschnitte: [
+        {
+          titel: 'Aufruf der App',
+          absaetze: [
+            'Die App wird über GitHub Pages bereitgestellt (GitHub, Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und aufgerufene Seite, um die Seiten auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren, kostenfreien Bereitstellung). GitHub gibt an, unter dem EU-US Data Privacy Framework zertifiziert zu sein; darauf stützt sich die Übermittlung in die USA.',
+            'Die App setzt keine Cookies und lädt keine externen Schriften, Skripte oder Tracker. Außer GitHub Pages wird nur die Datenbank des Vereins (Supabase) angesprochen.',
+          ],
+        },
+        {
+          titel: 'Anmeldung und Sitzung',
+          absaetze: [
+            'Konten gibt es nur für Vorstandsmitglieder und den technischen Administrator, und nur auf Einladung. Für die Anmeldung wird deine E-Mail-Adresse verarbeitet; der Anmeldelink kommt per E-Mail. Das Konto besteht, bis dein Amt endet.',
+            'Nach der Anmeldung speichert dein Browser die Sitzung (einen Zugangsschlüssel im lokalen Speicher des Browsers, kein Cookie), bis du dich abmeldest. Das ist für die Anmeldung unbedingt erforderlich und braucht keine Einwilligung (§ 25 Abs. 2 Nr. 2 TDDDG). Melde dich auf gemeinsam genutzten Geräten immer ab.',
+            'Zur Sicherheit protokolliert Supabase Anmeldungen und Sitzungen (u. a. IP-Adresse, Browserkennung, Zeitpunkt); diese Protokolle löschen wir nach 90 Tagen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Tätigkeit im Vorstand nach Satzung § 7) und lit. f (Schutz vor Missbrauch).',
+          ],
+        },
+        {
+          titel: 'Datenbank und Serverfunktionen (Supabase)',
+          absaetze: [
+            'Datenbank, Anmeldung und Serverfunktionen (z. B. das Einladen) betreibt Supabase, Inc. (USA) im Auftrag des Vereins (Art. 28 DSGVO). Die Daten liegen in der Region Frankfurt am Main (EU). Für einen möglichen Zugriff aus den USA gelten die Standardvertragsklauseln im Vertrag zur Auftragsverarbeitung.',
+          ],
+        },
+        {
+          titel: 'E-Mails',
+          absaetze: [
+            'Einladungen und Anmeldelinks werden über das Postfach des Vereins bei WEB.DE (1&1 Mail & Media GmbH, Montabaur) versendet. Dabei werden die Empfängeradresse und der Inhalt der E-Mail verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
+          ],
+        },
+        {
+          titel: 'Daten in der Verwaltung',
+          absaetze: [
+            'In der Verwaltung stehen Daten der Mitglieder (Name bzw. Organisation, E-Mail-Adresse, Ein- und Austritt; Art. 6 Abs. 1 lit. b DSGVO, Satzung §§ 4 und 11) und die Vorstandsämter mit Amtszeit (lit. b und c, Satzung § 7). Zugriff hat nur, wer die Daten für sein Amt braucht; die Datenbank erzwingt das.',
+            'Jede Änderung wird mit Konto, Zeitpunkt sowie altem und neuem Wert protokolliert; Einladungen werden mit einladender Person und Zeitpunkt festgehalten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Nachvollziehbarkeit für Kassenprüfung und Entlastung, Schutz vor Missbrauch). Beide Protokolle löschen wir nach zwei Jahren, Einträge zu gelöschten Mitgliedern mit diesen.',
+            'Mitgliederdaten speichern wir für die Dauer der Mitgliedschaft; danach nur noch, was gesetzliche Aufbewahrungsfristen verlangen (bis zu 10 Jahre für Buchungsbelege), anschließend werden sie gelöscht bzw. anonymisiert. Ämter bleiben als Teil der Vereinsgeschichte erhalten. Daten über Kinder werden nicht gespeichert.',
+          ],
+        },
+        {
+          titel: 'Deine Rechte',
+          absaetze: [
+            'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO, Satzung § 11 Abs. 2). Wende dich dazu an den Vorstand (E-Mail oben).',
+            'Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.',
+          ],
+        },
+        {
+          titel: 'Widerspruchsrecht',
+          absaetze: [
+            'Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten (Bereitstellung über GitHub Pages, Anmelde- und Änderungsprotokolle, Einladungsprotokoll), kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dazu an den Vorstand (E-Mail oben).',
+          ],
+        },
+      ],
+    },
   },
 };

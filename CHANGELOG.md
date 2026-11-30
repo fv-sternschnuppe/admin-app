@@ -16,6 +16,7 @@
 - Einstellungen → Vorstand & Konten: Besetzung der Ämter, Konto-Status, Vorstandsmitglieder in der App einladen (Vorsitz, stellv. Vorsitz, Administrator; G5c). Die E-Mail von Amtsträgern ändern nur Vorsitz, stellv. Vorsitz und Administrator; bestehende Konten verknüpft weiterhin der Administrator.
 
 - Änderungsprotokoll: Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren wird mit Konto, Zeitpunkt und geänderten Feldern festgehalten, unveränderlich; lesen nach Amt (G6).
+- Impressum und Datenschutzerklärung in der App; Angaben zur Vertretung aus der Datenbank; Datenschutz-Dokumente unter `docs/datenschutz/` (Verarbeitungsverzeichnis, Dienstleister, Hinweise für Mitglieder, Verpflichtung auf Vertraulichkeit) (G7).
 
 ### Behoben
 

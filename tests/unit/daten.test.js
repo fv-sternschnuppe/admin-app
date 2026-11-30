@@ -62,12 +62,12 @@ describe('ladeVerein', () => {
 
   it('liest die Stammdaten aus public.verein', async () => {
     const c = client(async () => ({
-      data: { name: 'Förderverein Sternschnuppe Wildeshausen', kurzname: 'Förderverein Sternschnuppe', strasse: 'Heidloge 16', plz: '27793', ort: 'Wildeshausen', satzung_vom: '2026-11-22' },
+      data: { name: 'Förderverein Sternschnuppe Wildeshausen', kurzname: 'Förderverein Sternschnuppe', strasse: 'Heidloge 16', plz: '27793', ort: 'Wildeshausen', satzung_vom: '2026-11-22', vertreten_durch: 'Anna Beispiel (Vorsitz)', registereintrag: null },
       error: null,
     }));
     expect(await ladeVerein(c)).toEqual({
       zustand: 'verbunden',
-      verein: { name: 'Förderverein Sternschnuppe Wildeshausen', kurzname: 'Förderverein Sternschnuppe', strasse: 'Heidloge 16', plz: '27793', ort: 'Wildeshausen', satzungVom: '2026-11-22' },
+      verein: { name: 'Förderverein Sternschnuppe Wildeshausen', kurzname: 'Förderverein Sternschnuppe', strasse: 'Heidloge 16', plz: '27793', ort: 'Wildeshausen', satzungVom: '2026-11-22', vertretenDurch: 'Anna Beispiel (Vorsitz)', registereintrag: null },
     });
     expect(c.aufrufe[0][0]).toBe('verein');
   });
