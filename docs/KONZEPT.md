@@ -252,6 +252,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Protokolle, Beschlüsse | dauerhaft (Vereinsgeschichte, Register) | – |
 | Ämter (wer hatte wann welches Amt) | dauerhaft wie Beschlüsse (Wahl, Entlastung) | – |
 | Konto (Anmeldung) und Verknüpfung mit dem Mitglied | bis zum Ende von Amt bzw. Mitgliedschaft | Konto löschen (Übergabe-Checkliste) |
+| Protokoll der Einladungen (wer wen wann eingeladen hat) | 2 Jahre wie das Änderungsprotokoll; mit dem Mitglied gelöscht | Löschung (D2) |
 | Abgelehnte Aufnahmeanträge | 6 Monate | Löschung |
 | Änderungsprotokoll (Audit) | 2 Jahre | Löschung |
 

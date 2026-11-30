@@ -126,11 +126,11 @@ export const Texte = {
     },
     /** @param {string} email */
     gesendet: email => `Einladung an ${email} gesendet.`,
-    /** @param {string} name */
-    verknuepft: name => `Das bestehende Konto wurde mit ${name} verknüpft.`,
     fehler: {
       'zu-viele': 'Zu viele Einladungen in kurzer Zeit. Bitte später erneut versuchen.',
       'hat-konto': 'Diese Person hat bereits ein aktives Konto.',
+      'konto-vorhanden': 'Für diese Adresse gibt es schon ein Konto. Die Zuordnung übernimmt der Administrator.',
+      'adresse-geaendert': 'Die E-Mail-Adresse wurde inzwischen geändert. Bitte die Seite neu laden und erneut prüfen.',
       'kein-vorstand': 'Konten gibt es nur für Personen mit einem Vorstandsamt.',
       'keine-email': 'Für diese Person ist keine E-Mail-Adresse hinterlegt.',
       'nicht-berechtigt': 'Einladen können nur Vorsitz, stellvertretender Vorsitz und der Administrator.',

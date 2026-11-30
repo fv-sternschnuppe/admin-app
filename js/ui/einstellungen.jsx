@@ -46,12 +46,12 @@ export function Einstellungen() {
 
   const senden = async () => {
     const client = supabase();
-    if (!auswahl || !client) return;
+    if (!auswahl?.b.email || !client) return;
     setSendet(true);
-    const r = await einladen(client, auswahl.b.mitgliedId);
+    const r = await einladen(client, auswahl.b.mitgliedId, auswahl.b.email);
     setSendet(false);
     if ('ergebnis' in r) {
-      setMeldung({ art: 'ok', text: r.ergebnis === 'verknuepft' ? T.verknuepft(auswahl.b.name) : T.gesendet(auswahl.b.email) });
+      setMeldung({ art: 'ok', text: T.gesendet(auswahl.b.email) });
       setAuswahl(null);
       await laden();
     } else {

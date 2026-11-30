@@ -22,7 +22,7 @@ test('Vorsitz sieht Konto-Status und lädt ein (Bestätigung, Meldung, neuer Sta
   await dialog.getByRole('button', { name: 'Einladung senden' }).click();
 
   await expect(page.getByRole('status')).toHaveText('Einladung an david.schreiber@example.org gesendet.');
-  expect(aufrufe).toEqual([{ mitglied_id: 'm-david' }]);
+  expect(aufrufe).toEqual([{ mitglied_id: 'm-david', email: 'david.schreiber@example.org' }]);
   await expect(david).toContainText('Eingeladen am 30.11.2026');
   await expect(david.getByRole('button', { name: 'Erneut einladen' })).toBeVisible();
 });

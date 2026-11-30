@@ -11,7 +11,7 @@ export const AMT_REIHENFOLGE = /** @type {const} */ (['vorsitz', 'stv_vorsitz', 
  * @typedef {{ art: 'aktiv' } | { art: 'eingeladen', am: string } | { art: 'keins' }} KontoStatus
  * @typedef {{ amt: import('../regeln/aemter.js').Amt, besetzung: null | {
  *   mitgliedId: string, name: string, email: string | null, von: string, konto: KontoStatus | null } }} Platz
- * @typedef {{ ergebnis: 'eingeladen' | 'verknuepft' } | { fehler: string }} EinladeErgebnis
+ * @typedef {{ ergebnis: 'eingeladen' } | { fehler: string }} EinladeErgebnis
  */
 
 /**
@@ -87,12 +87,13 @@ export async function ladeVorstand(client, heute) {
  * Einladung über die Edge Function `einladen` senden.
  * @param {any} client Supabase-Client
  * @param {string} mitgliedId
+ * @param {string} email die im Dialog bestätigte Adresse (die Funktion lädt nur ein, wenn sie noch gespeichert ist)
  * @returns {Promise<EinladeErgebnis>}
  */
-export async function einladen(client, mitgliedId) {
+export async function einladen(client, mitgliedId, email) {
   try {
-    const { data, error } = await client.functions.invoke('einladen', { body: { mitglied_id: mitgliedId } });
-    if (!error) return { ergebnis: data?.ergebnis === 'verknuepft' ? 'verknuepft' : 'eingeladen' };
+    const { error } = await client.functions.invoke('einladen', { body: { mitglied_id: mitgliedId, email } });
+    if (!error) return { ergebnis: 'eingeladen' };
     const inhalt = await error.context?.json?.().catch(() => null);
     return { fehler: typeof inhalt?.fehler === 'string' ? inhalt.fehler : 'fehler' };
   } catch {

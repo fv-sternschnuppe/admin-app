@@ -150,7 +150,11 @@ ein Doppelbesetzen desselben Amts lehnt die Datenbank ab.
   Eintrag gilt dieser Wert plus lokale Entwicklung).
 - **Lokal:** `npx supabase start` startet die Edge Runtime mit (Docker). Aufruf aus der App unter
   *Einstellungen → Vorstand & Konten*; die Mail landet in Mailpit (http://127.0.0.1:54324).
-- **Fehlersuche:** Dashboard → *Edge Functions → einladen → Logs* (die App zeigt nur verständliche Meldungen).
+- **Fehlersuche:** Dashboard → *Edge Functions → einladen → Logs* (dort nur Status und Fehlercode; die App zeigt
+  verständliche Meldungen).
+- **„Für diese Adresse gibt es schon ein Konto“:** Die Funktion verknüpft bestehende, bestätigte Konten nie selbst
+  (es könnte z. B. das Konto des Administrators sein). Der Administrator prüft unter *Authentication → Users*, ob das
+  Konto der Person gehört, und verknüpft es per SQL wie in der Ersteinrichtung (`insert into public.profile …`).
 
 ## Betrieb
 

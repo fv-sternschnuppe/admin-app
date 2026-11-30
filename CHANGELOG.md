@@ -13,7 +13,7 @@
 - Anmeldung per E-Mail-Link für eingeladene Vorstandsmitglieder, Abmelden, Bereiche nur nach Anmeldung, deutsche Mails für Einladung und Anmeldelink; die App verrät nicht, ob eine Adresse eingeladen ist (G4).
 - Datenbank für Mitglieder (Grunddaten), Vorstandsämter mit Amtszeit, Verknüpfung Konto ↔ Mitglied und Administratoren; Rechte nach Amt mit Tests (G5a).
 - Kopfzeile mit Name und Amt, Begrüßung mit Vornamen; Verwaltungsbereiche nur für Vorstand und Administrator, Hinweise für Mitglieder ohne Amt und Konten ohne Zuordnung (G5b).
-- Einstellungen → Vorstand & Konten: Besetzung der Ämter, Konto-Status, Vorstandsmitglieder in der App einladen (Vorsitz, stellv. Vorsitz, Administrator; G5c).
+- Einstellungen → Vorstand & Konten: Besetzung der Ämter, Konto-Status, Vorstandsmitglieder in der App einladen (Vorsitz, stellv. Vorsitz, Administrator; G5c). Die E-Mail von Amtsträgern ändern nur Vorsitz, stellv. Vorsitz und Administrator; bestehende Konten verknüpft weiterhin der Administrator.
 
 ### Behoben
 
