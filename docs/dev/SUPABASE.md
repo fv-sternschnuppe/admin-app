@@ -63,9 +63,9 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
    auf `main` wird sonst ohne Probelauf ausgerollt).
 7. **Ausrollen:** Actions → „DB ausrollen“ → *Run workflow* mit „Probelauf“ (zeigt die Migrationen), danach ohne
    Probelauf. Danach Actions → „CI“ → *Run workflow* auf `main`, damit die App mit den Variablen neu gebaut wird.
-8. **Prüfen:** Zeigt die App „Nicht erreichbar“, im Log des CI-Schritts „Build (Vite)“ die Werte von
-   `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` kontrollieren (häufigster Fehler: Tippfehler in der Adresse).
-   Danach: Die Übersicht der App zeigt „Datenbank: Verbunden: Förderverein Sternschnuppe Wildeshausen, …“.
+8. **Prüfen:** Die CI prüft vor jedem Build mit `scripts/supabase-pruefen.sh`, ob das Projekt antwortet, und bricht
+   bei falscher Adresse, abgelehntem Schlüssel oder fehlender Tabelle mit einer Meldung ab (Schritt
+   „Supabase-Verbindung prüfen“). Danach: Die Übersicht der App zeigt „Datenbank: Verbunden: Förderverein Sternschnuppe Wildeshausen, …“.
    Actions → „Keep-alive“ → *Run workflow* ist grün.
 9. **AVV:** Auftragsverarbeitungsvertrag (DPA) mit Supabase abschließen (Organization → Legal Documents) und unter
    `docs/datenschutz/` vermerken (Schritt G7).

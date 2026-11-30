@@ -37,6 +37,14 @@ jobs:
       - name: Unit-Tests (Vitest, mit Mindestabdeckung)
         run: npm run test:unit
 
+      # Tippfehler in Adresse oder Schlüssel früh erkennen, statt eine App zu veröffentlichen, die
+      # „Nicht erreichbar“ meldet. Ohne Variablen nur ein Hinweis (App läuft „nicht eingerichtet“).
+      - name: Supabase-Verbindung prüfen
+        run: scripts/supabase-pruefen.sh
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+
       # Supabase-Projekt aus den Repository-Variablen (öffentliche Werte, docs/dev/SUPABASE.md);
       # ohne Variablen läuft die App „nicht eingerichtet“
       - name: Build (Vite)
