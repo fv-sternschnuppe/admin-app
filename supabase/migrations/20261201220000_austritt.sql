@@ -9,21 +9,26 @@ alter table public.mitglieder
   add column ausschluss_am date,
   add column ausschluss_form text check (ausschluss_form in ('sitzung', 'umlauf')),
   add column ausschluss_ja smallint check (ausschluss_ja >= 0),
-  add column ausschluss_nein smallint check (ausschluss_nein >= 0),
-  add column ausschluss_enthaltungen smallint check (ausschluss_enthaltungen >= 0);
+  add column ausschluss_nein smallint check (ausschluss_nein >= 0);
 
 comment on column public.mitglieder.kuendigung_am is 'Eingang der schriftlichen Kündigung beim Verein (§ 4 Abs. 3); Ende daraus berechnet (F13).';
 comment on column public.mitglieder.ausschluss_am is 'Beschluss des Vorstands über den Ausschluss (§ 4 Abs. 3–4); Gründe nur im Protokoll, nicht hier.';
 
--- Bestand: Mitglieder mit eingetragenem künftigem Austritt gelten als gekündigt
-update public.mitglieder set status = 'gekuendigt' where status = 'aktiv' and ausgetreten_am is not null;
+-- Bestand: Mitglieder mit eingetragenem Austritt gelten als gekündigt bzw. (Datum vorbei) ausgetreten
+update public.mitglieder set status = case when ausgetreten_am < intern.heute() then 'ausgetreten'::public.mitglied_status else 'gekuendigt' end
+  where status = 'aktiv' and ausgetreten_am is not null;
 
 alter table public.mitglieder
   add constraint mitglieder_ende_je_status check (
-    status not in ('gekuendigt', 'ausgeschlossen', 'verstorben', 'erloschen', 'ausgetreten') or ausgetreten_am is not null);
+    status not in ('gekuendigt', 'ausgeschlossen', 'verstorben', 'erloschen', 'ausgetreten') or ausgetreten_am is not null),
+  -- Angaben zum Ende nur bei einem Ende (keine bedeutungslosen Angaben an aktiven Mitgliedern)
+  add constraint mitglieder_kuendigung_je_status check (
+    (kuendigung_am is null and kuendigung_form is null) or status in ('gekuendigt', 'ausgetreten', 'ausgeschlossen', 'verstorben', 'erloschen')),
+  add constraint mitglieder_ausschluss_je_status check (
+    (ausschluss_am is null and ausschluss_form is null and ausschluss_ja is null and ausschluss_nein is null) or status = 'ausgeschlossen');
 
-grant update (kuendigung_am, kuendigung_form, ausschluss_am, ausschluss_form, ausschluss_ja, ausschluss_nein,
-  ausschluss_enthaltungen) on public.mitglieder to authenticated;
+grant update (kuendigung_am, kuendigung_form, ausschluss_am, ausschluss_form, ausschluss_ja, ausschluss_nein)
+  on public.mitglieder to authenticated;
 
 -- Wann wirkt eine Kündigung? Bis zum 3.12. (4 Wochen vor Jahresende) eingegangen → 31.12. desselben Jahres, sonst zum
 -- 31.12. des Folgejahres – wie kuendigungWirksamZum in js/regeln/mitgliedschaft.js.
@@ -58,6 +63,12 @@ begin
   if tg_op = 'INSERT' then
     erlaubt := new.status in ('beantragt', 'aktiv');
   elsif new.status is not distinct from old.status then
+    -- Angaben zu Kündigung und Ausschluss nur zusammen mit dem Statuswechsel, danach fest (Nachweis, § 4 Abs. 3–4)
+    -- Austrittsdatum ebenso: nur über den Status (Kündigung, Ausschluss, Tod/Erlöschen), sonst ließe sich F13 umgehen
+    if (new.kuendigung_am, new.kuendigung_form, new.ausschluss_am, new.ausschluss_form, new.ausschluss_ja, new.ausschluss_nein, new.ausgetreten_am)
+       is distinct from (old.kuendigung_am, old.kuendigung_form, old.ausschluss_am, old.ausschluss_form, old.ausschluss_ja, old.ausschluss_nein, old.ausgetreten_am) then
+      raise exception 'Ende und Angaben dazu werden nur mit dem Statuswechsel eingetragen und danach nicht geändert.' using errcode = '42501';
+    end if;
     -- Art nach einem Ende (Tod/Erlöschen) nicht mehr passend umstellen
     if (new.status = 'verstorben' and new.art <> 'natuerlich') or (new.status = 'erloschen' and new.art <> 'juristisch') then
       raise exception 'Die Art passt nicht zum Status.' using errcode = '23514';
@@ -98,6 +109,8 @@ begin
           raise exception 'Tod bzw. Erlöschen braucht das Datum (nicht in der Zukunft).' using errcode = '23514';
         end if;
       else
+        -- ausgetreten: das Ende steht seit der Kündigung fest und ist vorbei
+        new.ausgetreten_am := old.ausgetreten_am;
         if new.ausgetreten_am is null or new.ausgetreten_am >= intern.heute() then
           raise exception 'Ausgetreten erst nach dem letzten Tag der Mitgliedschaft.' using errcode = '23514';
         end if;
@@ -106,8 +119,10 @@ begin
     if new.ausgetreten_am < new.eingetreten_am then
       raise exception 'Ende nicht vor dem Eintritt.' using errcode = '23514';
     end if;
+    -- Nach einer Kündigung: Ausschluss oder Tod nur vor deren Ende (dann gilt das frühere Ende); danach ist die
+    -- Mitgliedschaft schon beendet
     if old.status = 'gekuendigt' and new.status <> 'ausgetreten' and old.ausgetreten_am < new.ausgetreten_am then
-      new.ausgetreten_am := old.ausgetreten_am;
+      raise exception 'Die Mitgliedschaft ist zu diesem Tag schon durch die Kündigung beendet.' using errcode = '23514';
     end if;
   end if;
   if not erlaubt
@@ -120,6 +135,12 @@ end $$;
 
 -- Ämter an das Ende anpassen, auch wenn der Status-Trigger das Austrittsdatum setzt (vorher nur bei Änderung der
 -- Spalten in der Anweisung selbst).
+-- Status-Trigger auch bei Änderung der Angaben zum Ende (sonst ließen sie sich am Statuswechsel vorbei ändern)
+drop trigger mitglieder_status_pruefen on public.mitglieder;
+create trigger mitglieder_status_pruefen before insert or update of status, art, ausgetreten_am, kuendigung_am, kuendigung_form,
+  ausschluss_am, ausschluss_form, ausschluss_ja, ausschluss_nein on public.mitglieder
+  for each row execute function intern.status_pruefen();
+
 drop trigger mitglieder_aemter_anpassen on public.mitglieder;
 create trigger mitglieder_aemter_anpassen after update on public.mitglieder
   for each row when (new.ausgetreten_am is distinct from old.ausgetreten_am or new.eingetreten_am is distinct from old.eingetreten_am)

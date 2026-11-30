@@ -14,7 +14,8 @@ E-Mail fv.sternschnuppe@web.de, vertreten durch [Vorsitz] und [stellv. Vorsitz].
 Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach
 § 4 Abs. 7 – kein Geburtsdatum –, Beitrittsdatum, gewählter Beitrag und Einzugsmonat, bei Lastschrift die
 Bankverbindung)
-sowie Angaben zu Beiträgen, Spenden und Ämtern. Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
+sowie Angaben zu Beiträgen, Spenden und Ämtern und – bei Ende der Mitgliedschaft – Eingang Ihrer Kündigung bzw. das
+Datum eines Vorstandsbeschlusses. Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
 Zuwendungsbestätigungen und die Einladung zu Mitgliederversammlungen (Satzung §§ 4, 5, 8, 11).
 Über Kinder speichern wir keine Daten.
 

@@ -67,6 +67,14 @@ Verarbeitungsverzeichnis und Löschkonzept mit G7/D2.
   `js/regeln/mitgliedschaft.js` und sind mit denselben Fällen getestet.
 - Ämter enden mit dem Austritt (Trigger aus G5a, jetzt auch, wenn der Status-Trigger das Datum setzt) – damit enden
   auch die Rechte (`hat_amt`). Bestand: Mitglieder mit künftigem Austritt gelten als gekündigt.
+- Angaben zu Kündigung und Ausschluss **und das Austrittsdatum** nur zusammen mit dem Statuswechsel, danach fest
+  (Trigger, auch für den Vorsitz; Korrekturen per SQL durch den Administrator); an aktiven Mitgliedern gar nicht
+  (Constraint). Ein „ausgetreten“ übernimmt das feste Ende der Kündigung (kein Vorziehen). Ausschluss oder Tod nach
+  einer Kündigung nur vor deren Ende. Auslegungen zum Ausschluss und zur Kündigung: Konzept Kap. 9 Nr. 11–14. Enthaltungen werden nicht gespeichert (für die
+  Zweidrittelmehrheit ohne Bedeutung).
+- **Hingenommen:** Kein Vier-Augen-Prinzip beim Ausschluss – der stellv. Vorsitz kann z. B. allein den Ausschluss
+  des Vorsitzes mit Stimmen eintragen (wie seit G5a beim Austritt). Der Beschluss selbst fällt im Vorstand und steht
+  im Protokoll; die Änderung steht im Änderungsprotokoll.
 - Tests: `supabase/tests/austritt.test.sql`.
 
 ## Nachtrag 2026-12-01 (M3a: Aufnahme)
