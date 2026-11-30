@@ -160,6 +160,8 @@
 .tabelle .rechts { text-align: right; }
 .status { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--text-s); font-weight: 600; padding: .125rem .625rem .125rem .375rem; border-radius: 999px; white-space: nowrap; }
 .status svg.i { width: 1rem; height: 1rem; }
+/* M4b: in der Tabelle darf der Stand umbrechen („gekündigt zum …“) */
+.tabelle .status { white-space: normal; }
 .status.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
 .status.warten { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
 .status.keins { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
@@ -168,6 +170,11 @@
 .klein-text { font-size: var(--text-s); }
 .kasten-info { display: flex; gap: var(--abstand-3); align-items: flex-start; background: var(--farbe-info-zart); color: var(--farbe-text); border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-6); font-size: var(--text-s); }
 .kasten-info svg { color: var(--farbe-info); }
+/* M4b: Warnhinweis (Kündigung zu spät, keine Mehrheit, Amt endet) und Knöpfe im Abschnitt „Mitgliedschaft beenden“ */
+.kasten-warnung { display: flex; gap: var(--abstand-3); align-items: flex-start; background: var(--farbe-warnung-zart); color: var(--farbe-text); border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); }
+.kasten-warnung svg { color: var(--farbe-warnung); }
+.dialog-inhalt .kasten-info { margin-bottom: 0; }
+.knoepfe-reihe { display: flex; gap: var(--abstand-2); flex-wrap: wrap; }
 .meldung { display: flex; gap: var(--abstand-3); align-items: center; border-radius: var(--radius-klein); padding: var(--abstand-2) var(--abstand-2) var(--abstand-2) var(--abstand-4); margin-bottom: var(--abstand-4); font-size: var(--text-s); border-left: 4px solid; background: var(--farbe-flaeche); }
 .meldung .symbol-knopf { margin-left: auto; color: var(--farbe-text-leise); }
 .meldung.ok { border-color: var(--farbe-ok); } .meldung.ok > svg { color: var(--farbe-ok); }

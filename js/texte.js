@@ -162,8 +162,18 @@ export const Texte = {
     spalten: { name: 'Name', kontakt: 'Kontakt', seit: 'Mitglied seit', status: 'Status', stimme: 'stimmberechtigt', amt: 'Amt / Hinweis' },
     art: { natuerlich: 'natürliche Person', juristisch: 'Organisation' },
     aktiv: 'aktiv',
+    /** Stand der Mitgliedschaft (M4b) mit letztem Tag */
+    stand: {
+      /** @param {string} d */ gekuendigt: d => `gekündigt zum ${d}`,
+      /** @param {string} d */ ausgetreten: d => `ausgetreten ${d}`,
+      /** @param {string} d */ ausgeschlossen: d => `ausgeschlossen ${d}`,
+      /** @param {string} d */ verstorben: d => `verstorben ${d}`,
+      /** @param {string} d */ erloschen: d => `erloschen ${d}`,
+    },
     /** @param {string} d */
-    ausgetreten: d => `ausgetreten ${d}`,
+    jaBis: d => `ja (bis ${d})`,
+    /** @param {number} n @param {string} d */
+    jahreswechsel: (n, d) => `Zum Jahreswechsel ${n === 1 ? 'endet 1 Mitgliedschaft' : `enden ${n} Mitgliedschaften`} (Kündigung zum ${d}). Ab dem 1.1. ${n === 1 ? 'erscheint sie' : 'erscheinen sie'} unter „ehemalig“.`,
     ja: 'ja',
     nein: 'nein',
     alterOffen: 'nein · Alter offen',
@@ -180,7 +190,16 @@ export const Texte = {
     mitgliedschaft: 'Mitgliedschaft',
     seit: 'Mitglied seit',
     ende: 'Ende',
-    endeOffen: '– (Kündigung erfassen ab M4)',
+    endeOffen: 'offen',
+    /** Grund des Endes in der Detailansicht */
+    endeGrund: {
+      /** @param {string} d @param {string} form */ kuendigung: (d, form) => `Kündigung eingegangen am ${d} (${form})`,
+      /** @param {string} form */ ausschluss: form => `Ausschluss durch Beschluss des Vorstands (${form})`,
+      verstorben: 'verstorben',
+      erloschen: 'erloschen (Verlust der Rechtspersönlichkeit bzw. Auflösung)',
+    },
+    /** @param {string} d */
+    stimmBis: d => `ja – bis ${d}`,
     volljaehrig: 'Volljährig',
     stimmberechtigt: 'Stimmberechtigt',
     stimmJa: 'ja',
@@ -208,6 +227,8 @@ export const Texte = {
       eingetreten_am: 'Mitglied seit', ausgetreten_am: 'Austritt', amt: 'Amt', von: 'von', bis: 'bis',
       status: 'Status', antrag_am: 'Antrag vom', antrag_form: 'Form des Antrags', datenschutzhinweis: 'Datenschutzhinweise',
       beschluss_am: 'Beschluss am', beschluss_form: 'Beschluss', ausgehaendigt_am: 'Ausgehändigt am', aushaendigung_art: 'Aushändigung',
+      kuendigung_am: 'Kündigung eingegangen', kuendigung_form: 'Form der Kündigung', ausschluss_am: 'Ausschluss beschlossen am',
+      ausschluss_form: 'Beschluss', ausschluss_ja: 'Ja-Stimmen', ausschluss_nein: 'Nein-Stimmen',
     },
     leer: '–',
     formular: {
@@ -279,7 +300,10 @@ export const Texte = {
     datenschutzhinweis: 'Datenschutzhinweise für Mitglieder ausgehändigt bzw. mit dem Antrag zur Kenntnis genommen',
     antragHilfe: 'Den unterschriebenen Antrag in den Vereinsunterlagen ablegen; hier nur die Angaben. Beitrag und Einzugsmonat folgen mit Phase 3.',
     /** @type {Record<string, string>} */
-    stati: { beantragt: 'beantragt', aufgenommen: 'aufgenommen · Bestätigung offen', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen', aktiv: 'aktiv' },
+    stati: {
+      beantragt: 'beantragt', aufgenommen: 'aufgenommen · Bestätigung offen', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen', aktiv: 'aktiv',
+      gekuendigt: 'gekündigt', ausgeschlossen: 'ausgeschlossen', verstorben: 'verstorben', erloschen: 'erloschen', ausgetreten: 'ausgetreten',
+    },
     /** @param {string} d */
     angenommenAm: d => `angenommen am ${d}`,
     /** @param {string} d @param {string} l */
@@ -348,27 +372,95 @@ export const Texte = {
     },
     brief: {
       titel: 'Bestätigung der Aufnahme',
-      unterzeile: 'Förderverein des Kindergartens Sternschnuppe',
-      /** @param {string} name */
-      anrede: name => `Guten Tag ${name},`,
       /** @param {string} antrag @param {string} beschluss */
       text: (antrag, beschluss) => `der Vorstand hat Ihren Antrag auf Mitgliedschaft vom ${antrag} am ${beschluss} angenommen. Mit der Aushändigung dieser Bestätigung wird Ihre Mitgliedschaft wirksam (§ 4 Abs. 2 der Satzung).`,
       beitrag: 'Ihren Beitrag und den Monat des Einzugs teilen wir Ihnen gesondert mit.',
       gruss: 'Die Datenschutzhinweise für Mitglieder haben Sie mit dem Antrag erhalten. Herzlich willkommen im Förderverein!',
-      /** @param {string} wer */
-      unterschrift: wer => `Für den Vorstand: ${wer}`,
       ausgehaendigt: 'Ausgehändigt am ____________',
-      vorstand: 'Vorstand nach § 26 BGB',
-      kontakt: 'Kontakt',
-      verein: 'Verein',
-      register: 'Vereinsregister: nach Eintragung',
-      /** @param {string} ort @param {string} d */
-      ortDatum: (ort, d) => `${ort}, ${d}`,
-      drucken: 'Drucken',
       zurueck: 'Zurück zum Antrag',
-      hinweis: 'Tipp: Im Druckdialog „Als PDF speichern“ wählen, wenn die Bestätigung per E-Mail gehen soll.',
       erstNachAnnahme: 'Die Aufnahmebestätigung gibt es erst, wenn der Vorstand den Antrag angenommen hat.',
     },
+  },
+
+  /** Ende der Mitgliedschaft (M4b, Mockup M4) */
+  austritt: {
+    titel: 'Mitgliedschaft beenden',
+    wer: 'Vorsitz, stellv. Vorsitz, Administrator',
+    knopf: { kuendigung: 'Kündigung erfassen', tod: 'Tod eintragen', erloschen: 'Erlöschen eintragen', ausschluss: 'Ausschluss eintragen' },
+    bestaetigungDrucken: 'Kündigungsbestätigung drucken',
+    mitglied: 'Mitglied',
+    /** @param {string} d */
+    seit: d => `Mitglied seit ${d}`,
+    dialog: {
+      kuendigung: 'Kündigung erfassen',
+      tod: 'Tod eintragen',
+      erloschen: 'Erlöschen eintragen',
+      ausschluss: 'Ausschluss eintragen',
+      eingang: 'Eingang am',
+      form: 'Form',
+      formen: { brief: 'Brief', email: 'E-Mail' },
+      formHilfe: 'Schriftlich heißt Brief oder E-Mail (§ 4 Abs. 3, F18).',
+      /** @param {string} zum @param {string} frist @param {string} name */
+      rechtzeitig: (zum, frist, name) => `Wirksam zum ${zum} – eingegangen bis ${frist} (mindestens 4 Wochen vor Jahresende, § 4 Abs. 3, F13). Bis dahin bleibt ${name} Mitglied mit allen Rechten.`,
+      /** @param {string} frist */
+      rechtzeitigZusatz: frist => `Nach dem ${frist} eingegangen wäre die Kündigung erst zum 31.12. des Folgejahres wirksam. Eine zugegangene Kündigung lässt sich nicht einseitig zurücknehmen; der Termin ist immer der frühestmögliche (F19).`,
+      /** @param {string} jahr @param {string} frist @param {string} zum */
+      zuSpaet: (jahr, frist, zum) => `Zu spät für ${jahr}: Eingang nach dem ${frist} – wirksam erst zum ${zum} (§ 4 Abs. 3, F13). Die Kündigungsbestätigung nennt dieses Datum.`,
+      beschlussAm: 'Beschluss des Vorstands am',
+      beschluss: 'Beschluss',
+      beschlussFormen: { sitzung: 'Sitzung', umlauf: 'Umlauf' },
+      ja: 'Ja-Stimmen',
+      nein: 'Nein-Stimmen',
+      enthaltungen: 'Enthaltungen',
+      enthaltungenHilfe: 'Zählen nicht und werden nicht gespeichert (§ 7 Abs. 5, F16).',
+      /** @param {number} ja @param {number} gueltig */
+      erreicht: (ja, gueltig) => `Zweidrittelmehrheit erreicht (${ja} von ${gueltig} gültigen Stimmen; Enthaltungen zählen nicht, § 4 Abs. 4, § 7 Abs. 5).`,
+      /** @param {number} ja @param {number} gueltig */
+      verfehlt: (ja, gueltig) => `Keine Zweidrittelmehrheit (${ja} von ${gueltig} gültigen Stimmen) – der Ausschluss ist nicht beschlossen (§ 4 Abs. 4).`,
+      stimmenFehlen: 'Ja- und Nein-Stimmen eintragen (ganze Zahlen).',
+      ausschlussText: 'Die Mitgliedschaft endet am Tag des Beschlusses (F14). Gründe stehen im Protokoll der Vorstandssitzung, nicht in der App. Nur ordnungsgemäß gefasste Beschlüsse eintragen: beschlussfähig (§ 7 Abs. 4), im Umlauf mit Zustimmung aller zum Verfahren (§ 7 Abs. 7, F17).',
+      verstorbenAm: 'Verstorben am',
+      erloschenAm: 'Erloschen am',
+      todText: 'Die Mitgliedschaft endet mit dem Todestag. Die Daten werden nach dem Löschkonzept reduziert.',
+      erloschenText: 'Verlust der Rechtspersönlichkeit bzw. Auflösung der Organisation; die Mitgliedschaft endet an diesem Tag. Die Daten werden nach dem Löschkonzept reduziert.',
+      /** @param {string} name @param {string} amt @param {string} bis */
+      amtEndet: (name, amt, bis) => `Amt endet: ${name} ist ${amt}. Mit der Mitgliedschaft endet auch das Amt, spätestens am ${bis} (§ 7 Abs. 1).`,
+      amtVertretung: 'Der Vorstand ergänzt sich bis zur nächsten Wahl durch Hinzuwahl (§ 7 Abs. 1); bis dahin vertritt die andere Person nach § 26 BGB den Verein allein. Impressum („vertreten durch“) aktualisieren.',
+      abbrechen: 'Abbrechen',
+      eintragen: { kuendigung: 'Kündigung eintragen', tod: 'Eintragen', erloschen: 'Eintragen', ausschluss: 'Ausschluss eintragen' },
+    },
+    /** @type {Record<string, string>} */
+    fehler: {
+      recht: 'Das Ende einer Mitgliedschaft tragen nur Vorsitz, stellv. Vorsitz oder Administrator ein.',
+      pruefung: 'Das passt nicht (Datum, Mehrheit oder Reihenfolge nach § 4). Bitte prüfen.',
+      fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+    },
+    brief: {
+      titel: 'Bestätigung Ihrer Kündigung',
+      /** @param {string} eingang @param {string} ende */
+      text: (eingang, ende) => `Ihre Kündigung der Mitgliedschaft ist am ${eingang} bei uns eingegangen. Nach § 4 Abs. 3 der Satzung endet Ihre Mitgliedschaft mit Ablauf des ${ende}. Bis dahin bleiben Sie Mitglied mit allen Rechten und Pflichten.`,
+      beitrag: 'Bereits gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5). Ihre Daten löschen wir nach Ende der gesetzlichen Aufbewahrungsfristen.',
+      gruss: 'Vielen Dank für Ihre Unterstützung des Fördervereins!',
+      zurueck: 'Zurück zum Mitglied',
+      keineKuendigung: 'Für dieses Mitglied ist keine Kündigung eingetragen.',
+    },
+  },
+
+  /** Gemeinsames der Briefe (Aufnahme- und Kündigungsbestätigung), Druck über den Browser */
+  brief: {
+    unterzeile: 'Förderverein des Kindergartens Sternschnuppe',
+    /** @param {string} name */
+    anrede: name => `Guten Tag ${name},`,
+    /** @param {string} wer */
+    unterschrift: wer => `Für den Vorstand: ${wer}`,
+    vorstand: 'Vorstand nach § 26 BGB',
+    kontakt: 'Kontakt',
+    verein: 'Verein',
+    register: 'Vereinsregister: nach Eintragung',
+    /** @param {string} ort @param {string} d */
+    ortDatum: (ort, d) => `${ort}, ${d}`,
+    drucken: 'Drucken',
+    hinweis: 'Tipp: Im Druckdialog „Als PDF speichern“ wählen, wenn die Bestätigung per E-Mail gehen soll.',
   },
 
   rechtliches: {

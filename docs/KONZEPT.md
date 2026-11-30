@@ -501,22 +501,23 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
    Kalenderjahres“). Die App legt aus: wirksam zum 31.12.; spätester Eingang 3.12.; verspätet zum 31.12. des
    Folgejahres (nächster zulässiger Termin). Eine zugegangene Kündigung lässt sich nicht einseitig zurücknehmen;
    Fehleingaben korrigiert der Administrator. Eine außerordentliche Kündigung aus wichtigem Grund ist gesetzlich
-   immer möglich, wird von der App aber nicht eigens abgebildet. Wünscht ein Mitglied einen späteren Termin, wird
-   das in M4 berücksichtigt. *Entschieden (F13).*
+   immer möglich, wird von der App aber nicht eigens abgebildet. Einen späteren Wunschtermin bildet die App nicht ab
+   (Nr. 14). *Entschieden (F13).*
 10. **Ausschluss wirksam am Tag des Beschlusses** (§ 4 Abs. 3): Üblich ist auch „mit Zugang der Mitteilung“. Die App
     legt den Beschlusstag zugrunde; Amt und Stimmrecht bestehen bis zum Ende dieses Tages. *Entschieden (F14).*
 11. **Zweidrittelmehrheit beim Ausschluss** (§ 4 Abs. 4): Die Satzung nennt keine Bezugsgröße. Die App zählt wie bei
     allen Vorstandsbeschlüssen nur gültige Stimmen, Enthaltungen nicht (§ 7 Abs. 5). Folge: 1 Ja, 0 Nein, 3
     Enthaltungen wäre ein Ausschluss. Alternativen: ⅔ der anwesenden oder aller Vorstandsmitglieder (bei vier
-    Mitgliedern dann 3 Ja). *Vom Vorstand zu entscheiden.*
+    Mitgliedern dann 3 Ja). *Entschieden (F16):* nur gültige Stimmen.
 12. **Beschlussfähigkeit und Umlauf beim Ausschluss** (§ 7 Abs. 4 und 7): Die App prüft nicht, ob mehr als die Hälfte
     des Vorstands mitgestimmt hat bzw. alle dem Umlaufverfahren zugestimmt haben – das kommt mit den Sitzungen
-    (Phase 6). Bis dahin trägt der Vorstand nur ordnungsgemäß gefasste Beschlüsse ein. *Vom Vorstand zu bestätigen.*
+    (Phase 6). Bis dahin trägt der Vorstand nur ordnungsgemäß gefasste Beschlüsse ein; der Dialog weist darauf hin.
+    *Entschieden (F17).*
 13. **Kündigung per E-Mail** (§ 4 Abs. 3, „schriftlich“, vgl. Nr. 5): Die App nimmt Brief und E-Mail an.
-    *Vom Vorstand zu entscheiden*, ob eine E-Mail genügt.
+    *Entschieden (F18):* Eine E-Mail genügt.
 14. **Späterer Wunschtermin bei der Kündigung** (F13): Die App setzt immer den frühestmöglichen Termin. Einen
-    späteren 31.12. auf Wunsch des Mitglieds kann sie mit einem eigenen Feld nachtragen. *Vom Vorstand zu entscheiden*,
-    ob das gebraucht wird.
+    späteren 31.12. auf Wunsch des Mitglieds kann sie mit einem eigenen Feld nachtragen. *Entschieden (F19):* wird
+    nicht gebraucht; ein Mitglied, das später gehen möchte, kündigt später.
 
 
 ---
@@ -542,6 +543,10 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F13 | Termin einer Kündigung (Kap. 9 Nr. 9) | zum 31.12., spätester Eingang 3.12.; verspätet zum 31.12. des Folgejahres (2026-11-30) |
 | F14 | Wirksamkeit des Ausschlusses (Kap. 9 Nr. 10) | am Tag des Beschlusses (2026-11-30) |
 | F15 | Bestehende Mitglieder direkt als „aktiv“ anlegen (ohne Aufnahmeverfahren)? | ja, jedes Vorstandsmitglied (Ersterfassung, Altbestand); steht im Änderungsprotokoll (2026-11-30) |
+| F16 | Bezugsgröße der Zweidrittelmehrheit beim Ausschluss (Kap. 9 Nr. 11) | gültige Stimmen, Enthaltungen zählen nicht (§ 7 Abs. 5) (2026-12-01) |
+| F17 | Beschlussfähigkeit und Umlauf beim Ausschluss prüfen (Kap. 9 Nr. 12) | erst mit den Sitzungen (Phase 6); bis dahin Hinweis im Dialog (2026-12-01) |
+| F18 | Kündigung per E-Mail (Kap. 9 Nr. 13) | genügt als „schriftlich“ (2026-12-01) |
+| F19 | Späterer Wunschtermin bei der Kündigung (Kap. 9 Nr. 14) | nicht abgebildet, immer der frühestmögliche Termin (2026-12-01) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
