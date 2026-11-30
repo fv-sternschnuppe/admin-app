@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { SUPABASE, vereinNachbilden } from './supabase.js';
+import { angemeldet, SUPABASE, vereinNachbilden } from './supabase.js';
+
+test.beforeEach(async ({ page }) => { await angemeldet(page); });
 
 test('Übersicht zeigt den Verein aus der Datenbank', async ({ page }) => {
   await vereinNachbilden(page, 'ok');

@@ -1,12 +1,14 @@
 /*
  * Hash-Routing (GitHub Pages kennt keine Umleitungen): #/<bereich>, #/anmelden, #/anmelden/gesendet,
- * #/impressum, #/datenschutz. Ohne DOM, getestet.
+ * #/impressum, #/datenschutz und der Anmeldelink aus der Mail: #/anmelden/link?token_hash=…&type=email|invite
+ * (js/daten/anmeldung.js). Ohne DOM, getestet.
  */
 import { bereich, START } from './bereiche.js';
 
 /**
  * @typedef {{ seite: 'bereich', id: string }
  *   | { seite: 'anmelden' } | { seite: 'gesendet' } | { seite: 'impressum' } | { seite: 'datenschutz' }
+ *   | { seite: 'link', tokenHash: string, art: import('./daten/anmeldung.js').LinkArt }
  *   | { seite: 'unbekannt', pfad: string }} Route
  */
 
@@ -25,9 +27,15 @@ const SEITEN = /** @type {const} */ ({
  * @returns {Route}
  */
 export function routeAus(hash) {
-  const pfad = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+  const [vorne, abfrage = ''] = hash.split('?');
+  const pfad = vorne.replace(/^#\/?/, '').replace(/\/+$/, '');
+  if (pfad === 'anmelden/link') {
+    const p = new URLSearchParams(abfrage);
+    const art = p.get('type') === 'invite' ? 'invite' : 'email';
+    return { seite: 'link', tokenHash: p.get('token_hash') ?? '', art };
+  }
   if (pfad === '') return { seite: 'bereich', id: START };
-  if (Object.hasOwn(SEITEN, pfad)) return { seite: SEITEN[/** @type {keyof typeof SEITEN} */ (pfad)] };
+  if (Object.hasOwn(SEITEN, pfad)) return /** @type {Route} */ ({ seite: SEITEN[/** @type {keyof typeof SEITEN} */ (pfad)] });
   if (bereich(pfad)) return { seite: 'bereich', id: pfad };
   return { seite: 'unbekannt', pfad };
 }

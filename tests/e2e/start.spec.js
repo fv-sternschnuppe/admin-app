@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { vereinNachbilden } from './supabase.js';
+import { angemeldet, vereinNachbilden } from './supabase.js';
 
-test.beforeEach(async ({ page }) => { await vereinNachbilden(page); });
+test.beforeEach(async ({ page }) => { await vereinNachbilden(page); await angemeldet(page); });
 
 /** Sammelt Fehler im Browser (auch Verstöße gegen die Content-Security-Policy). */
 function fehlerSammeln(page) {

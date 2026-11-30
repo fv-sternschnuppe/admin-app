@@ -1,0 +1,9 @@
+<!-- Anmeldelink (Supabase Auth „Magic Link“). In der Produktion im Dashboard unter
+     Authentication → Emails → Magic Link einfügen (docs/dev/SUPABASE.md). Betreff: „Dein Anmeldelink“.
+     Der Link führt in die App, die ihn erst nach einem Klick einlöst (token_hash, ADR 0004 Nachtrag).
+     {{ .SiteURL }} muss mit „/“ enden: https://fv-sternschnuppe.github.io/admin-app/ -->
+<p>Hallo,</p>
+<p>hier ist dein Anmeldelink für die Verwaltung des Fördervereins Sternschnuppe Wildeshausen:</p>
+<p><a href="{{ .SiteURL }}#/anmelden/link?token_hash={{ .TokenHash }}&amp;type=email">Zur Anmeldung</a></p>
+<p>Der Link gilt eine Stunde und nur einmal. Wenn du keinen Link angefordert hast, kannst du diese E-Mail ignorieren.</p>
+<p>Förderverein Sternschnuppe Wildeshausen</p>

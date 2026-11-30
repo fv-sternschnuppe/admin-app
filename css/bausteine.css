@@ -21,3 +21,5 @@
 
 .kasten { background: var(--farbe-flaeche-2); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
 .kasten.vorschau { display: flex; gap: var(--abstand-2); align-items: flex-start; background: var(--farbe-info-zart); color: var(--farbe-info); }
+.kasten.warnung { display: flex; gap: var(--abstand-2); align-items: flex-start; background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.einen-moment { text-align: center; color: var(--farbe-text-leise); padding: var(--abstand-8); }

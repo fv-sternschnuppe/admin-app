@@ -20,7 +20,10 @@ export const Texte = {
   impressum: 'Impressum',
   datenschutz: 'Datenschutz',
   anmelden: 'Anmelden',
-  vorschauKopf: 'Vorschau – Anmeldung folgt mit Schritt G4',
+  vorschauKopf: 'Vorschau ohne Datenbank',
+  abmelden: 'Abmelden',
+  angemeldetAls: 'Angemeldet als',
+  einenMoment: 'Einen Moment …',
 
   start: {
     geschaeftsjahr: 'Geschäftsjahr',
@@ -55,7 +58,6 @@ export const Texte = {
     email: 'E-Mail-Adresse',
     senden: 'Anmeldelink senden',
     nurEingeladen: 'Nur für eingeladene Vorstandsmitglieder. Noch kein Zugang? Bitte beim Kassenwart melden.',
-    mitPasswort: 'Mit Passwort anmelden',
     pruefen: 'Prüfe dein Postfach',
     /** @param {string} email */
     gesendet: email => `Wenn ${email} eingeladen ist, kommt gleich eine E-Mail mit dem Anmeldelink. Der Link gilt eine Stunde und nur einmal.`,
@@ -64,7 +66,16 @@ export const Texte = {
     erneutIn: s => `Erneut senden (${s} s)`,
     erneut: 'Erneut senden',
     andereAdresse: 'Andere Adresse verwenden',
-    vorschau: 'Vorschau: Die Anmeldung wird mit Schritt G4 freigeschaltet. Es wurde keine E-Mail verschickt.',
+    vorschau: 'Vorschau ohne Datenbank: Es wurde keine E-Mail verschickt.',
+    zuViele: 'Zu viele Versuche. Bitte in einer Minute erneut versuchen.',
+    fehler: 'Der Anmeldelink konnte nicht angefordert werden. Bitte später erneut versuchen.',
+    linkAbgelaufen: 'Der Anmeldelink ist abgelaufen oder wurde schon benutzt. Bitte einen neuen anfordern.',
+    linkUngueltig: 'Die Anmeldung über den Link hat nicht geklappt. Bitte einen neuen Link anfordern.',
+    linkText: 'Klicke auf „Jetzt anmelden“, um die Anmeldung auf diesem Gerät abzuschließen.',
+    einladungText: 'Klicke auf „Einladung annehmen“, um dich auf diesem Gerät anzumelden.',
+    jetztAnmelden: 'Jetzt anmelden',
+    einladungAnnehmen: 'Einladung annehmen',
+    neuerLink: 'Neuen Anmeldelink anfordern',
   },
 
   rechtliches: {

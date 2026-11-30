@@ -70,6 +70,51 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
 9. **AVV:** Auftragsverarbeitungsvertrag (DPA) mit Supabase abschließen (Organization → Legal Documents) und unter
    `docs/datenschutz/` vermerken (Schritt G7).
 
+## Anmeldung einrichten (G4, einmalig, Administrator)
+
+**web.de-Postfach** `fv.sternschnuppe@web.de`:
+
+1. Bei web.de anmelden → *Einstellungen → POP3/IMAP Abruf* → „POP3 und IMAP Zugriff erlauben“ einschalten (sonst lehnt
+   web.de den Versand über SMTP ab).
+2. Das Postfach-Passwort kommt nur ins Supabase-Dashboard (Schritt 4) und in den Notfallumschlag
+   ([UEBERGABE.md](UEBERGABE.md)) – nirgends sonst. Wer es kennt, hat vollen Zugriff auf das Postfach.
+
+**Supabase-Dashboard** (Projekt `sternschnuppe`):
+
+3. *Authentication → Sign In / Providers:* **Email** eingeschaltet, *Allow new users to sign up* **aus**,
+   *Confirm email* an (Standard). *Email OTP Expiration* 3600 Sekunden (= „Link gilt eine Stunde“).
+4. *Authentication → Emails → SMTP Settings:* *Enable custom SMTP* an
+   - Sender email `fv.sternschnuppe@web.de`, Sender name `Förderverein Sternschnuppe`
+   - Host `smtp.web.de`, Port `587`, Username `fv.sternschnuppe@web.de`, Password: Postfach-Passwort
+   - *Minimum interval between emails* 60 Sekunden (passt zu „Erneut senden“ in der App)
+   - *Authentication → Rate Limits → Emails sent per hour*: niedrig, z. B. 15 – schützt das web.de-Postfach vor
+     einer Sperre, falls jemand massenhaft Anmeldelinks anfordert
+5. *Authentication → Emails → Templates:* Inhalt und Betreff aus dem Repository übernehmen:
+   - *Invite user*: Betreff „Einladung zur Vereinsverwaltung“, Inhalt `supabase/templates/invite.html`
+   - *Magic Link*: Betreff „Dein Anmeldelink“, Inhalt `supabase/templates/magic_link.html`
+   (jeweils ohne die Kommentarzeilen am Anfang). Die Vorlagen verlinken auf `{{ .SiteURL }}#/anmelden/link?…`
+   – die App löst den Link erst nach einem Klick ein (ADR 0004 Nachtrag).
+6. *Authentication → URL Configuration:* *Site URL* `https://fv-sternschnuppe.github.io/admin-app/` – **mit „/“ am
+   Ende**, die Vorlagen hängen `#/anmelden/link…` direkt an. Unter *Redirect URLs* nur dieselbe Adresse (kein
+   `localhost`).
+
+**Ausprobieren:**
+
+7. *Authentication → Users → Invite user* mit der eigenen Adresse. Die Einladung (deutsch) kommt von
+   `fv.sternschnuppe@web.de`; der Link öffnet die App, „Einladung annehmen“ meldet an. Einladungen gelten wie
+   Anmeldelinks eine Stunde – sonst im Dashboard erneut einladen.
+8. Abmelden, auf der Anmeldeseite die Adresse eingeben → Mail „Dein Anmeldelink“ → Link öffnen → „Jetzt anmelden“.
+9. Eine nicht eingeladene Adresse eingeben: Die App zeigt dieselbe Bestätigung, es kommt aber keine Mail.
+
+Weitere Vorstandsmitglieder lädt der Administrator bis G5 ebenso im Dashboard ein. Wer eingeladen ist, muss zuerst die
+Einladung annehmen; vorher kommt auch kein Anmeldelink. Kommt keine Mail an: Spam-Ordner, dann *Authentication →
+Logs* im Dashboard (z. B. Anmeldung bei web.de abgelehnt → Schritt 1 prüfen). Das genaue Tageslimit von web.de für
+den Versand ist nicht veröffentlicht; für einige Anmeldelinks am Tag reicht es.
+
+**Lokal:** `npm run db:start` startet auch Mailpit (Postfach für Tests, http://127.0.0.1:54324). Einladen lokal:
+`curl -X POST "$API_URL/auth/v1/invite" -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY"
+-H "Content-Type: application/json" -d '{"email":"carla.kasse@example.org"}'` (Werte aus `npx supabase status -o env`).
+
 ## Betrieb
 
 - **Keep-alive** (`.github/workflows/keep-alive.yml`): Montag und Donnerstag eine Leseabfrage, damit das Projekt im

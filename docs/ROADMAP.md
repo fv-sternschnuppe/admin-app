@@ -35,10 +35,10 @@ Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je 
 | G1 ✅ | Projektgerüst & Pages | Vite + Preact + Signals, ESLint, `tsc` (JSDoc), Vitest, Playwright, `npm test`; CI wie raci-app; Deploy auf GitHub Pages; Seite „Förderverein Sternschnuppe – Verwaltung“ mit Version | `https://fv-sternschnuppe.github.io/admin-app/` zeigt die Seite; CI grün |
 | G2 ✅ | Design & App-Rahmen | Mockup [`g2-app-rahmen.html`](mockups/g2-app-rahmen.html) (freigegeben): Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
 | G3 ✅ | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
-| G4 | Anmeldung | Magic Link (und Passwort), Abmelden, Selbstregistrierung aus, eigener SMTP-Dienst, Konto nur per Einladung (Edge Function `einladen`), Anmeldeseite nach Mockup G2 | Testkonto einladen, Link aus E-Mail öffnen, angemeldet; fremde Adresse kann sich nicht registrieren |
-| G5 | Ämter & Berechtigungen | Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4); Tabelle für nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) mit Policies je Amt; `rls_ueberall` erweitern (jede Tabelle mit Policy oder dokumentierter Ausnahme, Views mit `security_invoker`, Storage) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
+| G4 | Anmeldung (lokal erledigt, Einrichtung in Supabase offen) | Magic Link, Abmelden, Selbstregistrierung aus, Versand über das web.de-Postfach des Vereins, deutsche Vorlagen für Einladung und Anmeldelink, Konto nur per Einladung (zunächst im Supabase-Dashboard), Bereiche nur nach Anmeldung, Anmeldeseite nach Mockup G2 | Testkonto im Dashboard einladen, „Einladung annehmen“, abmelden, Anmeldelink anfordern, öffnen, „Jetzt anmelden“ → angemeldet; fremde Adresse bekommt keine Mail |
+| G5 | Ämter & Berechtigungen | Einladung in der App (Edge Function `einladen`, nur Vorstand; aus G4 verschoben); Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4); Tabelle für nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) mit Policies je Amt; `rls_ueberall` erweitern (jede Tabelle mit Policy oder dokumentierter Ausnahme, Views mit `security_invoker`, Storage) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
 | G6 | Änderungsprotokoll | Trigger `audit_log` für alle fachlichen Tabellen (wer, wann, was), Ansicht „Verlauf“ an Datensätzen | Mitglied ändern → Verlauf zeigt die Änderung |
-| G7 | Datenschutz-Grundlagen | Impressum und Datenschutzerklärung in der App, `docs/datenschutz/` (Verarbeitungsverzeichnis, Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit), AVV mit Supabase dokumentiert | Seiten in der App aufrufbar; Dokumente im Vorstand abgestimmt |
+| G7 | Datenschutz-Grundlagen | Impressum und Datenschutzerklärung in der App (u. a. Sitzung im Browser, Hinweis „auf gemeinsam genutzten Geräten abmelden“), `docs/datenschutz/` (Verarbeitungsverzeichnis inkl. Auth-Konten und -Logs, Versand über web.de – AVV bzw. Bewertung FreeMail; Löschen der Konten ausgeschiedener Vorstandsmitglieder; Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit), AVV mit Supabase dokumentiert | Seiten in der App aufrufbar; Dokumente im Vorstand abgestimmt |
 
 **Ergebnis Phase 1:** Leere, aber sichere App: Anmeldung, Rollen nach Amt, Protokoll, Datenschutz-Basis.
 
@@ -121,13 +121,14 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | D1 | Auskunft & Export | „Daten eines Mitglieds“ als PDF/JSON (Art. 15/20) | Export für Testmitglied vollständig |
 | D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung ausführen, Sperrvermerk | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
 | D3 | Sicherung | Wöchentlicher `pg_dump` + Storage, verschlüsselt, als Artefakt; Anleitung Wiederherstellung (Testplan) | Sicherung in lokales Supabase einspielen |
-| D4 | Mitglieder-Selbstauskunft (später, Frage F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen | Als Mitglied anmelden, nur eigene Daten |
+| D4 | Mitglieder-Selbstauskunft (später, Frage F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen; vorher Restrisiko „Auth-API verrät, ob eine Adresse ein Konto hat“ lösen (ADR 0004 Nachtrag, z. B. Edge Function) | Als Mitglied anmelden, nur eigene Daten |
 | D5 | Jahresbericht | Bericht des Vorstands aus Mitgliederzahlen, Mittelverwendung, Jahresrechnung | Bericht 2027 drucken |
 
 ---
 
 ## Backlog
 
+- Anmeldung mit Passwort inkl. „Passwort festlegen/vergessen“ (aus G4 verschoben, ADR 0004 Nachtrag)
 - Zweiter Administrator für GitHub und Supabase (Frage F10, Konzept 10.1)
 - Veranstaltungen (Helferlisten, Kuchenspenden, Kassenabrechnung Barkasse)
 - Gründungs-Checkliste (Eintragung, Finanzamt, Konto)
@@ -138,6 +139,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-30: G4 lokal umgesetzt; Einladung in der App nach G5, Passwort-Anmeldung ins Backlog.
 - 2026-11-30: Supabase-Projekt eingerichtet, Migration ausgerollt, App zeigt den Verein aus der Datenbank – G3 abgeschlossen.
 - 2026-11-29: G3 umgesetzt (lokal und CI); das Supabase-Projekt legt der Administrator nach docs/dev/SUPABASE.md an.
 - 2026-11-29: G2 umgesetzt (Design-Tokens, App-Rahmen, Navigation, Platzhalter, Anmeldeseiten als Vorschau, Druck-CSS).

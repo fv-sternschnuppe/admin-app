@@ -3,8 +3,9 @@
  */
 import { h, render } from 'preact';
 import { App } from './app.jsx';
-import { vereinLaden } from './core.js';
+import { anmeldungStarten, vereinLaden } from './core.js';
 
 const ziel = document.getElementById('app');
 if (ziel) render(h(App, null), ziel);
+anmeldungStarten();
 vereinLaden();
