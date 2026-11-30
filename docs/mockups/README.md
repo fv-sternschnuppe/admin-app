@@ -13,7 +13,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
 | M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
-| M3 | [Aufnahme](m3-aufnahme.html) | freigegeben (Umsetzung M3a/M3b) |
+| M3 | [Aufnahme](m3-aufnahme.html) | freigegeben, umgesetzt (M3a/M3b) |
 
 ---
 
@@ -172,6 +172,11 @@ Quelle: [`m3-aufnahme.html`](m3-aufnahme.html) (Rahmen und Farben aus G2, Briefv
    Vorstand (§ 26 BGB, Namen aus dem Impressum).
 7. **Datenschutz:** Beim Antrag wird vermerkt, dass die Datenschutzhinweise für Mitglieder ausgehändigt bzw. zur
    Kenntnis genommen wurden (Art. 13). Der Papierantrag selbst bleibt in den Vereinsunterlagen.
+
+**Umsetzung (M3a/M3b):** Statt eines freien Vermerks beim Beschluss gibt es die Auswahl „Vorstandssitzung“ oder
+„Umlauf“ (Datenschutz-Prüfung M3a: kein Freitext, damit keine Ablehnungsgründe notiert werden). „Antrag
+zurückgezogen“ gibt es auch nach der Annahme, solange nicht ausgehändigt ist (F12). Die Aushändigung ist nicht in
+der Zukunft möglich.
 
 **Technik (folgt mit der Umsetzung):** Status der Mitgliedschaft in `mitglieder` (beantragt, aufgenommen, aktiv,
 abgelehnt, zurückgezogen) mit Datumsfeldern (Eingang, Form, Beschluss, Aushändigung), `eingetreten_am` erst mit der

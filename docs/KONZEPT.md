@@ -527,6 +527,7 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F12 | Antrag zurückgezogen oder erledigt (Kap. 9 Nr. 8) | eigener Status `zurueckgezogen` (2026-11-30) |
 | F13 | Termin einer Kündigung (Kap. 9 Nr. 9) | zum 31.12., spätester Eingang 3.12.; verspätet zum 31.12. des Folgejahres (2026-11-30) |
 | F14 | Wirksamkeit des Ausschlusses (Kap. 9 Nr. 10) | am Tag des Beschlusses (2026-11-30) |
+| F15 | Bestehende Mitglieder direkt als „aktiv“ anlegen (ohne Aufnahmeverfahren)? | ja, jedes Vorstandsmitglied (Ersterfassung, Altbestand); steht im Änderungsprotokoll (2026-11-30) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

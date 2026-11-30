@@ -21,6 +21,8 @@
 - Mitglieder: Anschrift, Telefon, Ansprechperson (Organisationen) und „volljährig ja/nein“ in der Datenbank mit Prüfungen und Tests je Rolle (M2a).
 - Verein → Mitglieder nach Mockup M2: Liste mit Suche und Filtern (Status, stimmberechtigt), Detail mit Kontakt, Stimmrecht und Verlauf aus dem Änderungsprotokoll, Anlegen und Bearbeiten (natürliche Person, Organisation) mit Prüfungen; gesperrte Felder für Ein-/Austritt und die E-Mail von Amtsträgern (M2b).
 - Aufnahme in der Datenbank: Status der Mitgliedschaft, Antrag, Beschluss des Vorstands, Aushändigung der Aufnahmebestätigung; erlaubte Übergänge nach der Satzung, Eintritt erst mit der Aushändigung (M3a).
+- Mitglieder → Aufnahme nach Mockup M3: Anträge erfassen, Entscheidung des Vorstands (annehmen, ablehnen ohne Begründung, zurückgezogen), Aufnahmebestätigung als Brief zum Drucken, Aushändigung macht zum Mitglied; Zahl offener Anträge an „Mitglieder“ (M3b).
+- Entscheidung F15: bestehende Mitglieder legt jedes Vorstandsmitglied direkt als „aktiv“ an.
 
 ### Behoben
 

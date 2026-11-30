@@ -204,7 +204,8 @@ Block ausführen; getrennte Anweisungen, damit auch der vom Trigger geschriebene
 begin;
 create temp table weg on commit drop as
   select id from public.mitglieder
-  where status in ('abgelehnt', 'zurueckgezogen') and coalesce(beschluss_am, antrag_am) < intern.heute() - interval '6 months';
+  where (status = 'abgelehnt' and beschluss_am < intern.heute() - interval '6 months')
+     or (status = 'zurueckgezogen' and antrag_am < intern.heute() - interval '6 months');
 delete from public.mitglieder where id in (select id from weg);
 delete from public.audit_log where mitglied_id in (select id from weg);
 commit;

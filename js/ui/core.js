@@ -1,6 +1,8 @@
 /*
  * Zustand der Oberfläche: aktuelle Route (aus location.hash), Anmeldung (Zugang, Person) und Vereinsdaten.
  */
+import { zaehleOffene } from '../daten/aufnahme.js';
+import { verwaltet } from '../daten/rolle.js';
 import { signal } from '@preact/signals';
 import { personAus } from '../daten/anmeldung.js';
 import { ladeRolle } from '../daten/rolle.js';
@@ -46,6 +48,15 @@ export const person = signal(/** @type {import('../daten/anmeldung.js').Person |
 /** Rolle der angemeldeten Person (null = wird geladen bzw. niemand angemeldet) */
 export const rolle = signal(/** @type {import('../daten/rolle.js').Rolle | null} */ (null));
 
+/** Anzahl der Aufnahmeanträge mit offenem Schritt (Zahl an „Mitglieder“, M3) */
+export const offeneAntraege = signal(0);
+
+/** Zahl offener Anträge neu laden (nach der Anmeldung und nach jedem Schritt der Aufnahme) */
+export async function offeneLaden() {
+  const client = supabase();
+  offeneAntraege.value = client && rolle.value && verwaltet(rolle.value) ? await zaehleOffene(client) : 0;
+}
+
 /**
  * Sitzung übernehmen (beim Start, nach dem Anmeldelink, beim Abmelden, aus anderen Tabs).
  * @param {{ user?: { id?: string, email?: string | null } } | null} sitzung
@@ -54,7 +65,7 @@ function sitzungUebernehmen(sitzung) {
   const vorher = person.value?.id;
   person.value = personAus(sitzung);
   zugang.value = person.value ? 'angemeldet' : 'abgemeldet';
-  if (!person.value) { rolle.value = null; return; }
+  if (!person.value) { rolle.value = null; offeneAntraege.value = 0; return; }
   if (person.value.id === vorher && rolle.value) return;
   rolle.value = null;
   const id = person.value.id;
@@ -62,7 +73,7 @@ function sitzungUebernehmen(sitzung) {
   // Nicht im Callback von onAuthStateChange warten (supabase-js), daher entkoppelt
   if (client) setTimeout(async () => {
     const r = await ladeRolle(client, id, datumIso(new Date()));
-    if (person.value?.id === id) rolle.value = r;
+    if (person.value?.id === id) { rolle.value = r; offeneLaden(); }
   }, 0);
 }
 

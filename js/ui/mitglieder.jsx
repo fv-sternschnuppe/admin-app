@@ -6,14 +6,16 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   filtere, formular, ladeMitglied, ladeMitglieder, ladeVerlauf, pruefe, speichere, zeileAus,
 } from '../daten/mitglieder.js';
+import { ladeAntrag } from '../daten/aufnahme.js';
 import { darfEintritt } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
-import { gehe, rolle } from './core.js';
+import { gehe, offeneAntraege, offeneLaden, rolle } from './core.js';
 import { Icon } from './icons.jsx';
+import { Aufnahme } from './aufnahme.jsx';
 
 const T = Texte.mitglieder;
 const F = T.formular;
@@ -22,6 +24,12 @@ const F = T.formular;
 /** @param {{ unter?: string }} props */
 export function Mitglieder({ unter }) {
   if (!unter) return <Liste />;
+  if (unter === 'aufnahme' || unter.startsWith('aufnahme/')) {
+    const rest = unter.slice('aufnahme/'.length);
+    if (rest === 'neu') return <Bearbeiten key="antrag-neu" id={null} als="antrag" />;
+    if (rest.endsWith('/bearbeiten')) return <Bearbeiten key={unter} id={rest.split('/')[0]} als="antrag" />;
+    return <Aufnahme key={unter} unter={unter === 'aufnahme' ? '' : rest} />;
+  }
   // key: beim Wechsel zwischen Unterseiten (z. B. Bearbeiten → Neu) den Zustand nicht übernehmen
   if (unter === 'neu') return <Bearbeiten key="neu" id={null} />;
   const [id, zusatz] = unter.split('/');
@@ -30,6 +38,22 @@ export function Mitglieder({ unter }) {
 
 const heute = () => datumIso(new Date());
 const zuMitglied = (/** @type {string} */ id) => adresse(`mitglieder/${id}`);
+
+/**
+ * Reiter „Mitglieder | Aufnahme (Zahl offener Anträge)“ (Mockup M3, S1).
+ * @param {{ aktiv: 'mitglieder' | 'aufnahme' }} props
+ */
+export function Reiter({ aktiv }) {
+  const n = offeneAntraege.value;
+  return (
+    <nav class="reiter" aria-label={T.titel}>
+      <a href={adresse('mitglieder')} aria-current={aktiv === 'mitglieder' ? 'page' : undefined}>{T.titel}</a>
+      <a href={adresse('mitglieder/aufnahme')} aria-current={aktiv === 'aufnahme' ? 'page' : undefined}>
+        {Texte.aufnahme.titel}{n > 0 && <span class="zahl" aria-label={Texte.aufnahme.offen(n)}>{n}</span>}
+      </a>
+    </nav>
+  );
+}
 
 /** @param {{ m: Mitglied }} props */
 function Status({ m }) {
@@ -86,6 +110,7 @@ function Liste() {
         <h1>{T.titel}</h1>
         <a class="knopf primaer schwebend-mobil" href={adresse('mitglieder/neu')}><Icon name="plus" /><span>{T.anlegen}</span></a>
       </div>
+      <Reiter aktiv="mitglieder" />
       <div class="werkzeug">
         <label class="suche"><Icon name="suche" /><span class="unsichtbar">{T.sucheLabel}</span>
           <input type="search" placeholder={T.suche} value={filter.suche} onInput={e => setFilter({ ...filter, suche: e.currentTarget.value })} />
@@ -140,6 +165,10 @@ function wert(feld, w) {
   if (typeof w === 'boolean') return w ? T.ja : T.nein;
   if (feld === 'art') return T.art[/** @type {'natuerlich' | 'juristisch'} */ (w)] ?? String(w);
   if (feld === 'amt') return AMT_NAMEN[/** @type {import('../regeln/aemter.js').Amt} */ (w)] ?? String(w);
+  const A = Texte.aufnahme;
+  /** @type {Record<string, Record<string, string>>} */
+  const werte = { status: A.stati, antrag_form: A.formen, beschluss_form: A.dialog.formen, aushaendigung_art: A.dialog.arten };
+  if (werte[feld]?.[String(w)]) return werte[feld][String(w)];
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(w))) return datumKurz(String(w));
   return String(w);
 }
@@ -161,6 +190,7 @@ function Detail({ id }) {
   if (m === 'laedt') return <p class="leise" role="status">{T.laedt}</p>;
   if (m === null) return <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div>;
   if (m === 'unbekannt') return <><Zurueck /><p>{T.unbekannt}</p></>;
+  if (!m.eingetreten_am) return <><Zurueck /><p><a href={adresse(`mitglieder/aufnahme/${m.id}`)}>{T.zumAntrag}</a></p></>;
   const stimm = m.stimmberechtigt ? (m.art === 'juristisch' ? T.stimmOrg : T.stimmJa)
     : !m.aktuell ? T.stimmEnde : m.volljaehrig === null ? T.stimmOffen : T.stimmNein;
   return (
@@ -218,7 +248,7 @@ const Zurueck = () => <div class="pfad"><a href={adresse('mitglieder')}>{T.zurue
  * @param {{ name: keyof import('../daten/mitglieder.js').Formular, label: string, pflicht?: boolean, hilfe?: string,
  *   fehler?: string, typ?: string, gesperrt?: boolean, f: any, setze: (name: string, w: string) => void, platzhalter?: string }} props
  */
-function Feld({ name, label, pflicht, hilfe, fehler, typ = 'text', gesperrt, f, setze, platzhalter }) {
+export function Feld({ name, label, pflicht, hilfe, fehler, typ = 'text', gesperrt, f, setze, platzhalter }) {
   const beschr = [hilfe && `${name}-hilfe`, fehler && `${name}-fehler`].filter(Boolean).join(' ') || undefined;
   return (
     <div class="feld">
@@ -232,8 +262,12 @@ function Feld({ name, label, pflicht, hilfe, fehler, typ = 'text', gesperrt, f, 
   );
 }
 
-/** @param {{ id: string | null }} props */
-function Bearbeiten({ id }) {
+/**
+ * Anlegen bzw. Bearbeiten eines Mitglieds oder eines Aufnahmeantrags (M3: Eingang, Form, Datenschutzhinweise
+ * statt Eintritt).
+ * @param {{ id: string | null, als?: 'mitglied' | 'antrag' }} props
+ */
+function Bearbeiten({ id, als = 'mitglied' }) {
   const [m, setM] = useState(/** @type {Mitglied | 'unbekannt' | null | 'laedt' | 'neu'} */ (id ? 'laedt' : 'neu'));
   const [f, setF] = useState(formular(null, heute()));
   const [fehler, setFehler] = useState(/** @type {ReturnType<typeof pruefe>} */ ({}));
@@ -244,8 +278,8 @@ function Bearbeiten({ id }) {
     const client = supabase();
     if (!id) return;
     if (!client) { setM(null); return; }
-    ladeMitglied(client, id, heute()).then(x => { setM(x); if (x && x !== 'unbekannt') setF(formular(x, heute())); });
-  }, [id]);
+    (als === 'antrag' ? ladeAntrag : ladeMitglied)(client, id, heute()).then(x => { setM(x); if (x && x !== 'unbekannt') setF(formular(x, heute())); });
+  }, [id, als]);
 
   if (m === 'laedt') return <p class="leise" role="status">{T.laedt}</p>;
   if (m === null) return <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div>;
@@ -261,23 +295,27 @@ function Bearbeiten({ id }) {
 
   const absenden = async (/** @type {Event} */ e) => {
     e.preventDefault();
-    const p = pruefe(f);
+    const p = pruefe(f, als);
     setFehler(p);
     if (Object.keys(p).length) { setMeldung(null); requestAnimationFrame(() => liste.current?.focus()); return; }
     const client = supabase();
     if (!client) return;
     setSpeichert(true);
-    const ergebnis = await speichere(client, id, zeileAus(f));
+    const ergebnis = await speichere(client, id, zeileAus(f, als === 'mitglied' ? 'mitglied' : id ? 'antrag' : 'neuer-antrag'));
     setSpeichert(false);
-    if ('id' in ergebnis) gehe(zuMitglied(ergebnis.id));
+    if ('id' in ergebnis && als === 'antrag') offeneLaden();
+    if ('id' in ergebnis) gehe(als === 'antrag' ? adresse(`mitglieder/aufnahme/${ergebnis.id}`) : zuMitglied(ergebnis.id));
     else setMeldung(F.fehler[ergebnis.fehler]);
   };
 
-  const zurueck = id ? zuMitglied(id) : adresse('mitglieder');
+  const A = Texte.aufnahme;
+  const antrag = als === 'antrag';
+  const zurueck = antrag ? adresse(id ? `mitglieder/aufnahme/${id}` : 'mitglieder/aufnahme') : id ? zuMitglied(id) : adresse('mitglieder');
+  const titel = antrag ? (id ? A.bearbeiten : A.erfassen) : id ? F.bearbeiten : F.neu;
   return (
     <>
-      <div class="pfad"><a href={adresse('mitglieder')}>{T.zurueck}</a> › {m === 'neu' ? F.pfadNeu : <>{m.name} › {T.bearbeiten}</>}</div>
-      <div class="seitentitel"><h1>{id ? F.bearbeiten : F.neu}</h1></div>
+      <div class="pfad"><a href={adresse('mitglieder')}>{T.zurueck}</a>{antrag && <> › <a href={adresse('mitglieder/aufnahme')}>{A.titel}</a></>} › {m === 'neu' ? (antrag ? A.erfassen : F.pfadNeu) : <>{m.name} › {T.bearbeiten}</>}</div>
+      <div class="seitentitel"><h1>{titel}</h1></div>
       <form class="formular" onSubmit={absenden} noValidate>
         {meldung && <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{meldung}</span></div>}
         {Object.keys(fehler).length > 0 && (
@@ -322,15 +360,36 @@ function Bearbeiten({ id }) {
             <Feld name="telefon" label={F.telefon} typ="tel" platzhalter={F.optional} f={f} setze={setze} fehler={text('telefon')} />
           </div>
         </fieldset>
-        <fieldset><legend>{F.mitgliedschaft}</legend>
-          <div class="zeile2">
-            <Feld name="eingetreten_am" label={F.seit} typ="date" pflicht={!eintrittGesperrt} gesperrt={eintrittGesperrt}
-              hilfe={eintrittGesperrt ? F.seitGesperrt : F.seitHilfe} f={f} setze={setze} fehler={text('eingetreten_am')} />
-          </div>
-        </fieldset>
+        {antrag ? (
+          <fieldset><legend>{A.antrag} <span class="leise klein-text">§ 4 Abs. 1</span></legend>
+            <div class="zeile2">
+              <Feld name="antrag_am" label={A.eingang} typ="date" pflicht f={f} setze={setze} fehler={text('antrag_am')} />
+              <div class="feld"><span class="label">{A.form}<span class="pflicht"> *</span></span>
+                <div class="optionen" role="radiogroup" aria-label={A.form}>
+                  {/** @type {const} */ (['papier', 'email', 'online']).map(w => (
+                    <label class={f.antrag_form === w ? 'option an' : 'option'} key={w}>
+                      <input type="radio" name="antrag_form" checked={f.antrag_form === w} onChange={() => setze('antrag_form', w)} />{A.formen[w]}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <label class="option" style="justify-self:start">
+              <input type="checkbox" checked={f.datenschutzhinweis} onChange={e => setze('datenschutzhinweis', e.currentTarget.checked)} />{A.datenschutzhinweis}
+            </label>
+            <span class="hilfe">{A.antragHilfe}</span>
+          </fieldset>
+        ) : (
+          <fieldset><legend>{F.mitgliedschaft}</legend>
+            <div class="zeile2">
+              <Feld name="eingetreten_am" label={F.seit} typ="date" pflicht={!eintrittGesperrt} gesperrt={eintrittGesperrt}
+                hilfe={eintrittGesperrt ? F.seitGesperrt : F.seitHilfe} f={f} setze={setze} fehler={text('eingetreten_am')} />
+            </div>
+          </fieldset>
+        )}
         <div class="knoepfe">
           <a class="knopf sekundaer" href={zurueck}>{F.abbrechen}</a>
-          <button type="submit" class="knopf primaer" disabled={speichert}>{speichert ? F.speichert : F.speichern}</button>
+          <button type="submit" class="knopf primaer" disabled={speichert}>{speichert ? F.speichert : antrag && !id ? A.speichern : F.speichern}</button>
         </div>
       </form>
     </>

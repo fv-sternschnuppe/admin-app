@@ -71,7 +71,7 @@ Verarbeitungsverzeichnis und Löschkonzept mit G7/D2.
   Mitgliedschaft (Status gekündigt, ausgeschlossen, verstorben, erloschen, ausgetreten) ist in der App erst mit M4
   möglich – dann mit Austrittsdatum und Folgen für Amt und Rechte. Die Edge Function für Online-Anträge (M6) muss
   „beantragt“ selbst sicherstellen (der Trigger gilt nur für `authenticated`).
-- **Bewusst offen:** Bestehende Mitglieder (Altbestand, M2) legt weiter jedes Vorstandsmitglied direkt als „aktiv“
+- **Entschieden (F15):** Bestehende Mitglieder (Altbestand, M2) legt jedes Vorstandsmitglied direkt als „aktiv“
   mit Eintritt an; das umgeht das Aufnahmeverfahren, ist aber für die Ersterfassung nötig und steht im
   Änderungsprotokoll. Status und Austrittsdatum werden mit M4 aneinander gekoppelt.
 - Anträge sehen wie alle Mitgliederdaten nur Vorstand und Administrator. Abgelehnte und zurückgezogene Anträge werden

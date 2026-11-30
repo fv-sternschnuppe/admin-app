@@ -158,6 +158,7 @@ export const Texte = {
     laedt: 'Mitglieder werden geladen …',
     ladeFehler: 'Die Mitglieder konnten nicht geladen werden. Bitte später erneut versuchen.',
     unbekannt: 'Dieses Mitglied gibt es nicht (mehr).',
+    zumAntrag: 'Noch kein Mitglied – zum Aufnahmeantrag',
     spalten: { name: 'Name', kontakt: 'Kontakt', seit: 'Mitglied seit', status: 'Status', stimme: 'stimmberechtigt', amt: 'Amt / Hinweis' },
     art: { natuerlich: 'natürliche Person', juristisch: 'Organisation' },
     aktiv: 'aktiv',
@@ -205,6 +206,8 @@ export const Texte = {
       art: 'Art', vorname: 'Vorname', nachname: 'Nachname', organisation: 'Organisation', ansprechperson: 'Ansprechperson',
       strasse: 'Straße', plz: 'PLZ', ort: 'Ort', email: 'E-Mail', telefon: 'Telefon', volljaehrig: 'Volljährig',
       eingetreten_am: 'Mitglied seit', ausgetreten_am: 'Austritt', amt: 'Amt', von: 'von', bis: 'bis',
+      status: 'Status', antrag_am: 'Antrag vom', antrag_form: 'Form des Antrags', datenschutzhinweis: 'Datenschutzhinweise',
+      beschluss_am: 'Beschluss am', beschluss_form: 'Beschluss', ausgehaendigt_am: 'Ausgehändigt am', aushaendigung_art: 'Aushändigung',
     },
     leer: '–',
     formular: {
@@ -239,9 +242,9 @@ export const Texte = {
       pflicht: 'Pflichtfeld',
       pruefen: 'Bitte prüfen:',
       /** @type {Record<string, string>} */
-      fehlt: { vorname: 'Vorname fehlt.', nachname: 'Nachname fehlt.', organisation: 'Name der Organisation fehlt.', strasse: 'Straße fehlt.', plz: 'PLZ fehlt.', ort: 'Ort fehlt.', eingetreten_am: '„Mitglied seit“ fehlt.' },
+      fehlt: { antrag_am: 'Eingangsdatum fehlt.', vorname: 'Vorname fehlt.', nachname: 'Nachname fehlt.', organisation: 'Name der Organisation fehlt.', strasse: 'Straße fehlt.', plz: 'PLZ fehlt.', ort: 'Ort fehlt.', eingetreten_am: '„Mitglied seit“ fehlt.' },
       /** @type {Record<string, string>} */
-      format: { plz: 'PLZ hat fünf Ziffern.', email: 'E-Mail-Adresse ist nicht gültig.', telefon: 'Telefon: nur Ziffern, Leerzeichen und + ( ) / -.', eingetreten_am: 'Datum ist nicht gültig.' },
+      format: { antrag_am: 'Eingangsdatum ist nicht gültig.', plz: 'PLZ hat fünf Ziffern.', email: 'E-Mail-Adresse ist nicht gültig.', telefon: 'Telefon: nur Ziffern, Leerzeichen und + ( ) / -.', eingetreten_am: 'Datum ist nicht gültig.' },
       abbrechen: 'Abbrechen',
       speichern: 'Speichern',
       speichert: 'Wird gespeichert …',
@@ -255,11 +258,125 @@ export const Texte = {
     },
   },
 
+  aufnahme: {
+    titel: 'Aufnahme',
+    /** @param {number} n */
+    offen: n => `${n} offene${n === 1 ? 'r' : ''} Aufnahmeantr${n === 1 ? 'ag' : 'äge'}`,
+    erfassen: 'Antrag erfassen',
+    bearbeiten: 'Antrag bearbeiten',
+    speichern: 'Antrag speichern',
+    hinweis: 'Ablauf nach § 4 Abs. 1–2: schriftlicher Antrag → Annahme durch den Vorstand → Aufnahmebestätigung aushändigen; erst mit der Aushändigung ist die Mitgliedschaft wirksam. Abgelehnte und zurückgezogene Anträge werden nach 6 Monaten gelöscht.',
+    spalten: { von: 'Antrag von', eingang: 'Eingang', form: 'Form', stand: 'Stand', schritt: 'Nächster Schritt' },
+    keine: 'Keine Aufnahmeanträge.',
+    laedt: 'Anträge werden geladen …',
+    ladeFehler: 'Die Anträge konnten nicht geladen werden. Bitte später erneut versuchen.',
+    unbekannt: 'Diesen Antrag gibt es nicht (mehr).',
+    antrag: 'Antrag',
+    eingang: 'Eingang am',
+    form: 'Form',
+    /** @type {Record<string, string>} */
+    formen: { papier: 'Papier', email: 'E-Mail', online: 'Online' },
+    datenschutzhinweis: 'Datenschutzhinweise für Mitglieder ausgehändigt bzw. mit dem Antrag zur Kenntnis genommen',
+    antragHilfe: 'Den unterschriebenen Antrag in den Vereinsunterlagen ablegen; hier nur die Angaben. Beitrag und Einzugsmonat folgen mit Phase 3.',
+    /** @type {Record<string, string>} */
+    stati: { beantragt: 'beantragt', aufgenommen: 'aufgenommen · Bestätigung offen', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen', aktiv: 'aktiv' },
+    /** @param {string} d */
+    angenommenAm: d => `angenommen am ${d}`,
+    /** @param {string} d @param {string} l */
+    beendetAm: (d, l) => `am ${d} · Löschung ab ${l}`,
+    entscheiden: 'Entscheiden',
+    bestaetigung: 'Bestätigung',
+    schritte: {
+      eingang: 'Antrag eingegangen',
+      entscheidung: 'Entscheidung des Vorstands',
+      entscheidungOffen: 'offen – Annahme oder Ablehnung (§ 4 Abs. 2)',
+      /** @param {string} d */
+      angenommen: d => `angenommen am ${d}`,
+      /** @param {string} d */
+      abgelehnt: d => `abgelehnt am ${d}`,
+      zurueckgezogen: 'Antrag zurückgezogen',
+      aushaendigen: 'Aufnahmebestätigung aushändigen',
+      nachAnnahme: 'nach der Annahme',
+      ausstehend: 'noch nicht ausgehändigt',
+      /** @param {string} d */
+      ausgehaendigt: d => `ausgehändigt am ${d}`,
+      mitglied: 'Mitglied',
+      wirksam: 'wirksam ab der Aushändigung (§ 4 Abs. 2)',
+      /** @param {string} d */
+      seit: d => `Mitglied seit ${d}`,
+    },
+    /** @param {string} d @param {string} f */
+    eingangText: (d, f) => `${d} · ${f}`,
+    annehmen: 'Annehmen',
+    ablehnen: 'Ablehnen',
+    zurueckziehen: 'Antrag zurückgezogen',
+    drucken: 'Bestätigung drucken',
+    aushaendigungEintragen: 'Aushändigung eintragen',
+    angaben: 'Angaben aus dem Antrag',
+    zurKenntnis: 'zur Kenntnis genommen',
+    datenschutzLabel: 'Datenschutzhinweise',
+    nichtVermerkt: 'nicht vermerkt',
+    zumMitglied: 'Zum Mitglied',
+    bearbeitenKurz: 'Angaben bearbeiten',
+    dialog: {
+      annehmen: 'Antrag annehmen',
+      ablehnen: 'Antrag ablehnen',
+      zurueckziehen: 'Antrag zurückgezogen',
+      aushaendigen: 'Aushändigung eintragen',
+      beschlussAm: 'Beschluss des Vorstands am',
+      beschlussForm: 'Wie beschlossen?',
+      /** @type {Record<string, string>} */
+      formen: { sitzung: 'in einer Vorstandssitzung', umlauf: 'im Umlauf (z. B. per E-Mail)' },
+      annehmenText: 'Mit der Annahme beginnt die Mitgliedschaft; wirksam wird sie erst mit der Aushändigung der Aufnahmebestätigung (§ 4 Abs. 2). Die Bestätigung kannst du danach drucken.',
+      ablehnenText: 'Eine Begründung ist nicht nötig und wird nicht gespeichert (§ 4 Abs. 2). Die Angaben werden 6 Monate nach der Ablehnung gelöscht.',
+      zurueckziehenText: 'Der Antrag hat sich vor der Aushändigung erledigt (zurückgezogen, F12). Eine Mitgliedschaft entsteht nicht; die Angaben werden nach 6 Monaten gelöscht.',
+      ausgehaendigtAm: 'Ausgehändigt am',
+      wie: 'Wie ausgehändigt?',
+      /** @type {Record<string, string>} */
+      arten: { persoenlich: 'persönlich übergeben', zugang: 'per Post bzw. E-Mail zugegangen' },
+      /** @param {string} name */
+      aushaendigenText: name => `Ab diesem Tag ist ${name} Mitglied („Mitglied seit“, § 4 Abs. 2) – nicht vor dem Tag der Annahme und nicht in der Zukunft.`,
+      bestaetigen: 'Bestätigen',
+      abbrechen: 'Abbrechen',
+      eintragen: 'Eintragen – Mitglied ist aktiv',
+    },
+    /** @type {Record<string, string>} */
+    fehler: {
+      recht: 'Keine Berechtigung für diesen Schritt.',
+      pruefung: 'Dieser Schritt passt nicht (Datum oder Reihenfolge nach § 4). Bitte prüfen.',
+      fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+    },
+    brief: {
+      titel: 'Bestätigung der Aufnahme',
+      unterzeile: 'Förderverein des Kindergartens Sternschnuppe',
+      /** @param {string} name */
+      anrede: name => `Guten Tag ${name},`,
+      /** @param {string} antrag @param {string} beschluss */
+      text: (antrag, beschluss) => `der Vorstand hat Ihren Antrag auf Mitgliedschaft vom ${antrag} am ${beschluss} angenommen. Mit der Aushändigung dieser Bestätigung wird Ihre Mitgliedschaft wirksam (§ 4 Abs. 2 der Satzung).`,
+      beitrag: 'Ihren Beitrag und den Monat des Einzugs teilen wir Ihnen gesondert mit.',
+      gruss: 'Die Datenschutzhinweise für Mitglieder haben Sie mit dem Antrag erhalten. Herzlich willkommen im Förderverein!',
+      /** @param {string} wer */
+      unterschrift: wer => `Für den Vorstand: ${wer}`,
+      ausgehaendigt: 'Ausgehändigt am ____________',
+      vorstand: 'Vorstand nach § 26 BGB',
+      kontakt: 'Kontakt',
+      verein: 'Verein',
+      register: 'Vereinsregister: nach Eintragung',
+      /** @param {string} ort @param {string} d */
+      ortDatum: (ort, d) => `${ort}, ${d}`,
+      drucken: 'Drucken',
+      zurueck: 'Zurück zum Antrag',
+      hinweis: 'Tipp: Im Druckdialog „Als PDF speichern“ wählen, wenn die Bestätigung per E-Mail gehen soll.',
+      erstNachAnnahme: 'Die Aufnahmebestätigung gibt es erst, wenn der Vorstand den Antrag angenommen hat.',
+    },
+  },
+
   rechtliches: {
     zurAnmeldung: 'Zur Anmeldung',
     vereinsEmail: 'fv.sternschnuppe@web.de',
     /** Anschrift, falls die Datenbank nicht erreichbar ist (wie Satzung § 1 und Tabelle verein) */
     anschriftErsatz: ['Heidloge 16', '27793 Wildeshausen'],
+    ortErsatz: 'Wildeshausen',
     quelltextUrl: 'https://github.com/fv-sternschnuppe/admin-app',
     impressum: {
       angaben: 'Angaben nach § 5 DDG',
