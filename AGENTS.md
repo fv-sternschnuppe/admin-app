@@ -50,12 +50,12 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `js/texte.js` | alle Texte der Oberfläche |
 | `js/version.js` | Versionsanzeige (Version aus `package.json`, Commit, Build-Datum über `define` in `vite.config.js`) |
 | `js/bereiche.js` | Bereiche der App: Titel, Gruppe, Symbol, Roadmap-Schritt, mobile Navigation |
-| `js/route.js` | Hash-Routing: `#/<bereich>`, `#/anmelden`, `#/anmelden/gesendet`, `#/impressum`, `#/datenschutz` |
+| `js/route.js` | Hash-Routing: `#/<bereich>`, `#/mitglieder/neu`, `#/mitglieder/<id>[/bearbeiten]`, `#/anmelden`, `#/anmelden/gesendet`, `#/impressum`, `#/datenschutz` |
 | `js/zugang.js` | Wer sieht welche Seite: ohne Anmeldung nur Anmeldung, Impressum, Datenschutz; ohne Verwaltung (Mitglied ohne Amt, Konto ohne Mitglied) nur Übersicht – reine Navigation |
 | `js/regeln/` | Satzungsregeln als reine Funktionen: `aemter.js` (aktuelles Amt, Bezeichnungen; § 7 Abs. 1), `mitgliedschaft.js` (Status und Übergänge, Wirksamkeit, Kündigung, Stimmrecht, Amt endet mit Mitgliedschaft; § 4, § 7 Abs. 1) |
 | `js/zeit.js` | Datum/Uhrzeit in Europe/Berlin (Begrüßung, Datum, Geschäftsjahr) |
-| `js/daten/` | Zugriff auf Supabase: `supabase.js` (Client aus `VITE_SUPABASE_*`), `verein.js` (Stammdaten), `anmeldung.js` (Anmeldelink, Sitzung, keine Auskunft über eingeladene Adressen), `rolle.js` (Vorstand/Administrator/Mitglied/Konto ohne Mitglied für die Anzeige), `konten.js` (Besetzung, Konto-Status, Einladen) |
-| `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `einstellungen.jsx` (Vorstand & Konten), `rechtliches.jsx` (Impressum, Datenschutz), `icons.jsx` |
+| `js/daten/` | Zugriff auf Supabase: `supabase.js` (Client aus `VITE_SUPABASE_*`), `verein.js` (Stammdaten), `anmeldung.js` (Anmeldelink, Sitzung, keine Auskunft über eingeladene Adressen), `rolle.js` (Vorstand/Administrator/Mitglied/Konto ohne Mitglied für die Anzeige), `konten.js` (Besetzung, Konto-Status, Einladen), `mitglieder.js` (Liste, Filter, Formular prüfen, Speichern, Verlauf) |
+| `js/ui/` | Oberfläche: `main.js` Einstieg, `app.jsx` Seitenwahl, `core.js` Route und Zustand, `rahmen.jsx` Kopf und Navigation, `seiten.jsx` Übersicht/Platzhalter/Satzung, `anmeldung.jsx`, `einstellungen.jsx` (Vorstand & Konten), `mitglieder.jsx` (Liste, Detail mit Verlauf, Anlegen/Bearbeiten), `rechtliches.jsx` (Impressum, Datenschutz), `icons.jsx` |
 | `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
 | `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
 | `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
@@ -144,6 +144,7 @@ Spezialisierte Prüf-Agenten liegen unter [`.claude/agents/`](.claude/agents/):
 
 Fiktiv und durchgehend gleich (Seeds, Tests, Mockups): Vorstand *Anna Beispiel* (Vorsitz), *Ben Muster* (stellv.),
 *Carla Kasse* (Kassenwart), *David Schreiber* (Schriftwart/Kassenprüfer); Mitglieder *Familie Sonnenschein*,
-*Emil Regenbogen*, *Bäckerei Krümel GmbH* (juristische Person, Ansprechperson *Klara Krümel*);
-Anschriften wie *Regenbogenweg 7, 27793 Wildeshausen*, Telefon *04431 000000*; Förderwunsch „Bewegungsbaustelle für die
+*Emil Regenbogen*, *Bäckerei Krümel GmbH* (juristische Person, Ansprechperson *Klara Krümel*), ehemaliges Mitglied
+*Rita Regenschirm*, neues Mitglied *Sonja Sonnenschein*;
+Anschriften wie *Regenbogenweg 7, 27793 Wildeshausen*, Telefon *0000 123456*; Förderwunsch „Bewegungsbaustelle für die
 Igelgruppe“. Keine realen Namen, Adressen oder IBANs (für IBANs die offiziellen Test-IBANs verwenden).

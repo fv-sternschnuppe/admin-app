@@ -256,7 +256,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Protokoll der Einladungen (wer wen wann eingeladen hat) | 2 Jahre wie das Änderungsprotokoll; mit dem Mitglied gelöscht | Löschung (D2) |
 | Anmelde- und Sitzungsprotokolle (Supabase Auth: IP-Adresse, Browser) | 90 Tage | Löschung (bis D2 von Hand, SUPABASE.md) |
 | Abgelehnte Aufnahmeanträge | 6 Monate | Löschung |
-| Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen | Löschung (D2) |
+| Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |
 
 Die App zeigt fällige Löschungen an; gelöscht wird erst nach Bestätigung durch den Vorstand.
 

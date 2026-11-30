@@ -9,6 +9,7 @@ import { Anmelden, Gesendet, Link, RechtlichesOffen } from './anmeldung.jsx';
 import { verwaltet } from '../daten/rolle.js';
 import { gehe, rolle, route, zugang } from './core.js';
 import { Einstellungen } from './einstellungen.jsx';
+import { Mitglieder } from './mitglieder.jsx';
 import { Rahmen } from './rahmen.jsx';
 import { Platzhalter, Rechtliches, Satzung, Uebersicht, Unbekannt } from './seiten.jsx';
 
@@ -49,7 +50,8 @@ export function App() {
   if (r.seite === 'unbekannt') return <Rahmen aktiv=""><Unbekannt pfad={r.pfad} /></Rahmen>;
   return (
     <Rahmen aktiv={r.id}>
-      {r.id === START ? <Uebersicht /> : r.id === 'satzung' ? <Satzung /> : r.id === 'einstellungen' ? <Einstellungen /> : <Platzhalter id={r.id} />}
+      {r.id === START ? <Uebersicht /> : r.id === 'satzung' ? <Satzung /> : r.id === 'einstellungen' ? <Einstellungen />
+        : r.id === 'mitglieder' ? <Mitglieder unter={r.unter} /> : <Platzhalter id={r.id} />}
     </Rahmen>
   );
 }

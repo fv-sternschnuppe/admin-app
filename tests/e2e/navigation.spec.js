@@ -14,7 +14,6 @@ test.describe('Desktop', () => {
     await expect(page).toHaveTitle('Mitglieder – Förderverein Sternschnuppe – Verwaltung');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mitglieder');
     await expect(page.getByText('Verein › Mitglieder')).toBeVisible();
-    await expect(page.getByText('Mitglieder kommt mit Schritt M2b der Roadmap.')).toBeVisible();
     await expect(navi.getByRole('link', { name: 'Mitglieder' })).toHaveAttribute('aria-current', 'page');
     await expect(navi.getByRole('link', { name: 'Übersicht' })).not.toHaveAttribute('aria-current');
 

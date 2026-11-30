@@ -1,16 +1,20 @@
 /*
  * Hash-Routing (GitHub Pages kennt keine Umleitungen): #/<bereich>, #/anmelden, #/anmelden/gesendet,
+ * #/mitglieder/neu, #/mitglieder/<id>, #/mitglieder/<id>/bearbeiten,
  * #/impressum, #/datenschutz und der Anmeldelink aus der Mail: #/anmelden/link?token_hash=…&type=email|invite
  * (js/daten/anmeldung.js). Ohne DOM, getestet.
  */
 import { bereich, START } from './bereiche.js';
 
 /**
- * @typedef {{ seite: 'bereich', id: string }
+ * @typedef {{ seite: 'bereich', id: string, unter?: string }
  *   | { seite: 'anmelden' } | { seite: 'gesendet' } | { seite: 'impressum' } | { seite: 'datenschutz' }
  *   | { seite: 'link', tokenHash: string, art: import('./daten/anmeldung.js').LinkArt }
  *   | { seite: 'unbekannt', pfad: string }} Route
  */
+
+/** Bereiche mit Unterseiten (z. B. Detail eines Mitglieds) */
+const MIT_UNTERSEITEN = new Set(['mitglieder']);
 
 /** Seiten außerhalb der Bereiche */
 const SEITEN = /** @type {const} */ ({
@@ -37,6 +41,8 @@ export function routeAus(hash) {
   if (pfad === '') return { seite: 'bereich', id: START };
   if (Object.hasOwn(SEITEN, pfad)) return /** @type {Route} */ ({ seite: SEITEN[/** @type {keyof typeof SEITEN} */ (pfad)] });
   if (bereich(pfad)) return { seite: 'bereich', id: pfad };
+  const [kopf, ...rest] = pfad.split('/');
+  if (MIT_UNTERSEITEN.has(kopf) && rest.every(Boolean)) return { seite: 'bereich', id: kopf, unter: rest.join('/') };
   return { seite: 'unbekannt', pfad };
 }
 
