@@ -17,7 +17,7 @@
 /** @type {readonly Bereich[]} */
 export const BEREICHE = Object.freeze([
   { id: 'uebersicht', titel: 'Übersicht', gruppe: '', icon: 'start', schritt: '', mobil: true },
-  { id: 'mitglieder', titel: 'Mitglieder', gruppe: 'Verein', icon: 'mitglieder', schritt: 'M2', mobil: true },
+  { id: 'mitglieder', titel: 'Mitglieder', gruppe: 'Verein', icon: 'mitglieder', schritt: 'M2b', mobil: true },
   { id: 'beitraege', titel: 'Beiträge', gruppe: 'Verein', icon: 'beitraege', schritt: 'B2', mobil: false },
   { id: 'kasse', titel: 'Kasse', gruppe: 'Finanzen', icon: 'kasse', schritt: 'K1', mobil: true },
   { id: 'spenden', titel: 'Spenden', gruppe: 'Finanzen', icon: 'spenden', schritt: 'S1', mobil: false },

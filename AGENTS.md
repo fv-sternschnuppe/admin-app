@@ -144,5 +144,6 @@ Spezialisierte Prüf-Agenten liegen unter [`.claude/agents/`](.claude/agents/):
 
 Fiktiv und durchgehend gleich (Seeds, Tests, Mockups): Vorstand *Anna Beispiel* (Vorsitz), *Ben Muster* (stellv.),
 *Carla Kasse* (Kassenwart), *David Schreiber* (Schriftwart/Kassenprüfer); Mitglieder *Familie Sonnenschein*,
-*Emil Regenbogen*, *Bäckerei Krümel GmbH* (juristische Person); Förderwunsch „Bewegungsbaustelle für die
+*Emil Regenbogen*, *Bäckerei Krümel GmbH* (juristische Person, Ansprechperson *Klara Krümel*);
+Anschriften wie *Regenbogenweg 7, 27793 Wildeshausen*, Telefon *04431 000000*; Förderwunsch „Bewegungsbaustelle für die
 Igelgruppe“. Keine realen Namen, Adressen oder IBANs (für IBANs die offiziellen Test-IBANs verwenden).

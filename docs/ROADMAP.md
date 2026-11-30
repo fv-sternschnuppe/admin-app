@@ -53,7 +53,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
 | M1 ✅ | Satzungsregeln Mitgliedschaft | `js/regeln/mitgliedschaft.js`: Statusübergänge, `kuendigungWirksamZum`, Stimmrecht, Ende eines Amts mit Mitgliedschaft – reine Funktionen mit Tests | `npm run test:unit`; Testfälle lesen sich wie die Satzung |
-| M2 🎨 | Mitgliederliste & Detail | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite mit „Verlauf“ (aus G6), Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
+| M2a ✅ | Mitglieder: weitere Grunddaten (Datenbank) | Mockup [`m2-mitglieder.html`](mockups/m2-mitglieder.html) (freigegeben); Spalten Anschrift, Telefon, Ansprechperson, volljährig mit Prüfungen und pgTAP-Tests je Rolle; ADR 0009 Nachtrag | `supabase test db` grün |
+| M2b 🎨 | Mitgliederliste & Detail (Oberfläche) | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite mit „Verlauf“ (aus G6), Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen – nach Mockup M2 | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
 | M3 🎨 | Aufnahme | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
 | M4 | Austritt & Ende | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Tod/Erlöschen, Jahreswechsel setzt Status | Kündigung am 10.12. → wirksam zum 31.12. Folgejahr angezeigt |
 | M6 | Online-Beitrittserklärung | Öffentliches Formular (ohne Anmeldung) mit Datenschutzhinweis, Edge Function mit Rate-Limit/Captcha, Antrag landet als `beantragt`, Benachrichtigung an den Vorstand | Formular ausfüllen → Antrag erscheint im Vorstand |
@@ -121,7 +122,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
 | D1 | Auskunft & Export | „Daten eines Mitglieds“ als PDF/JSON (Art. 15/20) | Export für Testmitglied vollständig |
-| D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung durch den Vorstand ausführen (bis dahin löscht nur der Administrator), Sperrvermerk; Einträge im Änderungsprotokoll je Mitglied und nach 2 Jahren löschen (spätestens Ende 2028, ADR 0011) | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
+| D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung durch den Vorstand ausführen (bis dahin löscht nur der Administrator), Sperrvermerk; beim Austritt Telefon, Volljährigkeit, Ansprechperson und E-Mail leeren (Konzept 3.3); Einträge im Änderungsprotokoll je Mitglied und nach 2 Jahren löschen (spätestens Ende 2028, ADR 0011) | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
 | D3 | Sicherung | Wöchentlicher `pg_dump` + Storage, verschlüsselt, als Artefakt; Anleitung Wiederherstellung (Testplan) | Sicherung in lokales Supabase einspielen |
 | D4 | Mitglieder-Selbstauskunft (später, Frage F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen; vorher Restrisiko „Auth-API verrät, ob eine Adresse ein Konto hat“ lösen (ADR 0004 Nachtrag, z. B. Edge Function) | Als Mitglied anmelden, nur eigene Daten |
 | D5 | Jahresbericht | Bericht des Vorstands aus Mitgliederzahlen, Mittelverwendung, Jahresrechnung | Bericht 2027 drucken |
@@ -145,6 +146,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-11-30: M5 (Import & Export) ins Backlog verschoben – vorerst nicht benötigt.
 - 2026-11-30: G5c umgesetzt (Einstellungen → Vorstand & Konten, Edge Function `einladen`, ADR 0010).
 - 2026-11-30: G5a ausgerollt und eingerichtet, G5b umgesetzt.
+- 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
 - 2026-11-30: K3 geteilt in K3a Buchungsbudget (ohne Bankdatei) und K3b Kontoauszug-Import (erst mit einer Beispiel-CSV der Skatbank).
 - 2026-11-30: G5 vor der Umsetzung geteilt (G5a Datenbank, G5b App, G5c Einladen). Nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) erst mit dem Schritt, der sie braucht (B5, S2).

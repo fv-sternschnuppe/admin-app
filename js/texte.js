@@ -193,7 +193,7 @@ export const Texte = {
         {
           titel: 'Daten in der Verwaltung',
           absaetze: [
-            'In der Verwaltung stehen Daten der Mitglieder (Name bzw. Organisation, E-Mail-Adresse, Ein- und Austritt; Art. 6 Abs. 1 lit. b DSGVO, Satzung §§ 4 und 11) und die Vorstandsämter mit Amtszeit (lit. b und c, Satzung § 7). Zugriff hat nur, wer die Daten für sein Amt braucht; die Datenbank erzwingt das.',
+            'In der Verwaltung stehen Daten der Mitglieder (Name bzw. Organisation und Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, volljährig ja/nein, Ein- und Austritt; Art. 6 Abs. 1 lit. b DSGVO, Satzung §§ 4 und 11) und die Vorstandsämter mit Amtszeit (lit. b und c, Satzung § 7). Zugriff hat nur, wer die Daten für sein Amt braucht; die Datenbank erzwingt das.',
             'Jede Änderung wird mit Konto, Zeitpunkt sowie altem und neuem Wert protokolliert; Einladungen werden mit einladender Person und Zeitpunkt festgehalten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Nachvollziehbarkeit für Kassenprüfung und Entlastung, Schutz vor Missbrauch). Beide Protokolle löschen wir nach zwei Jahren, Einträge zu gelöschten Mitgliedern mit diesen.',
             'Mitgliederdaten speichern wir für die Dauer der Mitgliedschaft; danach nur noch, was gesetzliche Aufbewahrungsfristen verlangen (bis zu 10 Jahre für Buchungsbelege), anschließend werden sie gelöscht bzw. anonymisiert. Ämter bleiben als Teil der Vereinsgeschichte erhalten. Daten über Kinder werden nicht gespeichert.',
           ],

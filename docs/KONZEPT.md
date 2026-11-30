@@ -248,7 +248,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Daten | Aufbewahrung | danach |
 |---|---|---|
 | Stammdaten aktiver Mitglieder | Dauer der Mitgliedschaft | – |
-| Stammdaten nach Austritt | bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“) |
+| Stammdaten nach Austritt | Telefon, Volljährigkeit, Ansprechperson und E-Mail: beim Austritt leeren; Name und Anschrift bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“, Anschrift entfernt; Verlauf des Mitglieds gelöscht) |
 | Buchungen, Belege, Zuwendungsbestätigungen (Doppel) | gesetzliche Fristen (AO § 147, EStDV § 50) – derzeit 8 bzw. 10 Jahre, wird im Schritt geprüft | Löschung |
 | Protokolle, Beschlüsse | dauerhaft (Vereinsgeschichte, Register) | – |
 | Ämter (wer hatte wann welches Amt) | dauerhaft wie Beschlüsse (Wahl, Entlastung) | – |

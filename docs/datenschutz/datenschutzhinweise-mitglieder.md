@@ -10,8 +10,10 @@ Klammern beim Druck ausfüllen.
 **Verantwortlich:** Förderverein Sternschnuppe Wildeshausen, Heidloge 16, 27793 Wildeshausen,
 E-Mail fv.sternschnuppe@web.de, vertreten durch [Vorsitz] und [stellv. Vorsitz].
 
-**Welche Daten und wofür:** Wir verarbeiten die Angaben aus Ihrer Beitrittserklärung (Name bzw. Organisation,
-Anschrift, E-Mail-Adresse, Beitrittsdatum, gewählter Beitrag und Einzugsmonat, bei Lastschrift die Bankverbindung)
+**Welche Daten und wofür:** Wir verarbeiten die Angaben aus Ihrer Beitrittserklärung (Name bzw. Organisation, bei
+Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach
+§ 4 Abs. 7 – kein Geburtsdatum –, Beitrittsdatum, gewählter Beitrag und Einzugsmonat, bei Lastschrift die
+Bankverbindung)
 sowie Angaben zu Beiträgen, Spenden und Ämtern. Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
 Zuwendungsbestätigungen und die Einladung zu Mitgliederversammlungen (Satzung §§ 4, 5, 8, 11).
 Über Kinder speichern wir keine Daten.
@@ -34,6 +36,10 @@ bzw. anonymisiert.
 Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Sie können sich
 außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.
 
+**Organisationen:** Bitte informieren Sie Ihre Ansprechperson darüber, dass wir ihren Namen für die Mitgliedschaft
+speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.
+
 **Pflichtangaben:** Name und Anschrift sind für die Mitgliedschaft erforderlich; ohne sie ist eine
-Aufnahme nicht möglich. Die E-Mail-Adresse und die Bankverbindung sind freiwillig (ohne E-Mail erhalten Sie
+Aufnahme nicht möglich. Ohne Angabe zur Volljährigkeit besteht kein Stimmrecht in der Mitgliederversammlung.
+Telefon, E-Mail-Adresse und Bankverbindung sind freiwillig (ohne E-Mail erhalten Sie
 Einladungen per Post, ohne Lastschrift überweisen Sie den Beitrag selbst).

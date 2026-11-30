@@ -55,3 +55,16 @@ Die Rechte folgen dem Amt (ADR 0006); der Vorstand wechselt alle zwei Jahre; anf
 Neue Personendaten: Name, Organisation, E-Mail, Ein-/Austrittsdatum, Ämter. Zugriff nur Vorstand und Administrator;
 Tests in `supabase/tests/mitglieder_aemter.test.sql` (Zugriff und Ablehnung je Rolle). Aufnahme ins
 Verarbeitungsverzeichnis und Löschkonzept mit G7/D2.
+
+## Nachtrag 2026-12-01 (M2a: weitere Grunddaten)
+
+- Neue Spalten in `mitglieder` (Konzept 2.1, Mockup M2): `strasse`, `plz`, `ort` (Anschrift für Briefe,
+  Einladungen per Post und Zuwendungsbestätigungen), `telefon` (freiwillig), `ansprechperson` (nur Organisationen,
+  stimmt für sie ab – F11), `volljaehrig` (ja/nein/nicht angegeben, nur natürliche Personen – F2, kein Geburtsdatum).
+- Prüfungen in der Datenbank: Anschrift nur vollständig (Straße, PLZ, Ort zusammen), PLZ fünf Ziffern (nur
+  Deutschland), Telefon nur Ziffern und Trennzeichen, keine leeren Texte, Ansprechperson und Volljährigkeit je Art.
+  **Pflicht** ist die Anschrift in der Oberfläche (M2b); die Datenbank lässt sie für den Bestand leer.
+- Rechte unverändert: Lesen und Ändern wie die übrigen Grunddaten (Vorstand, Administrator; Mitglieder lesen sich
+  selbst). **Abweichung von Konzept Kap. 4:** Mitglieder ändern ihre Kontaktdaten noch nicht selbst; Berichtigung über
+  den Vorstand, bis zur Selbstauskunft (D4). Ein Wechsel der Art verlangt das Leeren von Ansprechperson bzw.
+  Volljährigkeit (die Oberfläche M2b erledigt das). Änderungen landen im Änderungsprotokoll (ADR 0011). Tests: `supabase/tests/mitglieder_kontakt.test.sql`.

@@ -18,6 +18,7 @@
 - Änderungsprotokoll: Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren wird mit Konto, Zeitpunkt und geänderten Feldern festgehalten, unveränderlich; lesen nach Amt (G6).
 - Impressum und Datenschutzerklärung in der App; Angaben zur Vertretung aus der Datenbank; Datenschutz-Dokumente unter `docs/datenschutz/` (Verarbeitungsverzeichnis, Dienstleister, Hinweise für Mitglieder, Verpflichtung auf Vertraulichkeit) (G7).
 - Satzungsregeln zur Mitgliedschaft als getestete Funktionen: Statusübergänge, Wirksamkeit mit Aushändigung, Kündigung zum 31.12. (spätester Eingang 3.12.), Ende je Grund, Stimmrecht, Ende eines Amts mit der Mitgliedschaft; Auslegungen im Konzept Kap. 9 Nr. 7–10 zur Bestätigung durch den Vorstand (M1).
+- Mitglieder: Anschrift, Telefon, Ansprechperson (Organisationen) und „volljährig ja/nein“ in der Datenbank mit Prüfungen und Tests je Rolle (M2a).
 
 ### Behoben
 
