@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { vereinNachbilden } from './supabase.js';
+
+test.beforeEach(async ({ page }) => { await vereinNachbilden(page); });
 
 test('Anmeldelink anfordern zeigt die Bestätigung, ohne die Adresse in die URL zu schreiben', async ({ page }) => {
   await page.clock.install();

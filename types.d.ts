@@ -16,3 +16,9 @@ interface BuildInfo {
   /** Build-Datum YYYY-MM-DD, leer wenn unbekannt */
   built: string;
 }
+
+/** Umgebungsvariablen des Builds (Vite), siehe docs/dev/SUPABASE.md */
+interface ImportMetaEnv {
+  readonly VITE_SUPABASE_URL?: string;
+  readonly VITE_SUPABASE_ANON_KEY?: string;
+}

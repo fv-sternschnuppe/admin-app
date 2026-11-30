@@ -17,7 +17,7 @@ const jsxUsesVars = {
 };
 
 export default [
-  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'dist/', 'coverage/'] },
+  { ignores: ['node_modules/', 'test-results/', 'playwright-report/', 'dist/', 'dist-e2e/', 'coverage/'] },
   js.configs.recommended,
   {
     // App-Code: ES-Module, gebündelt von Vite

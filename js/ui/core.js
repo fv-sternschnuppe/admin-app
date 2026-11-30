@@ -2,6 +2,8 @@
  * Zustand der Oberfläche: aktuelle Route (aus location.hash) und die zuletzt eingegebene Anmeldeadresse.
  */
 import { signal } from '@preact/signals';
+import { ladeVerein } from '../daten/verein.js';
+import { supabase } from '../daten/supabase.js';
 import { routeAus } from '../route.js';
 
 /** Aktuelle Route; folgt `hashchange` */
@@ -22,4 +24,12 @@ window.addEventListener('hashchange', () => {
 export function gehe(hash) {
   if (location.hash === hash) route.value = routeAus(hash);
   else location.hash = hash;
+}
+
+/** Stammdaten des Vereins aus der Datenbank (Zustand der Verbindung) */
+export const vereinStatus = signal(/** @type {import('../daten/verein.js').VereinStatus} */ ({ zustand: 'laedt' }));
+
+/** Verein laden (beim Start der App) */
+export async function vereinLaden() {
+  vereinStatus.value = await ladeVerein(supabase());
 }
