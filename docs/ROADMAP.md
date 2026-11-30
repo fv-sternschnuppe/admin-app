@@ -52,7 +52,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| M1 | Satzungsregeln Mitgliedschaft | `js/regeln/mitgliedschaft.js`: Statusübergänge, `kuendigungWirksamZum`, Stimmrecht, Ende eines Amts mit Mitgliedschaft – reine Funktionen mit Tests | `npm run test:unit`; Testfälle lesen sich wie die Satzung |
+| M1 ✅ | Satzungsregeln Mitgliedschaft | `js/regeln/mitgliedschaft.js`: Statusübergänge, `kuendigungWirksamZum`, Stimmrecht, Ende eines Amts mit Mitgliedschaft – reine Funktionen mit Tests | `npm run test:unit`; Testfälle lesen sich wie die Satzung |
 | M2 🎨 | Mitgliederliste & Detail | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite mit „Verlauf“ (aus G6), Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
 | M3 🎨 | Aufnahme | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
 | M4 | Austritt & Ende | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Tod/Erlöschen, Jahreswechsel setzt Status | Kündigung am 10.12. → wirksam zum 31.12. Folgejahr angezeigt |

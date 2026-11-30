@@ -74,7 +74,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 
 - **Art:** natürliche Person oder juristische Person/Personenvereinigung (§ 4 Abs. 1).
 - **Stammdaten:** Name, Anschrift, E-Mail, Telefon (optional), bei Organisationen Ansprechpartner.
-- **Stimmrecht:** nur volljährige Mitglieder (§ 4 Abs. 7). Gespeichert wird nur „volljährig ja/nein“ bzw. das
+- **Stimmrecht:** nur volljährige Mitglieder (§ 4 Abs. 7); juristische Personen siehe Kap. 9 Nr. 7. Gespeichert wird nur „volljährig ja/nein“ bzw. das
   Geburtsjahr, nicht das volle Geburtsdatum (Datensparsamkeit). *Entschieden (F2): nur „volljährig ja/nein“.*
 - **Lebenszyklus:**
 
@@ -84,6 +84,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | `aufgenommen` | Vorstand nimmt an (Beschluss) | § 4 Abs. 2 |
 | `aktiv` | schriftliche Aufnahmebestätigung ausgehändigt → **erst jetzt wirksam** | § 4 Abs. 2 |
 | `abgelehnt` | Vorstand lehnt ab, Begründung nicht nötig | § 4 Abs. 2 |
+| `zurueckgezogen` | Antrag vor der Aushändigung zurückgezogen oder erledigt (Kap. 9 Nr. 8) | – |
 | `gekuendigt` | Kündigung eingegangen, wirksam zum Ende des Kalenderjahres (Frist 4 Wochen) | § 4 Abs. 3 |
 | `ausgeschlossen` | Vorstandsbeschluss mit ⅔-Mehrheit | § 4 Abs. 3–4 |
 | `verstorben` / `erloschen` | Tod bzw. Verlust der Rechtspersönlichkeit | § 4 Abs. 3 |
@@ -486,6 +487,23 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
    Mitgliedschaft wirksam wird. Der Beitrag ist zu Beginn des Beitragsjahres fällig.“* – samt Regel für den Austritt.
    Würde das Beitragsjahr als Kalenderjahr verstanden, wäre ein Einzug erst im Beitrittsmonat des Folgejahres keine
    Vorauszahlung mehr (§ 5 Abs. 3).
+7. **Stimmrecht juristischer Personen** (§ 4 Abs. 6–7): Die Altersgrenze kann eine Organisation nie erfüllen. Die App
+   legt aus: juristische Personen und Personenvereinigungen sind stimmberechtigt und stimmen durch eine
+   vertretungsberechtigte bzw. bevollmächtigte Person ab („persönlich“, Abs. 6). Alternativen: nicht stimmberechtigt
+   (strenger Wortlaut) oder nur, wenn die abstimmende Person volljährig ist. *Vom Vorstand zu bestätigen*
+   (`JURISTISCHE_PERSONEN_STIMMBERECHTIGT` in `js/regeln/mitgliedschaft.js`).
+8. **Antrag zurückgezogen** (§ 4 Abs. 1–2): Die Satzung regelt nicht, was mit einem Antrag geschieht, der zurückgezogen
+   wird oder sich vor der Aushändigung erledigt (z. B. Tod). Die App kennt dafür den Status `zurueckgezogen` – es besteht
+   dann nie eine Mitgliedschaft. *Vom Vorstand zu bestätigen.*
+9. **Kündigung wirkt zum 31.12.** (§ 4 Abs. 3): Die Satzung nennt nur die Frist („mindestens 4 Wochen vor Ende des
+   Kalenderjahres“). Die App legt aus: wirksam zum 31.12.; spätester Eingang 3.12.; verspätet zum 31.12. des
+   Folgejahres (nächster zulässiger Termin). Eine zugegangene Kündigung lässt sich nicht einseitig zurücknehmen;
+   Fehleingaben korrigiert der Administrator. Eine außerordentliche Kündigung aus wichtigem Grund ist gesetzlich
+   immer möglich, wird von der App aber nicht eigens abgebildet. Wünscht ein Mitglied einen späteren Termin, wird
+   das in M4 berücksichtigt. *Vom Vorstand zu bestätigen.*
+10. **Ausschluss wirksam am Tag des Beschlusses** (§ 4 Abs. 3): Üblich ist auch „mit Zugang der Mitteilung“. Die App
+    legt den Beschlusstag zugrunde; Amt und Stimmrecht bestehen bis zum Ende dieses Tages. *Vom Vorstand zu
+    bestätigen.*
 
 ---
 
