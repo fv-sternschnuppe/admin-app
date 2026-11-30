@@ -11,6 +11,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | Schritt | Mockup | Status |
 |---|---|---|
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
+| G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | zur Freigabe |
 
 ---
 
@@ -54,3 +55,38 @@ Quelle: [`g2-app-rahmen.html`](g2-app-rahmen.html) (im Browser öffnen), Tokens:
 7. **Anmeldung ohne Hinweis, ob eine Adresse eingeladen ist** (S2: gleiche Meldung für alle) – verhindert das Ausprobieren
    von Adressen.
 8. **Druck über den Browser** („Drucken → Als PDF speichern“) mit eigenem Druck-CSS; DIN-5008-naher Briefaufbau.
+
+---
+
+## G5c – Vorstand & Konten, Einladen in der App
+
+Quelle: [`g5c-einladen.html`](g5c-einladen.html) (Rahmen und Farben aus G2, Tokens aus `css/tokens.css`).
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Vorstand & Konten** (Vorsitz): die vier Ämter mit Person, Amtsbeginn, Konto-Status (aktiv / eingeladen am … / kein Konto) und „Einladen“ bzw. „Erneut einladen“ | ![](g5c-s1-konten-hell.png) | ![](g5c-s1-konten-dunkel.png) |
+| S2 | **Einladung senden**: Bestätigung mit Person, Amt, E-Mail und Vorschau der Mail | ![](g5c-s2-dialog-hell.png) | ![](g5c-s2-dialog-dunkel.png) |
+| S3 | **Gesendet**: Meldung, Status „Eingeladen am …“ | ![](g5c-s3-gesendet-hell.png) | ![](g5c-s3-gesendet-dunkel.png) |
+| S4 | **Fehler**: z. B. zu viele Einladungen in kurzer Zeit | ![](g5c-s4-fehler-hell.png) | ![](g5c-s4-fehler-dunkel.png) |
+| S5 | **Ansicht Kassenwart/Schriftwart**: Vorstand ohne Konto-Spalte, Hinweis, wer einladen kann | ![](g5c-s5-kassenwart-hell.png) | ![](g5c-s5-kassenwart-dunkel.png) |
+| S6 | **Mobil**: Karten je Amt | ![](g5c-s6-mobil-hell.png) | ![](g5c-s6-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Ort:** Einstellungen → Reiter „Vorstand & Konten“ (der Reiter „Verein“ ist Platzhalter für spätere Schritte).
+2. **Nur Vorstandsmitglieder bekommen ein Konto** (Frage F1). Die Liste zeigt die vier Ämter mit der aktuellen
+   Besetzung; Mitglieder ohne Amt erscheinen nicht (Konten für Mitglieder erst mit D4).
+3. **Einladen dürfen Vorsitz, stellv. Vorsitz und Administrator** – dieselben, die nach G5a sehen dürfen, wer ein
+   Konto hat. Kassenwart und Schriftwart sehen die Besetzung ohne Konto-Spalte (S5).
+4. **Konto-Status** mit Symbol und Text: „Konto aktiv“ (Einladung angenommen), „Eingeladen am …“ (noch nicht
+   angenommen, „Erneut einladen“ möglich – der Link gilt eine Stunde), „Kein Konto“ („Einladen“).
+5. **Einladen nur mit hinterlegter E-Mail** und nur für Personen ohne bestehendes Konto (Schutz davor, über eine
+   geänderte Adresse ein fremdes Postfach an das Konto eines Amtsträgers zu bringen). E-Mail ändern geht erst über den
+   Bereich Mitglieder (M2); bis dahin der Administrator.
+6. **Bestätigung vor dem Senden** (S2) mit Vorschau der Mail; danach Meldung (S3).
+7. **Grenze gegen Missbrauch:** höchstens wenige Einladungen pro Stunde je Person (S4); jede Einladung wird mit
+   Datum und einladender Person gespeichert (Nachweis, Anzeige „Eingeladen am …“).
+
+**Technik (folgt mit der Umsetzung, eigene ADR):** Edge Function `einladen` prüft Amt bzw. Administrator der
+aufrufenden Person, legt das Konto mit der deutschen Einladungsvorlage an und verknüpft es mit dem Mitglied
+(`profile`); Protokoll in einer Tabelle `einladungen`.
