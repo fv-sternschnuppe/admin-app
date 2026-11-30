@@ -119,6 +119,10 @@ export function Einstellungen() {
               </article>
             ))}
           </div>
+
+          {stand.darfEinladen && stand.plaetze.some(p => !p.besetzung) && (
+            <p class="kasten-info"><Icon name="info" /><span>{T.unbesetztHinweis}</span></p>
+          )}
         </>
       )}
 

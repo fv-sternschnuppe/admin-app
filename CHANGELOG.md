@@ -17,4 +17,5 @@
 
 ### Behoben
 
+- Vorstand & Konten: Bei unbesetzten Ämtern erklärt ein Hinweis, wie weitere Vorstandsmitglieder dazukommen (vorher gab es dann keinen Knopf und keine Erklärung).
 - Impressum und Datenschutz zeigen ohne Anmeldung nicht mehr den App-Rahmen mit Navigation.
