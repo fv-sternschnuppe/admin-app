@@ -12,6 +12,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 |---|---|---|
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
+| M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | zur Freigabe |
 
 ---
 
@@ -90,3 +91,43 @@ Quelle: [`g5c-einladen.html`](g5c-einladen.html) (Rahmen und Farben aus G2, Toke
 **Technik (folgt mit der Umsetzung, eigene ADR):** Edge Function `einladen` prüft Amt bzw. Administrator der
 aufrufenden Person, legt das Konto mit der deutschen Einladungsvorlage an und verknüpft es mit dem Mitglied
 (`profile`); Protokoll in einer Tabelle `einladungen`.
+
+---
+
+## M2 – Mitgliederliste & Detail
+
+Quelle: [`m2-mitglieder.html`](m2-mitglieder.html) (Rahmen und Farben aus G2). Alle Namen, Anschriften und Nummern fiktiv.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Liste** (Kassenwart): Suche, Filter Status (aktuell/ehemalig/alle) und stimmberechtigt, Zusammenfassung, Tabelle mit Art, Kontakt, Mitglied seit, Status, Stimmrecht, Amt | ![](m2-s1-liste-hell.png) | ![](m2-s1-liste-dunkel.png) |
+| S2 | **Suche und Filter**: Treffer über alle Mitglieder, ehemaliges Mitglied grau, „Filter zurücksetzen“ | ![](m2-s2-suche-hell.png) | ![](m2-s2-suche-dunkel.png) |
+| S3 | **Detail** mit Kontakt, Mitgliedschaft (Stimmrecht mit Begründung, Amt), Platzhalter Beiträge und **Verlauf** aus dem Änderungsprotokoll (G6) | ![](m2-s3-detail-hell.png) | ![](m2-s3-detail-dunkel.png) |
+| S4 | **Anlegen** (natürliche Person): Pflichtfelder mit *, Prüfungen am Feld und als Zusammenfassung oben | ![](m2-s4-anlegen-hell.png) | ![](m2-s4-anlegen-dunkel.png) |
+| S5 | **Bearbeiten** (Organisation, als Kassenwart): Name der Organisation, Ansprechperson; „Mitglied seit“ gesperrt | ![](m2-s5-bearbeiten-hell.png) | ![](m2-s5-bearbeiten-dunkel.png) |
+| S6 | **Liste mobil**: Karten, Filter, „Anlegen“ schwebend | ![](m2-s6-liste-mobil-hell.png) | ![](m2-s6-liste-mobil-dunkel.png) |
+| S7 | **Detail mobil** mit kurzem Verlauf | ![](m2-s7-detail-mobil-hell.png) | ![](m2-s7-detail-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Wer:** Liste, Detail, Anlegen und Bearbeiten für alle Vorstandsmitglieder und den Administrator (wie die Rechte
+   aus G5a). Mitglieder ohne Amt sehen den Bereich nicht. **Ein- und Austritt** sowie die **E-Mail von Amtsträgern**
+   ändern nur Vorsitz, stellv. Vorsitz und Administrator (gesperrtes Feld mit Hinweis, S5) – die Datenbank erzwingt das.
+2. **Felder** (Konzept 2.1, Datensparsamkeit): Art; Vorname und Nachname bzw. Name der Organisation und
+   Ansprechperson; Anschrift (Pflicht, für Briefe und Zuwendungsbestätigungen); E-Mail und Telefon optional;
+   **volljährig ja/nein** statt Geburtsdatum (F2); „Mitglied seit“. Kein Geburtsdatum, keine Daten über Kinder.
+3. **Stimmrecht** wird berechnet (`stimmberechtigt` aus M1): ohne Angabe zur Volljährigkeit „nein · Alter offen“;
+   Organisationen stimmberechtigt (F11).
+4. **Status in M2:** „aktiv“ bzw. „ausgetreten am …“ aus Ein- und Austrittsdatum. Aufnahme mit Antrag (M3) und
+   Kündigung, Tod, Ausschluss (M4) kommen mit diesen Schritten; bis dahin legt M2 **bestehende Mitglieder** direkt
+   mit „Mitglied seit“ an (z. B. die Gründungsmitglieder).
+5. **Verlauf** am Mitglied aus dem Änderungsprotokoll (G6): wer, wann, welches Feld, alt → neu. Kassenwart und
+   Schriftwart sehen den Verlauf der Mitgliederdaten, nicht den der Konten.
+6. **Prüfungen** am Feld und als Liste oben mit Sprungmarken (barrierearm): Pflichtfelder, PLZ fünf Ziffern,
+   E-Mail-Format; dieselben Regeln prüft die Datenbank.
+7. **Kein Löschen in der App** – Fehleingaben löscht der Administrator, das Löschkonzept folgt mit D2.
+8. **Suche** über Name, E-Mail und Ort; Standard „aktuelle Mitglieder“, sortiert nach Name.
+
+**Technik (folgt mit der Umsetzung):** neue Spalten in `mitglieder` (Anschrift, Telefon, Ansprechperson,
+volljährig) mit Prüfungen und pgTAP-Tests, Lesen des Verlaufs aus `audit_log` (Policy aus G6), ADR-Nachtrag zu
+ADR 0009 für die neuen Personendaten; Verarbeitungsverzeichnis anpassen.
