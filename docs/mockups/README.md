@@ -14,6 +14,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
 | M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
 | M3 | [Aufnahme](m3-aufnahme.html) | freigegeben, umgesetzt (M3a/M3b) |
+| M4 | [Austritt & Ende](m4-austritt.html) | zur Freigabe |
 
 ---
 
@@ -181,3 +182,44 @@ der Zukunft möglich.
 **Technik (folgt mit der Umsetzung):** Status der Mitgliedschaft in `mitglieder` (beantragt, aufgenommen, aktiv,
 abgelehnt, zurückgezogen) mit Datumsfeldern (Eingang, Form, Beschluss, Aushändigung), `eingetreten_am` erst mit der
 Aushändigung; Übergänge nach `uebergangErlaubt` (M1) per Trigger erzwungen; Druck-CSS mit Briefkopf; pgTAP-Tests.
+
+---
+
+## M4 – Austritt & Ende (Kündigung, Tod/Erlöschen, Ausschluss, Jahreswechsel)
+
+Quelle: [`m4-austritt.html`](m4-austritt.html) (Rahmen und Farben aus G2, Briefvorlage wie M3). Alle Namen fiktiv.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Mitglied** (Vorsitz): Abschnitt „Mitgliedschaft beenden“ mit Kündigung, Tod, Ausschluss | ![](m4-s1-detail-hell.png) | ![](m4-s1-detail-dunkel.png) |
+| S2 | **Kündigung erfassen**: Eingang und Form, berechnetes Ende „zum 31.12.“ (bis 3.12. eingegangen) | ![](m4-s2-kuendigung-hell.png) | ![](m4-s2-kuendigung-dunkel.png) |
+| S3 | **Kündigung zu spät**: Eingang nach dem 3.12. → Ende zum 31.12. des Folgejahres | ![](m4-s3-kuendigung-spaet-hell.png) | ![](m4-s3-kuendigung-spaet-dunkel.png) |
+| S4 | **Kündigungsbestätigung** (DIN A4) | ![](m4-s4-bestaetigung-hell.png) | – |
+| S5 | **Gekündigt**: Mitglied mit allen Rechten bis zum Ende, Verlauf | ![](m4-s5-gekuendigt-hell.png) | ![](m4-s5-gekuendigt-dunkel.png) |
+| S6 | **Ausschluss**: Beschlussdatum, Stimmen, Prüfung der Zweidrittelmehrheit | ![](m4-s6-ausschluss-hell.png) | ![](m4-s6-ausschluss-dunkel.png) |
+| S7 | **Tod eines Amtsträgers**: Hinweis, dass das Amt endet | ![](m4-s7-tod-hell.png) | ![](m4-s7-tod-dunkel.png) |
+| S8 | **Liste**: Hinweis zum Jahreswechsel, gekündigte und beendete Mitgliedschaften | ![](m4-s8-liste-hell.png) | ![](m4-s8-liste-dunkel.png) |
+| S9 | **Mobil**: gekündigtes Mitglied | ![](m4-s9-mobil-hell.png) | ![](m4-s9-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Wer:** Das Ende einer Mitgliedschaft tragen Vorsitz, stellv. Vorsitz und Administrator ein (wie Ein- und
+   Austritt seit G5a); andere Vorstandsmitglieder sehen den Abschnitt nicht.
+2. **Kündigung** (§ 4 Abs. 3, F13): Eingang und Form (Brief, E-Mail); die App rechnet das Ende aus – bis 3.12.
+   eingegangen zum 31.12., sonst zum 31.12. des Folgejahres – und zeigt es vor dem Speichern. Bis zum Ende bleibt die
+   Person Mitglied mit Stimmrecht (Status „gekündigt zum …“). Keine Rücknahme in der App (Kap. 9 Nr. 9).
+3. **Kündigungsbestätigung** als Brief wie die Aufnahmebestätigung (neutrale Anrede, kein Erstatten von Beiträgen,
+   § 4 Abs. 5).
+4. **Ausschluss** (§ 4 Abs. 3–4, F14): Beschlussdatum, Sitzung/Umlauf und die Stimmen (ja, nein, Enthaltungen); die
+   App prüft die **Zweidrittelmehrheit der gültigen Stimmen** (Enthaltungen zählen nicht, wie § 7 Abs. 5) und
+   speichert nur bei erreichter Mehrheit. **Keine Gründe in der App** – die stehen im Protokoll. Ende am Tag des
+   Beschlusses.
+5. **Tod bzw. Erlöschen** (Organisationen) mit Datum; Ende an diesem Tag.
+6. **Ämter enden mit der Mitgliedschaft** (§ 7 Abs. 1): Ist die Person Amtsträger, weist der Dialog darauf hin;
+   die Datenbank beendet das Amt zum selben Tag (wie seit G5a beim Austritt) – auch die Rechte in der App enden.
+7. **Jahreswechsel:** Gekündigte bleiben bis zum 31.12. aktuelle Mitglieder; ab dem 1.1. gelten sie als ausgetreten
+   (die App leitet das aus dem Datum ab – kein nächtlicher Lauf nötig). Die Liste zeigt vorher einen Hinweis.
+
+**Technik (folgt mit der Umsetzung):** Kündigung (Eingang, Form), Ausschluss (Stimmen) als Angaben an `mitglieder`;
+der Trigger setzt `ausgetreten_am` aus dem Status und gibt die Endzustände frei (Vorsitz/Stellv./Admin);
+Mehrheitsregel als reine Funktion in `js/regeln/`; pgTAP-Tests.
