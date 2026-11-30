@@ -36,7 +36,9 @@ Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je 
 | G2 ✅ | Design & App-Rahmen | Mockup [`g2-app-rahmen.html`](mockups/g2-app-rahmen.html) (freigegeben): Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
 | G3 ✅ | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
 | G4 ✅ | Anmeldung | Magic Link, Abmelden, Selbstregistrierung aus, Versand über das web.de-Postfach des Vereins, deutsche Vorlagen für Einladung und Anmeldelink, Konto nur per Einladung (zunächst im Supabase-Dashboard), Bereiche nur nach Anmeldung, Anmeldeseite nach Mockup G2 | Testkonto im Dashboard einladen, „Einladung annehmen“, abmelden, Anmeldelink anfordern, öffnen, „Jetzt anmelden“ → angemeldet; fremde Adresse bekommt keine Mail |
-| G5 | Ämter & Berechtigungen | Einladung in der App (Edge Function `einladen`, nur Vorstand; aus G4 verschoben); Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4); Tabelle für nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) mit Policies je Amt; `rls_ueberall` erweitern (jede Tabelle mit Policy oder dokumentierter Ausnahme, Views mit `security_invoker`, Storage) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
+| G5a | Mitglieder, Ämter, Konten (Datenbank) | Tabellen `mitglieder` (Grunddaten), `aemter` (Amt, Art, von, bis), `profile` (Konto ↔ Mitglied), `administratoren`; Hilfsfunktionen in `intern` (`hat_amt`, `ist_vorstand`, `ist_admin`), Policies nach Konzept Kap. 4, Satzungsregeln § 7 Abs. 1 (nur Mitglieder, Austritt beendet Ämter fest, jedes Amt einmal, jede Person ein Amt), Ein-/Austritt nur Vorsitz/Stellv./Admin, Spaltenrechte; pgTAP-Tests je Rolle; `rls_ueberall` erweitert (Policy je Tabelle, Views mit `security_invoker`, keine `security definer` in `public`); ADR 0009; Ersteinrichtung per SQL in `docs/dev/SUPABASE.md` | `supabase test db` grün; nach dem Ausrollen Ersteinrichtung per SQL |
+| G5b | Person und Amt in der App | Kopfzeile mit Name und Amt (Mockup G2), Startseite je Rolle (Vorstand, Administrator, Mitglied ohne Amt, Konto ohne Mitglied) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten |
+| G5c 🎨 | Einladen in der App | Mockup; Edge Function `einladen` (nur Vorstand/Admin, Eingabeprüfung, Rate-Limit), legt Konto an und verknüpft es mit dem Mitglied – nur für Mitglieder ohne bestehende Verknüpfung (sonst könnte über eine geänderte E-Mail-Adresse ein fremdes Postfach das Konto eines Amtsträgers erhalten); ADR | Als Vorsitz ein Mitglied einladen, Einladung kommt an, Verknüpfung stimmt |
 | G6 | Änderungsprotokoll | Trigger `audit_log` für alle fachlichen Tabellen (wer, wann, was), Ansicht „Verlauf“ an Datensätzen | Mitglied ändern → Verlauf zeigt die Änderung |
 | G7 | Datenschutz-Grundlagen | Impressum und Datenschutzerklärung in der App (u. a. Sitzung im Browser, Hinweis „auf gemeinsam genutzten Geräten abmelden“), `docs/datenschutz/` (Verarbeitungsverzeichnis inkl. Auth-Konten und -Logs, Versand über web.de – AVV bzw. Bewertung FreeMail; Löschen der Konten ausgeschiedener Vorstandsmitglieder; Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit), AVV mit Supabase dokumentiert | Seiten in der App aufrufbar; Dokumente im Vorstand abgestimmt |
 
@@ -69,7 +71,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | B2 🎨 | Beiträge & monatlicher Beitragslauf | Mindestbeitrag mit Gültigkeit und Beschlussverweis, Beitrag und Einzugsmonat je Mitglied, Ermäßigung/Erlass mit Begründung (§ 4 Abs. 9), Beitragslauf für einen Monat, Vorschau der Einzüge je Monat | Beitragslauf März 2027 → nur Mitglieder mit Einzugsmonat März |
 | B3 | Zahlungen erfassen | Zahlung manuell (bar/Überweisung) gegen Sollbetrag, Übersicht offen/bezahlt, Beitragsstatus am Mitglied | Zahlung buchen → Mitglied „bezahlt“ |
 | B4 | Mahnung | Mahnliste, Mahnschreiben (Druck/E-Mail-Vorlage), Mahndatum, Hinweis „Ausschluss möglich“ | Rückständiges Testmitglied erscheint nach Stichtag |
-| B5 | SEPA-Lastschrift | Mandate (IBAN nur für Kassenwart sichtbar, Prüfziffer), Mandatsreferenz, Gläubiger-ID, Export `pain.008` je monatlichem Beitragslauf, Vorabinformation | Datei mit Validator prüfen und in Test-Banking importieren (Testplan) |
+| B5 | SEPA-Lastschrift | Tabelle für nicht öffentliche Vereinsdaten (Bankverbindung, Gläubiger-ID) mit Policies je Amt (aus G5); Mandate (IBAN nur für Kassenwart sichtbar, Prüfziffer), Mandatsreferenz, Export `pain.008` je monatlichem Beitragslauf, Vorabinformation | Datei mit Validator prüfen und in Test-Banking importieren (Testplan) |
 
 ---
 
@@ -92,7 +94,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
 | S1 | Spender & Spenden | Spender (Mitglied oder extern), Spende aus Buchung, Sachspende mit Wertermittlung | Spende erfassen, beim Spender sichtbar |
-| S2 🎨 | Zuwendungsbestätigungen | Einzel- und Sammelbestätigung nach amtlichem Muster, laufende Nummer, Doppel gespeichert, Vereinfachter Nachweis ≤ 300 € | Bestätigung als PDF; Nummer läuft weiter |
+| S2 🎨 | Zuwendungsbestätigungen | Finanzamt und Bescheid in den nicht öffentlichen Vereinsdaten; Einzel- und Sammelbestätigung nach amtlichem Muster, laufende Nummer, Doppel gespeichert, Vereinfachter Nachweis ≤ 300 € | Bestätigung als PDF; Nummer läuft weiter |
 | F1 🎨 | Förderwünsche | Wunsch erfassen, Status, Beschlussverweis, Kategorie nach § 2 Abs. 2 | Wunsch „Bewegungsbaustelle“ bis „beschlossen“ |
 | F2 | Umsetzung & Mittelverwendung | Projekt mit Budget, Ausgaben/Weiterleitung an den Träger zuordnen, Abrechnung, Übersicht für den Jahresbericht | Projekt abrechnen, Übersicht zeigt Verwendung |
 | F3 | Teilhabe-Fonds | Anonyme Kostenübernahmen (§ 2 Abs. 3) ohne Personendaten | Erfassen; es gibt kein Namensfeld |
@@ -119,7 +121,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
 | D1 | Auskunft & Export | „Daten eines Mitglieds“ als PDF/JSON (Art. 15/20) | Export für Testmitglied vollständig |
-| D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung ausführen, Sperrvermerk | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
+| D2 | Löschkonzept | Fällige Löschungen/Anonymisierungen anzeigen und nach Bestätigung durch den Vorstand ausführen (bis dahin löscht nur der Administrator), Sperrvermerk | Ausgetretenes Testmitglied nach Frist → Anonymisierung |
 | D3 | Sicherung | Wöchentlicher `pg_dump` + Storage, verschlüsselt, als Artefakt; Anleitung Wiederherstellung (Testplan) | Sicherung in lokales Supabase einspielen |
 | D4 | Mitglieder-Selbstauskunft (später, Frage F1) | Konto für Mitglieder: eigene Daten, Beiträge, Bestätigungen, MV-Unterlagen; vorher Restrisiko „Auth-API verrät, ob eine Adresse ein Konto hat“ lösen (ADR 0004 Nachtrag, z. B. Edge Function) | Als Mitglied anmelden, nur eigene Daten |
 | D5 | Jahresbericht | Bericht des Vorstands aus Mitgliederzahlen, Mittelverwendung, Jahresrechnung | Bericht 2027 drucken |
@@ -139,6 +141,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-30: G5 vor der Umsetzung geteilt (G5a Datenbank, G5b App, G5c Einladen). Nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) erst mit dem Schritt, der sie braucht (B5, S2).
 - 2026-11-30: G4 abgeschlossen: Anmeldung in der Produktion eingerichtet (web.de, Vorlagen, Einladung).
 - 2026-11-30: G4 lokal umgesetzt; Einladung in der App nach G5, Passwort-Anmeldung ins Backlog.
 - 2026-11-30: Supabase-Projekt eingerichtet, Migration ausgerollt, App zeigt den Verein aus der Datenbank – G3 abgeschlossen.

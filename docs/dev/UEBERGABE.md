@@ -21,11 +21,14 @@ GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der
 - [ ] Neuen Administrator als Owner der GitHub-Organisation `fv-sternschnuppe` hinzufügen
 - [ ] Neuen Administrator als Owner der Supabase-Organisation hinzufügen
 - [ ] Bisherigen Administrator entfernen (GitHub, Supabase), eigene Access Tokens löschen
+- [ ] In der Datenbank (SQL Editor): neuen Administrator eintragen, bisherigen entfernen –
+      `insert into public.administratoren (user_id) select id from auth.users where email = '…';`
+      `delete from public.administratoren where user_id = (select id from auth.users where email = '…');`
 - [ ] Datenbank-Passwort ändern → GitHub-Secret `SUPABASE_DB_PASSWORD` aktualisieren
 - [ ] Neuen Access Token erzeugen → GitHub-Secret `SUPABASE_ACCESS_TOKEN` aktualisieren
 - [ ] Workflow „DB ausrollen“ mit Probelauf starten (prüft die neuen Zugänge)
 - [ ] Passwort des Vereinspostfachs ändern → im Supabase-Dashboard unter SMTP Settings eintragen
 - [ ] Notfallumschlag erneuern (oben)
-- [ ] Ämter in der App anpassen (ab G5)
+- [ ] Ämter anpassen: altes Amt beenden (`bis`), neues eintragen (ab G5; bis G5b/Phase 2 per SQL)
 - [ ] Konto (Authentication → Users) ausgeschiedener Vorstandsmitglieder löschen
 - [ ] Verpflichtung auf Vertraulichkeit unterschrieben (§ 11 Abs. 3 Satzung, ab G7)
