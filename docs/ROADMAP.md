@@ -34,7 +34,7 @@ Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je 
 |---|---|---|---|
 | G1 ✅ | Projektgerüst & Pages | Vite + Preact + Signals, ESLint, `tsc` (JSDoc), Vitest, Playwright, `npm test`; CI wie raci-app; Deploy auf GitHub Pages; Seite „Förderverein Sternschnuppe – Verwaltung“ mit Version | `https://fv-sternschnuppe.github.io/admin-app/` zeigt die Seite; CI grün |
 | G2 ✅ | Design & App-Rahmen | Mockup [`g2-app-rahmen.html`](mockups/g2-app-rahmen.html) (freigegeben): Kopfzeile, Navigation (Desktop links, mobil unten), Startseite mit Kacheln, hell/dunkel, Druckansicht; danach Umsetzung mit Design-Tokens und Hash-Routing (leere Seiten je Bereich) | Mockup ansehen; App auf Handy und PC öffnen, Bereiche anklicken |
-| G3 | Supabase-Grundlage (lokal und CI erledigt, Projekt offen) | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt (Anleitung fertig, Anlegen durch den Administrator), Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
+| G3 ✅ | Supabase-Grundlage | `supabase/` mit `config.toml`, erste Migration (Tabelle `verein`), lokales Supabase in CI, pgTAP-Grundtest, Workflow „DB ausrollen“, Keep-alive-Workflow, Supabase-Projekt in Frankfurt angelegt, Doku `docs/dev/SUPABASE.md`, Übergabe- und Notfall-Checkliste `docs/dev/UEBERGABE.md` (2FA, versiegelter Notfallzugang beim Vorsitz; Konzept 10.1) | App zeigt Vereinsname aus der Datenbank; Keep-alive-Lauf in Actions grün |
 | G4 | Anmeldung | Magic Link (und Passwort), Abmelden, Selbstregistrierung aus, eigener SMTP-Dienst, Konto nur per Einladung (Edge Function `einladen`), Anmeldeseite nach Mockup G2 | Testkonto einladen, Link aus E-Mail öffnen, angemeldet; fremde Adresse kann sich nicht registrieren |
 | G5 | Ämter & Berechtigungen | Tabellen `mitglieder` (Minimalfelder), `aemter` (Amt, von, bis), `profile` (Nutzer ↔ Mitglied); Funktion `hat_amt()`, RLS-Grundmuster, pgTAP-Tests der Berechtigungsmatrix (Konzept Kap. 4); Tabelle für nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) mit Policies je Amt; `rls_ueberall` erweitern (jede Tabelle mit Policy oder dokumentierter Ausnahme, Views mit `security_invoker`, Storage) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten; pgTAP grün |
 | G6 | Änderungsprotokoll | Trigger `audit_log` für alle fachlichen Tabellen (wer, wann, was), Ansicht „Verlauf“ an Datensätzen | Mitglied ändern → Verlauf zeigt die Änderung |
@@ -138,6 +138,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-30: Supabase-Projekt eingerichtet, Migration ausgerollt, App zeigt den Verein aus der Datenbank – G3 abgeschlossen.
 - 2026-11-29: G3 umgesetzt (lokal und CI); das Supabase-Projekt legt der Administrator nach docs/dev/SUPABASE.md an.
 - 2026-11-29: G2 umgesetzt (Design-Tokens, App-Rahmen, Navigation, Platzhalter, Anmeldeseiten als Vorschau, Druck-CSS).
 - 2026-11-29: G1 umgesetzt (Projektgerüst, CI, Pages).

@@ -53,7 +53,7 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
 
    | Art | Name | Wert |
    |---|---|---|
-   | Variable | `SUPABASE_URL` | Project URL, z. B. `https://abcd….supabase.co` |
+   | Variable | `SUPABASE_URL` | Project URL, z. B. `https://abcd….supabase.co` (Endung **`.co`**, nicht `.com`) |
    | Variable | `SUPABASE_ANON_KEY` | anon / publishable key |
    | Variable | `SUPABASE_PROJECT_REF` | Project Reference |
    | Secret | `SUPABASE_ACCESS_TOKEN` | Access Token aus Schritt 5 |
@@ -63,7 +63,9 @@ Administrator ist anfangs nur der Kassenwart (Konzept 10.1). Nur fiktive Daten i
    auf `main` wird sonst ohne Probelauf ausgerollt).
 7. **Ausrollen:** Actions → „DB ausrollen“ → *Run workflow* mit „Probelauf“ (zeigt die Migrationen), danach ohne
    Probelauf. Danach Actions → „CI“ → *Run workflow* auf `main`, damit die App mit den Variablen neu gebaut wird.
-8. **Prüfen:** Die Übersicht der App zeigt „Datenbank: Verbunden: Förderverein Sternschnuppe Wildeshausen, …“.
+8. **Prüfen:** Zeigt die App „Nicht erreichbar“, im Log des CI-Schritts „Build (Vite)“ die Werte von
+   `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` kontrollieren (häufigster Fehler: Tippfehler in der Adresse).
+   Danach: Die Übersicht der App zeigt „Datenbank: Verbunden: Förderverein Sternschnuppe Wildeshausen, …“.
    Actions → „Keep-alive“ → *Run workflow* ist grün.
 9. **AVV:** Auftragsverarbeitungsvertrag (DPA) mit Supabase abschließen (Organization → Legal Documents) und unter
    `docs/datenschutz/` vermerken (Schritt G7).
