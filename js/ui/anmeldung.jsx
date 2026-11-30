@@ -9,6 +9,7 @@ import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { anmeldeAdresse, gehe, zugang } from './core.js';
 import { Bildmarke, Icon } from './icons.jsx';
+import { Datenschutz, Impressum } from './rechtliches.jsx';
 
 /** Sekunden bis „Erneut senden“ wieder geht (passt zu auth.email.max_frequency) */
 export const WARTEZEIT = 60;
@@ -27,11 +28,11 @@ function anfordern(email) {
 /** @param {import('../daten/anmeldung.js').LinkErgebnis['ergebnis']} e */
 const meldungZu = e => e === 'zu-viele' ? Texte.anmeldung.zuViele : e === 'fehler' ? Texte.anmeldung.fehler : '';
 
-/** @param {{ children: preact.ComponentChildren }} props */
-function Karte({ children }) {
+/** @param {{ children: preact.ComponentChildren, breit?: boolean }} props */
+function Karte({ children, breit = false }) {
   return (
     <div class="anmeldung">
-      <div class="karte">
+      <div class={breit ? 'karte breit' : 'karte'}>
         <span class="logo"><Bildmarke /><span class="name">{Texte.vereinKurz}<small>{Texte.app}</small></span></span>
         {children}
         <div class="fuss">
@@ -145,14 +146,14 @@ export function Link({ tokenHash, art }) {
 }
 
 /**
- * Impressum bzw. Datenschutz ohne Anmeldung: als Karte wie die Anmeldeseite, ohne App-Rahmen und Navigation.
- * @param {{ titel: string }} props
+ * Impressum bzw. Datenschutz ohne Anmeldung: als breite Karte wie die Anmeldeseite, ohne App-Rahmen und Navigation.
+ * @param {{ titel: string, seite: 'impressum' | 'datenschutz' }} props
  */
-export function RechtlichesOffen({ titel }) {
+export function RechtlichesOffen({ titel, seite }) {
   return (
-    <Karte>
+    <Karte breit>
       <h1>{titel}</h1>
-      <p>{Texte.rechtliches.text(titel)}</p>
+      {seite === 'impressum' ? <Impressum /> : <Datenschutz />}
       <a class="knopf sekundaer breit" href={adresse('anmelden')}>{Texte.rechtliches.zurAnmeldung}</a>
     </Karte>
   );

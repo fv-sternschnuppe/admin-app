@@ -1,6 +1,6 @@
 -- Tabelle verein: öffentlich lesbar, für niemanden über die API änderbar, genau eine Zeile.
 begin;
-select plan(16);
+select plan(18);
 
 select has_table('public', 'verein', 'Tabelle verein existiert');
 select results_eq(
@@ -17,6 +17,9 @@ select throws_ok(
   $$ update public.verein set plz = '1234' $$,
   '23514', null, 'PLZ hat fünf Ziffern'
 );
+
+select ok((select vertreten_durch is null and registereintrag is null from public.verein), 'Impressumsangaben anfangs leer (Namen nicht im Repository)');
+select throws_ok($$ update public.verein set vertreten_durch = '' $$, '23514', null, 'Vertretung nicht leer, wenn gesetzt');
 
 -- anon (nicht angemeldet)
 set local role anon;

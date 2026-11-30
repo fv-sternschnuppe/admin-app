@@ -262,7 +262,8 @@ Die App zeigt fällige Löschungen an; gelöscht wird erst nach Bestätigung dur
 
 Verzeichnis der Verarbeitungstätigkeiten, Datenschutzhinweise für Mitglieder (Beitrittserklärung), Verpflichtung der
 Vorstandsmitglieder auf Vertraulichkeit (§ 11 Abs. 3), Impressum/Datenschutzerklärung der Web-App. Vorlagen liegen
-unter `docs/datenschutz/` (Roadmap-Schritt G7).
+unter [`docs/datenschutz/`](datenschutz/README.md) (G7); Impressum und Datenschutzerklärung stehen in der App, die
+Namen der Vertreter pflegt der Administrator in der Tabelle `verein` (nicht im Repository).
 
 ### 3.5 Besonders schutzwürdig: Kostenübernahmen für Kinder
 

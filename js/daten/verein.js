@@ -10,6 +10,8 @@
  * @property {string} plz
  * @property {string} ort
  * @property {string} satzungVom  Datum YYYY-MM-DD
+ * @property {string | null} vertretenDurch  gesetzliche Vertreter (§ 26 BGB) für das Impressum
+ * @property {string | null} registereintrag  Registergericht und Nummer
  */
 
 /**
@@ -30,7 +32,7 @@
 export async function ladeVerein(client) {
   if (!client) return { zustand: 'nicht-eingerichtet' };
   try {
-    const { data, error } = await client.from('verein').select('name, kurzname, strasse, plz, ort, satzung_vom').single();
+    const { data, error } = await client.from('verein').select('name, kurzname, strasse, plz, ort, satzung_vom, vertreten_durch, registereintrag').single();
     if (error || !data) {
       console.warn('Verein konnte nicht geladen werden', error);
       return { zustand: 'fehler' };
@@ -40,6 +42,7 @@ export async function ladeVerein(client) {
       verein: {
         name: data.name, kurzname: data.kurzname, strasse: data.strasse,
         plz: data.plz, ort: data.ort, satzungVom: data.satzung_vom,
+        vertretenDurch: data.vertreten_durch ?? null, registereintrag: data.registereintrag ?? null,
       },
     };
   } catch (e) {

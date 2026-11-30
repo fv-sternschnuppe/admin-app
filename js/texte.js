@@ -142,7 +142,69 @@ export const Texte = {
 
   rechtliches: {
     zurAnmeldung: 'Zur Anmeldung',
-    /** @param {string} titel */
-    text: titel => `${titel} folgt mit Schritt G7 der Roadmap.`,
+    vereinsEmail: 'fv.sternschnuppe@web.de',
+    /** Anschrift, falls die Datenbank nicht erreichbar ist (wie Satzung § 1 und Tabelle verein) */
+    anschriftErsatz: ['Heidloge 16', '27793 Wildeshausen'],
+    quelltextUrl: 'https://github.com/fv-sternschnuppe/admin-app',
+    impressum: {
+      angaben: 'Angaben nach § 5 DDG',
+      vertretenDurch: 'Vertreten durch',
+      vertretungAllgemein: 'den Vorstand nach § 26 BGB: Vorsitz und stellvertretender Vorsitz, jeweils einzeln vertretungsberechtigt (Satzung § 7)',
+      kontakt: 'Kontakt',
+      register: 'Registereintrag',
+      hinweisTitel: 'Hinweis',
+      hinweis: 'Diese Web-App ist die interne Verwaltung des Vereins und nur für den Vorstand bestimmt. Der Quelltext ist öffentlich (MIT-Lizenz):',
+      quelltext: 'Quelltext auf GitHub',
+    },
+    datenschutz: {
+      stand: 'Stand: 1. Dezember 2026',
+      einleitung: 'Diese Web-App ist die interne Verwaltung des Fördervereins und wird nur vom Vorstand genutzt. Hier steht, welche personenbezogenen Daten dabei verarbeitet werden. Für Mitglieder gelten zusätzlich die Datenschutzhinweise in der Beitrittserklärung.',
+      verantwortlich: 'Verantwortlich',
+      keinDsb: 'Einen Datenschutzbeauftragten muss der Verein nicht benennen, weil weniger als 20 Personen regelmäßig Daten verarbeiten (§ 38 BDSG).',
+      /** @type {{ titel: string, absaetze: string[] }[]} */
+      abschnitte: [
+        {
+          titel: 'Aufruf der App',
+          absaetze: [
+            'Die App wird über GitHub Pages bereitgestellt (GitHub, Inc., USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten wie IP-Adresse, Zeitpunkt und aufgerufene Seite, um die Seiten auszuliefern und vor Angriffen zu schützen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren, kostenfreien Bereitstellung). Die Übermittlung in die USA stützt sich auf das EU-US Data Privacy Framework bzw. Standardvertragsklauseln.',
+            'Die App setzt keine Cookies und lädt keine externen Schriften, Skripte oder Tracker. Außer GitHub Pages wird nur die Datenbank des Vereins (Supabase) angesprochen.',
+          ],
+        },
+        {
+          titel: 'Anmeldung und Sitzung',
+          absaetze: [
+            'Konten gibt es nur für Vorstandsmitglieder, und nur auf Einladung. Für die Anmeldung wird deine E-Mail-Adresse verarbeitet; der Anmeldelink kommt per E-Mail.',
+            'Nach der Anmeldung speichert dein Browser die Sitzung (einen Zugangsschlüssel im lokalen Speicher des Browsers, kein Cookie), bis du dich abmeldest. Melde dich auf gemeinsam genutzten Geräten deshalb immer ab.',
+            'Zur Sicherheit protokolliert Supabase Anmeldungen (u. a. IP-Adresse und Zeitpunkt). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Tätigkeit im Vorstand nach Satzung § 7) und lit. f (Schutz vor Missbrauch).',
+          ],
+        },
+        {
+          titel: 'Datenbank (Supabase)',
+          absaetze: [
+            'Datenbank und Anmeldung betreibt Supabase, Inc. (USA) im Auftrag des Vereins (Art. 28 DSGVO). Die Daten liegen in der Region Frankfurt am Main (EU). Für einen möglichen Zugriff aus den USA gelten die Standardvertragsklauseln im Vertrag zur Auftragsverarbeitung.',
+          ],
+        },
+        {
+          titel: 'E-Mails',
+          absaetze: [
+            'Einladungen und Anmeldelinks werden über das Postfach des Vereins bei WEB.DE (1&1 Mail & Media GmbH, Montabaur) versendet. Dabei werden die Empfängeradresse und der Inhalt der E-Mail verarbeitet.',
+          ],
+        },
+        {
+          titel: 'Daten in der Verwaltung',
+          absaetze: [
+            'In der Verwaltung stehen Daten der Mitglieder (Name bzw. Organisation, E-Mail-Adresse, Ein- und Austritt) und die Vorstandsämter mit Amtszeit (Satzung § 11 Abs. 1). Jede Änderung wird mit Konto und Zeitpunkt protokolliert. Zugriff hat nur, wer die Daten für sein Amt braucht; die Datenbank erzwingt das.',
+            'Wie lange welche Daten gespeichert werden, regelt das Löschkonzept des Vereins; das Änderungsprotokoll wird nach zwei Jahren gelöscht. Daten über Kinder werden nicht gespeichert.',
+          ],
+        },
+        {
+          titel: 'Deine Rechte',
+          absaetze: [
+            'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO, Satzung § 11 Abs. 2). Wende dich dazu an den Vorstand (E-Mail oben).',
+            'Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.',
+          ],
+        },
+      ],
+    },
   },
 };

@@ -1,6 +1,6 @@
 # ADR 0011: Änderungsprotokoll per Trigger
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-30)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0009](0009-mitglieder-aemter-konten.md), Konzept Kap. 3.3 und 6, Roadmap G6
 

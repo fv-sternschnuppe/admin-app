@@ -19,6 +19,11 @@
 
 .anmeldung { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--abstand-6) var(--abstand-4);
   background: radial-gradient(circle at 80% 10%, var(--farbe-akzent-zart), transparent 45%), var(--farbe-hintergrund); }
+.karte.breit { max-width: 44rem; }
+.rechtstext { display: grid; gap: var(--abstand-2); max-width: 44rem; }
+.rechtstext h2 { font-size: var(--text-l); margin: var(--abstand-4) 0 0; }
+.rechtstext p { margin: 0; }
+.rechtstext section { display: grid; gap: var(--abstand-2); }
 .karte { width: 100%; max-width: 26rem; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: calc(var(--radius) + 4px); box-shadow: var(--schatten); padding: var(--abstand-8); display: grid; gap: var(--abstand-4); }
 .karte h1 { margin: var(--abstand-2) 0 0; font-size: var(--text-xl); }
 .karte p { margin: 0; color: var(--farbe-text-leise); overflow-wrap: anywhere; }

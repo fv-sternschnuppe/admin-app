@@ -156,6 +156,20 @@ ein Doppelbesetzen desselben Amts lehnt die Datenbank ab.
   (es könnte z. B. das Konto des Administrators sein). Der Administrator prüft unter *Authentication → Users*, ob das
   Konto der Person gehört, und verknüpft es per SQL wie in der Ersteinrichtung (`insert into public.profile …`).
 
+## Impressum (G7)
+
+Name und Anschrift kommen aus der Tabelle `verein`. Die Namen der gesetzlichen Vertreter (Vorsitz und stellv.
+Vorsitz, § 26 BGB) und – nach der Eintragung – das Vereinsregister trägt der Administrator im SQL Editor ein; sie
+gehören nicht ins Repository. Solange sie fehlen, nennt das Impressum allgemein „den Vorstand nach § 26 BGB“.
+
+```sql
+update public.verein set
+  vertreten_durch = 'Vorname Name (Vorsitz), Vorname Name (stellv. Vorsitz)',
+  registereintrag = 'Amtsgericht …, VR …';   -- bis zur Eintragung weglassen (null)
+```
+
+Nach jeder Vorstandswahl aktualisieren ([Übergabe-Checkliste](UEBERGABE.md)).
+
 ## Änderungsprotokoll (G6)
 
 Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch

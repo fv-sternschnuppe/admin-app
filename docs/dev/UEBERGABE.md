@@ -32,3 +32,12 @@ GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der
 - [ ] Ämter anpassen: altes Amt beenden (`bis`), neues eintragen (ab G5; bis G5b/Phase 2 per SQL)
 - [ ] Konto (Authentication → Users) ausgeschiedener Vorstandsmitglieder löschen
 - [ ] Verpflichtung auf Vertraulichkeit unterschrieben (§ 11 Abs. 3 Satzung, ab G7)
+
+## Wechsel im Vorstand (nach jeder Wahl)
+
+- [ ] Ämter anpassen (siehe oben)
+- [ ] Impressum aktualisieren, wenn Vorsitz oder Stellvertretung wechseln (SQL Editor, siehe
+      [SUPABASE.md](SUPABASE.md#impressum-g7)) – die Namen stehen nicht im Repository
+- [ ] [Verpflichtung auf Vertraulichkeit](../datenschutz/verpflichtung-vertraulichkeit.md) von allen neuen
+      Vorstandsmitgliedern unterschreiben lassen
+- [ ] Konten ausgeschiedener Vorstandsmitglieder löschen (Authentication → Users)

@@ -12,12 +12,41 @@ test('ohne Anmeldung führt jeder Bereich zur Anmeldeseite, Impressum und Datens
   await expect(page.locator('nav')).toHaveCount(0);
 });
 
+test('Impressum: Anschrift, Vertretung und Register aus der Datenbank, Kontakt', async ({ page }) => {
+  await authNachbilden(page);
+  await vereinNachbilden(page, 'ok', { vertreten_durch: 'Anna Beispiel (Vorsitz), Ben Muster (stellv. Vorsitz)', registereintrag: 'Amtsgericht Oldenburg, VR 200000' });
+  await page.goto('./#/impressum');
+  await expect(page.getByText('Heidloge 16')).toBeVisible();
+  await expect(page.getByText('Anna Beispiel (Vorsitz), Ben Muster (stellv. Vorsitz)')).toBeVisible();
+  await expect(page.getByText('Amtsgericht Oldenburg, VR 200000')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'fv.sternschnuppe@web.de' })).toHaveAttribute('href', 'mailto:fv.sternschnuppe@web.de');
+});
+
+test('Impressum ohne eingetragene Namen und ohne Datenbank: allgemeine Vertretung, Anschrift aus der Satzung', async ({ page }) => {
+  await authNachbilden(page);
+  await vereinNachbilden(page, 'fehler');
+  await page.goto('./#/impressum');
+  await expect(page.getByText('Heidloge 16')).toBeVisible();
+  await expect(page.getByText(/jeweils einzeln vertretungsberechtigt/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Registereintrag' })).toHaveCount(0);
+});
+
+test('Datenschutz: Verantwortlicher, Dienste, Rechte', async ({ page }) => {
+  await authNachbilden(page);
+  await page.goto('./#/datenschutz');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Datenschutz');
+  for (const h of ['Verantwortlich', 'Aufruf der App', 'Anmeldung und Sitzung', 'Datenbank (Supabase)', 'E-Mails', 'Deine Rechte']) {
+    await expect(page.getByRole('heading', { name: h, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText(/gemeinsam genutzten Geräten deshalb immer ab/)).toBeVisible();
+});
+
 test('Impressum und Datenschutz ohne Anmeldung: ohne Navigation und Kopfzeile, Weg zurück zur Anmeldung', async ({ page }) => {
   await authNachbilden(page);
   await page.goto('./#/anmelden');
   await page.getByRole('link', { name: 'Impressum' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Impressum');
-  await expect(page.getByText('folgt mit Schritt G7')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Angaben nach § 5 DDG' })).toBeVisible();
   await expect(page.locator('nav')).toHaveCount(0);
   await expect(page.locator('header.kopf')).toHaveCount(0);
   await page.getByRole('link', { name: 'Datenschutz' }).click();

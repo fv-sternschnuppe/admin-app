@@ -1,0 +1,108 @@
+# Verzeichnis der Verarbeitungstätigkeiten (Art. 30 Abs. 1 DSGVO)
+
+**Entwurf, Stand 1. Dezember 2026 (Roadmap G7).** Wird mit jedem Schritt ergänzt, der neue Personendaten verarbeitet
+(z. B. Beiträge B1–B5, Kasse K1–K7, Spenden S1–S3).
+
+## Verantwortlicher
+
+Förderverein Sternschnuppe Wildeshausen, Heidloge 16, 27793 Wildeshausen, `fv.sternschnuppe@web.de`;
+gesetzlich vertreten durch Vorsitz und stellvertretenden Vorsitz (§ 26 BGB, Satzung § 7 Abs. 1) – Namen siehe
+Impressum der App bzw. Vereinsregister. Ein Datenschutzbeauftragter ist nicht zu benennen (§ 38 BDSG, Satzung § 11
+Abs. 4).
+
+## Verarbeitungen
+
+### 1. Mitgliederverwaltung
+
+| | |
+|---|---|
+| Zweck | Führen der Mitgliedschaft (Satzung § 4), Kommunikation mit Mitgliedern |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft nach Satzung) |
+| Betroffene | Mitglieder (natürliche Personen; Ansprechpartner juristischer Personen) |
+| Daten | Art, Name bzw. Organisation, E-Mail-Adresse, Ein- und Austrittsdatum; weitere Felder folgen mit M2 (Anschrift) und B5 (Bankverbindung) |
+| Empfänger | Vorstand (je Amt, Konzept Kap. 4); Auftragsverarbeiter Supabase |
+| Drittland | kein Speicherort außerhalb der EU; Zugriff von Supabase aus den USA nur über Standardvertragsklauseln (siehe [Dienstleister](dienstleister.md)) |
+| Löschfrist | Konzept 3.3: nach Austritt Reduktion auf das steuerlich Nötige, dann Anonymisierung (D2) |
+| Tabellen | `mitglieder` |
+
+### 2. Vorstandsämter
+
+| | |
+|---|---|
+| Zweck | Nachweis der Besetzung (Satzung § 7), Rechte in der App nach Amt |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b und c DSGVO (Satzung, Vereinsregister § 67 BGB) |
+| Betroffene | Vorstandsmitglieder |
+| Daten | Amt, gewählt/hinzugewählt, Amtszeit |
+| Empfänger | Vorstand; Namen der Vertreter öffentlich im Impressum (§ 5 DDG) |
+| Löschfrist | dauerhaft (Vereinsgeschichte, Entlastung) |
+| Tabellen | `aemter`; Impressum: `verein.vertreten_durch` |
+
+### 3. Konten und Anmeldung
+
+| | |
+|---|---|
+| Zweck | Zugang des Vorstands zur Vereinsverwaltung, Schutz vor Missbrauch |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Tätigkeit im Vorstand) und lit. f (Sicherheit) |
+| Betroffene | Vorstandsmitglieder mit Konto, Administrator |
+| Daten | E-Mail-Adresse, Konto-ID, Zeitpunkte (Einladung, Bestätigung, letzte Anmeldung), Sitzungsdaten; Auth-Protokolle von Supabase (IP-Adresse, Zeitpunkt, Ereignis) |
+| Empfänger | Administrator; Auftragsverarbeiter Supabase |
+| Löschfrist | Konto bis zum Ende von Amt bzw. Mitgliedschaft (Übergabe-Checkliste); Auth-Protokolle nach den Fristen von Supabase (im Free-Plan wenige Tage) |
+| Tabellen | `auth.users`, `profile`, `administratoren` |
+
+### 4. Einladungsprotokoll
+
+| | |
+|---|---|
+| Zweck | Nachweis, wer wen eingeladen hat; Grenze gegen Missbrauch (ADR 0010) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
+| Daten | Mitglied, einladende Person, Zeitpunkt |
+| Empfänger | Vorsitz, stellv. Vorsitz, Administrator |
+| Löschfrist | 2 Jahre, mit dem Mitglied (Konzept 3.3, D2) |
+| Tabellen | `einladungen` |
+
+### 5. Änderungsprotokoll
+
+| | |
+|---|---|
+| Zweck | Nachvollziehbarkeit von Änderungen (Kassenprüfung, Entlastung, Integrität, Art. 5 Abs. 2 DSGVO) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
+| Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto bzw. Datenbankrolle, Zeitpunkt, betroffenes Mitglied |
+| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein; Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
+| Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3, D2) |
+| Tabellen | `audit_log` |
+
+### 6. E-Mail-Versand (Einladungen, Anmeldelinks)
+
+| | |
+|---|---|
+| Zweck | Anmeldung ohne Passwort |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO |
+| Daten | E-Mail-Adresse, Inhalt (Link) |
+| Empfänger | WEB.DE (Postfach des Vereins, SMTP) – Bewertung siehe [Dienstleister](dienstleister.md) |
+| Löschfrist | Gesendet-Ordner des Postfachs: regelmäßig leeren (Vorschlag: 6 Monate) |
+
+### 7. Bereitstellung der App (GitHub Pages)
+
+| | |
+|---|---|
+| Zweck | Ausliefern der Web-App |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
+| Betroffene | alle, die die App aufrufen |
+| Daten | IP-Adresse, Zeitpunkt, aufgerufene Seite, Browserkennung (Protokolle von GitHub) |
+| Empfänger | GitHub, Inc. (USA) – EU-US Data Privacy Framework bzw. Standardvertragsklauseln |
+| Löschfrist | nach den Fristen von GitHub |
+
+## Technische und organisatorische Maßnahmen (Art. 32 DSGVO)
+
+- **Zugriff nach Amt** in der Datenbank erzwungen (Row Level Security auf jeder Tabelle, mit Tests je Rolle, ADR 0006,
+  0009); keine frei setzbaren Rollen; Administrator nur per SQL.
+- **Anmeldung** nur per Einladung, ohne Passwort (Link per E-Mail, eine Stunde gültig); Selbstregistrierung aus.
+- **Verschlüsselung** bei der Übertragung (HTTPS, SMTP mit STARTTLS); Speicherung bei Supabase verschlüsselt.
+- **Speicherort EU** (Frankfurt); Auftragsverarbeitungsvertrag mit Supabase.
+- **Änderungsprotokoll** jeder Änderung, über die App unveränderlich (ADR 0011).
+- **Keine Tracker, Cookies oder externen Ressourcen** in der App; Content-Security-Policy.
+- **Geheimnisse** (Datenbank-Passwort, `service_role`-Schlüssel, SMTP-Passwort) nur in GitHub- bzw. Supabase-Secrets und
+  im versiegelten Notfallumschlag ([Übergabe](../dev/UEBERGABE.md)); Zwei-Faktor-Anmeldung für GitHub und Supabase.
+- **Vertraulichkeit:** Jedes Vorstandsmitglied unterschreibt die [Verpflichtung](verpflichtung-vertraulichkeit.md).
+- **Datensparsamkeit:** keine Daten über Kinder (Konzept 3.5); nur Felder, die für Satzungszwecke nötig sind.
+- **Sicherung:** folgt mit D3 (verschlüsselt).
