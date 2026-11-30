@@ -15,7 +15,14 @@ Die Rechte folgen dem Amt (ADR 0006); der Vorstand wechselt alle zwei Jahre; anf
   Beitrag folgen mit Phase 2.
 - **`aemter`**: Mitglied, Amt (§ 7 Abs. 1: Vorsitz, stellv. Vorsitz, Kassenwart, Schriftwart/Kassenprüfer), Art
   (gewählt/hinzugewählt), `von`, `bis` (`null` = im Amt bis zur Neuwahl). Jedes Amt zu jedem Zeitpunkt höchstens einmal
-  (Ausschlussbedingung). Ein Amt nur für Mitglieder (Trigger, § 7 Abs. 1).
+  und **jede Person höchstens ein Amt zugleich** (Ausschlussbedingungen; vier getrennte Ämter nach § 7 Abs. 1, Kasse
+  und Kassenprüfung nie in einer Hand). Ein Amt nur für Mitglieder (Trigger, § 7 Abs. 1). Ämter werden beendet
+  (`bis`), nicht gelöscht; `mitglied_id`, `amt` und `von` sind nach dem Eintragen nicht änderbar (Spaltenrechte) –
+  Fehleingaben löscht der Administrator.
+- **Austritt beendet Ämter fest:** Ein Trigger setzt beim Austritt `aemter.bis`; ein späteres Zurücksetzen des
+  Austritts lässt ein Amt nicht wieder aufleben (§ 7 Abs. 1). **Ein- und Austritt ändern nur Vorsitz, stellv. Vorsitz
+  und Administrator** – sonst könnte jedes Vorstandsmitglied über den Austritt anderen die Rechte entziehen.
+  `mitglieder.id` ist nicht änderbar.
 - **`profile`**: Konto ↔ Mitglied (1:1). Ein Konto ohne Verknüpfung sieht nichts.
 - **`administratoren`**: technische Rolle für Einrichtung und Notfall; nur per SQL im Dashboard pflegbar (keine
   Schreibrechte über die API). Administratoren haben kein Amt, dürfen aber Mitglieder, Ämter und Verknüpfungen pflegen.
@@ -25,9 +32,9 @@ Die Rechte folgen dem Amt (ADR 0006); der Vorstand wechselt alle zwei Jahre; anf
 
 | Tabelle | lesen | anlegen/ändern | löschen |
 |---|---|---|---|
-| `mitglieder` | Vorstand, Admin, eigene Zeile | Vorstand, Admin | Admin |
-| `aemter` | Vorstand, Admin, eigene Ämter | Vorsitz, stellv. Vorsitz, Admin | Vorsitz, stellv. Vorsitz, Admin |
-| `profile` | Vorstand, Admin, eigene Zeile | Admin (ab G5c: Einladung) | Admin |
+| `mitglieder` | Vorstand, Admin, eigene Zeile | Vorstand, Admin (Ein-/Austritt: Vorsitz, stellv. Vorsitz, Admin) | Admin |
+| `aemter` | Vorstand, Admin, eigene Ämter | eintragen/beenden: Vorsitz, stellv. Vorsitz, Admin | Admin (Fehleingaben) |
+| `profile` | Vorsitz, stellv. Vorsitz, Admin, eigene Zeile | Admin (ab G5c: Einladung) | Admin |
 | `administratoren` | eigene Zeile | – (nur SQL) | – (nur SQL) |
 
 `anon` hat auf keine dieser Tabellen Rechte.
@@ -38,6 +45,10 @@ Die Rechte folgen dem Amt (ADR 0006); der Vorstand wechselt alle zwei Jahre; anf
   (docs/dev/SUPABASE.md); danach pflegen Vorsitz bzw. Administrator in der App (G5b/G5c, Phase 2).
 - Mitglieder ohne Amt sehen nur sich selbst; Änderungen an den eigenen Daten kommen mit der Selbstauskunft (D4).
 - Ein Amtswechsel nach der MV wirkt sofort auf die Rechte (Datum `bis`/`von`).
+- **Restrisiko bis zum Änderungsprotokoll (G6):** Vorsitz bzw. stellv. Vorsitz können Ämter beenden und neu besetzen
+  – das ist ihre Aufgabe (§ 7 Abs. 1, Hinzuwahl), lässt sich aber bis G6 nicht nachvollziehen. Ebenso behalten
+  Administratoren ihre Rechte unabhängig von Amt und Mitgliedschaft; beim Wechsel des Administrators den Eintrag in
+  `administratoren` entfernen (docs/dev/UEBERGABE.md).
 
 ## Datenschutz & Sicherheit
 

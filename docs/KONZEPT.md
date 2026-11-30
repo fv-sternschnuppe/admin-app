@@ -250,6 +250,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Stammdaten nach Austritt | bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“) |
 | Buchungen, Belege, Zuwendungsbestätigungen (Doppel) | gesetzliche Fristen (AO § 147, EStDV § 50) – derzeit 8 bzw. 10 Jahre, wird im Schritt geprüft | Löschung |
 | Protokolle, Beschlüsse | dauerhaft (Vereinsgeschichte, Register) | – |
+| Ämter (wer hatte wann welches Amt) | dauerhaft wie Beschlüsse (Wahl, Entlastung) | – |
+| Konto (Anmeldung) und Verknüpfung mit dem Mitglied | bis zum Ende von Amt bzw. Mitgliedschaft | Konto löschen (Übergabe-Checkliste) |
 | Abgelehnte Aufnahmeanträge | 6 Monate | Löschung |
 | Änderungsprotokoll (Audit) | 2 Jahre | Löschung |
 
@@ -284,8 +286,13 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 | Förderwünsche | ✅ | ✅ | ✅ | – | einreichen, eigene sehen |
 | Sitzungen, Beschlüsse, Protokolle | ✅ | ✅ | ✅ (Protokoll) | MV-Protokolle lesen | – |
 | Einstellungen, Ämter | ✅ | lesen | lesen | – | – |
+| Ein-/Austritt eines Mitglieds | ✅ | – | – | – | – |
+| Konten verknüpfen (wer hat ein Konto) | lesen (Einladen ab G5c) | – | – | nur sich | – |
 
-> Die genaue Matrix wird in Schritt G5 als Test (pgTAP) festgeschrieben; jede Tabelle hat Policies, und für jede Policy
+> Festgeschrieben in [ADR 0009](adr/0009-mitglieder-aemter-konten.md) und `supabase/tests/mitglieder_aemter.test.sql`.
+> Dazu: Jede Person hat höchstens ein Amt zugleich; Ämter werden beendet, nicht gelöscht; der technische
+> Administrator (Einrichtung, nur per SQL eingetragen) darf Mitglieder, Ämter und Verknüpfungen pflegen.
+> Die genaue Matrix wird je Schritt als Test (pgTAP) festgeschrieben; jede Tabelle hat Policies, und für jede Policy
 > gibt es einen Test, der Zugriff *und* Ablehnung prüft.
 
 ---
