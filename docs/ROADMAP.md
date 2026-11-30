@@ -80,7 +80,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 |---|---|---|---|
 | K1 🎨 | Konten & Buchungen | Konten (Giro, Bar), Buchung mit Kategorie und steuerlichem Bereich, Liste mit Filter und Summen, Kontostand | Einnahme und Ausgabe buchen, Kontostand stimmt |
 | K2 | Belege | Upload (Foto/PDF, Verkleinern im Browser) in privaten Storage, Ansicht über signierte URL, Pflicht bei Ausgaben | Beleg mit Handy fotografieren und anhängen |
-| K3 | Kontoauszug-Import & Buchungsbudget | CSV der Bank (Format nach Bank des Vereins), Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen; Buchungen je Monat zählen, Warnung vor Überschreiten der freien Buchungen (einstellbar, 50), Vorschlag zum Verschieben von Einzugsmonaten | Beispiel-Auszug importieren; Monat mit 48 Buchungen + 5 geplanten Einzügen → Warnung |
+| K3a | Buchungsbudget | Buchungen auf dem Girokonto je Monat zählen (gebucht + geplante Einzüge aus dem Beitragslauf), Warnung vor Überschreiten der freien Buchungen (einstellbar, 50), Vorschlag zum Verschieben von Einzugsmonaten – braucht keine Bankdatei | Monat mit 48 Buchungen + 5 geplanten Einzügen → Warnung |
+| K3b | Kontoauszug-Import | CSV der Skatbank einlesen, Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen. **Voraussetzung:** Beispiel-CSV aus dem Vereinskonto liegt vor (nur Kopfzeile und Aufbau übernehmen, Inhalte fiktiv mit Test-IBANs nachbauen); sonst K4 oder Phase 5 vorziehen | Nachgebauten Beispiel-Auszug importieren; zweiter Import erzeugt keine Dubletten |
 | K4 🎨 | Auslagenersatz | Antrag mit Beleg (auch durch Helfer), Freigabe durch anderes Vorstandsmitglied, Erstattung als Buchung | Eigener Antrag kann nicht selbst freigegeben werden |
 | K5 | Zweckbindung | Zweckgebundene Mittel (Spende, Projekt), Anzeige frei/gebunden, Verbrauch durch Ausgaben | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
 | K6 | Jahresrechnung & Abschluss | Einnahmen/Ausgaben je Bereich, Bestände, gebundene Mittel; Druck/PDF, CSV; Jahr sperren, danach nur Storno | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
@@ -144,6 +145,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-11-30: M5 (Import & Export) ins Backlog verschoben – vorerst nicht benötigt.
 - 2026-11-30: G5c umgesetzt (Einstellungen → Vorstand & Konten, Edge Function `einladen`, ADR 0010).
 - 2026-11-30: G5a ausgerollt und eingerichtet, G5b umgesetzt.
+- 2026-11-30: K3 geteilt in K3a Buchungsbudget (ohne Bankdatei) und K3b Kontoauszug-Import (erst mit einer Beispiel-CSV der Skatbank).
 - 2026-11-30: G5 vor der Umsetzung geteilt (G5a Datenbank, G5b App, G5c Einladen). Nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) erst mit dem Schritt, der sie braucht (B5, S2).
 - 2026-11-30: G4 abgeschlossen: Anmeldung in der Produktion eingerichtet (web.de, Vorlagen, Einladung).
 - 2026-11-30: G4 lokal umgesetzt; Einladung in der App nach G5, Passwort-Anmeldung ins Backlog.
