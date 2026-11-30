@@ -24,7 +24,7 @@ export const BEREICHE = Object.freeze([
   { id: 'foerderung', titel: 'Förderung', gruppe: 'Finanzen', icon: 'foerderung', schritt: 'F1', mobil: false },
   { id: 'gremien', titel: 'Vorstand & MV', kurz: 'Gremien', gruppe: 'Gremien', icon: 'gremien', schritt: 'V2', mobil: true },
   { id: 'satzung', titel: 'Satzung', gruppe: 'unten', icon: 'satzung', schritt: '', mobil: false },
-  { id: 'einstellungen', titel: 'Einstellungen', gruppe: 'unten', icon: 'einstellungen', schritt: 'G5', mobil: false },
+  { id: 'einstellungen', titel: 'Einstellungen', gruppe: 'unten', icon: 'einstellungen', schritt: '', mobil: false },
 ]);
 
 /** Startbereich */

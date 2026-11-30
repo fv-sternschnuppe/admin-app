@@ -107,3 +107,48 @@ export async function rolleNachbilden(page, art = 'kassenwart') {
   await page.route(`${SUPABASE}/rest/v1/administratoren*`, r => r.fulfill({ json: d.admin ? [{ user_id: 'u1' }] : [] }));
   await page.route(`${SUPABASE}/rest/v1/aemter*`, r => r.fulfill({ json: d.aemter }));
 }
+
+/** Besetzung der Ämter für „Vorstand & Konten“ (fiktiv) */
+const BESETZUNG = [
+  { amt: 'vorsitz', von: '2026-11-22', mitglied_id: 'm-anna', mitglieder: { art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null, email: 'anna.beispiel@example.org' } },
+  { amt: 'stv_vorsitz', von: '2026-11-22', mitglied_id: 'm-ben', mitglieder: { art: 'natuerlich', vorname: 'Ben', nachname: 'Muster', organisation: null, email: 'ben.muster@example.org' } },
+  { amt: 'kassenwart', von: '2026-11-22', mitglied_id: 'm-carla', mitglieder: { art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, email: 'carla.kasse@example.org' } },
+  { amt: 'schriftwart', von: '2026-11-22', mitglied_id: 'm-david', mitglieder: { art: 'natuerlich', vorname: 'David', nachname: 'Schreiber', organisation: null, email: 'david.schreiber@example.org' } },
+];
+
+/**
+ * „Vorstand & Konten“ nachbilden: Besetzung, Recht zum Einladen, Konto-Status, Edge Function `einladen`.
+ * Liefert die Aufrufe der Edge Function.
+ * @param {import('@playwright/test').Page} page
+ * @param {{ darf?: boolean, antwort?: { status: number, json: object } }} [o]
+ */
+export async function kontenNachbilden(page, o = {}) {
+  const darf = o.darf ?? true;
+  let profile = [
+    { mitglied_id: 'm-anna', konto_aktiv_seit: '2026-11-25T10:00:00Z' },
+    { mitglied_id: 'm-ben', konto_aktiv_seit: null },
+    { mitglied_id: 'm-carla', konto_aktiv_seit: '2026-11-25T10:00:00Z' },
+  ];
+  let einladungen = [{ mitglied_id: 'm-ben', eingeladen_am: '2026-11-29T18:00:00Z' }];
+  /** @type {any[]} */
+  const aufrufe = [];
+  await page.route(`${SUPABASE}/rest/v1/**`, route => {
+    const url = route.request().url();
+    if (url.includes('/rpc/darf_einladen')) return route.fulfill({ json: darf });
+    if (url.includes('/aemter?') && url.includes('mitglieder')) return route.fulfill({ json: BESETZUNG });
+    if (url.includes('/profile?') && url.includes('konto_aktiv_seit')) return route.fulfill({ json: darf ? profile : [] });
+    if (url.includes('/einladungen?')) return route.fulfill({ json: darf ? einladungen : [] });
+    return route.fallback();
+  });
+  await page.route(`${SUPABASE}/functions/v1/einladen`, route => {
+    const inhalt = route.request().postDataJSON();
+    aufrufe.push(inhalt);
+    const a = o.antwort ?? { status: 200, json: { ergebnis: 'eingeladen' } };
+    if (a.status === 200) {
+      profile = [...profile, { mitglied_id: inhalt.mitglied_id, konto_aktiv_seit: null }];
+      einladungen = [{ mitglied_id: inhalt.mitglied_id, eingeladen_am: '2026-11-30T19:00:00Z' }, ...einladungen];
+    }
+    return route.fulfill(a);
+  });
+  return aufrufe;
+}

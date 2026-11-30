@@ -39,6 +39,11 @@ export default [
     },
   },
   {
+    // Edge Functions laufen in Deno (Supabase)
+    files: ['supabase/functions/**/*.js'],
+    languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { ...globals.browser, Deno: 'readonly' } },
+  },
+  {
     // Werkzeuge und Tests laufen in Node
     files: ['*.config.js', 'tests/**/*.js', 'scripts/**/*.js'],
     languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },

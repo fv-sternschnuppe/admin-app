@@ -54,3 +54,13 @@ export function geschaeftsjahr(zeitpunkt) {
 export function datumIso(zeitpunkt) {
   return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: ZEITZONE }).format(zeitpunkt);
 }
+
+/**
+ * Datum kurz, z. B. „22.11.2026“ – aus YYYY-MM-DD oder einem Zeitstempel (dann in Europe/Berlin).
+ * @param {string} wert
+ * @returns {string}
+ */
+export function datumKurz(wert) {
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(wert) ? new Date(`${wert}T12:00:00Z`) : new Date(wert);
+  return new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: ZEITZONE }).format(d);
+}

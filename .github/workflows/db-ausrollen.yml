@@ -1,6 +1,7 @@
 name: DB ausrollen
 
-# Wendet neue Migrationen aus supabase/migrations/ auf das Supabase-Projekt an.
+# Wendet neue Migrationen aus supabase/migrations/ auf das Supabase-Projekt an und rollt die Edge Functions
+# aus supabase/functions/ aus.
 # Läuft bei Änderungen an Migrationen auf main oder von Hand (Actions → „DB ausrollen“ → Run workflow).
 # Voraussetzung (docs/dev/SUPABASE.md): Variable SUPABASE_PROJECT_REF, Secrets SUPABASE_ACCESS_TOKEN und
 # SUPABASE_DB_PASSWORD. Fehlen sie, endet der Lauf mit einem Hinweis, ohne etwas zu ändern.
@@ -8,7 +9,7 @@ name: DB ausrollen
 on:
   push:
     branches: [main]
-    paths: ['supabase/migrations/**']
+    paths: ['supabase/migrations/**', 'supabase/functions/**']
   workflow_dispatch:
     inputs:
       probelauf:
@@ -70,3 +71,7 @@ jobs:
           else
             supabase db push
           fi
+
+      - name: Edge Functions ausrollen
+        if: steps.bereit.outputs.ok == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.probelauf)
+        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF" --use-api

@@ -11,7 +11,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | Schritt | Mockup | Status |
 |---|---|---|
 | G2 | [App-Rahmen, Navigation, Startseite, Anmeldung, Druck](g2-app-rahmen.html) | freigegeben, umgesetzt (G2) |
-| G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | zur Freigabe |
+| G5c | [Vorstand & Konten, Einladen](g5c-einladen.html) | freigegeben, umgesetzt (G5c) |
 
 ---
 

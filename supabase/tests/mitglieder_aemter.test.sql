@@ -64,7 +64,8 @@ select table_privs_are('public', t, 'anon', array[]::text[], 'anon ohne Rechte a
   from unnest(array['mitglieder', 'aemter', 'profile', 'administratoren']) t;
 select table_privs_are('public', 'mitglieder', 'authenticated', array['SELECT', 'INSERT', 'DELETE'], 'mitglieder: Tabellenrechte');
 select table_privs_are('public', 'aemter', 'authenticated', array['SELECT', 'INSERT', 'DELETE'], 'aemter: Tabellenrechte');
-select table_privs_are('public', 'profile', 'authenticated', array['SELECT', 'INSERT', 'UPDATE', 'DELETE'], 'profile: Tabellenrechte');
+select table_privs_are('public', 'profile', 'authenticated', array['SELECT', 'DELETE'], 'profile: Tabellenrechte (anlegen und ändern nur einzelne Spalten, G5c)');
+select ok(has_column_privilege('authenticated', 'public.profile', 'mitglied_id', 'UPDATE') and not has_column_privilege('authenticated', 'public.profile', 'konto_aktiv_seit', 'UPDATE'), 'profile: nur die Verknüpfung änderbar');
 select table_privs_are('public', 'administratoren', 'authenticated', array['SELECT'], 'administratoren: nur lesen');
 select ok(not has_column_privilege('authenticated', 'public.mitglieder', 'id', 'UPDATE'), 'mitglieder.id nicht änderbar');
 select ok(has_column_privilege('authenticated', 'public.mitglieder', 'nachname', 'UPDATE'), 'mitglieder.nachname änderbar');

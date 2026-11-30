@@ -38,7 +38,7 @@ Ziel: Der Vorstand kann sich in der veröffentlichten App anmelden und sieht je 
 | G4 ✅ | Anmeldung | Magic Link, Abmelden, Selbstregistrierung aus, Versand über das web.de-Postfach des Vereins, deutsche Vorlagen für Einladung und Anmeldelink, Konto nur per Einladung (zunächst im Supabase-Dashboard), Bereiche nur nach Anmeldung, Anmeldeseite nach Mockup G2 | Testkonto im Dashboard einladen, „Einladung annehmen“, abmelden, Anmeldelink anfordern, öffnen, „Jetzt anmelden“ → angemeldet; fremde Adresse bekommt keine Mail |
 | G5a ✅ | Mitglieder, Ämter, Konten (Datenbank) | Tabellen `mitglieder` (Grunddaten), `aemter` (Amt, Art, von, bis), `profile` (Konto ↔ Mitglied), `administratoren`; Hilfsfunktionen in `intern` (`hat_amt`, `ist_vorstand`, `ist_admin`), Policies nach Konzept Kap. 4, Satzungsregeln § 7 Abs. 1 (nur Mitglieder, Austritt beendet Ämter fest, jedes Amt einmal, jede Person ein Amt), Ein-/Austritt nur Vorsitz/Stellv./Admin, Spaltenrechte; pgTAP-Tests je Rolle; `rls_ueberall` erweitert (Policy je Tabelle, Views mit `security_invoker`, keine `security definer` in `public`); ADR 0009; Ersteinrichtung per SQL in `docs/dev/SUPABASE.md` | `supabase test db` grün; nach dem Ausrollen Ersteinrichtung per SQL |
 | G5b ✅ | Person und Amt in der App | Kopfzeile mit Name und Amt (Mockup G2), Startseite je Rolle (Vorstand, Administrator, Mitglied ohne Amt, Konto ohne Mitglied); Verwaltungsbereiche nur für Vorstand und Administrator (Navigation; Daten schützt RLS) | Mit Testkonten „Kassenwart“ und „Mitglied“ anmelden: unterschiedliche Startseiten |
-| G5c 🎨 | Einladen in der App | Mockup [`g5c-einladen.html`](mockups/g5c-einladen.html) (zur Freigabe); Edge Function `einladen` (nur Vorstand/Admin, Eingabeprüfung, Rate-Limit), legt Konto an und verknüpft es mit dem Mitglied – nur für Mitglieder ohne bestehende Verknüpfung (sonst könnte über eine geänderte E-Mail-Adresse ein fremdes Postfach das Konto eines Amtsträgers erhalten); ADR | Als Vorsitz ein Mitglied einladen, Einladung kommt an, Verknüpfung stimmt |
+| G5c 🎨 | Einladen in der App (umgesetzt, Ausrollen offen) | Mockup [`g5c-einladen.html`](mockups/g5c-einladen.html) (freigegeben); Edge Function `einladen` (nur Vorstand/Admin, Eingabeprüfung, Rate-Limit), legt Konto an und verknüpft es mit dem Mitglied – nur für Mitglieder ohne bestehende Verknüpfung (sonst könnte über eine geänderte E-Mail-Adresse ein fremdes Postfach das Konto eines Amtsträgers erhalten); ADR | Als Vorsitz ein Mitglied einladen, Einladung kommt an, Verknüpfung stimmt |
 | G6 | Änderungsprotokoll | Trigger `audit_log` für alle fachlichen Tabellen (wer, wann, was), Ansicht „Verlauf“ an Datensätzen | Mitglied ändern → Verlauf zeigt die Änderung |
 | G7 | Datenschutz-Grundlagen | Impressum und Datenschutzerklärung in der App (u. a. Sitzung im Browser, Hinweis „auf gemeinsam genutzten Geräten abmelden“), `docs/datenschutz/` (Verarbeitungsverzeichnis inkl. Auth-Konten und -Logs, Versand über web.de – AVV bzw. Bewertung FreeMail; Löschen der Konten ausgeschiedener Vorstandsmitglieder; Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit), AVV mit Supabase dokumentiert | Seiten in der App aufrufbar; Dokumente im Vorstand abgestimmt |
 
@@ -56,7 +56,6 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | M2 🎨 | Mitgliederliste & Detail | Liste mit Suche/Filter (Status, stimmberechtigt), Detailseite, Anlegen/Bearbeiten (natürliche/juristische Person), Pflichtfelder, Prüfungen | Testmitglied anlegen, suchen, bearbeiten; Mitglied ohne Rolle sieht die Liste nicht |
 | M3 🎨 | Aufnahme | Antrag erfassen → Vorstandsentscheidung (Annahme/Ablehnung mit Datum) → Aufnahmebestätigung drucken (PDF über Druck) → „ausgehändigt am“ macht die Mitgliedschaft wirksam | Antrag durchspielen bis „aktiv“; Bestätigung als PDF |
 | M4 | Austritt & Ende | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Tod/Erlöschen, Jahreswechsel setzt Status | Kündigung am 10.12. → wirksam zum 31.12. Folgejahr angezeigt |
-| M5 | Import & Export | CSV-Import vorhandener Listen mit Vorschau und Fehlermeldungen je Zeile; Export CSV; Adressliste/Etiketten zum Drucken | Beispiel-CSV unter `docs/beispiele/` importieren |
 | M6 | Online-Beitrittserklärung | Öffentliches Formular (ohne Anmeldung) mit Datenschutzhinweis, Edge Function mit Rate-Limit/Captcha, Antrag landet als `beantragt`, Benachrichtigung an den Vorstand | Formular ausfüllen → Antrag erscheint im Vorstand |
 
 **Ergebnis Phase 2:** Mitgliederverwaltung vollständig nach § 4.
@@ -130,6 +129,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 ## Backlog
 
+- M5 Import & Export der Mitglieder (CSV-Import vorhandener Listen, Export, Adressliste/Etiketten) – vorerst nicht benötigt (2026-11-30)
 - Anmeldung mit Passwort inkl. „Passwort festlegen/vergessen“ (aus G4 verschoben, ADR 0004 Nachtrag)
 - Zweiter Administrator für GitHub und Supabase (Frage F10, Konzept 10.1)
 - Veranstaltungen (Helferlisten, Kuchenspenden, Kassenabrechnung Barkasse)
@@ -141,6 +141,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 ## Verlauf
 
 - 2026-11-29: Konzept und Roadmap angelegt (Phase 0).
+- 2026-11-30: M5 (Import & Export) ins Backlog verschoben – vorerst nicht benötigt.
+- 2026-11-30: G5c umgesetzt (Einstellungen → Vorstand & Konten, Edge Function `einladen`, ADR 0010).
 - 2026-11-30: G5a ausgerollt und eingerichtet, G5b umgesetzt.
 - 2026-11-30: G5 vor der Umsetzung geteilt (G5a Datenbank, G5b App, G5c Einladen). Nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) erst mit dem Schritt, der sie braucht (B5, S2).
 - 2026-11-30: G4 abgeschlossen: Anmeldung in der Produktion eingerichtet (web.de, Vorlagen, Einladung).

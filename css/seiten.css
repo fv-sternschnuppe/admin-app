@@ -33,3 +33,49 @@
   .karte { padding: var(--abstand-6); }
   .gruss h1 { font-size: var(--text-l); }
 }
+
+/* Einstellungen → Vorstand & Konten (Mockup G5c) */
+.reiter { display: flex; gap: var(--abstand-1); border-bottom: 1px solid var(--farbe-rand); margin: 0 0 var(--abstand-6); }
+.reiter > * { padding: .5rem .75rem; text-decoration: none; color: var(--farbe-text-leise); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.reiter [aria-current="page"] { color: var(--farbe-akzent); border-bottom-color: var(--farbe-stern); }
+.reiter .spaeter { opacity: .6; }
+.tabelle { width: 100%; border-collapse: collapse; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); overflow: hidden; }
+.tabelle th, .tabelle td { padding: .75rem 1rem; text-align: left; vertical-align: middle; }
+.tabelle thead th { font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; background: var(--farbe-flaeche-2); padding: .625rem 1rem; }
+.tabelle tbody th, .tabelle tbody td { border-top: 1px solid var(--farbe-rand); }
+.tabelle td small { display: block; color: var(--farbe-text-leise); }
+.tabelle .rechts { text-align: right; }
+.status { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--text-s); font-weight: 600; padding: .125rem .625rem .125rem .375rem; border-radius: 999px; white-space: nowrap; }
+.status svg.i { width: 1rem; height: 1rem; }
+.status.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.status.warten { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.status.keins { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.knopf.klein { white-space: nowrap; min-height: 2.25rem; padding: .375rem .75rem; font-size: var(--text-s); }
+.leise { color: var(--farbe-text-leise); }
+.klein-text { font-size: var(--text-s); }
+.kasten-info { display: flex; gap: var(--abstand-3); align-items: flex-start; background: var(--farbe-info-zart); color: var(--farbe-text); border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-6); font-size: var(--text-s); }
+.kasten-info svg { color: var(--farbe-info); }
+.meldung { display: flex; gap: var(--abstand-3); align-items: center; border-radius: var(--radius-klein); padding: var(--abstand-2) var(--abstand-2) var(--abstand-2) var(--abstand-4); margin-bottom: var(--abstand-4); font-size: var(--text-s); border-left: 4px solid; background: var(--farbe-flaeche); }
+.meldung .symbol-knopf { margin-left: auto; color: var(--farbe-text-leise); }
+.meldung.ok { border-color: var(--farbe-ok); } .meldung.ok > svg { color: var(--farbe-ok); }
+.meldung.fehler { border-color: var(--farbe-fehler); } .meldung.fehler > svg { color: var(--farbe-fehler); }
+.dialog-einladen { border: 0; border-radius: calc(var(--radius) + 4px); padding: var(--abstand-6); width: min(30rem, calc(100vw - 2rem)); background: var(--farbe-flaeche); color: var(--farbe-text); box-shadow: 0 10px 40px rgb(0 0 0 / .3); }
+.dialog-einladen::backdrop { background: rgb(5 8 20 / .5); }
+.dialog-inhalt { display: grid; gap: var(--abstand-4); }
+.dialog-inhalt h2 { margin: 0; font-size: var(--text-l); }
+.dialog-inhalt p { margin: 0; }
+.dialog-inhalt .zeile { display: grid; grid-template-columns: 7rem 1fr; gap: var(--abstand-2); font-size: var(--text-s); overflow-wrap: anywhere; }
+.dialog-inhalt .zeile span:first-child { color: var(--farbe-text-leise); }
+.dialog-inhalt .vorschau { border: 1px dashed var(--farbe-rand); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); }
+.dialog-inhalt .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); flex-wrap: wrap; }
+.karten { display: none; gap: var(--abstand-3); }
+.amtkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: var(--abstand-2); }
+.amtkarte .kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-2); }
+.amtkarte .amt { font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; }
+.amtkarte .name { font-weight: 700; }
+.amtkarte .unten { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-2); flex-wrap: wrap; }
+@media (max-width: 48rem) {
+  .nur-breit-tabelle { display: none; }
+  .karten.nur-schmal-karten { display: grid; }
+  .dialog-inhalt .zeile { grid-template-columns: 1fr; gap: 0; }
+}
