@@ -255,7 +255,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Konto (Anmeldung) und Verknüpfung mit dem Mitglied | bis zum Ende von Amt bzw. Mitgliedschaft | Konto löschen (Übergabe-Checkliste) |
 | Protokoll der Einladungen (wer wen wann eingeladen hat) | 2 Jahre wie das Änderungsprotokoll; mit dem Mitglied gelöscht | Löschung (D2) |
 | Anmelde- und Sitzungsprotokolle (Supabase Auth: IP-Adresse, Browser) | 90 Tage | Löschung (bis D2 von Hand, SUPABASE.md) |
-| Abgelehnte und zurückgezogene Aufnahmeanträge | 6 Monate nach Beschluss bzw. Rückzug | Löschung (bis D2 von Hand, SUPABASE.md) |
+| Abgelehnte und zurückgezogene Aufnahmeanträge | 6 Monate nach Beschluss (abgelehnt) bzw. Antrag (zurückgezogen) | Löschung samt Verlauf (bis D2 von Hand, SUPABASE.md) |
+| Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
 | Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |
 
 Die App zeigt fällige Löschungen an; gelöscht wird erst nach Bestätigung durch den Vorstand.
@@ -290,7 +291,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 | Förderwünsche | ✅ | ✅ | ✅ | – | einreichen, eigene sehen |
 | Sitzungen, Beschlüsse, Protokolle | ✅ | ✅ | ✅ (Protokoll) | MV-Protokolle lesen | – |
 | Einstellungen, Ämter | ✅ | lesen | lesen | – | – |
-| Ein-/Austritt eines Mitglieds | ✅ | – | – | – | – |
+| Ein-/Austritt eines Mitglieds (Aushändigung nach Aufnahme: jedes Vorstandsmitglied, M3) | ✅ | – | – | – | – |
 | Konten verknüpfen (wer hat ein Konto) | lesen (Einladen ab G5c) | – | – | nur sich | – |
 
 > Festgeschrieben in [ADR 0009](adr/0009-mitglieder-aemter-konten.md) und `supabase/tests/mitglieder_aemter.test.sql`.

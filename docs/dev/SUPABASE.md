@@ -195,11 +195,19 @@ delete from auth.audit_log_entries where created_at < now() - interval '90 days'
 delete from auth.sessions where coalesce(refreshed_at, updated_at, created_at) < now() - interval '90 days';
 delete from public.audit_log where geaendert_am < now() - interval '2 years';
 delete from public.einladungen where eingeladen_am < now() - interval '2 years';
--- abgelehnte und zurückgezogene Aufnahmeanträge nach 6 Monaten (samt Verlauf)
-with weg as (delete from public.mitglieder
-  where status in ('abgelehnt', 'zurueckgezogen') and coalesce(beschluss_am, antrag_am) < current_date - interval '6 months'
-  returning id)
+```
+
+Abgelehnte und zurückgezogene Aufnahmeanträge nach 6 Monaten löschen – samt Verlauf und Löscheintrag (in einem
+Block ausführen; getrennte Anweisungen, damit auch der vom Trigger geschriebene Löscheintrag erfasst wird):
+
+```sql
+begin;
+create temp table weg on commit drop as
+  select id from public.mitglieder
+  where status in ('abgelehnt', 'zurueckgezogen') and coalesce(beschluss_am, antrag_am) < intern.heute() - interval '6 months';
+delete from public.mitglieder where id in (select id from weg);
 delete from public.audit_log where mitglied_id in (select id from weg);
+commit;
 ```
 
 Wird ein Mitglied gelöscht, auch seine Protokolleinträge löschen:
