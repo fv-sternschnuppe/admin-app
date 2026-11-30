@@ -56,6 +56,27 @@ Neue Personendaten: Name, Organisation, E-Mail, Ein-/Austrittsdatum, Ämter. Zug
 Tests in `supabase/tests/mitglieder_aemter.test.sql` (Zugriff und Ablehnung je Rolle). Aufnahme ins
 Verarbeitungsverzeichnis und Löschkonzept mit G7/D2.
 
+## Nachtrag 2026-12-01 (M3a: Aufnahme)
+
+- `mitglieder.status` (Enum wie `js/regeln/mitgliedschaft.js`) mit Angaben zum Antrag (`antrag_am`, `antrag_form`,
+  `datenschutzhinweis`), zum Beschluss des Vorstands (`beschluss_am`, `beschluss_form` Sitzung/Umlauf – bewusst kein
+  Freitext, damit keine Ablehnungsgründe notiert werden, § 4 Abs. 2) und zur Aushändigung (`ausgehaendigt_am`, `aushaendigung_art`). `eingetreten_am` ist leer,
+  solange keine Mitgliedschaft besteht, und gleich dem Tag der Aushändigung (§ 4 Abs. 2).
+- Trigger `status_pruefen` erzwingt die Übergänge aus M1 (inkl. F12 „zurückgezogen“, Tod/Erlöschen je Art) für die
+  App; der Administrator kann im SQL Editor korrigieren (Änderungsprotokoll). Neu angelegt wird nur „beantragt“ oder
+  „aktiv“ (bestehendes Mitglied, M2).
+- Den **ersten** Eintritt trägt jedes Vorstandsmitglied ein, aber nur als Aushändigung nach der Annahme
+  (`eingetreten_am = ausgehaendigt_am`, nicht in der Zukunft; Mockup M3, Entscheidung 3); einen bestehenden Eintritt,
+  und den Austritt ändern weiter nur Vorsitz, Stellv., Administrator. Kein Amt ohne Eintritt. Das Ende der
+  Mitgliedschaft (Status gekündigt, ausgeschlossen, verstorben, erloschen, ausgetreten) ist in der App erst mit M4
+  möglich – dann mit Austrittsdatum und Folgen für Amt und Rechte. Die Edge Function für Online-Anträge (M6) muss
+  „beantragt“ selbst sicherstellen (der Trigger gilt nur für `authenticated`).
+- **Bewusst offen:** Bestehende Mitglieder (Altbestand, M2) legt weiter jedes Vorstandsmitglied direkt als „aktiv“
+  mit Eintritt an; das umgeht das Aufnahmeverfahren, ist aber für die Ersterfassung nötig und steht im
+  Änderungsprotokoll. Status und Austrittsdatum werden mit M4 aneinander gekoppelt.
+- Anträge sehen wie alle Mitgliederdaten nur Vorstand und Administrator. Abgelehnte und zurückgezogene Anträge werden
+  nach 6 Monaten gelöscht (Konzept 3.3; bis D2 von Hand). Tests: `supabase/tests/aufnahme.test.sql`.
+
 ## Nachtrag 2026-12-01 (M2a: weitere Grunddaten)
 
 - Neue Spalten in `mitglieder` (Konzept 2.1, Mockup M2): `strasse`, `plz`, `ort` (Anschrift für Briefe,

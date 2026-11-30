@@ -124,13 +124,14 @@ export function zeileAus(f) {
 }
 
 /**
- * Alle Mitglieder laden (RLS: Vorstand und Administrator alle, sonst nur sich selbst).
+ * Alle Mitglieder laden (RLS: Vorstand und Administrator alle, sonst nur sich selbst) – ohne Anträge, die noch keine
+ * Mitgliedschaft sind (kein Eintritt: beantragt, aufgenommen, abgelehnt, zurückgezogen; M3).
  * @param {Abfrage} client
  * @param {string} heute
  * @returns {Promise<Mitglied[] | null>} null bei Fehler
  */
 export async function ladeMitglieder(client, heute) {
-  const { data, error } = await client.from('mitglieder').select(SPALTEN);
+  const { data, error } = await client.from('mitglieder').select(SPALTEN).not('eingetreten_am', 'is', null);
   if (error) return melde('Mitglieder', error);
   return /** @type {Zeile[]} */ (data ?? []).map(z => aufbereiten(z, heute));
 }

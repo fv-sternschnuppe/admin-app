@@ -28,7 +28,8 @@ Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standard
 über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Bankdaten erhält zum Einzug die Bank des Vereins. Eine
 Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).
 
-**Wie lange:** für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der
+**Wie lange:** Wird Ihr Antrag abgelehnt oder ziehen Sie ihn zurück, löschen wir Ihre Angaben nach 6 Monaten.
+Sonst für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der
 Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht
 bzw. anonymisiert.
 
