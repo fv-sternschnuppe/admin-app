@@ -5,7 +5,7 @@ import { useEffect } from 'preact/hooks';
 import { bereich, START } from '../bereiche.js';
 import { Texte } from '../texte.js';
 import { ziel } from '../zugang.js';
-import { Anmelden, Gesendet, Link } from './anmeldung.jsx';
+import { Anmelden, Gesendet, Link, RechtlichesOffen } from './anmeldung.jsx';
 import { gehe, route, zugang } from './core.js';
 import { Rahmen } from './rahmen.jsx';
 import { Platzhalter, Rechtliches, Satzung, Uebersicht, Unbekannt } from './seiten.jsx';
@@ -35,8 +35,13 @@ export function App() {
   if (r.seite === 'anmelden') return <Anmelden />;
   if (r.seite === 'gesendet') return <Gesendet />;
   if (r.seite === 'link') return <Link tokenHash={r.tokenHash} art={r.art} />;
-  if (r.seite === 'impressum') return <Rahmen aktiv=""><Rechtliches titel={Texte.impressum} /></Rahmen>;
-  if (r.seite === 'datenschutz') return <Rahmen aktiv=""><Rechtliches titel={Texte.datenschutz} /></Rahmen>;
+  if (r.seite === 'impressum' || r.seite === 'datenschutz') {
+    const titel = r.seite === 'impressum' ? Texte.impressum : Texte.datenschutz;
+    // Ohne Anmeldung ohne App-Rahmen (sonst sähe es aus, als wäre man angemeldet)
+    if (zugang.value === 'laedt') return <p class="einen-moment" role="status">{Texte.einenMoment}</p>;
+    if (zugang.value === 'abgemeldet') return <RechtlichesOffen titel={titel} />;
+    return <Rahmen aktiv=""><Rechtliches titel={titel} /></Rahmen>;
+  }
   if (r.seite === 'unbekannt') return <Rahmen aktiv=""><Unbekannt pfad={r.pfad} /></Rahmen>;
   return (
     <Rahmen aktiv={r.id}>

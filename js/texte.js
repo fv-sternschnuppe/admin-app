@@ -79,6 +79,7 @@ export const Texte = {
   },
 
   rechtliches: {
+    zurAnmeldung: 'Zur Anmeldung',
     /** @param {string} titel */
     text: titel => `${titel} folgt mit Schritt G7 der Roadmap.`,
   },

@@ -11,3 +11,7 @@
 - Supabase-Grundlage: Tabelle `verein` mit RLS und pgTAP-Tests, Datenbank-Prüfung in der CI, Workflows „DB ausrollen“ und „Keep-alive“, Verbindungsstatus mit Vereinsname auf der Übersicht, Anleitungen `docs/dev/SUPABASE.md` und `UEBERGABE.md` (G3).
 - CI prüft vor dem Build, ob das Supabase-Projekt erreichbar ist, und meldet Tippfehler in Adresse oder Schlüssel.
 - Anmeldung per E-Mail-Link für eingeladene Vorstandsmitglieder, Abmelden, Bereiche nur nach Anmeldung, deutsche Mails für Einladung und Anmeldelink; die App verrät nicht, ob eine Adresse eingeladen ist (G4).
+
+### Behoben
+
+- Impressum und Datenschutz zeigen ohne Anmeldung nicht mehr den App-Rahmen mit Navigation.
