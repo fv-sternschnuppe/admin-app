@@ -17,9 +17,9 @@ Abs. 4).
 | | |
 |---|---|
 | Zweck | Führen der Mitgliedschaft (Satzung § 4), Kommunikation mit Mitgliedern |
-| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft nach Satzung) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft nach Satzung); Telefon freiwillig zur Kommunikation, jederzeit löschbar |
 | Betroffene | Mitglieder (natürliche Personen; Ansprechpartner juristischer Personen) |
-| Daten | Art, Name bzw. Organisation, E-Mail-Adresse, Ein- und Austrittsdatum; weitere Felder folgen mit M2 (Anschrift) und B5 (Bankverbindung) |
+| Daten | Art, Name bzw. Organisation und Ansprechperson, Anschrift, E-Mail-Adresse, Telefon (freiwillig), volljährig ja/nein (kein Geburtsdatum), Ein- und Austrittsdatum; Bankverbindung folgt mit B5 |
 | Empfänger | Vorstand (je Amt, Konzept Kap. 4), Administrator; später Mitglieder mit Konto die eigenen Daten (D4); Auftragsverarbeiter Supabase |
 | Drittland | kein Speicherort außerhalb der EU; Zugriff von Supabase aus den USA nur über Standardvertragsklauseln (siehe [Dienstleister](dienstleister.md)) |
 | Löschfrist | Konzept 3.3: nach Austritt Reduktion auf das steuerlich Nötige, dann Anonymisierung (D2) |
