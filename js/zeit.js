@@ -45,3 +45,12 @@ export function datumLang(zeitpunkt) {
 export function geschaeftsjahr(zeitpunkt) {
   return Number(new Intl.DateTimeFormat('de-DE', { year: 'numeric', timeZone: ZEITZONE }).format(zeitpunkt));
 }
+
+/**
+ * Datum als YYYY-MM-DD in Europe/Berlin (für Vergleiche mit Datumsspalten der Datenbank).
+ * @param {Date} zeitpunkt
+ * @returns {string}
+ */
+export function datumIso(zeitpunkt) {
+  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: ZEITZONE }).format(zeitpunkt);
+}

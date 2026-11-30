@@ -1,6 +1,6 @@
 # ADR 0009: Mitglieder, Ämter und Konten
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-11-30)
 - **Datum:** 2026-11-30
 - **Bezug:** [ADR 0006](0006-berechtigungen-aemter-rls.md), Konzept Kap. 2.1, 2.6, 4; Satzung §§ 4, 7
 

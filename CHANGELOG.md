@@ -12,6 +12,7 @@
 - CI prüft vor dem Build, ob das Supabase-Projekt erreichbar ist, und meldet Tippfehler in Adresse oder Schlüssel.
 - Anmeldung per E-Mail-Link für eingeladene Vorstandsmitglieder, Abmelden, Bereiche nur nach Anmeldung, deutsche Mails für Einladung und Anmeldelink; die App verrät nicht, ob eine Adresse eingeladen ist (G4).
 - Datenbank für Mitglieder (Grunddaten), Vorstandsämter mit Amtszeit, Verknüpfung Konto ↔ Mitglied und Administratoren; Rechte nach Amt mit Tests (G5a).
+- Kopfzeile mit Name und Amt, Begrüßung mit Vornamen; Verwaltungsbereiche nur für Vorstand und Administrator, Hinweise für Mitglieder ohne Amt und Konten ohne Zuordnung (G5b).
 
 ### Behoben
 

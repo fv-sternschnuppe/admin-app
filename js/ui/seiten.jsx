@@ -5,18 +5,32 @@ import { bereich } from '../bereiche.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { begruessung, datumLang, geschaeftsjahr } from '../zeit.js';
-import { vereinStatus } from './core.js';
+import { rolle, vereinStatus } from './core.js';
 import { Icon } from './icons.jsx';
+
+/** Hinweis je Rolle (Administrator, Mitglied ohne Amt, Konto ohne Mitglied); Vorstand braucht keinen. */
+function RollenHinweis() {
+  const r = rolle.value;
+  if (!r || r.art === 'vorstand') return null;
+  const [art, text] =
+    r.art === 'admin' ? ['info', Texte.start.hinweisAdmin]
+    : r.art === 'mitglied' ? ['info', Texte.start.hinweisMitglied]
+    : r.art === 'ohne-mitglied' ? ['warnung', Texte.start.hinweisOhneMitglied]
+    : ['fehler', Texte.start.hinweisFehler];
+  return <p class={`verbindung ${art}`} role="note" data-testid="rollen-hinweis"><Icon name="info" /><span>{text}</span></p>;
+}
 
 export function Uebersicht() {
   const jetzt = new Date();
+  const r = rolle.value;
   return (
     <>
       <div class="gruss">
-        <h1>{begruessung(jetzt)}</h1>
+        <h1>{begruessung(jetzt)}{Texte.start.gruss(r && 'vorname' in r ? r.vorname : '')}</h1>
         <p>{datumLang(jetzt)} · {Texte.start.geschaeftsjahr} {geschaeftsjahr(jetzt)}</p>
       </div>
-      <p class="hinweis-text">{Texte.start.aufbau} <a href={Texte.roadmapUrl}>{Texte.roadmap}</a></p>
+      <RollenHinweis />
+      {(!r || r.art === 'vorstand' || r.art === 'admin') && <p class="hinweis-text">{Texte.start.aufbau} <a href={Texte.roadmapUrl}>{Texte.roadmap}</a></p>}
       <Verbindung />
     </>
   );
