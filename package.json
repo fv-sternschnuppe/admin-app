@@ -24,18 +24,18 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.63.0",
-    "@vitest/coverage-v8": "5.0.5",
-    "eslint": "10.13.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.15.0",
     "eslint-plugin-react-hooks": "7.1.1",
-    "globals": "17.13.0",
+    "globals": "17.14.0",
     "supabase": "2.122.1",
     "typescript": "5.9.3",
-    "vite": "8.3.4",
-    "vitest": "5.0.5"
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
   },
   "dependencies": {
-    "@preact/signals": "2.11.3",
-    "@supabase/supabase-js": "2.119.0",
+    "@preact/signals": "2.11.4",
+    "@supabase/supabase-js": "2.119.2",
     "preact": "10.29.8"
   }
 }
