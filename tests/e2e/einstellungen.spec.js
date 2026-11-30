@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { angemeldet, kontenNachbilden, vereinNachbilden } from './supabase.js';
+import { angemeldet, BESETZUNG, kontenNachbilden, vereinNachbilden } from './supabase.js';
 
 test.beforeEach(async ({ page }) => { await vereinNachbilden(page); });
 
@@ -25,6 +25,18 @@ test('Vorsitz sieht Konto-Status und lädt ein (Bestätigung, Meldung, neuer Sta
   expect(aufrufe).toEqual([{ mitglied_id: 'm-david', email: 'david.schreiber@example.org' }]);
   await expect(david).toContainText('Eingeladen am 30.11.2026');
   await expect(david.getByRole('button', { name: 'Erneut einladen' })).toBeVisible();
+  await expect(page.getByText('Ein Amt ist noch unbesetzt?')).toHaveCount(0);
+});
+
+test('Nur Kassenwart eingetragen: Hinweis, wie weitere Vorstandsmitglieder dazukommen', async ({ page }) => {
+  await angemeldet(page);
+  await kontenNachbilden(page, { besetzung: BESETZUNG.filter(b => b.amt === 'kassenwart') });
+  await page.goto('./#/einstellungen');
+  const tabelle = page.locator('table.tabelle');
+  await expect(tabelle.getByRole('row', { name: /Kassenwart Carla Kasse/ })).toContainText('Konto aktiv');
+  await expect(tabelle.getByText('unbesetzt')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: /einladen/i })).toHaveCount(0);
+  await expect(page.getByText('Ein Amt ist noch unbesetzt?')).toBeVisible();
 });
 
 test('Abbrechen sendet nichts', async ({ page }) => {
@@ -56,6 +68,7 @@ test('Kassenwart sieht die Besetzung ohne Konto-Spalte und ohne Einladen', async
   await expect(page.getByText('Konten verwalten und einladen können Vorsitz')).toBeVisible();
   await expect(page.locator('table.tabelle th')).toHaveText(['Amt', 'Person', 'im Amt seit', 'Vorsitz', 'stellv. Vorsitz', 'Kassenwart', 'Schriftwart & Kassenprüfer']);
   await expect(page.getByRole('button', { name: /einladen/i })).toHaveCount(0);
+  await expect(page.getByText('Ein Amt ist noch unbesetzt?')).toHaveCount(0);
 });
 
 test('mobil: Karten je Amt mit Einladen', async ({ page }) => {

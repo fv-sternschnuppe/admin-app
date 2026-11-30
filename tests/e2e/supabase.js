@@ -109,7 +109,7 @@ export async function rolleNachbilden(page, art = 'kassenwart') {
 }
 
 /** Besetzung der Ämter für „Vorstand & Konten“ (fiktiv) */
-const BESETZUNG = [
+export const BESETZUNG = [
   { amt: 'vorsitz', von: '2026-11-22', mitglied_id: 'm-anna', mitglieder: { art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null, email: 'anna.beispiel@example.org' } },
   { amt: 'stv_vorsitz', von: '2026-11-22', mitglied_id: 'm-ben', mitglieder: { art: 'natuerlich', vorname: 'Ben', nachname: 'Muster', organisation: null, email: 'ben.muster@example.org' } },
   { amt: 'kassenwart', von: '2026-11-22', mitglied_id: 'm-carla', mitglieder: { art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, email: 'carla.kasse@example.org' } },
@@ -120,7 +120,7 @@ const BESETZUNG = [
  * „Vorstand & Konten“ nachbilden: Besetzung, Recht zum Einladen, Konto-Status, Edge Function `einladen`.
  * Liefert die Aufrufe der Edge Function.
  * @param {import('@playwright/test').Page} page
- * @param {{ darf?: boolean, antwort?: { status: number, json: object } }} [o]
+ * @param {{ darf?: boolean, antwort?: { status: number, json: object }, besetzung?: object[] }} [o]
  */
 export async function kontenNachbilden(page, o = {}) {
   const darf = o.darf ?? true;
@@ -135,7 +135,7 @@ export async function kontenNachbilden(page, o = {}) {
   await page.route(`${SUPABASE}/rest/v1/**`, route => {
     const url = route.request().url();
     if (url.includes('/rpc/darf_einladen')) return route.fulfill({ json: darf });
-    if (url.includes('/aemter?') && url.includes('mitglieder')) return route.fulfill({ json: BESETZUNG });
+    if (url.includes('/aemter?') && url.includes('mitglieder')) return route.fulfill({ json: o.besetzung ?? BESETZUNG });
     if (url.includes('/profile?') && url.includes('konto_aktiv_seit')) return route.fulfill({ json: darf ? profile : [] });
     if (url.includes('/einladungen?')) return route.fulfill({ json: darf ? einladungen : [] });
     return route.fallback();

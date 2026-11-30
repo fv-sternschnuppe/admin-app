@@ -99,6 +99,7 @@ export const Texte = {
     nurEinladende: 'Konten verwalten und einladen können Vorsitz, stellvertretender Vorsitz und der Administrator.',
     spalten: { amt: 'Amt', person: 'Person', seit: 'im Amt seit', konto: 'Konto', aktion: 'Aktion' },
     unbesetzt: 'unbesetzt',
+    unbesetztHinweis: 'Ein Amt ist noch unbesetzt? Mitglied und Amt trägt bis Schritt M2 der Administrator ein (Anleitung „Ersteinrichtung“ in docs/dev/SUPABASE.md). Danach erscheint die Person hier mit „Einladen“.',
     keineEmail: 'Keine E-Mail-Adresse hinterlegt',
     /** @param {string} datum */
     seit: datum => `seit ${datum}`,
