@@ -133,3 +133,11 @@ test('Ausgeschlossen: Ende mit Grund, keine Schritte mehr', async ({ page }) => 
   await expect(page.getByText('28.11.2026 – Ausschluss durch Beschluss des Vorstands (in einer Vorstandssitzung)')).toBeVisible();
   await expect(page.getByRole('region', { name: /Mitgliedschaft beenden/ })).toHaveCount(0);
 });
+
+test('Kündigungsbestätigung über die Adresse nur für Vorsitz, Stellv., Administrator', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page, { liste: MIT_KUENDIGUNG });
+  await page.goto('./#/mitglieder/m-emil/kuendigung');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emil Regenbogen');
+  await expect(page.getByRole('article')).toHaveCount(0);
+});

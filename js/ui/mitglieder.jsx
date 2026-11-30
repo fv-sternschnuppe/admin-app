@@ -35,7 +35,8 @@ export function Mitglieder({ unter }) {
   // key: beim Wechsel zwischen Unterseiten (z. B. Bearbeiten → Neu) den Zustand nicht übernehmen
   if (unter === 'neu') return <Bearbeiten key="neu" id={null} />;
   const [id, zusatz] = unter.split('/');
-  if (zusatz === 'kuendigung') return <Kuendigungsbestaetigung key={unter} id={id} />;
+  // Kündigungsbestätigung wie der Abschnitt nur für Vorsitz, Stellv., Administrator
+  if (zusatz === 'kuendigung') return darfEintritt(rolle.value) ? <Kuendigungsbestaetigung key={unter} id={id} /> : <Detail key={unter} id={id} />;
   return zusatz === 'bearbeiten' ? <Bearbeiten key={unter} id={id} /> : <Detail key={unter} id={id} />;
 }
 
