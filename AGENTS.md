@@ -59,6 +59,7 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
 | `supabase/` | `config.toml`, `migrations/` (Schema, RLS), `tests/` (pgTAP) – siehe docs/dev/SUPABASE.md |
 | `scripts/db-env.js` | `.env.local` aus dem lokalen Supabase |
+| `scripts/supabase-pruefen.sh` | CI: prüft vor dem Build, ob das Supabase-Projekt aus den Repository-Variablen antwortet |
 | `docs/dev/` | Entwickleranleitungen: `SUPABASE.md`, `UEBERGABE.md` (Notfallzugang, Amtswechsel) |
 | `docs/mockups/`, `scripts/mockup-screenshots.js` | Mockups (HTML) und Screenshots (`node scripts/mockup-screenshots.js <datei>`) |
 | `.github/workflows/ci.yml` | Prüfungen (Job `check`: Frontend, Job `datenbank`: Migrationen, Lint, pgTAP) und Veröffentlichung auf GitHub Pages (nur `main`) |
