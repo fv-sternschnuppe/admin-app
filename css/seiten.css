@@ -95,7 +95,43 @@
 .zusammen-fehler > svg { color: var(--farbe-fehler); }
 .zusammen-fehler ul { margin: .25rem 0 0; padding-left: 1.25rem; }
 
+/* Aufnahme (Mockup M3) */
+.reiter .zahl, .navi a .zahl { margin-left: .375rem; font-size: .75rem; font-weight: 700; background: var(--farbe-warnung-zart); color: var(--farbe-warnung); border-radius: 999px; padding: 0 .5rem; }
+.navi a .zahl { margin-left: auto; }
+.unten-navi .zahl { position: absolute; top: .3rem; right: 28%; min-width: 1rem; height: 1rem; border-radius: 999px; background: var(--farbe-warnung); color: var(--farbe-flaeche); font-size: .625rem; font-weight: 700; display: grid; place-items: center; padding: 0 .25rem; }
+.status.neu { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.tabelle td .status + small { margin-top: .25rem; }
+.knopf.gefahr { background: var(--farbe-fehler); color: var(--farbe-flaeche); }
+.schritte { list-style: none; margin: 0; padding: 0; display: grid; }
+.schritte li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--abstand-3); padding-bottom: var(--abstand-4); position: relative; }
+.schritte li::before { content: ""; position: absolute; left: .95rem; top: 2rem; bottom: 0; width: 2px; background: var(--farbe-rand); }
+.schritte li:last-child::before { display: none; }
+.schritte .nr { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: var(--text-s); border: 2px solid var(--farbe-rand); background: var(--farbe-flaeche); color: var(--farbe-text-leise); }
+.schritte .fertig .nr { background: var(--farbe-ok); border-color: var(--farbe-ok); color: var(--farbe-flaeche); }
+.schritte .jetzt .nr { border-color: var(--farbe-akzent); color: var(--farbe-akzent); }
+.schritte b { display: block; }
+.schritte small { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.schritte .knoepfe { display: flex; gap: var(--abstand-2); margin-top: var(--abstand-2); flex-wrap: wrap; }
+.dialog-inhalt fieldset.optionen { border: 0; padding: 0; margin: 0; }
+.knoepfe-leiste { display: flex; gap: var(--abstand-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--abstand-6); }
+/* Brief (Aufnahmebestätigung): am Bildschirm als Blatt, im Druck A4 (css/druck.css) */
+.brief { background: #fff; color: #111; max-width: 794px; padding: 56px 64px; box-shadow: var(--schatten); border-radius: var(--radius-klein); font-size: 14px; line-height: 1.5; display: grid; gap: 10px; }
+.brief h1 { font-size: 20px; margin: 16px 0 4px; }
+.brief p { margin: 0; }
+.briefkopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #26326f; padding-bottom: 12px; gap: 16px; }
+.brief-logo b { display: block; color: #26326f; font-size: 18px; }
+.brief-logo small { color: #444; }
+.brief-anschrift { text-align: right; font-size: 12px; color: #444; }
+.absender { font-size: 9px; color: #555; text-decoration: underline; margin-top: 28px !important; }
+.empfaenger { min-height: 90px; }
+.brief-datum { text-align: right; }
+.unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 56px; font-size: 12px; }
+.unterschriften span { border-top: 1px solid #333; padding-top: 6px; }
+.brief-fuss { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 1px solid #ccc; padding-top: 8px; margin-top: 48px; font-size: 10px; color: #555; }
+.brief-fuss b { color: #222; }
+
 @media (max-width: 48rem) {
+  .brief { padding: 24px; }
   .raster, .zeile2 { grid-template-columns: 1fr; }
   .zeile3 { grid-template-columns: 7rem 1fr; }
   .zeile3 > :first-child { grid-column: 1 / -1; }

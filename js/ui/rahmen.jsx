@@ -9,7 +9,7 @@ import { kuerzel } from '../daten/anmeldung.js';
 import { buildInfo, versionText } from '../version.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
 import { verwaltet } from '../daten/rolle.js';
-import { abmelden, person, rolle, zugang } from './core.js';
+import { abmelden, offeneAntraege, person, rolle, zugang } from './core.js';
 import { Bildmarke, Icon } from './icons.jsx';
 
 /** @param {{ kurz?: boolean }} props */
@@ -65,6 +65,15 @@ function Person({ mitNavi }) {
   );
 }
 
+/**
+ * Zahl offener Aufgaben an einem Bereich (Mockup G2/M3): bisher nur Aufnahmeanträge an „Mitglieder“.
+ * @param {{ id: string }} props
+ */
+function Zahl({ id }) {
+  const n = id === 'mitglieder' ? offeneAntraege.value : 0;
+  return n > 0 ? <span class="zahl" aria-label={Texte.aufnahme.offen(n)}>{n}</span> : null;
+}
+
 /** @param {{ aktiv: string }} props */
 function NaviLinks({ aktiv }) {
   return (
@@ -74,7 +83,7 @@ function NaviLinks({ aktiv }) {
           {g.gruppe && g.gruppe !== 'unten' && <span class="gruppe">{g.gruppe}</span>}
           {g.bereiche.map(b => (
             <a key={b.id} href={adresse(b.id)} aria-current={b.id === aktiv ? 'page' : undefined}>
-              <Icon name={b.icon} />{b.titel}
+              <Icon name={b.icon} />{b.titel}<Zahl id={b.id} />
             </a>
           ))}
         </div>
@@ -93,7 +102,7 @@ function NaviUnten({ aktiv }) {
       <nav class="unten-navi" aria-label={Texte.navigation}>
         {mobileBereiche(true).map(b => (
           <a key={b.id} href={adresse(b.id)} aria-current={b.id === aktiv ? 'page' : undefined}>
-            <Icon name={b.icon} />{b.kurz ?? b.titel}
+            <Icon name={b.icon} />{b.kurz ?? b.titel}<Zahl id={b.id} />
           </a>
         ))}
         <button type="button" aria-haspopup="dialog" aria-current={imMehr ? 'page' : undefined}

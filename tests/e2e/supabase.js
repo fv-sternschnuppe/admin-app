@@ -104,6 +104,10 @@ export async function rolleNachbilden(page, art = 'kassenwart') {
     return;
   }
   const d = ROLLEN[art];
+  // Zahl offener Aufnahmeanträge (M3) – ohne eigene Nachbildung keine
+  await page.route(`${SUPABASE}/rest/v1/mitglieder*`, r => r.request().method() === 'HEAD'
+    ? r.fulfill({ status: 200, headers: { 'content-range': '*/0', 'access-control-expose-headers': 'content-range' }, body: '' })
+    : r.fallback());
   await page.route(`${SUPABASE}/rest/v1/profile*`, r => r.fulfill({ json: d.mitglied ? [{ mitglied_id: 'm1', mitglieder: d.mitglied }] : [] }));
   await page.route(`${SUPABASE}/rest/v1/administratoren*`, r => r.fulfill({ json: d.admin ? [{ user_id: 'u1' }] : [] }));
   await page.route(`${SUPABASE}/rest/v1/aemter*`, r => r.fulfill({ json: d.aemter }));
@@ -179,6 +183,7 @@ export async function mitgliederNachbilden(page, o = {}) {
   const geschrieben = [];
   await page.route(`${SUPABASE}/rest/v1/mitglieder*`, route => {
     const req = route.request();
+    if (req.method() === 'HEAD') return route.fallback();
     const url = new URL(req.url());
     const filter = url.searchParams.get('id') ?? '';
     const id = filter.startsWith('eq.') ? filter.slice(3) : undefined;
@@ -192,5 +197,47 @@ export async function mitgliederNachbilden(page, o = {}) {
       : route.fulfill({ json: [neu] });
   });
   await page.route(`${SUPABASE}/rest/v1/audit_log*`, route => route.fulfill({ json: route.request().url().includes('m-emil') ? VERLAUF : [] }));
+  return geschrieben;
+}
+
+/** Aufnahmeanträge (fiktiv) */
+export const ANTRAEGE = [
+  { id: 'a-sonja', art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', organisation: null, ansprechperson: null, strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen', email: 'sonja.sonnenschein@example.org', telefon: null, volljaehrig: true, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'beantragt', antrag_am: '2026-11-28', antrag_form: 'papier', datenschutzhinweis: true, beschluss_am: null, beschluss_form: null, ausgehaendigt_am: null, aushaendigung_art: null },
+  { id: 'a-emil', art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ansprechperson: null, strasse: 'Regenbogenweg 7', plz: '27793', ort: 'Wildeshausen', email: 'emil.regenbogen@example.org', telefon: null, volljaehrig: true, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'aufgenommen', antrag_am: '2026-11-20', antrag_form: 'email', datenschutzhinweis: true, beschluss_am: '2026-11-25', beschluss_form: 'sitzung', ausgehaendigt_am: null, aushaendigung_art: null },
+  { id: 'a-rita', art: 'natuerlich', vorname: 'Rita', nachname: 'Regenschirm', organisation: null, ansprechperson: null, strasse: null, plz: null, ort: null, email: null, telefon: null, volljaehrig: null, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'abgelehnt', antrag_am: '2026-11-10', antrag_form: 'papier', datenschutzhinweis: false, beschluss_am: '2026-11-22', beschluss_form: 'sitzung', ausgehaendigt_am: null, aushaendigung_art: null },
+];
+
+/**
+ * „Mitglieder → Aufnahme“ nachbilden (nach mitgliederNachbilden aufrufen): Anträge, Zahl offener Anträge,
+ * Schritte. Liefert die geschriebenen Änderungen.
+ * @param {import('@playwright/test').Page} page
+ * @param {{ schritt?: { status: number, json: object } }} [o]
+ */
+export async function aufnahmeNachbilden(page, o = {}) {
+  /** @type {{ methode: string, id: string | undefined, inhalt: any }[]} */
+  const geschrieben = [];
+  await page.route(`${SUPABASE}/rest/v1/mitglieder*`, route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const id = url.searchParams.get('id')?.replace(/^eq\./, '');
+    const status = url.searchParams.get('status');
+    if (req.method() === 'HEAD') {
+      const n = ANTRAEGE.filter(a => ['beantragt', 'aufgenommen'].includes(a.status)).length;
+      // wie Supabase: Content-Range für den Browser lesbar (CORS)
+      return route.fulfill({ status: 200, headers: { 'content-range': `*/${n}`, 'access-control-expose-headers': 'content-range' }, body: '' });
+    }
+    if (req.method() === 'GET' && status) return route.fulfill({ json: ANTRAEGE });
+    const antrag = ANTRAEGE.find(a => a.id === id);
+    if (req.method() === 'GET' && antrag) return route.fulfill({ json: [antrag] });
+    if (req.method() === 'PATCH' && antrag) {
+      geschrieben.push({ methode: 'PATCH', id, inhalt: req.postDataJSON() });
+      return o.schritt ? route.fulfill(o.schritt) : route.fulfill({ json: [{ id }] });
+    }
+    if (req.method() === 'POST') {
+      geschrieben.push({ methode: 'POST', id: undefined, inhalt: req.postDataJSON() });
+      return route.fulfill({ json: { id: 'a-neu' }, headers: { 'content-type': 'application/vnd.pgrst.object+json' } });
+    }
+    return route.fallback();
+  });
   return geschrieben;
 }

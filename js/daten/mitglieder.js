@@ -64,7 +64,8 @@ const sortiername = m => (m.art === 'juristisch' ? m.organisation : m.nachname ?
  * Formular eines Mitglieds (alle Werte als Text bzw. Wahrheitswert, wie in den Feldern).
  * @typedef {{ art: 'natuerlich' | 'juristisch', vorname: string, nachname: string, organisation: string,
  *   ansprechperson: string, strasse: string, plz: string, ort: string, email: string, telefon: string,
- *   volljaehrig: boolean | null, eingetreten_am: string }} Formular  volljaehrig null = nicht angegeben (bleibt so,
+ *   volljaehrig: boolean | null, eingetreten_am: string, antrag_am: string, antrag_form: 'papier' | 'email' | 'online',
+ *   datenschutzhinweis: boolean }} Formular  volljaehrig null = nicht angegeben (bleibt so,
  *   bis jemand das Häkchen setzt oder entfernt)
  */
 
@@ -80,28 +81,33 @@ export function formular(z, heute) {
     organisation: z?.organisation ?? '', ansprechperson: z?.ansprechperson ?? '', strasse: z?.strasse ?? '',
     plz: z?.plz ?? '', ort: z?.ort ?? '', email: z?.email ?? '', telefon: z?.telefon ?? '',
     volljaehrig: z ? z.volljaehrig : null, eingetreten_am: z?.eingetreten_am ?? heute,
+    antrag_am: /** @type {any} */ (z)?.antrag_am ?? heute, antrag_form: /** @type {any} */ (z)?.antrag_form ?? 'papier',
+    datenschutzhinweis: /** @type {any} */ (z)?.datenschutzhinweis ?? false,
   };
 }
 
 /** Pflichtfelder je Art – dieselben Regeln prüft die Datenbank (M2a) */
 const PFLICHT = /** @type {const} */ ({
-  natuerlich: ['vorname', 'nachname', 'strasse', 'plz', 'ort', 'eingetreten_am'],
-  juristisch: ['organisation', 'strasse', 'plz', 'ort', 'eingetreten_am'],
+  natuerlich: ['vorname', 'nachname', 'strasse', 'plz', 'ort'],
+  juristisch: ['organisation', 'strasse', 'plz', 'ort'],
 });
 
 /**
- * Formular prüfen.
+ * Formular prüfen – für ein Mitglied (mit Eintritt) oder einen Aufnahmeantrag (mit Eingang, ohne Eintritt, M3).
  * @param {Formular} f
+ * @param {'mitglied' | 'antrag'} [als]
  * @returns {Partial<Record<keyof Formular, 'fehlt' | 'format'>>} leer = in Ordnung
  */
-export function pruefe(f) {
+export function pruefe(f, als = 'mitglied') {
   /** @type {Partial<Record<keyof Formular, 'fehlt' | 'format'>>} */
   const fehler = {};
-  for (const feld of PFLICHT[f.art]) if (!String(f[feld]).trim()) fehler[feld] = 'fehlt';
+  const pflicht = [...PFLICHT[f.art], als === 'antrag' ? 'antrag_am' : 'eingetreten_am'];
+  for (const feld of /** @type {(keyof Formular)[]} */ (pflicht)) if (!String(f[feld]).trim()) fehler[feld] = 'fehlt';
   if (f.plz.trim() && !/^[0-9]{5}$/.test(f.plz.trim())) fehler.plz = 'format';
   if (f.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) fehler.email = 'format';
   if (f.telefon.trim() && !/^\+?[0-9(][0-9 /()-]{2,29}$/.test(f.telefon.trim())) fehler.telefon = 'format';
-  if (f.eingetreten_am && !/^\d{4}-\d{2}-\d{2}$/.test(f.eingetreten_am)) fehler.eingetreten_am = 'format';
+  if (als === 'mitglied' && f.eingetreten_am && !/^\d{4}-\d{2}-\d{2}$/.test(f.eingetreten_am)) fehler.eingetreten_am = 'format';
+  if (als === 'antrag' && f.antrag_am && !/^\d{4}-\d{2}-\d{2}$/.test(f.antrag_am)) fehler.antrag_am = 'format';
   return fehler;
 }
 
@@ -109,8 +115,9 @@ export function pruefe(f) {
  * Zeile für die Datenbank: getrimmt, leer → null, Felder der anderen Art geleert. Unveränderte Werte (Eintritt,
  * E-Mail eines Amtsträgers) lehnt die Datenbank nicht ab – nur deren Änderung durch Unberechtigte.
  * @param {Formular} f
+ * @param {'mitglied' | 'antrag' | 'neuer-antrag'} [als] Antrag: ohne Eintritt, mit Angaben zum Antrag (neu: Status „beantragt“)
  */
-export function zeileAus(f) {
+export function zeileAus(f, als = 'mitglied') {
   const t = (/** @type {string} */ w) => w.trim() || null;
   const nat = f.art === 'natuerlich';
   return {
@@ -119,7 +126,10 @@ export function zeileAus(f) {
     organisation: nat ? null : t(f.organisation), ansprechperson: nat ? null : t(f.ansprechperson),
     volljaehrig: nat ? f.volljaehrig : null,
     strasse: t(f.strasse), plz: t(f.plz), ort: t(f.ort), email: t(f.email), telefon: t(f.telefon),
-    eingetreten_am: f.eingetreten_am,
+    ...(als === 'mitglied'
+      ? { eingetreten_am: f.eingetreten_am }
+      : { antrag_am: f.antrag_am, antrag_form: f.antrag_form, datenschutzhinweis: f.datenschutzhinweis,
+        ...(als === 'neuer-antrag' ? { status: 'beantragt' } : {}) }),
   };
 }
 
