@@ -20,6 +20,7 @@ import { Icon } from './icons.jsx';
 import { Aufnahme } from './aufnahme.jsx';
 import { EndeAbschnitt, Kuendigungsbestaetigung } from './austritt.jsx';
 import { BeitragBox } from './beitraege.jsx';
+import { AusschlussHinweis } from './mahnungen.jsx';
 
 const T = Texte.mitglieder;
 const F = T.formular;
@@ -215,6 +216,7 @@ function Detail({ id }) {
         <div><h1>{m.name}</h1><div class="unter"><Status m={m} /><Art m={m} /><span class="leise klein-text">{T.seit} {datumKurz(m.eingetreten_am)}</span></div></div>
         <a class="knopf sekundaer" href={adresse(`mitglieder/${m.id}/bearbeiten`)}><Icon name="stift" />{T.bearbeiten}</a>
       </div>
+      <AusschlussHinweis m={m} />
       <div class="raster">
         <div class="spalte">
           <section class="box"><h2>{T.kontakt}</h2><dl>
@@ -241,7 +243,7 @@ function Detail({ id }) {
                 <li key={i}>
                   <span class="wann">{datumKurz(e.am.slice(0, 10))}<br />{e.am.slice(11, 16)}</span>
                   <span>
-                    <b>{e.tabelle === 'aemter' ? `${T.amtVerlauf}: ` : e.tabelle === 'profile' ? `${T.kontoVerlauf}: ` : ''}{T.aktionen[e.aktion]}</b>
+                    <b>{e.tabelle === 'aemter' ? `${T.amtVerlauf}: ` : e.tabelle === 'profile' ? `${T.kontoVerlauf}: ` : T.tabelleVerlauf[e.tabelle] ? `${T.tabelleVerlauf[e.tabelle]}: ` : ''}{T.aktionen[e.aktion]}</b>
                     {e.aktion === 'geaendert' && e.felder.map(f => (
                       <span class="feldwechsel" key={f.feld}>{T.felder[f.feld] ?? f.feld}: <span class="alt">{wert(f.feld, f.alt)}</span> → {wert(f.feld, f.neu)}</span>
                     ))}

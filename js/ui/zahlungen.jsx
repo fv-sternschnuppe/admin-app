@@ -25,18 +25,19 @@ const heute = () => datumIso(new Date());
 /** @typedef {import('../daten/zahlungen.js').ZahlungZeile} ZahlungZeile */
 
 /** „Nov 2026 – Okt 2027“ aus dem Beginn eines Beitragsjahres @param {string} beginn */
-function jahrText(beginn) {
+export function jahrText(beginn) {
   const i = Number(beginn.slice(0, 4)) * 12 + Number(beginn.slice(5, 7)) - 1 + 11;
   const kurz = Texte.beitraege.monateKurz;
   return `${kurz[Number(beginn.slice(5, 7)) - 1]} ${beginn.slice(0, 4)} – ${kurz[i % 12]} ${Math.floor(i / 12)}`;
 }
 
-/** Reiter im Bereich „Beiträge“ (Mockup B3, S1) @param {{ aktiv: 'uebersicht' | 'zahlungen' }} props */
+/** Reiter im Bereich „Beiträge“ (Mockups B3, S1; B4, S1) @param {{ aktiv: 'uebersicht' | 'zahlungen' | 'mahnungen' }} props */
 export function BeitraegeReiter({ aktiv }) {
   return (
     <nav class="reiter" aria-label={Z.titel}>
       <a href={adresse('beitraege')} aria-current={aktiv === 'uebersicht' ? 'page' : undefined}>{Z.reiter.uebersicht}</a>
       <a href={adresse('beitraege/zahlungen')} aria-current={aktiv === 'zahlungen' ? 'page' : undefined}>{Z.reiter.zahlungen}</a>
+      <a href={adresse('beitraege/mahnungen')} aria-current={aktiv === 'mahnungen' ? 'page' : undefined}>{Z.reiter.mahnungen}</a>
     </nav>
   );
 }

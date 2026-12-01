@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { darfBeitraege, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, darfMahnen, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -92,6 +92,29 @@ describe('ladeRolle', () => {
     expect(darfBeitraege({ art: 'admin', name: '', vorname: '' })).toBe(true);
     expect(darfBeitraege({ art: 'mitglied', name: '', vorname: '' })).toBe(false);
     expect(darfBeitraege(null)).toBe(false);
+  });
+
+  it('darfMahnen: wie Zahlungen, eigenes Mitglied nur der Kassenwart (ADR 0016)', () => {
+    const v = (/** @type {import('../../js/regeln/aemter.js').Amt} */ amt, admin = false) => ({ art: /** @type {const} */ ('vorstand'), name: '', vorname: '', amt, admin, mitgliedId: 'm-ich' });
+    expect(darfMahnen(v('vorsitz'), 'm-emil')).toBe(true);
+    expect(darfMahnen(v('vorsitz'), 'm-ich')).toBe(false);
+    expect(darfMahnen(v('kassenwart'), 'm-ich')).toBe(true);
+    expect(darfMahnen(v('schriftwart'), 'm-emil')).toBe(false);
+    expect(darfMahnen(v('schriftwart', true), 'm-ich')).toBe(false);
+    expect(darfMahnen({ art: 'admin', name: '', vorname: '' }, 'm-emil')).toBe(true);
+    expect(darfMahnen({ art: 'mitglied', name: '', vorname: '' }, 'm-emil')).toBe(false);
+    expect(darfMahnen(null, 'm-emil')).toBe(false);
+  });
+
+  it('darfMahnungStornieren: Kassenwart immer, sonst mit eigenem Mitglied und nicht die eigene', () => {
+    const v = (/** @type {import('../../js/regeln/aemter.js').Amt} */ amt) => ({ art: /** @type {const} */ ('vorstand'), name: '', vorname: '', amt, admin: false, mitgliedId: 'm-ich' });
+    expect(darfMahnungStornieren(v('kassenwart'), 'm-ich')).toBe(true);
+    expect(darfMahnungStornieren(v('vorsitz'), 'm-emil')).toBe(true);
+    expect(darfMahnungStornieren(v('stv_vorsitz'), 'm-ich')).toBe(false);
+    expect(darfMahnungStornieren(v('schriftwart'), 'm-emil')).toBe(false);
+    expect(darfMahnungStornieren({ art: 'admin', name: '', vorname: '' }, 'm-emil')).toBe(false);
+    expect(darfMahnungStornieren({ art: 'admin', name: '', vorname: '', mitgliedId: 'm-ich' }, 'm-emil')).toBe(true);
+    expect(darfMahnungStornieren(null, 'm-emil')).toBe(false);
   });
 
   it('verwaltet: nur Vorstand und Administrator', () => {

@@ -266,3 +266,32 @@ ul.karten { list-style: none; margin: 0; padding: 0; }
 .zahlungen-am-mitglied dl { margin-top: var(--abstand-2); }
 .dialog-inhalt fieldset.feld { border: 0; padding: 0; margin: 0; }
 .dialog-inhalt fieldset.feld legend { font-weight: 600; font-size: var(--text-s); margin-bottom: var(--abstand-1); }
+
+/* B4b: Mahnungen (Mockup B4) */
+.marke.fehler { background: var(--farbe-fehler-zart); color: var(--farbe-fehler); }
+.tabelle td.jahr .block { display: block; }
+.tabelle td.jahr .block + .block { margin-top: var(--abstand-2); }
+.zweispaltig { display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); gap: var(--abstand-6); align-items: start; }
+.optionen.spalte { flex-direction: column; gap: var(--abstand-2); }
+fieldset.feld { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; margin-bottom: var(--abstand-1); }
+.feld .hilfe { font-size: var(--text-s); color: var(--farbe-text-leise); }
+.vorschau-brief { border: 1px solid var(--farbe-rand); border-radius: var(--radius); background: #fff; color: #111; padding: 24px 28px; font-size: 13px; line-height: 1.45; display: grid; gap: 6px; }
+.vorschau-brief h3 { margin: 0 0 4px; font-size: 15px; }
+.vorschau-brief p { margin: 0; }
+.brief .bank, .vorschau-brief .bank { border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px; display: grid; grid-template-columns: 9rem 1fr; gap: 2px 12px; }
+.brief-tabelle { width: 100%; border-collapse: collapse; }
+.brief-tabelle th, .brief-tabelle td { text-align: left; border-bottom: 1px solid #ddd; padding: 3px 6px; }
+.brief-tabelle .betrag { text-align: right; white-space: nowrap; }
+.brief .hinweis-satzung, .vorschau-brief .hinweis-satzung { border-left: 3px solid #26326f; padding-left: 8px; color: #333; font-size: .9em; }
+.emailtext { width: 100%; min-height: 22rem; font: var(--text-s)/1.5 var(--schrift); padding: .75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); resize: vertical; }
+.kasten-warnung.ausschluss { border-left: 4px solid var(--farbe-fehler); background: var(--farbe-fehler-zart); }
+.kasten-warnung.ausschluss svg { color: var(--farbe-fehler); }
+.kopf-detail + .kasten-warnung { margin-top: var(--abstand-4); }
+.mahnungen-am-mitglied dl { margin-top: var(--abstand-2); }
+.mahnungen-am-mitglied dd.storniert { color: var(--farbe-text-leise); }
+.mahnungen-am-mitglied dd .knopf, .mahnungen-am-mitglied dd .marke { margin-top: var(--abstand-1); }
+@media (max-width: 48rem) {
+  .zweispaltig { grid-template-columns: 1fr; }
+  .vorschau-brief { padding: 16px; }
+}

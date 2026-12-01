@@ -216,6 +216,8 @@ export const Texte = {
     aktionen: { angelegt: 'Angelegt', geaendert: 'Geändert', geloescht: 'Gelöscht' },
     amtVerlauf: 'Amt',
     kontoVerlauf: 'Konto',
+    /** Bezeichnung weiterer Tabellen im Verlauf (Beiträge, Zahlungen, Mahnungen) @type {Record<string, string>} */
+    tabelleVerlauf: { sollstellungen: 'Sollstellung', zahlungen: 'Zahlung', mahnungen: 'Mahnung', beitraege: 'Beitrag', nachlaesse: 'Ermäßigung' },
     /** @type {Record<string, string>} */
     quelle: { postgres: 'Administrator (SQL Editor)', service_role: 'App (Einladung)', supabase_auth_admin: 'Anmeldung' },
     unbekannteQuelle: 'Vorstand',
@@ -492,7 +494,7 @@ export const Texte = {
   /** Beiträge (B2b, Mockup B2, ADR 0013) */
   /** Zahlungen auf Beiträge (Mockup B3, ADR 0015) */
   zahlungen: {
-    reiter: { uebersicht: 'Übersicht', zahlungen: 'Zahlungen' },
+    reiter: { uebersicht: 'Übersicht', zahlungen: 'Zahlungen', mahnungen: 'Mahnungen' },
     pfad: 'Verein',
     titel: 'Beiträge',
     laedt: 'Zahlungen werden geladen …',
@@ -501,7 +503,7 @@ export const Texte = {
     /** @param {number} n @param {number} t */
     offenText: (n, t) => `${n} ${n === 1 ? 'Beitragsjahr' : 'Beitragsjahre'}${t > 0 ? ` · davon ${t} teilweise bezahlt` : ''}`,
     rueckstand: 'Im Rückstand seit mehr als 3 Monaten',
-    rueckstandText: 'Mahnung folgt mit B4; Ausschluss erst nach Mahnung (§ 4 Abs. 3)',
+    rueckstandText: 'Mahnungen im Reiter „Mahnungen“; Ausschluss erst nach Mahnung (§ 4 Abs. 3)',
     /** @param {string} j */
     eingegangen: j => `Eingegangen ${j}`,
     /** @param {number} n */
@@ -594,6 +596,150 @@ export const Texte = {
       recht: 'Keine Berechtigung für diese Zahlung.',
       pruefung: 'Nicht gespeichert: Betrag höher als offen, Datum in der Zukunft oder Sollstellung storniert. Bitte neu laden und prüfen.',
       doppelt: 'Diese Zahlung gibt es schon.',
+      fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+    },
+  },
+  /** Mahnungen (B4b, Mockup B4, ADR 0016) */
+  mahnungen: {
+    laedt: 'Mahnungen werden geladen …',
+    ladeFehler: 'Die Mahnungen konnten nicht geladen werden. Bitte später erneut versuchen.',
+    rueckstand: 'Im Rückstand',
+    /** @param {number} n */
+    rueckstandText: n => `${n} ${n === 1 ? 'Mitglied' : 'Mitglieder'} · ab Einzug (F23)`,
+    ungemahnt: 'Noch nicht gemahnt',
+    ungemahntText: 'Mahnung frühestens 4 Wochen nach Einzug',
+    ausschluss: 'Ausschluss möglich',
+    ausschlussText: 'trotz Mahnung länger als ein halbes Jahr im Rückstand – entscheidet der Vorstand (§ 4 Abs. 3–4)',
+    spalten: { mitglied: 'Mitglied', jahr: 'Beitragsjahr', offen: 'Offen', mahnung: 'Mahnung', ausschluss: 'Ausschluss (§ 4 Abs. 3)' },
+    aktion: 'Aktion',
+    /** @param {string} d @param {number} n */
+    seit: (d, n) => `im Rückstand seit ${d} · ${n} ${n === 1 ? 'Monat' : 'Monate'}`,
+    teilweise: 'teilweise bezahlt',
+    /** @param {string} d */
+    gemahnt: d => `gemahnt ${d}`,
+    formen: { brief: 'Brief', email: 'E-Mail' },
+    /** @param {string} form @param {string} d */
+    formFrist: (form, d) => `${form} · Frist ${d}`,
+    nochNicht: 'noch nicht gemahnt',
+    teilsNicht: 'ein Beitragsjahr noch nicht gemahnt',
+    /** @param {string} d */
+    moeglichSeit: d => `seit ${d}`,
+    /** @param {string} d */
+    moeglichAb: d => `möglich ab ${d}, wenn bis dahin nicht bezahlt`,
+    /** @param {string} d */
+    fruehestens: d => `frühestens ab ${d}, nur nach Mahnung`,
+    nurNachMahnung: 'erst nach einer Mahnung',
+    /** @param {string} d */
+    ausgetreten: d => `ausgetreten ${d}`,
+    /** @param {string} d */
+    endet: d => `endet am ${d}`,
+    keinAusschluss: 'kein Ausschluss mehr; Beitrag bleibt (F25)',
+    mahnen: 'Mahnen',
+    erneut: 'Erneut mahnen',
+    /** @param {string} n */
+    mahnenFuer: n => `Mahnung erstellen: ${n}`,
+    /** @param {string} d */
+    mahnbarAb: d => `mahnbar ab ${d}`,
+    /** @param {number} n */
+    summe: n => `${n} ${n === 1 ? 'Mitglied' : 'Mitglieder'} im Rückstand`,
+    keine: 'Kein Beitrag im Rückstand.',
+    /** @param {string} d */
+    hinweis: d => `Stichtag heute (${d}). Das halbe Jahr läuft ab Fälligkeit bzw. Einzug, gemahnt sein muss bis dahin (F26). Die App schließt nicht aus – sie weist nur darauf hin.`,
+    nurLesen: 'Schriftwart und Kassenprüfer sehen Mahnungen, erstellen und tragen sie aber nicht ein.',
+    // Mahnung erstellen (Mockup B4, S2–S5)
+    erstellen: 'Mahnung erstellen',
+    mahnung: 'Mahnung',
+    mitglied: 'Mitglied',
+    jahre: 'Beitragsjahre',
+    frist: 'Zahlungsfrist',
+    fristHilfe: 'Vorschlag: 14 Tage',
+    form: 'Form',
+    erstSenden: 'Erst drucken bzw. senden, dann eintragen: Das Datum der Mahnung zählt für den Hinweis auf einen möglichen Ausschluss (§ 4 Abs. 3, F26).',
+    keinVersand: 'Die App versendet keine E-Mails: Den Text aus dem Vereinspostfach senden, dann eintragen.',
+    keineAnschrift: 'Keine Anschrift hinterlegt – bitte zuerst beim Mitglied ergänzen oder per E-Mail mahnen.',
+    keineEmail: 'Keine E-Mail-Adresse hinterlegt – bitte per Brief mahnen.',
+    keineIban: 'Die IBAN des Vereins ist noch nicht eingetragen (Administrator, siehe Anleitung); im Schreiben bleibt die Zeile zum Ausfüllen frei.',
+    nichtsMahnbar: 'Für dieses Mitglied ist derzeit kein Beitrag zu mahnen.',
+    keinRecht: 'Mahnungen tragen Kassenwart, Vorsitz, stellv. Vorsitz oder Administrator ein – die eigene nur der Kassenwart.',
+    vorschau: 'Vorschau',
+    briefDrucken: 'Brief drucken',
+    eintragen: 'Als gemahnt eintragen',
+    emailText: 'E-Mail-Text (bearbeitbar)',
+    kopieren: 'Text kopieren',
+    kopiert: 'Text kopiert.',
+    nichtKopiert: 'Kopieren nicht möglich – bitte den Text markieren und kopieren.',
+    emailOeffnen: 'Im E-Mail-Programm öffnen',
+    zurueck: 'Zurück zur Mahnung',
+    briefHinweis: 'Tipp: Im Druckdialog „Als PDF speichern“ wählen, wenn das Schreiben per E-Mail gehen soll.',
+    fehlerFrist: { fehlt: 'Bitte die Zahlungsfrist angeben.', format: 'Das Datum ist nicht gültig.', vorMahnung: 'Die Frist muss nach dem Datum der Mahnung liegen.' },
+    fehlerJahre: 'Bitte mindestens ein Beitragsjahr wählen.',
+    // Schreiben (Brief und E-Mail)
+    schreiben: {
+      titel: 'Mahnung: Mitgliedsbeitrag',
+      betreff: 'Mahnung Mitgliedsbeitrag – Förderverein Sternschnuppe',
+      betreffZeile: 'Betreff: ',
+      einleitung: 'Ihr Mitgliedsbeitrag ist nach § 5 Abs. 3 der Satzung jeweils im Voraus für das Beitragsjahr fällig. Bei uns ist bisher kein vollständiger Zahlungseingang verbucht:',
+      spalten: { jahr: 'Beitragsjahr', seit: 'fällig seit', offen: 'offen' },
+      /** @param {string} jahr @param {string} seit @param {string} offen */
+      zeileEmail: (jahr, seit, offen) => `Für das Beitragsjahr ${jahr} sind seit dem ${seit} noch ${offen} offen.`,
+      bitte: ['Bitte überweisen Sie ', ' bis zum ', ':'],
+      /** @param {string} betrag @param {string} frist */
+      bitteEmail: (betrag, frist) => `Bitte überweisen Sie ${betrag} bis zum ${frist} an`,
+      empfaenger: 'Empfänger',
+      iban: 'IBAN',
+      zweck: 'Verwendungszweck',
+      /** @param {string} jahre @param {string} name */
+      zweckText: (jahre, name) => `Mitgliedsbeitrag ${jahre}, ${name}`,
+      ibanLeer: '____________________________',
+      gegenstandslos: 'Haben Sie inzwischen gezahlt, ist dieses Schreiben gegenstandslos. Wenn Ihnen die Zahlung schwerfällt, sprechen Sie uns bitte an: Fördern Sie den Verein durch gemeinnützige Arbeit, kann der Vorstand den Beitrag auf Antrag ermäßigen oder erlassen (§ 4 Abs. 9).',
+      gegenstandslosEmail: 'Haben Sie inzwischen gezahlt, ist diese Nachricht gegenstandslos. Wenn Ihnen die Zahlung schwerfällt, sprechen Sie uns bitte an: Fördern Sie den Verein durch gemeinnützige Arbeit, kann der Vorstand den Beitrag auf Antrag ermäßigen oder erlassen (§ 4 Abs. 9).',
+      satzung: 'Hinweis nach § 4 Abs. 3 der Satzung: Ein Mitglied, das trotz Mahnung mit dem Beitrag länger als ein halbes Jahr im Rückstand ist, kann durch Beschluss des Vorstands ausgeschlossen werden.',
+      gruss: 'Mit freundlichen Grüßen',
+      /** @param {string} verein */
+      grussEmail: verein => `Mit freundlichen Grüßen\nder Vorstand des ${verein}`,
+    },
+    // Als gemahnt eintragen (Mockup B4, S5)
+    dialog: {
+      titel: 'Als gemahnt eintragen',
+      offen: 'offen',
+      am: 'Gemahnt am',
+      amHilfe: 'Datum des Briefs bzw. der E-Mail, nicht in der Zukunft',
+      fehler: {
+        fehlt: 'Bitte das Datum angeben.', format: 'Das Datum ist nicht gültig.', zukunft: 'Das Datum liegt in der Zukunft.',
+        /** @param {string} d */
+        zuFrueh: d => `Frühestens 4 Wochen nach dem Einzug (ab ${d}).`,
+      },
+      /** @param {string} ab @param {string} einzug */
+      ausschlussAb: (ab, einzug) => `Ausschluss wegen Rückstands möglich ab ${ab}, wenn bis dahin nicht bezahlt (sechs Monate ab Einzug ${einzug}, F26).`,
+      /** @param {string} ende */
+      keinAusschluss: ende => `Die Mitgliedschaft endet ${ende} – danach ist kein Ausschluss mehr möglich; der Beitrag bleibt geschuldet (F25).`,
+      knopf: 'Eintragen',
+    },
+    // am Mitglied (Mockup B4, S6)
+    amMitglied: 'Mahnung',
+    /** @param {string} d @param {string} form @param {string} frist */
+    eintrag: (d, form, frist) => `${d} · ${form} · Frist ${frist}`,
+    /** @param {string} n */
+    eingetragenVon: n => `eingetragen von ${n}`,
+    /** @param {string} g */
+    storniert: g => `storniert: ${g}`,
+    stornieren: 'Stornieren',
+    warnTitel: 'Ausschluss wegen Beitragsrückstands möglich (§ 4 Abs. 3).',
+    /** @param {string} gemahnt @param {string} offen @param {string} faellig */
+    warnText: (gemahnt, offen, faellig) => `Trotz Mahnung vom ${gemahnt} seit mehr als einem halben Jahr im Rückstand (${offen}, fällig ${faellig}). Ausschließen kann nur der Vorstand mit Zweidrittelmehrheit (§ 4 Abs. 4) – oder er wartet ab bzw. ermäßigt auf Antrag.`,
+    zumEnde: 'Mitgliedschaft beenden …',
+    storno: {
+      titel: 'Mahnung stornieren?',
+      text: 'Nur für Fehleingaben (falsches Datum, nicht versandt). Das ganze Schreiben bleibt mit Grund sichtbar und zählt nicht mehr für den Hinweis auf einen Ausschluss.',
+      grund: 'Grund',
+      grundHilfe: 'höchstens 200 Zeichen, keine Angaben zu persönlichen Umständen',
+      knopf: 'Stornieren',
+    },
+    /** @type {Record<string, string>} */
+    fehler: {
+      recht: 'Keine Berechtigung für diese Mahnung.',
+      pruefung: 'Nicht gespeichert: Beitrag inzwischen bezahlt, Datum zu früh oder in der Zukunft. Bitte neu laden und prüfen.',
+      doppelt: 'Diese Mahnung gibt es schon.',
       fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
     },
   },

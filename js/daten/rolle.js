@@ -85,3 +85,27 @@ export function darfBeitraege(r) {
 export function darfEintritt(r) {
   return !!r && (r.art === 'admin' || (r.art === 'vorstand' && (r.admin || r.amt === 'vorsitz' || r.amt === 'stv_vorsitz')));
 }
+
+/**
+ * Darf die Rolle für dieses Mitglied eine Mahnung eintragen? Wie Zahlungen (darfBeitraege), aber für das eigene
+ * Mitglied nur der Kassenwart (ADR 0016) – nur Anzeige; die Datenbank erzwingt es (Trigger mahnung_pruefen).
+ * @param {Rolle | null} r
+ * @param {string} mitgliedId
+ */
+export function darfMahnen(r, mitgliedId) {
+  if (!r || !darfBeitraege(r)) return false;
+  const eigen = 'mitgliedId' in r && r.mitgliedId === mitgliedId;
+  return !eigen || (r.art === 'vorstand' && r.amt === 'kassenwart');
+}
+
+/**
+ * Darf die Rolle eine Mahnung dieses Mitglieds stornieren? Der Kassenwart immer; sonst nur mit eigenem Mitglied und
+ * nicht die eigene Mahnung (sonst ließe sich der Hinweis „Ausschluss möglich“ unbemerkt verhindern, ADR 0016).
+ * @param {Rolle | null} r
+ * @param {string} mitgliedId
+ */
+export function darfMahnungStornieren(r, mitgliedId) {
+  if (!r || !darfBeitraege(r)) return false;
+  if (r.art === 'vorstand' && r.amt === 'kassenwart') return true;
+  return 'mitgliedId' in r && !!r.mitgliedId && r.mitgliedId !== mitgliedId;
+}
