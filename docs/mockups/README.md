@@ -19,7 +19,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben, umgesetzt (B2a/B2b) |
 | B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | freigegeben, umgesetzt (B2c) |
 | B3 | [Zahlungen erfassen](b3-zahlungen.html) | freigegeben, umgesetzt (B3a/B3b) |
-| B4 | [Mahnung](b4-mahnung.html) | zur Freigabe |
+| B4 | [Mahnung](b4-mahnung.html) | freigegeben (Umsetzung B4a/B4b) |
 
 ---
 
@@ -395,7 +395,9 @@ Namen fiktiv, Stichtag 15.06.2027, die IBAN ist die offizielle Test-IBAN. Neues 
    Austritt kein Hinweis mehr; der Beitrag bleibt geschuldet (F25).
 8. **Im Schreiben** ein Hinweis auf Ermäßigung oder Erlass auf Antrag (§ 4 Abs. 9) und auf § 4 Abs. 3.
 9. **Bankverbindung des Vereins** im Schreiben aus den Vereinsdaten (Einstellungen): Das Feld IBAN des Vereins aus B5
-   wird vorgezogen – nur das Vereinskonto, keine Daten von Mitgliedern.
+   wird vorgezogen – nur das Vereinskonto, keine Daten von Mitgliedern. *Umsetzung (ADR 0016):* Tabelle
+   `verein_intern` (nur Vorstand); die Eingabemaske in den Einstellungen folgt mit B5, bis dahin trägt der
+   Administrator die IBAN im SQL Editor ein.
 10. **Rechte wie bei Zahlungen:** Kassenwart, Vorsitz, Stellvertretung, Administrator; Schriftwart und Kassenprüfer
     lesen.
 11. **Umsetzung** in B4a (Datenbank, ADR) und B4b (Oberfläche).
