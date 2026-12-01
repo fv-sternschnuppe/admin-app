@@ -17,6 +17,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | M4 | [Austritt & Ende](m4-austritt.html) | umgesetzt (M4a/M4b) |
 | M6 | [Online-Beitrittserklärung](m6-beitreten.html) | freigegeben, umgesetzt (M6a/M6b) |
 | B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben, umgesetzt (B2a/B2b) |
+| B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | zur Freigabe |
 
 ---
 
@@ -292,3 +293,33 @@ Quelle: [`b2-beitraege.html`](b2-beitraege.html) (Rahmen aus G2). Alle Namen fik
    Kündigung bis zu deren Ende, F25) → „Sollstellung anlegen“ legt die Sollbeträge fest (je Mitglied und Beitragsjahr
    einmal). Zahlungen (B3), Mahnung (B4), Lastschrift (B5) folgen.
 6. **Umsetzung** in B2a (Datenbank, ADR) und B2b (Oberfläche).
+
+---
+
+## B2c – Beitrag im Aufnahmeantrag
+
+Quelle: [`b2c-beitrag-antrag.html`](b2c-beitrag-antrag.html) (Formular aus M6, Aufnahme aus M3, Beitrag aus B2). Alle
+Namen fiktiv. Schließt die Lücke aus M3 und M6 („Beitrag folgt mit B2“). Neues ist im Mockup gestrichelt umrandet.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Öffentliches Formular** „Mitglied werden“ mit Pflichtfeld Beitrag je Beitragsjahr (vorbelegt mit dem Mindestbeitrag) und Hinweisen | ![](b2c-s1-formular-hell.png) | ![](b2c-s1-formular-dunkel.png) |
+| S2 | **Mobil**: Beitrag unter dem Mindestbeitrag | ![](b2c-s2-fehler-mobil-hell.png) | ![](b2c-s2-fehler-mobil-dunkel.png) |
+| S3 | **Gesendet**: Beitrag in „So geht es weiter“ | ![](b2c-s3-gesendet-hell.png) | ![](b2c-s3-gesendet-dunkel.png) |
+| S4 | **Papierantrag erfassen** mit Beitrag laut Antrag | ![](b2c-s4-erfassen-hell.png) | ![](b2c-s4-erfassen-dunkel.png) |
+| S5 | **Antrag prüfen**: Beitrag laut Antrag, Einzugsmonat steht mit der Aushändigung fest | ![](b2c-s5-antrag-hell.png) | ![](b2c-s5-antrag-dunkel.png) |
+| S6 | **Nach der Aushändigung**: Beitrag aus dem Antrag übernommen, Einzug im Beitrittsmonat | ![](b2c-s6-mitglied-hell.png) | ![](b2c-s6-mitglied-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Beitrag ist Pflicht** im Antrag – online und beim Erfassen eines Papierantrags –, vorbelegt mit dem aktuellen
+   Mindestbeitrag; weniger wird nicht angenommen (§ 5 Abs. 1–2). *(entschieden)*
+2. **Einzugsmonat nicht wählbar:** Er ist der Beitrittsmonat, der erst mit der Aushändigung der Aufnahmebestätigung
+   feststeht; verschieben (Stundung, F23) lässt er sich danach am Mitglied. *(entschieden)*
+3. **Hinweise am Feld:** Mindestbeitrag, Beitragsjahr ab dem Aufnahmemonat, Fälligkeit im Voraus (§ 5 Abs. 3),
+   Ermäßigung auf Antrag bei gemeinnütziger Arbeit (§ 4 Abs. 9).
+4. Die angegebene Höhe gilt als **Erklärung des Mitglieds** zur Höhe (§ 5 Abs. 1) mit dem Antragsdatum.
+5. Der Vorstand sieht den Beitrag im Antrag; mit der Aufnahme wird er **ohne weiteren Schritt übernommen** – „Beitrag
+   fehlt“ entfällt für neue Mitglieder. Bei Ablehnung oder Spam verschwindet er mit dem Antrag.
+6. Bankverbindung und Lastschrift bleiben bei B5.
+7. **Umsetzung** als B2c nach einer ADR (Speicherort, Edge Function `beitreten`, `beitritt_anlegen`).
