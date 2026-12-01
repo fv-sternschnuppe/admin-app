@@ -352,8 +352,8 @@ Quelle: [`b3-zahlungen.html`](b3-zahlungen.html) (Rahmen aus G2, Beiträge aus B
 4. **Eingangsdatum** (Gutschrift bzw. Barzahlung) nicht in der Zukunft.
 5. **Stand je Beitragsjahr:** bezahlt, teilweise bezahlt, offen (bis zum Einzug, Stundung F23), im Rückstand seit dem
    Einzug (F26); ein erlassener Beitrag (0 €) ist ohne Zahlung erledigt.
-6. **Rechte wie bei Beiträgen:** erfassen Kassenwart, Vorsitz, Stellvertretung, Administrator – nie die eigene Zahlung
-   (Vier-Augen); Schriftwart und Kassenprüfer lesen.
+6. **Rechte wie bei Beiträgen:** erfassen Kassenwart, Vorsitz, Stellvertretung, Administrator – **auch die eigene
+   Zahlung** (entschieden; „erfasst von …“ steht an jeder Zahlung und im Verlauf); Schriftwart und Kassenprüfer lesen.
 7. **Storno statt Löschen**, mit Grund (höchstens 200 Zeichen), nur für Fehleingaben; die stornierte Zahlung bleibt
    sichtbar. Gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5).
 8. **Kasse:** Mit K1 wird jede Zahlung mit einer Buchung verknüpft; der Kontoauszug-Import (K3b) schlägt Zuordnungen
