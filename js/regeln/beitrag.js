@@ -134,6 +134,26 @@ export function monateImRueckstand(faellig, bezahltAm, tag) {
 }
 
 /**
+ * Stand eines Beitragsjahres nach Sollstellung und Zahlungen (Mockup B3, ADR 0015): erlassen (Soll 0 €), bezahlt,
+ * teilweise bezahlt, offen (nichts bezahlt, Einzug noch nicht erreicht – Stundung F23) oder im Rückstand. Im Rückstand
+ * ist ein nicht vollständig bezahlter Beitrag ab dem Einzug (Stundung F23, Frist F26) – auch bei einer Teilzahlung; `monate` zählt die vollen
+ * Monate seitdem.
+ * Satzung: § 5 Abs. 3, § 4 Abs. 3
+ * @param {{ soll: number, bezahlt: number, einzugAm: string }} b Beträge in Cent
+ * @param {string} tag YYYY-MM-DD
+ * @returns {{ stand: 'erlassen' | 'bezahlt' | 'teilweise' | 'offen' | 'rueckstand', offen: number, rueckstand: boolean, monate: number }}
+ */
+export function beitragsstand(b, tag) {
+  const offen = Math.max(0, b.soll - b.bezahlt);
+  if (b.soll === 0) return { stand: 'erlassen', offen: 0, rueckstand: false, monate: 0 };
+  if (offen === 0) return { stand: 'bezahlt', offen: 0, rueckstand: false, monate: 0 };
+  const rueckstand = tag >= b.einzugAm;
+  const monate = rueckstand ? monateImRueckstand(b.einzugAm, null, tag) : 0;
+  const stand = b.bezahlt > 0 ? 'teilweise' : rueckstand ? 'rueckstand' : 'offen';
+  return { stand, offen, rueckstand, monate };
+}
+
+/**
  * Ist ein Ausschluss wegen Beitragsrückstands möglich? Wenn das Mitglied trotz Mahnung länger als ein halbes Jahr im
  * Rückstand ist. Nur ein Hinweis an den Vorstand – ausschließen kann allein er mit Zweidrittelmehrheit (§ 4 Abs. 4).
  * „Länger als ein halbes Jahr“: nach Ablauf von sechs Monaten ab Fälligkeit bzw. Einzug (einzugAm), also ab dem Tag

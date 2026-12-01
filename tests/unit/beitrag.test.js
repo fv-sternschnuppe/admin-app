@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ausschlussreif, beitragErheben, beitragsjahr, beitragZulaessig, einzugAm, faelligAm, MINDESTBEITRAG_SATZUNG, mindestbeitragAm,
-  monateImRueckstand, plusMonate, sollbetrag,
+  beitragsstand, monateImRueckstand, plusMonate, sollbetrag,
 } from '../../js/regeln/beitrag.js';
 
 describe('Beitragsjahr: zwölf Monate ab dem Beitrittsmonat (§ 5, Konzept 2.2)', () => {
@@ -120,5 +120,30 @@ describe('Rückstand und Ausschlussreife (§ 4 Abs. 3)', () => {
     expect(plusMonate('2027-08-31', 6)).toBe('2028-02-29');
     expect(plusMonate('2027-03-01', 6)).toBe('2027-09-01');
     expect(plusMonate('2027-12-15', 1)).toBe('2028-01-15');
+  });
+});
+
+describe('beitragsstand (Mockup B3, ADR 0015)', () => {
+  it('erlassen, bezahlt', () => {
+    expect(beitragsstand({ soll: 0, bezahlt: 0, einzugAm: '2026-11-01' }, '2027-03-15')).toEqual({ stand: 'erlassen', offen: 0, rueckstand: false, monate: 0 });
+    expect(beitragsstand({ soll: 2400, bezahlt: 2400, einzugAm: '2026-11-01' }, '2027-03-15')).toEqual({ stand: 'bezahlt', offen: 0, rueckstand: false, monate: 0 });
+  });
+  it('offen bis zum Einzug (Stundung, F23), danach Rückstand mit vollen Monaten (F26)', () => {
+    expect(beitragsstand({ soll: 12000, bezahlt: 0, einzugAm: '2027-03-01' }, '2027-02-28')).toEqual({ stand: 'offen', offen: 12000, rueckstand: false, monate: 0 });
+    expect(beitragsstand({ soll: 12000, bezahlt: 0, einzugAm: '2027-03-01' }, '2027-03-01')).toEqual({ stand: 'rueckstand', offen: 12000, rueckstand: true, monate: 0 });
+    expect(beitragsstand({ soll: 1200, bezahlt: 0, einzugAm: '2026-11-01' }, '2027-03-15')).toEqual({ stand: 'rueckstand', offen: 1200, rueckstand: true, monate: 4 });
+    expect(beitragsstand({ soll: 2400, bezahlt: 0, einzugAm: '2026-12-01' }, '2027-03-15').monate).toBe(3);
+  });
+  it('teilweise bezahlt – vor und nach dem Einzug', () => {
+    expect(beitragsstand({ soll: 12000, bezahlt: 6000, einzugAm: '2027-03-01' }, '2027-03-15')).toEqual({ stand: 'teilweise', offen: 6000, rueckstand: true, monate: 0 });
+    expect(beitragsstand({ soll: 12000, bezahlt: 6000, einzugAm: '2027-04-01' }, '2027-03-15')).toEqual({ stand: 'teilweise', offen: 6000, rueckstand: false, monate: 0 });
+  });
+  it('Teilzahlung mit vollen Rückstandsmonaten; über den 29. Februar', () => {
+    expect(beitragsstand({ soll: 2400, bezahlt: 1200, einzugAm: '2026-11-01' }, '2027-03-15')).toEqual({ stand: 'teilweise', offen: 1200, rueckstand: true, monate: 4 });
+    expect(beitragsstand({ soll: 1200, bezahlt: 0, einzugAm: '2027-08-31' }, '2028-02-28').monate).toBe(5);
+    expect(beitragsstand({ soll: 1200, bezahlt: 0, einzugAm: '2027-08-31' }, '2028-02-29').monate).toBe(6);
+  });
+  it('mehr als Soll (nur Altfälle) zählt als bezahlt', () => {
+    expect(beitragsstand({ soll: 1200, bezahlt: 1500, einzugAm: '2026-11-01' }, '2027-03-15').stand).toBe('bezahlt');
   });
 });

@@ -111,8 +111,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Ermäßigung/Erlass** nur auf Antrag und durch Vorstand, wenn das Mitglied durch gemeinnützige Arbeit fördert
   (§ 4 Abs. 9) – mit Begründung und Beschluss.
 - **Monatlicher Beitragslauf:** Sollstellung für alle Mitglieder mit Einzugsmonat *M*, daraus eine SEPA-Datei bzw.
-  eine Liste für Überweiser; **Zahlung** über Buchung, **Rückstand** ab Fälligkeit, **Mahnung**.
-- **Ausschlussreife:** Rückstand > 6 Monate ab Fälligkeit *trotz Mahnung* → Hinweis an den Vorstand (§ 4 Abs. 3),
+  eine Liste für Überweiser; **Zahlung** über Buchung, **Rückstand** ab Fälligkeit bzw. Einzug (Stundung, F23), **Mahnung**.
+- **Ausschlussreife:** Rückstand > 6 Monate ab Fälligkeit bzw. Einzug (F23/F26) *trotz Mahnung* → Hinweis an den Vorstand (§ 4 Abs. 3),
   keine Automatik.
 - **Einzug:** wahlweise Überweisung, bar oder SEPA-Lastschrift (Mandat, Mandatsreferenz, Gläubiger-ID; Export als
   `pain.008`-Datei für das Online-Banking). *Entschieden (F3): Lastschrift ja, sobald Konto und Gläubiger-ID vorhanden sind (Roadmap B5).*
@@ -262,6 +262,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Beitrag, Einzugsmonat, Ermäßigung/Erlass (ADR 0013) | wie die Stammdaten nach Austritt | Löschung bzw. Anonymisierung (D2) |
 | Angabe der gemeinnützigen Arbeit bei Ermäßigung/Erlass | ein Jahr nach Ende des Beitragsjahres | leeren, auch im Änderungsprotokoll (D2) |
 | Sollstellungen (Beitrag je Beitragsjahr) | 10 Jahre als Buchungsgrundlage (§ 147 AO) | Löschung; bis dahin am anonymisierten Mitglied |
+| Zahlungen auf Beiträge (mit Storno-Grund) | 10 Jahre als Buchungsgrundlage (§ 147 AO) | Löschung; bis dahin am anonymisierten Mitglied |
 | Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
 | Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |
 
