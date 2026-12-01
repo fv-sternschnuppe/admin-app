@@ -52,19 +52,22 @@ select table_privs_are('public', 'kontostaende', 'authenticated', array['SELECT'
 select ok(not has_column_privilege('authenticated', 'public.konten', 'art', 'UPDATE'), 'Art eines Kontos nicht änderbar');
 select ok(not has_table_privilege('authenticated', 'public.konten', 'INSERT') and not has_table_privilege('authenticated', 'public.konten', 'DELETE'), 'Konten weder anlegen noch löschen');
 select ok(not has_column_privilege('authenticated', 'public.kategorien', 'schluessel', 'INSERT'), 'Schlüssel einer Kategorie nicht über die API');
+select ok(not has_column_privilege('authenticated', 'public.konten', 'hinweis', 'UPDATE'), 'Hinweis an der Barkasse nicht über die API (keine Namen)');
+select ok(not has_table_privilege('service_role', t, 'INSERT') and not has_table_privilege('service_role', t, 'UPDATE') and not has_table_privilege('service_role', t, 'DELETE'),
+  'Edge Functions schreiben nicht in ' || t) from unnest(array['public.konten', 'public.kategorien', 'public.buchungen']) t;
 select ok(not has_table_privilege('authenticated', 'intern.buchungsnummern', 'SELECT'), 'Zähler der Buchungsnummern nicht lesbar');
 select ok(not has_function_privilege('authenticated', f, 'EXECUTE'), 'Triggerfunktion ohne Ausführungsrecht: ' || f)
   from unnest(array['intern.buchung_pruefen()', 'intern.buchung_unveraenderlich()', 'intern.konto_pruefen()', 'intern.kategorie_pruefen()', 'intern.naechste_buchungsnummer(smallint)']) f;
 select function_privs_are('public', f, a, 'anon', array[]::text[], 'anon ohne ' || f)
   from (values ('buchen', array['date', 'uuid', 'bigint', 'uuid', 'text', 'text']), ('umbuchen', array['uuid', 'uuid', 'date', 'bigint', 'text']),
-               ('buchung_stornieren', array['uuid', 'text'])) x(f, a);
+               ('buchung_stornieren', array['uuid', 'text', 'date'])) x(f, a);
 select is((select count(*)::int from public.konten), 2, 'genau zwei Konten');
 select is((select count(*)::int from public.kategorien), 11, 'Kategorien vorbelegt');
 
 -- ---------- Kassenwart ----------
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
 select lives_ok($$ update public.konten set anfangsbestand = 102000, stichtag = intern.heute() - 30 where art = 'giro' $$, 'Anfangsbestand Girokonto');
-select lives_ok($$ update public.konten set anfangsbestand = 4110, stichtag = intern.heute() - 30, hinweis = 'verwahrt vom Kassenwart' where art = 'bar' $$, 'Anfangsbestand Barkasse');
+select lives_ok($$ update public.konten set anfangsbestand = 4110, stichtag = intern.heute() - 30 where art = 'bar' $$, 'Anfangsbestand Barkasse');
 select throws_ok($$ update public.konten set anfangsbestand = -1 where art = 'bar' $$, '23514', null, 'Barkasse nicht negativ');
 select throws_ok($$ update public.konten set stichtag = intern.heute() + 1 where art = 'bar' $$, '23514', null, 'Stichtag nicht in der Zukunft');
 
@@ -80,6 +83,9 @@ select throws_ok($$ select public.buchen(intern.heute(), (select bar from k), -5
 select lives_ok($$ select public.buchen(intern.heute() - 5, (select bar from k), 6350, (select verkauf from k), 'Elterncafé', 'Kuchenverkauf') $$, 'Bareinnahme');
 select throws_ok($$ select public.buchen(intern.heute() - 10, (select bar from k), -5000, (select einkauf from k), 'Elterncafé', 'Zutaten') $$, '23514', null, 'rückdatiert: Barkasse wäre an dem Tag negativ');
 select lives_ok($$ select public.buchen(intern.heute() - 5, (select bar from k), -1840, (select einkauf from k), 'Elterncafé', 'Zutaten, Becher') $$, 'Barausgabe');
+savepoint genau_null;
+select lives_ok($$ select public.buchen(intern.heute() - 4, (select bar from k), -(4110 + 6350 - 1840), (select einkauf from k), 'Elterncafé', 'Rest') $$, 'Barkasse genau auf 0');
+rollback to savepoint genau_null;
 select lives_ok($$ select public.umbuchen((select bar from k), (select giro from k), intern.heute(), 6000, 'Einzahlung Elterncafé') $$, 'Umbuchung Bar → Giro');
 select throws_ok($$ select public.umbuchen((select bar from k), (select bar from k), intern.heute(), 100, null) $$, '23514', null, 'Umbuchung zwischen zwei Konten');
 select throws_ok($$ select public.umbuchen((select bar from k), (select giro from k), intern.heute(), 99999, null) $$, '23514', null, 'Umbuchung deckt die Barkasse nicht');
@@ -88,9 +94,11 @@ select results_eq($$ select (select stand from public.kontostaende s where s.kon
 select is((select sum(betrag)::int from public.buchungen where art = 'umbuchung'), 0, 'Umbuchung gleicht sich aus');
 
 -- Storno
-select lives_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = -21400), 'Betrag vertippt') $$, 'Ausgabe stornieren');
-select results_eq($$ select betrag, art, text like 'Storno zu %', storno_grund, kategorie_id = (select kita from k) from public.buchungen where storno_von is not null $$,
-  $$ values (21400::bigint, 'storno', true, 'Betrag vertippt', true) $$, 'Gegenbuchung mit umgekehrtem Betrag und Grund');
+select throws_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = -21400), 'x', intern.heute() - 2) $$, '23514', null, 'Storno nicht vor der Buchung');
+select throws_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = -21400), 'x', intern.heute() + 1) $$, '23514', null, 'Storno nicht in der Zukunft');
+select lives_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = -21400), 'Betrag vertippt', intern.heute() - 1) $$, 'Ausgabe stornieren (am Tag der Buchung)');
+select results_eq($$ select betrag, art, text like 'Storno zu %', storno_grund, kategorie_id = (select kita from k), datum = intern.heute() - 1 from public.buchungen where storno_von is not null $$,
+  $$ values (21400::bigint, 'storno', true, 'Betrag vertippt', true, true) $$, 'Gegenbuchung mit umgekehrtem Betrag und Grund');
 select throws_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = -21400), 'nochmal') $$, '23514', null, 'nicht doppelt');
 select throws_ok($$ select public.buchung_stornieren((select id from public.buchungen where art = 'storno'), 'x') $$, '23514', null, 'Gegenbuchung nicht stornieren');
 select throws_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = -1840), '') $$, '23514', null, 'Grund nötig');
@@ -103,10 +111,14 @@ select throws_ok($$ select public.buchung_stornieren((select id from public.buch
 select throws_ok($$ update public.buchungen set text = 'x' $$, '42501', null, 'Kassenwart ändert keine Buchung');
 select throws_ok($$ delete from public.buchungen $$, '42501', null, 'Kassenwart löscht keine Buchung');
 select throws_ok($$ update public.konten set anfangsbestand = 1 where art = 'giro' $$, '23514', null, 'Anfangsbestand fest, sobald gebucht');
+select throws_ok($$ update public.konten set stichtag = intern.heute() - 40 where art = 'giro' $$, '23514', null, 'Stichtag fest, sobald gebucht');
+select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), E'Spielzeug\nkiste', 'Y') $$, '23514', null, 'keine Steuerzeichen');
 select lives_ok($$ update public.konten set bezeichnung = 'Girokonto Beispielbank' where art = 'giro' $$, 'Bezeichnung änderbar');
 
 -- Kategorien
 select throws_ok($$ update public.kategorien set bereich = 'wirtschaftlich' where name = 'Anschaffungen für die Kita' $$, '23514', null, 'Bereich einer benutzten Kategorie fest');
+select throws_ok($$ update public.kategorien set richtung = 'beide' where name = 'Anschaffungen für die Kita' $$, '23514', null, 'Richtung einer benutzten Kategorie fest');
+select throws_ok($$ delete from public.kategorien where name = 'Anschaffungen für die Kita' $$, '23503', null, 'benutzte Kategorie nicht löschen (nur ausblenden)');
 select lives_ok($$ update public.kategorien set name = 'Anschaffungen Kita' where name = 'Anschaffungen für die Kita' $$, 'umbenennen');
 select throws_ok($$ update public.kategorien set aktiv = false where schluessel = 'mitgliedsbeitraege' $$, '23514', null, 'Mitgliedsbeiträge bleiben aktiv');
 select throws_ok($$ delete from public.kategorien where schluessel = 'mitgliedsbeitraege' $$, '23514', null, 'Kategorie der App nicht löschen');
@@ -118,13 +130,35 @@ select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), 1
 select ok((select count(*) from public.audit_log where tabelle in ('konten', 'kategorien', 'buchungen')) > 0, 'Kassenwart liest das Protokoll der Kasse');
 reset role;
 
+-- Nummernkreis je Geschäftsjahr, auch über 9999
+select is(intern.naechste_buchungsnummer(2031::smallint), '2031-0001', 'neues Jahr beginnt bei 0001');
+select is(intern.naechste_buchungsnummer(2032::smallint), '2032-0001', 'eigener Zähler je Jahr');
+update intern.buchungsnummern set letzte = 9999 where jahr = 2031;
+select is(intern.naechste_buchungsnummer(2031::smallint), '2031-10000', 'fünfstellig ab 10000');
+
 -- auch im SQL Editor (postgres) unveränderlich
 select throws_ok($$ update public.buchungen set betrag = 1 where art = 'ausgabe' $$, '42501', null, 'postgres ändert keine Buchung');
 select throws_ok($$ delete from public.buchungen $$, '42501', null, 'postgres löscht keine Buchung');
+select throws_ok($$ truncate public.buchungen $$, '42501', null, 'postgres leert die Buchungen nicht');
+select throws_ok($$ truncate public.konten cascade $$, '42501', null, 'auch nicht über cascade');
+select throws_ok($$ update public.konten set art = 'bar' where art = 'giro' $$, '23514', null, 'Art eines Kontos fest (auch postgres)');
 
 -- ---------- übrige Rollen ----------
+-- Konto ändern, Kategorie ändern und löschen: die Policies lassen keine Zeile zu (0 Zeilen)
+create function pg_temp.schreibt_nicht() returns int language plpgsql as $$
+declare n int; summe int := 0;
+begin
+  update public.konten set bezeichnung = 'X' where art = 'bar';
+  get diagnostics n = row_count; summe := summe + n;
+  update public.kategorien set name = 'X' where name = 'Spenden';
+  get diagnostics n = row_count; summe := summe + n;
+  delete from public.kategorien where name = 'Bankgebühren';
+  get diagnostics n = row_count; summe := summe + n;
+  return summe;
+end $$;
+grant execute on function pg_temp.schreibt_nicht() to authenticated;
+
 create function pg_temp.lesend(uid uuid, wer text) returns setof text language plpgsql as $$
-declare n int;
 begin
   perform pg_temp.als(uid);
   return next ok((select count(*) from public.buchungen) > 0 and (select count(*) from public.konten) = 2 and (select count(*) from public.kontostaende) = 2, wer || ' liest die Kasse');
@@ -133,9 +167,10 @@ begin
   return next throws_ok($q$ select intern.buchen(intern.heute(), (select giro from k), 100, (select beitraege from k), 'X', 'Y') $q$, '42501', null, wer || ' bucht nicht (direkt)');
   return next throws_ok($q$ select public.umbuchen((select bar from k), (select giro from k), intern.heute(), 1, null) $q$, '42501', null, wer || ' bucht nicht um');
   return next throws_ok($q$ select public.buchung_stornieren((select id from public.buchungen where betrag = -1840), 'x') $q$, '42501', null, wer || ' storniert nicht');
-  update public.konten set anfangsbestand = 0 where art = 'bar';
-  get diagnostics n = row_count;
-  return next is(n, 0, wer || ' ändert kein Konto');
+  return next throws_ok($q$ select intern.umbuchen((select bar from k), (select giro from k), intern.heute(), 1, null) $q$, '42501', null, wer || ' bucht nicht um (direkt)');
+  return next throws_ok($q$ select intern.buchung_stornieren((select id from public.buchungen where betrag = -1840), 'x') $q$, '42501', null, wer || ' storniert nicht (direkt)');
+  return next is((select count(*)::int from public.kategorien), 11, wer || ' liest die Kategorien');
+  return next is(pg_temp.schreibt_nicht(), 0, wer || ' ändert kein Konto und keine Kategorie');
   return next throws_ok($q$ insert into public.kategorien (name, bereich, richtung) values ('Test', 'ideell', 'einnahme') $q$, '42501', null, wer || ' legt keine Kategorie an');
   reset role;
 end $$;
@@ -151,13 +186,15 @@ begin
     + (select count(*)::int from public.kontostaende), 0, wer || ' liest nichts aus der Kasse');
   return next is((select count(*)::int from public.audit_log where tabelle in ('konten', 'kategorien', 'buchungen')), 0, wer || ' liest kein Protokoll der Kasse');
   return next throws_ok($q$ select public.buchen(intern.heute(), (select giro from k), 100, (select beitraege from k), 'X', 'Y') $q$, '42501', null, wer || ' bucht nicht');
+  return next throws_ok($q$ select public.umbuchen((select bar from k), (select giro from k), intern.heute(), 1, null) $q$, '42501', null, wer || ' bucht nicht um');
+  return next throws_ok($q$ select public.buchung_stornieren('00000000-0000-4000-8000-000000000000', 'x') $q$, '42501', null, wer || ' storniert nicht');
+  return next is(pg_temp.schreibt_nicht(), 0, wer || ' ändert kein Konto und keine Kategorie');
+  return next throws_ok($q$ insert into public.kategorien (name, bereich, richtung) values ('Test', 'ideell', 'einnahme') $q$, '42501', null, wer || ' legt keine Kategorie an');
   reset role;
 end $$;
 select * from pg_temp.ohne('00000000-0000-4000-8000-000000000005', 'Mitglied ohne Amt');
 select * from pg_temp.ohne('00000000-0000-4000-8000-0000000000b1', 'Konto ohne Mitglied');
-select pg_temp.als('00000000-0000-4000-8000-000000000006');
-select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), 100, (select beitraege from k), 'X', 'Y') $$, '42501', null, 'früherer Kassenwart bucht nicht');
-reset role;
+select * from pg_temp.ohne('00000000-0000-4000-8000-000000000006', 'früherer Kassenwart');
 set local role anon;
 select throws_ok($$ select count(*) from public.buchungen $$, '42501', null, 'anon liest keine Buchungen');
 select throws_ok($$ select count(*) from public.konten $$, '42501', null, 'anon liest keine Konten');

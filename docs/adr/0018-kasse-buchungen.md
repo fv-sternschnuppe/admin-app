@@ -218,11 +218,21 @@ entsteht zuerst, die Buchung folgt ihr; `zahlungen` bleibt unverändert).
 
 - **Kontostände** liefert die Sicht `kontostaende` (`security_invoker`, Anfangsbestand + Buchungen bis heute), damit
   die App nicht alle Buchungen seit dem Stichtag laden muss; Buchungen lädt sie je Geschäftsjahr.
-- **Storno** erhält das Datum des Stornos (heute) und den Text „Storno zu <Nummer>“; das Storno einer Umbuchung bekommt
+- **Storno** erhält standardmäßig das heutige Datum, wahlweise einen Tag zwischen der stornierten Buchung und heute
+  (z. B. noch im alten Geschäftsjahr, solange es nicht gesperrt ist – K6; sonst stünde die Korrektur im neuen Jahr und
+  der Endbestand zum 31.12. wiche vom Kontoauszug ab), und den Text „Storno zu <Nummer>“; das Storno einer Umbuchung bekommt
   eine eigene `umbuchung_id` (Paar wie die Umbuchung, ohne Kategorie und Gegenpartei) und zählt wie diese in keinem
   Bereich. Auch ein Storno darf die Barkasse nicht unter 0 bringen.
 - **Konten** legt die Migration an (Anfangsbestand 0, Stichtag = Tag der Migration, Hinweis „verwahrt vom
-  Kassenwart“); der Kassenwart trägt Anfangsbestand und Stichtag vor der ersten Buchung ein.
+  Kassenwart“ – über die API nicht änderbar, damit dort kein Name steht); der Kassenwart trägt Anfangsbestand und
+  Stichtag vor der ersten Buchung ein. Der **Anfangsbestand ist der Stand zu Beginn des Stichtags** (Endstand des
+  Vortags); Umsätze am Stichtag werden gebucht. Empfohlen: der 01.01. bzw. der Tag der Kontoeröffnung.
+- **Unveränderlich** auch gegen `truncate` (Statement-Trigger, auch bei `cascade`). Grenze: Der Eigentümer der
+  Datenbank kann Trigger abschalten – der Schutz verhindert Versehen, nicht Absicht; Nachweis über Änderungsprotokoll
+  und Kassenprüfung (nach K6 lückenlose Nummern je Jahr).
+- **D2:** Die spätere Löschung nach Fristablauf braucht eine eigene Funktion mit Ausnahme im Trigger (auch zum Leeren
+  von `erfasst_von_mitglied` mit dem Mitglied).
+- `service_role` (Edge Functions) schreibt nicht in die Kasse; Freitexte ohne Steuerzeichen (auch in der Datenbank).
 - **Kategorien** vorbelegt wie im Mockup; der Name ist ohne Groß-/Kleinschreibung eindeutig; eine Kategorie mit
   Buchungen lässt sich nicht löschen (Fremdschlüssel), nur ausblenden.
 - Regeln in `js/regeln/kasse.js` (Geschäftsjahr, Nummer, Kontostand, Seite und Summen, Storno, Barkasse), Datenzugriff in

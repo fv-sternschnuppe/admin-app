@@ -54,13 +54,25 @@ describe('Kontostand und Summen', () => {
     expect(s.jeBereich.wirtschaftlich).toEqual({ einnahmen: 6350, ausgaben: 1840 });
     expect(s.jeBereich.ideell).toEqual({ einnahmen: 15000, ausgaben: 0 });
     expect(s.jeKategorie.get('kita')).toEqual({ einnahmen: 0, ausgaben: 0 });
-    expect(summen([b({ kategorie_id: 'unbekannt' })], bereiche).einnahmen).toBe(100);
+    const ohne = summen([b({ kategorie_id: 'unbekannt' })], bereiche);
+    expect(ohne.einnahmen).toBe(100);
+    expect(ohne.ohneBereich).toEqual({ einnahmen: 100, ausgaben: 0 });
+    // Storno einer Vorjahresbuchung steht im neuen Jahr (negativ)
+    const neuesJahr = summen([b({ art: 'storno', betrag: 21400, kategorie_id: 'kita', storno_von: 'alt' })], bereiche);
+    expect(neuesJahr.ausgaben).toBe(-21400);
+    expect(neuesJahr.jeKategorie.get('kita')).toEqual({ einnahmen: 0, ausgaben: -21400 });
   });
   it('Storno: nicht die Gegenbuchung, nicht doppelt, nicht aus einer Zahlung; Umbuchung als Ganzes', () => {
     expect(stornoHindernis(liste[0], liste)).toBe('storniert');
     expect(storniert(liste[0], liste)).toBe(true);
     expect(stornoHindernis(liste[5], liste)).toBe('gegenbuchung');
     expect(stornoHindernis(liste[6], liste)).toBeNull();
+    expect(storniert(liste[6], liste)).toBe(false);
+    // Buchung von 2026, storniert 2027 (spätere Stornos mitgeladen)
+    const alt = b({ id: 'alt', datum: '2026-12-20', betrag: -500, art: 'ausgabe', kategorie_id: 'kita' });
+    const spaeter = b({ id: 's', datum: '2027-01-10', betrag: 500, art: 'storno', kategorie_id: 'kita', storno_von: 'alt' });
+    expect(stornoHindernis(alt, [alt, spaeter])).toBe('storniert');
+    expect(kontostand(GIRO, [alt, spaeter], '2026-12-31')).toBe(102000 - 500);
     expect(stornoHindernis(b({ zahlung_id: 'z' }), [])).toBe('zahlung');
     expect(stornoHindernis(liste[4], [...liste, b({ id: '8', art: 'storno', betrag: 6000, umbuchung_id: 'v', kategorie_id: null, storno_von: '4' })])).toBe('storniert');
     expect(stornoHindernis(liste[4], liste)).toBeNull();
@@ -107,7 +119,9 @@ describe('Daten der Kasse', () => {
     const c = client({ konten: { data: KONTEN }, kategorien: { data: KATEGORIEN }, kontostaende: { data: [{ konto_id: 'giro', stand: '1234' }] }, buchungen: { data: [], count: 0 } });
     const d = await ladeKasse(c, 2027);
     expect(d?.staende.get('giro')).toBe(1234);
+    expect(d?.spaetereStornos).toEqual([]);
     expect(c.aufrufe).toContainEqual(['buchungen', 'eq', 'jahr', 2027]);
+    expect(c.aufrufe).toContainEqual(['buchungen', 'gt', 'jahr', 2027]);
     expect(await ladeKasse(client({ buchungen: { data: [], count: 5 } }), 2027)).toBeNull();
     expect(await ladeKasse(client({ konten: { error: { code: '42501' } } }), 2027)).toBeNull();
   });
@@ -133,7 +147,9 @@ describe('Daten der Kasse', () => {
     expect(await umbuchen(c, { von: 'bar', nach: 'giro', datum: '2027-02-10', betrag: 6000, text: ' ' })).toEqual({ id: 'u1' });
     expect(c.aufrufe).toContainEqual(['rpc', 'umbuchen', { von: 'bar', nach: 'giro', datum: '2027-02-10', betrag: 6000, text: null }]);
     expect(await stornieren(c, 'b1', ' vertippt ')).toEqual({ fehler: 'pruefung' });
-    expect(c.aufrufe).toContainEqual(['rpc', 'buchung_stornieren', { buchung: 'b1', grund: 'vertippt' }]);
+    expect(c.aufrufe).toContainEqual(['rpc', 'buchung_stornieren', { buchung: 'b1', grund: 'vertippt', datum: null }]);
+    await stornieren(c, 'b1', 'x', '2026-12-31');
+    expect(c.aufrufe).toContainEqual(['rpc', 'buchung_stornieren', { buchung: 'b1', grund: 'x', datum: '2026-12-31' }]);
     expect(await stornieren({ from: () => null }, 'b1', 'x')).toEqual({ fehler: 'fehler' });
     expect(await buchen(client({ buchen: { data: 'b2' } }), { einnahme: true, datum: '2027-02-09', konto: 'giro', betrag: 'x', kategorie: 'k', gegenpartei: 'g', text: 't' })).toEqual({ id: 'b2' });
   });

@@ -25,24 +25,26 @@ const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 const STEUERZEICHEN = /[\u0000-\u001f\u007f]/;
 
 /**
- * Konten, Kategorien, Kontostände (heute) und die Buchungen eines Geschäftsjahres.
+ * Konten, Kategorien, Kontostände (heute), die Buchungen eines Geschäftsjahres und die Stornos aus späteren Jahren
+ * (damit eine später stornierte Buchung als storniert gilt).
  * @param {Abfrage} client
  * @param {number} jahr
- * @returns {Promise<{ konten: Konto[], kategorien: Kategorie[], staende: Map<string, number>, buchungen: Buchung[] } | null>} null bei Fehler
+ * @returns {Promise<{ konten: Konto[], kategorien: Kategorie[], staende: Map<string, number>, buchungen: Buchung[], spaetereStornos: Buchung[] } | null>} null bei Fehler
  */
 export async function ladeKasse(client, jahr) {
-  const [k, kat, st, b] = await Promise.all([
+  const [k, kat, st, b, sp] = await Promise.all([
     client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis').order('art', { ascending: false }),
     client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv').order('name'),
     client.from('kontostaende').select('konto_id, stand'),
     client.from('buchungen').select(SPALTEN, { count: 'exact' }).eq('jahr', jahr).order('datum', { ascending: false }).order('nummer', { ascending: false }),
+    client.from('buchungen').select(SPALTEN, { count: 'exact' }).eq('art', 'storno').gt('jahr', jahr),
   ]);
-  const fehler = k.error ?? kat.error ?? st.error ?? b.error;
+  const fehler = k.error ?? kat.error ?? st.error ?? b.error ?? sp.error;
   if (fehler) { console.warn('Kasse nicht geladen', fehler.code); return null; }
   // abgeschnitten (Höchstzahl Zeilen je Abfrage): lieber nicht anzeigen als falsche Summen
-  if ((b.count ?? 0) > (b.data ?? []).length) { console.warn('Buchungen unvollständig geladen'); return null; }
+  if ((b.count ?? 0) > (b.data ?? []).length || (sp.count ?? 0) > (sp.data ?? []).length) { console.warn('Buchungen unvollständig geladen'); return null; }
   return {
-    konten: k.data ?? [], kategorien: kat.data ?? [], buchungen: b.data ?? [],
+    konten: k.data ?? [], kategorien: kat.data ?? [], buchungen: b.data ?? [], spaetereStornos: sp.data ?? [],
     staende: new Map((/** @type {{ konto_id: string, stand: number }[]} */ (st.data ?? [])).map(x => [x.konto_id, Number(x.stand)])),
   };
 }
@@ -120,8 +122,11 @@ export function buchen(client, f) {
  */
 export const umbuchen = (client, u) => aufruf(client, 'umbuchen', { von: u.von, nach: u.nach, datum: u.datum, betrag: u.betrag, text: u.text.trim() || null });
 
-/** Buchung stornieren (Gegenbuchung) @param {Abfrage} client @param {string} buchung @param {string} grund */
-export const stornieren = (client, buchung, grund) => aufruf(client, 'buchung_stornieren', { buchung, grund: grund.trim() });
+/**
+ * Buchung stornieren (Gegenbuchung) – zum heutigen Tag oder zu einem Tag zwischen Buchung und heute.
+ * @param {Abfrage} client @param {string} buchung @param {string} grund @param {string | null} [datum]
+ */
+export const stornieren = (client, buchung, grund, datum = null) => aufruf(client, 'buchung_stornieren', { buchung, grund: grund.trim(), datum });
 
 /**
  * Konto ändern (Bezeichnung, Hinweis; Anfangsbestand und Stichtag nur ohne Buchungen).

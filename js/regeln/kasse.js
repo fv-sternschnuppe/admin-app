@@ -21,7 +21,7 @@ export const BEREICHE = /** @type {const} */ (['ideell', 'vermoegen', 'zweckbetr
 export const geschaeftsjahr = datum => Number(datum.slice(0, 4));
 
 /**
- * Buchungsnummer „JJJJ-NNNN“ (fortlaufend je Geschäftsjahr).
+ * Buchungsnummer „JJJJ-NNNN“ (fortlaufend je Geschäftsjahr; Nummernkreis nach ADR 0018, ab 10000 fünfstellig).
  * Satzung: § 1 Abs. 4
  * @param {number} jahr
  * @param {number} n
@@ -29,7 +29,8 @@ export const geschaeftsjahr = datum => Number(datum.slice(0, 4));
 export const buchungsnummer = (jahr, n) => `${jahr}-${String(n).padStart(4, '0')}`;
 
 /**
- * Kontostand am Ende eines Tages: Anfangsbestand plus alle Buchungen des Kontos bis einschließlich des Tages.
+ * Kontostand am Ende eines Tages: Anfangsbestand (Stand zu Beginn des Stichtags) plus alle Buchungen des Kontos bis
+ * einschließlich des Tages.
  * Satzung: § 7 Abs. 2
  * @param {{ id: string, anfangsbestand: number }} konto
  * @param {Pick<BuchungKurz, 'konto_id' | 'datum' | 'betrag'>[]} buchungen
@@ -40,8 +41,10 @@ export function kontostand(konto, buchungen, tag) {
 }
 
 /**
- * Gehört eine Buchung zur Einnahmen-Seite? Einnahmen und das Storno einer Ausgabe nicht – das Storno zählt zur Seite
- * der stornierten Buchung (negativer Betrag beim Storno einer Einnahme). Umbuchungen gehören zu keiner Seite.
+ * Seite einer Buchung für die Jahresrechnung: Einnahme bzw. Ausgabe nach ihrer Art; ein Storno zählt zur Seite der
+ * stornierten Buchung (am Vorzeichen erkennbar: negativ beim Storno einer Einnahme); Umbuchungen und deren Storno zu
+ * keiner.
+ * Satzung: § 7 Abs. 2
  * @param {Pick<BuchungKurz, 'art' | 'betrag' | 'umbuchung_id'>} b
  * @returns {'einnahme' | 'ausgabe' | null}
  */
@@ -53,7 +56,9 @@ export function seite(b) {
 
 /**
  * Summen ohne Umbuchungen: Einnahmen, Ausgaben (positiv), Ergebnis, je Bereich und je Kategorie – Stornos mindern die
- * Seite der stornierten Buchung (Grundlage der Jahresrechnung, K6).
+ * Seite der stornierten Buchung (Grundlage der Jahresrechnung, K6). Eine Kategorie ohne bekannten Bereich zählt unter
+ * „ohneBereich“, damit die Summe der Bereiche immer die Gesamtsumme ergibt. Ein Storno aus einem späteren Jahr steht
+ * in dessen Summen (negativ möglich).
  * Satzung: § 3 Abs. 2, § 7 Abs. 2
  * @param {Pick<BuchungKurz, 'art' | 'betrag' | 'umbuchung_id' | 'kategorie_id'>[]} buchungen
  * @param {Map<string, Bereich>} bereichJeKategorie
@@ -63,6 +68,7 @@ export function summen(buchungen, bereichJeKategorie) {
   const gesamt = leer();
   /** @type {Record<Bereich, { einnahmen: number, ausgaben: number }>} */
   const jeBereich = { ideell: leer(), vermoegen: leer(), zweckbetrieb: leer(), wirtschaftlich: leer() };
+  const ohneBereich = leer();
   /** @type {Map<string, { einnahmen: number, ausgaben: number }>} */
   const jeKategorie = new Map();
   for (const b of buchungen) {
@@ -72,20 +78,20 @@ export function summen(buchungen, bereichJeKategorie) {
     const feld = s === 'einnahme' ? 'einnahmen' : 'ausgaben';
     gesamt[feld] += wert;
     const bereich = bereichJeKategorie.get(b.kategorie_id);
-    if (bereich) jeBereich[bereich][feld] += wert;
+    (bereich ? jeBereich[bereich] : ohneBereich)[feld] += wert;
     const k = jeKategorie.get(b.kategorie_id) ?? leer();
     k[feld] += wert;
     jeKategorie.set(b.kategorie_id, k);
   }
-  return { ...gesamt, ergebnis: gesamt.einnahmen - gesamt.ausgaben, jeBereich, jeKategorie };
+  return { ...gesamt, ergebnis: gesamt.einnahmen - gesamt.ausgaben, jeBereich, ohneBereich, jeKategorie };
 }
 
 /**
  * Lässt sich eine Buchung stornieren? Nicht die Gegenbuchung selbst, nicht doppelt (bei einer Umbuchung keine Hälfte),
- * nicht eine Buchung aus einer Zahlung (die bucht das Storno der Zahlung zurück).
+ * nicht eine Buchung aus einer Zahlung (die bucht das Storno der Zahlung zurück). Unveränderlichkeit nach ADR 0018.
  * Satzung: § 7 Abs. 2
  * @param {BuchungKurz} b
- * @param {BuchungKurz[]} alle
+ * @param {BuchungKurz[]} alle Buchungen des Jahres und spätere Stornos
  * @returns {null | 'gegenbuchung' | 'storniert' | 'zahlung'} null = ja
  */
 export function stornoHindernis(b, alle) {
@@ -95,11 +101,17 @@ export function stornoHindernis(b, alle) {
   return alle.some(x => x.storno_von !== null && teile.some(t => t.id === x.storno_von)) ? 'storniert' : null;
 }
 
-/** Ist die Buchung storniert? @param {BuchungKurz} b @param {BuchungKurz[]} alle */
+/**
+ * Ist die Buchung storniert (auch durch ein Storno aus einem späteren Jahr)?
+ * Satzung: § 7 Abs. 2
+ * @param {BuchungKurz} b
+ * @param {BuchungKurz[]} alle Buchungen des Jahres und spätere Stornos
+ */
 export const storniert = (b, alle) => alle.some(x => x.storno_von === b.id);
 
 /**
- * Bliebe die Barkasse mit einer neuen Buchung am Buchungstag und an jedem späteren Buchungstag gedeckt?
+ * Bliebe die Barkasse mit einer neuen Buchung am Buchungstag und an jedem späteren Buchungstag gedeckt? (Regel nach
+ * ADR 0018, wie intern.buchung_pruefen)
  * @param {{ id: string, anfangsbestand: number }} konto
  * @param {Pick<BuchungKurz, 'konto_id' | 'datum' | 'betrag'>[]} buchungen
  * @param {{ datum: string, betrag: number }} neu

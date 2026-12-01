@@ -11,7 +11,7 @@ create table public.konten (
   id uuid primary key default gen_random_uuid(),
   art text not null unique check (art in ('giro', 'bar')),
   bezeichnung text not null check (length(btrim(bezeichnung)) between 1 and 40),
-  -- Cent; Stand laut Kontoauszug bzw. Kassenzählung am Stichtag
+  -- Cent; Stand zu Beginn des Stichtags (= Endstand des Vortags); Buchungen ab dem Stichtag kommen hinzu
   anfangsbestand bigint not null default 0,
   stichtag date not null,
   hinweis text check (hinweis is null or length(btrim(hinweis)) between 1 and 100),
@@ -72,8 +72,8 @@ create table public.buchungen (
   betrag bigint not null check (betrag <> 0),
   art text not null check (art in ('einnahme', 'ausgabe', 'umbuchung', 'storno')),
   kategorie_id uuid references public.kategorien (id) on delete restrict,
-  gegenpartei text check (gegenpartei is null or length(btrim(gegenpartei)) between 1 and 70),
-  text text not null check (length(btrim(text)) between 1 and 140),
+  gegenpartei text check (gegenpartei is null or (length(btrim(gegenpartei)) between 1 and 70 and gegenpartei !~ '[[:cntrl:]]')),
+  text text not null check (length(btrim(text)) between 1 and 140 and text !~ '[[:cntrl:]]'),
   mitglied_id uuid references public.mitglieder (id) on delete restrict,
   zahlung_id uuid unique references public.zahlungen (id) on delete restrict,
   lauf_id uuid unique references public.lastschrift_laeufe (id) on delete restrict,
@@ -81,7 +81,7 @@ create table public.buchungen (
   -- verbindet die beiden Hälften einer Umbuchung (und deren Storno)
   umbuchung_id uuid,
   storno_von uuid unique references public.buchungen (id) on delete restrict,
-  storno_grund text check (storno_grund is null or length(btrim(storno_grund)) between 1 and 200),
+  storno_grund text check (storno_grund is null or (length(btrim(storno_grund)) between 1 and 200 and storno_grund !~ '[[:cntrl:]]')),
   erfasst_am timestamptz not null default now(),
   erfasst_von_mitglied uuid,
   check (jahr = extract(year from datum)),
@@ -111,7 +111,7 @@ begin
   insert into intern.buchungsnummern as r (jahr, letzte) values (j, 1)
     on conflict (jahr) do update set letzte = r.letzte + 1
     returning letzte into n;
-  return j || '-' || lpad(n::text, 4, '0');
+  return j || '-' || lpad(n::text, greatest(4, length(n::text)), '0');
 end $$;
 revoke all on function intern.naechste_buchungsnummer(smallint) from public, anon, authenticated;
 
@@ -168,10 +168,13 @@ begin
 end $$;
 create trigger buchungen_unveraenderlich before update or delete on public.buchungen
   for each row execute function intern.buchung_unveraenderlich();
+-- auch kein Leeren der Tabelle (truncate, auch über cascade von Konten, Mitgliedern oder Zahlungen)
+create trigger buchungen_nicht_leeren before truncate on public.buchungen
+  for each statement execute function intern.buchung_unveraenderlich();
 
 -- Konten: Anfangsbestand und Stichtag nur ohne Buchungen; die Art nie
 create function intern.konto_pruefen() returns trigger
-  language plpgsql security definer set search_path = '' as $$
+  language plpgsql set search_path = '' as $$
 begin
   if new.art is distinct from old.art then
     raise exception 'Die Art eines Kontos ändert sich nicht.' using errcode = '23514';
@@ -190,7 +193,7 @@ create trigger konten_pruefen before update on public.konten
 
 -- Kategorien: Bereich und Richtung fest, sobald gebucht; Schlüssel fest; Mitgliedsbeiträge bleiben aktiv
 create function intern.kategorie_pruefen() returns trigger
-  language plpgsql security definer set search_path = '' as $$
+  language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'DELETE' then
     if old.schluessel is not null then
@@ -255,15 +258,17 @@ begin
   return u;
 end $$;
 
--- Storno als Gegenbuchung zum heutigen Tag (eine Umbuchung als Ganzes); nicht für Gegenbuchungen, nicht doppelt,
--- nicht für Buchungen aus einer Zahlung (die bucht das Storno der Zahlung zurück, K1c)
--- Satzung: § 7 Abs. 2
-create function intern.buchung_stornieren(buchung uuid, grund text) returns uuid
+-- Storno als Gegenbuchung (eine Umbuchung als Ganzes); nicht für Gegenbuchungen, nicht doppelt, nicht für Buchungen
+-- aus einer Zahlung (die bucht das Storno der Zahlung zurück, K1c). Datum: heute oder ein Tag zwischen der stornierten
+-- Buchung und heute (z. B. noch im alten Geschäftsjahr, solange es nicht gesperrt ist – K6).
+-- Satzung: § 1 Abs. 4, § 7 Abs. 2
+create function intern.buchung_stornieren(buchung uuid, grund text, datum date default null) returns uuid
   language plpgsql security definer set search_path = '' as $$
 declare
   b public.buchungen;
   x public.buchungen;
   u uuid;
+  neu uuid;
   erste uuid;
   g text := btrim(grund);
 begin
@@ -272,28 +277,31 @@ begin
   end if;
   select * into b from public.buchungen y where y.id = buchung;
   if b.id is null or b.art = 'storno' or b.zahlung_id is not null or g is null or length(g) not between 1 and 200
+     or coalesce(datum, intern.heute()) < b.datum or coalesce(datum, intern.heute()) > intern.heute()
      or exists (select 1 from public.buchungen y where y.storno_von = b.id) then
     raise exception 'Diese Buchung lässt sich nicht stornieren.' using errcode = '23514';
   end if;
   if b.umbuchung_id is not null then
     u := gen_random_uuid();
   end if;
-  -- erst die Zugänge zurück (bei einer Umbuchung bleibt die Barkasse so gedeckt), dann die Abgänge
+  -- bei einer Umbuchung beide Hälften (Barkasse je Hälfte geprüft); zurück kommt die erste Gegenbuchung
   for x in select * from public.buchungen y
             where (y.id = b.id or (b.umbuchung_id is not null and y.umbuchung_id = b.umbuchung_id and y.art = 'umbuchung'))
             order by y.betrag desc loop
     insert into public.buchungen (datum, konto_id, betrag, art, kategorie_id, gegenpartei, text, mitglied_id, umbuchung_id, storno_von, storno_grund)
-    values (intern.heute(), x.konto_id, -x.betrag, 'storno', x.kategorie_id, x.gegenpartei, 'Storno zu ' || x.nummer, x.mitglied_id, u, x.id, g)
-    returning id into erste;
+    values (coalesce(buchung_stornieren.datum, intern.heute()), x.konto_id, -x.betrag, 'storno', x.kategorie_id, x.gegenpartei, 'Storno zu ' || x.nummer,
+            x.mitglied_id, u, x.id, g)
+    returning id into neu;
+    erste := coalesce(erste, neu);
   end loop;
   return erste;
 end $$;
 
 revoke all on function intern.buchen(date, uuid, bigint, uuid, text, text), intern.umbuchen(uuid, uuid, date, bigint, text),
-  intern.buchung_stornieren(uuid, text), intern.buchung_pruefen(), intern.buchung_unveraenderlich(), intern.konto_pruefen(),
+  intern.buchung_stornieren(uuid, text, date), intern.buchung_pruefen(), intern.buchung_unveraenderlich(), intern.konto_pruefen(),
   intern.kategorie_pruefen() from public, anon;
 grant execute on function intern.buchen(date, uuid, bigint, uuid, text, text), intern.umbuchen(uuid, uuid, date, bigint, text),
-  intern.buchung_stornieren(uuid, text) to authenticated;
+  intern.buchung_stornieren(uuid, text, date) to authenticated;
 revoke all on function intern.buchung_pruefen(), intern.buchung_unveraenderlich(), intern.konto_pruefen(), intern.kategorie_pruefen()
   from authenticated;
 
@@ -302,12 +310,12 @@ create function public.buchen(datum date, konto uuid, betrag bigint, kategorie u
   language sql security invoker set search_path = '' as $$ select intern.buchen(datum, konto, betrag, kategorie, gegenpartei, text) $$;
 create function public.umbuchen(von uuid, nach uuid, datum date, betrag bigint, text text) returns uuid
   language sql security invoker set search_path = '' as $$ select intern.umbuchen(von, nach, datum, betrag, text) $$;
-create function public.buchung_stornieren(buchung uuid, grund text) returns uuid
-  language sql security invoker set search_path = '' as $$ select intern.buchung_stornieren(buchung, grund) $$;
+create function public.buchung_stornieren(buchung uuid, grund text, datum date default null) returns uuid
+  language sql security invoker set search_path = '' as $$ select intern.buchung_stornieren(buchung, grund, datum) $$;
 revoke all on function public.buchen(date, uuid, bigint, uuid, text, text), public.umbuchen(uuid, uuid, date, bigint, text),
-  public.buchung_stornieren(uuid, text) from public, anon;
+  public.buchung_stornieren(uuid, text, date) from public, anon;
 grant execute on function public.buchen(date, uuid, bigint, uuid, text, text), public.umbuchen(uuid, uuid, date, bigint, text),
-  public.buchung_stornieren(uuid, text) to authenticated;
+  public.buchung_stornieren(uuid, text, date) to authenticated;
 
 -- Kontostand heute je Konto (Anfangsbestand + Buchungen), mit den Rechten der lesenden Person
 create view public.kontostaende with (security_invoker = true) as
@@ -323,7 +331,7 @@ alter table public.konten enable row level security;
 alter table public.kategorien enable row level security;
 alter table public.buchungen enable row level security;
 revoke all on public.konten, public.kategorien, public.buchungen, public.kontostaende from anon, authenticated;
-grant select, update (bezeichnung, anfangsbestand, stichtag, hinweis) on public.konten to authenticated;
+grant select, update (bezeichnung, anfangsbestand, stichtag) on public.konten to authenticated;
 grant select, insert (name, bereich, richtung), update (name, bereich, richtung, aktiv), delete on public.kategorien to authenticated;
 grant select on public.buchungen, public.kontostaende to authenticated;
 
@@ -349,6 +357,8 @@ create trigger protokoll after insert or update or delete on public.kategorien
 create trigger protokoll after insert or update or delete on public.buchungen
   for each row execute function intern.protokollieren('id', 'mitglied_id');
 revoke truncate, trigger on public.konten, public.kategorien, public.buchungen from authenticated, anon, service_role;
+-- Edge Functions (service_role) schreiben nicht in die Kasse
+revoke insert, update, delete on public.konten, public.kategorien, public.buchungen from service_role;
 
 drop policy audit_log_lesen on public.audit_log;
 create policy audit_log_lesen on public.audit_log for select to authenticated

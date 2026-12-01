@@ -103,7 +103,7 @@ Abs. 4).
 | Zweck | Nachvollziehbarkeit von Änderungen (Kassenprüfung, Entlastung, Integrität, Art. 5 Abs. 2 DSGVO) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto (nur im SQL Editor lesbar) bzw. Datenbankrolle, Mitglied der ändernden Person, Zeitpunkt, betroffenes Mitglied |
-| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen, Zahlungen, Mahnungen, Bankverbindung des Vereins, Lastschrift-Mandate und Vorabinformationen); Kassenwart für die Konten der Mandate (IBAN dort nur gekürzt, ADR 0017) und die Lastschriftläufe; Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
+| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen, Zahlungen, Mahnungen, Bankverbindung des Vereins, Lastschrift-Mandate und Vorabinformationen); Kassenwart für die Konten der Mandate (IBAN dort nur gekürzt, ADR 0017) und die Lastschriftläufe; Vorstand und Administrator für die Kasse (Konten der Kasse, Kategorien, Buchungen mit Gegenpartei und Text, ADR 0018); Vorsitz/Stellv./Admin für Anmeldekonten (`profile`); Administratoren für den Rest |
 | Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); die Angabe der gemeinnützigen Arbeit bei Nachlässen ein Jahr nach Ende des Beitragsjahres (ADR 0013); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `audit_log` |
 
