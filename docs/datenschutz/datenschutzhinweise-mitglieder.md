@@ -29,8 +29,8 @@ Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standard
 über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Bankdaten erhält zum Einzug die Bank des Vereins. Eine
 Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).
 
-**Wie lange:** Wird Ihr Antrag abgelehnt oder ziehen Sie ihn zurück, löschen wir Ihre Angaben nach 6 Monaten.
-Sonst für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der
+**Wie lange:** Wird Ihr Antrag abgelehnt oder ziehen Sie ihn zurück, löschen wir Ihre Angaben nach 6 Monaten;
+über Anträge ohne Entscheidung entscheiden wir spätestens nach 12 Monaten. Sonst für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der
 Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht
 bzw. anonymisiert.
 
@@ -39,8 +39,9 @@ Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv
 außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.
 
 **Online-Formular „Mitglied werden“:** Stellen Sie den Antrag online, speichern wir zusätzlich, dass Sie Satzung
-und Datenschutzhinweise bestätigt haben. Zum Schutz vor Missbrauch speichern wir statt Ihrer IP-Adresse nur einen
-verschlüsselten Wert (Hash) für höchstens 24 Stunden (Art. 6 Abs. 1 lit. f DSGVO); Supabase protokolliert Aufrufe
+und Datenschutzhinweise bestätigt haben; online ist die E-Mail-Adresse erforderlich. Zum Schutz vor Missbrauch
+speichern wir statt Ihrer IP-Adresse nur einen pseudonymisierten Prüfwert (Hash) und löschen ihn nach 24 Stunden,
+spätestens beim nächsten Aufruf des Formulars (Art. 6 Abs. 1 lit. f DSGVO; Widerspruch nach Art. 21 DSGVO möglich); Supabase protokolliert Aufrufe
 technisch und löscht diese Protokolle nach wenigen Tagen. Eine Bestätigungs-Mail gibt es nicht. Der Vorstand prüft
 die Angaben spätestens bei der Aushändigung der Aufnahmebestätigung; Anträge im Namen anderer und offensichtlicher
 Missbrauch werden sofort gelöscht. Online ist der Antrag nur für Volljährige und Organisationen möglich.
@@ -51,4 +52,5 @@ speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.
 **Pflichtangaben:** Name und Anschrift sind für die Mitgliedschaft erforderlich; ohne sie ist eine
 Aufnahme nicht möglich. Ohne Angabe zur Volljährigkeit besteht kein Stimmrecht in der Mitgliederversammlung.
 Telefon, E-Mail-Adresse und Bankverbindung sind freiwillig (ohne E-Mail erhalten Sie
-Einladungen per Post, ohne Lastschrift überweisen Sie den Beitrag selbst).
+Einladungen per Post, ohne Lastschrift überweisen Sie den Beitrag selbst); nur für den Online-Antrag ist die
+E-Mail-Adresse erforderlich.

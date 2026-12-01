@@ -89,16 +89,43 @@ export async function verwerfen(client, id) {
 }
 
 /**
- * Zuletzt verworfene Online-Anträge (wer, wann) – Nachweis für den Vorstand (ADR 0012).
+ * Zuletzt verworfener Online-Antrag (wer, wann) – Nachweis für den Vorstand (ADR 0012).
  * @param {{ from: (tabelle: string) => any }} client
- * @returns {Promise<{ am: string, von: string | null }[]>}
+ * @returns {Promise<{ am: string, von: string | null } | null>}
  */
-export async function ladeVerworfene(client) {
+export async function ladeZuletztVerworfen(client) {
   const { data, error } = await client.from('audit_log').select('geaendert_am, geaendert_von_mitglied')
     .eq('tabelle', 'mitglieder').eq('aktion', 'geloescht').contains('neu', { verworfen: true })
-    .order('geaendert_am', { ascending: false }).limit(5);
-  if (error) { console.warn('Verworfene nicht geladen', error.code); return []; }
-  const zeilen = /** @type {{ geaendert_am: string, geaendert_von_mitglied: string | null }[]} */ (data ?? []);
-  const namen = await ladeNamen(client, [...new Set(zeilen.map(z => z.geaendert_von_mitglied).filter(x => x !== null))]);
-  return zeilen.map(z => ({ am: z.geaendert_am, von: z.geaendert_von_mitglied ? namen.get(z.geaendert_von_mitglied) ?? null : null }));
+    .order('geaendert_am', { ascending: false }).limit(1);
+  if (error) { console.warn('Verworfene nicht geladen', error.code); return null; }
+  const z = /** @type {{ geaendert_am: string, geaendert_von_mitglied: string | null } | undefined} */ ((data ?? [])[0]);
+  if (!z) return null;
+  const namen = await ladeNamen(client, z.geaendert_von_mitglied ? [z.geaendert_von_mitglied] : []);
+  return { am: z.geaendert_am, von: z.geaendert_von_mitglied ? namen.get(z.geaendert_von_mitglied) ?? null : null };
 }
+
+/**
+ * Zeitpunkt des Online-Eingangs (Eintrag „angelegt“ der Edge Function im Änderungsprotokoll) – nur der Zeitpunkt.
+ * @param {{ from: (tabelle: string) => any }} client
+ * @param {string} id
+ * @returns {Promise<string | null>}
+ */
+export async function ladeEingang(client, id) {
+  const { data, error } = await client.from('audit_log').select('geaendert_am')
+    .eq('mitglied_id', id).eq('aktion', 'angelegt').eq('rolle', 'service_role').limit(1);
+  if (error) return null;
+  return (/** @type {{ geaendert_am: string }[]} */ (data ?? []))[0]?.geaendert_am ?? null;
+}
+
+/**
+ * Formular im Arbeitsspeicher, solange die Seite offen ist (Hinweise lesen ohne Datenverlust; kein Speichern im
+ * Browser, nichts in der Adresse).
+ * @type {{ formular: Beitritt | null, start: number }}
+ */
+export const entwurf = { formular: null, start: 0 };
+
+/**
+ * Feldname der Edge Function auf das Formularfeld abbilden (Prüfung auf dem Server).
+ * @param {string} feld
+ */
+export const formularFeld = feld => feld === 'datenschutz' ? 'datenschutzhinweis' : feld;

@@ -4,7 +4,7 @@
  * Satzung: § 4 Abs. 1–2
  */
 import { useRef, useState } from 'preact/hooks';
-import { beitrittSenden, leererBeitritt, pruefeBeitritt } from '../daten/beitritt.js';
+import { beitrittSenden, entwurf, formularFeld, leererBeitritt, pruefeBeitritt } from '../daten/beitritt.js';
 import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
@@ -35,11 +35,13 @@ function Haken({ name, an, fehler, setze, children }) {
 }
 
 export function Beitreten() {
-  const [f, setF] = useState(leererBeitritt);
+  // Eingaben bleiben beim Lesen der Hinweise erhalten (nur im Arbeitsspeicher)
+  const [f, setFormular] = useState(() => entwurf.formular ?? leererBeitritt());
+  const setF = (/** @type {import('../daten/beitritt.js').Beitritt} */ neu) => { entwurf.formular = neu; setFormular(neu); };
   const [fehler, setFehler] = useState(/** @type {Record<string, string>} */ ({}));
   const [meldung, setMeldung] = useState(/** @type {'zu-viele' | 'fehler' | 'vorschau' | null} */ (null));
   const [sendet, setSendet] = useState(false);
-  const start = useRef(Date.now());
+  if (!entwurf.start) entwurf.start = Date.now();
   const liste = useRef(/** @type {HTMLDivElement | null} */ (null));
   const setze = (/** @type {string} */ name, /** @type {string | boolean} */ w) => setF({ ...f, [name]: w });
   const text = (/** @type {string} */ k) => fehler[k] ? B.fehler[k] ?? B.fehler.art : undefined;
@@ -58,10 +60,10 @@ export function Beitreten() {
     const client = supabase();
     if (!client) { setMeldung('vorschau'); return; }
     setSendet(true);
-    const r = await beitrittSenden(client, f, (Date.now() - start.current) / 1000);
+    const r = await beitrittSenden(client, f, (Date.now() - entwurf.start) / 1000);
     setSendet(false);
-    if ('ergebnis' in r) { gehe(adresse('beitreten/gesendet')); return; }
-    if (r.fehler === 'pruefung') zeigeFehler(Object.fromEntries((r.felder ?? []).map(k => [k, 'format'])));
+    if ('ergebnis' in r) { entwurf.formular = null; entwurf.start = 0; gehe(adresse('beitreten/gesendet')); return; }
+    if (r.fehler === 'pruefung') zeigeFehler(Object.fromEntries((r.felder ?? []).map(k => [formularFeld(k), 'format'])));
     else setMeldung(r.fehler);
   };
 
@@ -110,13 +112,13 @@ export function Beitreten() {
           </div>
         </fieldset>
         <fieldset><legend>{B.erklaerungen}</legend>
-          <Haken name="satzung" an={f.satzung} fehler={text('satzung')} setze={setze}>{B.satzungVor}<a href={Texte.satzungUrl}>{B.satzungLink}</a>{B.satzungNach}</Haken>
+          <Haken name="satzung" an={f.satzung} fehler={text('satzung')} setze={setze}>{B.satzungVor}<a href={Texte.satzungUrl} target="_blank" rel="noopener noreferrer">{B.satzungLink}</a>{B.satzungNach}</Haken>
           <Haken name="datenschutzhinweis" an={f.datenschutzhinweis} fehler={text('datenschutzhinweis')} setze={setze}>{B.datenschutzVor}<a href={adresse('beitreten/datenschutz')}>{B.datenschutzLink}</a>{B.datenschutzNach}</Haken>
           <p class="leise klein-text">{B.hinweis}</p>
         </fieldset>
         {/* Falle für Bots: für Menschen unsichtbar, auch für Screenreader und Tastatur (ADR 0012) */}
         <div class="falle" aria-hidden="true">
-          <label>{B.falle}<input type="text" name="website" tabIndex={-1} autocomplete="off" value={f.website} onInput={e => setze('website', e.currentTarget.value)} /></label>
+          <label>{B.falle}<input type="text" name="hp_adresse2" tabIndex={-1} autocomplete="off" value={f.website} onInput={e => setze('website', e.currentTarget.value)} /></label>
         </div>
         {meldung === 'zu-viele' && <div class="zusammen-fehler warnung" role="alert"><Icon name="uhr" /><div><b>{B.zuViele}</b><br />{B.zuVieleText}</div></div>}
         {meldung === 'fehler' && <div class="zusammen-fehler" role="alert"><Icon name="warnung" /><div><b>{B.nichtGesendet}</b><br />{B.nichtGesendetText}</div></div>}

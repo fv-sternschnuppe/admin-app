@@ -70,7 +70,7 @@ test.describe('öffentlich', () => {
 
   test('verstecktes Feld ist für Tastatur und Screenreader nicht erreichbar', async ({ page }) => {
     await page.goto('./#/beitreten');
-    const falle = page.locator('input[name="website"]');
+    const falle = page.locator('input[name="hp_adresse2"]');
     await expect(falle).toHaveAttribute('tabindex', '-1');
     await expect(page.locator('.falle')).toHaveAttribute('aria-hidden', 'true');
     await expect(page.getByRole('textbox', { name: /leer lassen/ })).toHaveCount(0);
@@ -106,12 +106,14 @@ test.describe('öffentlich', () => {
 
   test('Datenschutzhinweise ohne Anmeldung lesbar', async ({ page }) => {
     await page.goto('./#/beitreten');
+    await page.getByLabel('Nachname').fill('Sonnenschein');
     await page.getByRole('link', { name: 'Datenschutzhinweise für Mitglieder' }).click();
     await expect(page).toHaveURL(/#\/beitreten\/datenschutz$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Online-Formular' })).toBeVisible();
-    await expect(page.getByText(/höchstens 24 Stunden/)).toBeVisible();
+    await expect(page.getByText(/löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf/)).toBeVisible();
     await page.getByRole('link', { name: 'Zum Formular' }).click();
     await expect(page).toHaveURL(/#\/beitreten$/);
+    await expect(page.getByLabel('Nachname')).toHaveValue('Sonnenschein');
     await page.goto('./#/datenschutz');
     await expect(page.getByRole('heading', { name: 'Online-Antrag „Mitglied werden“' })).toBeVisible();
   });

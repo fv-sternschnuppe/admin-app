@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anfrage, beitrittSenden, ladeVerworfene, leererBeitritt, pruefeBeitritt, verwerfbar, verwerfen } from '../../js/daten/beitritt.js';
+import { anfrage, beitrittSenden, formularFeld, ladeEingang, ladeZuletztVerworfen, leererBeitritt, pruefeBeitritt, verwerfbar, verwerfen } from '../../js/daten/beitritt.js';
 import { eingabe, pruefen } from '../../supabase/functions/beitreten/regeln.js';
 
 /** Gültiges Formular (fiktiv, AGENTS.md) */
@@ -97,12 +97,24 @@ describe('Spam verwerfen', () => {
     expect(await verwerfen(client({ error: { code: '42501' } }), 'a1')).toEqual({ fehler: 'recht' });
     expect(await verwerfen(client({ error: { code: 'XX000' } }), 'a1')).toEqual({ fehler: 'fehler' });
   });
-  it('verworfene mit Namen', async () => {
-    const c = client({ data: [{ geaendert_am: '2026-12-01T14:32:00+00:00', geaendert_von_mitglied: 'm-carla' }, { geaendert_am: '2026-11-30T10:00:00+00:00', geaendert_von_mitglied: null }] });
-    const v = await ladeVerworfene(c);
-    expect(v[0].am).toBe('2026-12-01T14:32:00+00:00');
-    expect(v[1]).toEqual({ am: '2026-11-30T10:00:00+00:00', von: null });
+  it('zuletzt verworfen (nur einer, Name ohne Kontaktdaten)', async () => {
+    const c = client({ data: [{ geaendert_am: '2026-12-01T14:32:00+00:00', geaendert_von_mitglied: 'm-carla' }] });
+    expect((await ladeZuletztVerworfen(c))?.am).toBe('2026-12-01T14:32:00+00:00');
     expect(c.aufrufe).toContainEqual(['contains', 'neu', { verworfen: true }]);
-    expect(await ladeVerworfene(client({ error: { code: 'XX000' } }))).toEqual([]);
+    expect(c.aufrufe).toContainEqual(['limit', 1]);
+    expect(await ladeZuletztVerworfen(client({ data: [{ geaendert_am: '2026-11-30T10:00:00+00:00', geaendert_von_mitglied: null }] }))).toEqual({ am: '2026-11-30T10:00:00+00:00', von: null });
+    expect(await ladeZuletztVerworfen(client({ data: [] }))).toBeNull();
+    expect(await ladeZuletztVerworfen(client({ error: { code: 'XX000' } }))).toBeNull();
+  });
+  it('Eingang: nur der Zeitpunkt', async () => {
+    const c = client({ data: [{ geaendert_am: '2026-12-01T13:32:00+00:00' }] });
+    expect(await ladeEingang(c, 'a1')).toBe('2026-12-01T13:32:00+00:00');
+    expect(c.aufrufe).toContainEqual(['select', 'geaendert_am']);
+    expect(await ladeEingang(client({ data: [] }), 'a1')).toBeNull();
+    expect(await ladeEingang(client({ error: { code: 'x' } }), 'a1')).toBeNull();
+  });
+  it('Feldnamen der Edge Function', () => {
+    expect(formularFeld('datenschutz')).toBe('datenschutzhinweis');
+    expect(formularFeld('plz')).toBe('plz');
   });
 });

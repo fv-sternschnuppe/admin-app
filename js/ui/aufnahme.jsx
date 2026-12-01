@@ -5,8 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { aenderung, ladeAntraege, ladeAntrag, loeschenAb, naechsterSchritt, schritt } from '../daten/aufnahme.js';
-import { ladeVerworfene, verwerfbar, verwerfen } from '../daten/beitritt.js';
-import { ladeVerlauf } from '../daten/mitglieder.js';
+import { ladeEingang, ladeZuletztVerworfen, verwerfbar, verwerfen } from '../daten/beitritt.js';
 import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
@@ -56,12 +55,12 @@ function Naechster({ a }) {
 
 function Antraege() {
   const [liste, setListe] = useState(/** @type {Antrag[] | null | 'laedt'} */ ('laedt'));
-  const [verworfen, setVerworfen] = useState(/** @type {{ am: string, von: string | null }[]} */ ([]));
+  const [verworfen, setVerworfen] = useState(/** @type {{ am: string, von: string | null } | null} */ (null));
   useEffect(() => {
     const client = supabase();
     if (!client) { setListe(null); return; }
     ladeAntraege(client, heute()).then(setListe);
-    ladeVerworfene(client).then(setVerworfen);
+    ladeZuletztVerworfen(client).then(setVerworfen);
   }, []);
   const online = Array.isArray(liste) && liste.some(a => a.antrag_form === 'online');
   return (
@@ -99,7 +98,7 @@ function Antraege() {
           ))}
         </div>
       </>)}
-      {verworfen.length > 0 && <p class="leise klein-text">{O.verworfen(datumKurz(verworfen[0].am.slice(0, 10)), verworfen[0].von ?? '')}</p>}
+      {verworfen && <p class="leise klein-text">{O.verworfen(datumKurz(verworfen.am.slice(0, 10)), verworfen.von ?? '')}</p>}
     </>
   );
 }
@@ -185,7 +184,7 @@ function AntragDetail({ id }) {
       setA(x);
       // Uhrzeit des Online-Eingangs aus dem Änderungsprotokoll (angelegt durch die Edge Function)
       if (x && x !== 'unbekannt' && x.antrag_form === 'online') {
-        ladeVerlauf(client, id).then(v => setEingang(v?.find(e => e.aktion === 'angelegt' && e.rolle === 'service_role')?.am ?? null));
+        ladeEingang(client, id).then(setEingang);
       }
     });
   };
