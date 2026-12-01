@@ -16,6 +16,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0009](0009-mitglieder-aemter-konten.md) | Mitglieder, Ämter und Konten | Angenommen |
 | [0010](0010-einladen-edge-function.md) | Einladen in der App über die Edge Function `einladen` | Angenommen |
 | [0011](0011-aenderungsprotokoll.md) | Änderungsprotokoll per Trigger | Angenommen |
+| [0012](0012-online-beitritt.md) | Online-Beitrittserklärung über die Edge Function `beitreten` | Vorgeschlagen |
 
 ## Vorlage
 
