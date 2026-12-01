@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ablauf, absenderAdresse, absenderHash, adressteil, antrag, cors, eingabe, heuteBerlin, istJson, MAX_BEITRAG, MAX_LAENGE, pruefen,
-  schutzAusgeloest, STANDARD_URSPRUENGE, STATUS, ursprungsliste,
+  ibanOk, schutzAusgeloest, STANDARD_URSPRUENGE, STATUS, ursprungsliste,
 } from '../../supabase/functions/beitreten/regeln.js';
 import { formular, pruefe } from '../../js/daten/mitglieder.js';
 
@@ -9,10 +9,12 @@ import { formular, pruefe } from '../../js/daten/mitglieder.js';
 const SONJA = Object.freeze({
   art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen',
   email: 'sonja.sonnenschein@example.org', telefon: '', volljaehrig: true, satzung: true, datenschutz: true, beitrag: 2400, website: '', dauer: 42,
+  kontoinhaber: 'Sonja Sonnenschein', iban: 'DE12 5001 0517 0648 4898 90', mandat: true, mandat_fassung: 1,
 });
 const KRUEMEL = Object.freeze({
   art: 'juristisch', organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel', strasse: 'Backstube 1', plz: '27793',
   ort: 'Wildeshausen', email: 'kruemel@example.org', telefon: '0000 123456', satzung: true, datenschutz: true, beitrag: 12000, website: '', dauer: 60,
+  kontoinhaber: 'Bäckerei Krümel GmbH', iban: 'DE02120300000000202051', mandat: true, mandat_fassung: 1,
 });
 
 describe('eingabe', () => {
@@ -171,5 +173,28 @@ describe('Hilfen', () => {
   it('Status und Datum', () => {
     expect(STATUS['zu-viele']).toBe(429);
     expect(heuteBerlin(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-01');
+  });
+});
+
+describe('Online-Mandat (ADR 0017)', () => {
+  it('Pflicht: Kontoinhaber, IBAN, Erklärung, Fassung', () => {
+    expect(pruefen(/** @type {any} */ ({ ...SONJA, kontoinhaber: '', iban: '', mandat: false, mandat_fassung: 2 }))).toEqual(['kontoinhaber', 'iban', 'mandat', 'mandat_fassung']);
+    expect(pruefen(/** @type {any} */ ({ ...SONJA, kontoinhaber: 'x'.repeat(71) }))).toEqual(['kontoinhaber']);
+    expect(pruefen(/** @type {any} */ ({ ...SONJA, kontoinhaber: 'Sonja\nX' }))).toEqual(['kontoinhaber']);
+    const ohne = { ...SONJA };
+    delete (/** @type {any} */ (ohne)).iban;
+    expect(pruefen(/** @type {any} */ (ohne))).toEqual(['iban']);
+  });
+  it('IBAN: Prüfziffer, Länge, SEPA-Raum', () => {
+    expect(ibanOk('DE12 5001 0517 0648 4898 90')).toBe(true);
+    expect(ibanOk('de02120300000000202051')).toBe(true);
+    expect(ibanOk('DE12500105170648489891')).toBe(false);
+    expect(ibanOk('DE1250010517064848989')).toBe(false);
+    expect(ibanOk('SA0380000000608010167519')).toBe(false);
+    expect(ibanOk('')).toBe(false);
+  });
+  it('Felder mit falschem Typ werden abgelehnt', () => {
+    expect(eingabe(JSON.stringify({ ...SONJA, mandat: 'ja' }))).toEqual({ fehler: 'ungueltig' });
+    expect(eingabe(JSON.stringify({ ...SONJA, mandat_fassung: '1' }))).toEqual({ fehler: 'ungueltig' });
   });
 });

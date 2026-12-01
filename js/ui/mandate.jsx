@@ -5,7 +5,7 @@
  * Satzung: § 4 Abs. 2 und 9, § 5 Abs. 3
  */
 import { useEffect, useState } from 'preact/hooks';
-import { euro, ladeBeitragVon } from '../daten/beitraege.js';
+import { euro, ladeBeitragVon, ladeMindestbeitrag } from '../daten/beitraege.js';
 import { ibanAnzeige } from '../daten/mahnungen.js';
 import {
   glaeubigerIdGueltig, ladeMandate, ladeVereinBank, mandatBeenden, mandatErfassen, mandatHinweise, normal, offenesMandat,
@@ -15,6 +15,7 @@ import { ladeMitglied, ladeNamen } from '../daten/mitglieder.js';
 import { darfMandate, darfVereinBank } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { plusMonate } from '../regeln/beitrag.js';
+import { ersterEinzug } from '../regeln/lastschrift.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
@@ -175,7 +176,7 @@ export function MandatAmMitglied({ m }) {
           <dt>{L.kontoinhaber}</dt><dd>{offen.kontoinhaber}</dd>
           <dt>{L.iban}</dt><dd><Iban m={offen} ibans={stand.ibans} /></dd>
           <dt>{L.unterschrieben}</dt><dd>{L.erteilt(datumKurz(offen.erteilt_am), offen.form === 'online')}
-            <span class="unterzeile">{L.erfasstVon(offen.erfasst_von_mitglied ? stand.namen.get(offen.erfasst_von_mitglied) ?? '' : Texte.zahlungen.administrator, datumKurz(offen.erfasst_am.slice(0, 10)))}</span></dd>
+            {offen.form === 'papier' && <span class="unterzeile">{L.erfasstVon(offen.erfasst_von_mitglied ? stand.namen.get(offen.erfasst_von_mitglied) ?? '' : Texte.zahlungen.administrator, datumKurz(offen.erfasst_am.slice(0, 10)))}</span>}</dd>
           {vorab && <><dt>{L.vorab}</dt><dd>{L.vorabWert(euro(vorab.betrag), `01.${String(vorab.einzugsmonat).padStart(2, '0')}.`, L.vorabFormen[vorab.form])}</dd></>}
           <dt>{L.letzterEinzug}</dt><dd>{offen.letzter_einzug ? datumKurz(offen.letzter_einzug)
             : <span class="leise">{vorab?.erster_einzug ? L.nochKeiner(datumKurz(vorab.erster_einzug)) : L.nochKeinerOhne}</span>}</dd>
@@ -385,4 +386,60 @@ export function MandatFormular({ id }) {
       </article>
     </>
   );
+}
+
+/**
+ * Lastschriftmandat im Online-Antrag (Mockup B5, S13): Kontoinhaber, IBAN (vollständig nur Kassenwart), Erteilung mit
+ * Nachweis, Gültigkeit ab der Aushändigung.
+ * @param {{ antragId: string }} props
+ */
+export function MandatImAntrag({ antragId }) {
+  const [stand, setStand] = useState(/** @type {Awaited<ReturnType<typeof ladeMandate>> | 'laedt'} */ ('laedt'));
+  useEffect(() => {
+    const client = supabase();
+    if (!client) { setStand(null); return; }
+    ladeMandate(client, antragId).then(setStand);
+  }, [antragId]);
+  if (stand === 'laedt' || stand === null) return null;
+  const m = offenesMandat(stand.mandate);
+  if (!m || m.form !== 'online') return null;
+  const n = /** @type {{ zeitpunkt?: string, fassung?: number } | null} */ (m.online_nachweis);
+  const zeit = n?.zeitpunkt ? new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date(n.zeitpunkt)) : '';
+  return (
+    <section class="box" aria-labelledby="antrag-mandat"><h2 id="antrag-mandat">{L.antragTitel}</h2><dl>
+      <dt>{L.kontoinhaber}</dt><dd>{m.kontoinhaber}</dd>
+      <dt>{L.iban}</dt><dd><Iban m={m} ibans={stand.ibans} /></dd>
+      <dt>{L.erteiltOnline}</dt><dd>{L.erteiltAm(datumKurz(m.erteilt_am), zeit)}{n?.fassung ? <span class="unterzeile">{L.nachweis(n.fassung)}</span> : null}</dd>
+      <dt>{L.gueltig}</dt><dd>{m.gueltig_ab ? L.gueltigSeit(datumKurz(m.gueltig_ab)) : L.gueltigMitAushaendigung(m.referenz ?? '')}</dd>
+    </dl><p class="leise klein-text">{L.antragHinweis}</p></section>
+  );
+}
+
+/**
+ * Lastschrift in der Aufnahmebestätigung (Mockup B5, S14) – zugleich die Vorabinformation: Gläubiger-ID, Referenz,
+ * gekürzte IBAN, Betrag und erster Einzug (frühestens 14 Tage nach der Aushändigung; nach der Aushändigung aus der
+ * gespeicherten Vorabinformation).
+ * Satzung: § 5 Abs. 3
+ * @param {string} antragId
+ * @param {number | null} antragBeitrag Cent
+ * @param {string | null} eingetretenAm
+ * @returns {Promise<{ referenz: string | null, kontoinhaber: string, ibanKurz: string, glaeubiger: string | null, betrag: number, erster: string } | null>}
+ */
+export async function lastschriftFuerBestaetigung(antragId, antragBeitrag, eingetretenAm) {
+  const client = supabase();
+  if (!client) return null;
+  const [d, bank] = await Promise.all([ladeMandate(client, antragId), ladeVereinBank(client)]);
+  const m = d ? offenesMandat(d.mandate) : null;
+  if (!d || !m || m.form !== 'online') return null;
+  const gespeichert = d.vorab.find(v => v.mandat_id === m.id && v.form === 'aufnahme');
+  if (gespeichert?.erster_einzug) {
+    return { referenz: m.referenz, kontoinhaber: m.kontoinhaber, ibanKurz: m.iban_kurz, glaeubiger: bank?.glaeubiger_id ?? null, betrag: gespeichert.betrag, erster: gespeichert.erster_einzug };
+  }
+  const aushaendigung = eingetretenAm ?? heute();
+  const beginn = `${aushaendigung.slice(0, 7)}-01`;
+  const mindest = await ladeMindestbeitrag(client, beginn);
+  return {
+    referenz: m.referenz, kontoinhaber: m.kontoinhaber, ibanKurz: m.iban_kurz, glaeubiger: bank?.glaeubiger_id ?? null,
+    betrag: Math.max(antragBeitrag ?? 0, mindest ?? 0), erster: ersterEinzug(beginn, aushaendigung),
+  };
 }

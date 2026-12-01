@@ -1,11 +1,12 @@
 /*
  * Öffentliche Seiten „Mitglied werden“ (Mockup M6, ADR 0012): Formular, Gesendet, Datenschutzhinweise für Mitglieder.
  * Ohne Anmeldung, ohne App-Rahmen. Das Formular sendet an die Edge Function `beitreten`, die alles noch einmal prüft.
- * Satzung: § 4 Abs. 1–2
+ * Online-Mandat (B5c, Mockup B5 S11/S12, ADR 0017): Pflicht – Kontoinhaber, IBAN, Mandatstext, Erklärung.
+ * Satzung: § 4 Abs. 1–2, § 5 Abs. 3
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { betragEingabe, centAus, euro, ladeMindestbeitrag } from '../daten/beitraege.js';
-import { beitrittSenden, entwurf, formularFeld, leererBeitritt, pruefeBeitritt } from '../daten/beitritt.js';
+import { beitrittSenden, entwurf, formularFeld, leererBeitritt, nameAlsInhaber, pruefeBeitritt } from '../daten/beitritt.js';
 import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
 import { datumIso } from '../zeit.js';
@@ -20,7 +21,7 @@ const F = Texte.mitglieder.formular;
 
 /**
  * Häkchen mit Fehler (Volljährigkeit, Erklärungen).
- * @param {{ name: 'volljaehrig' | 'satzung' | 'datenschutzhinweis', an: boolean, fehler?: string,
+ * @param {{ name: 'volljaehrig' | 'satzung' | 'datenschutzhinweis' | 'mandat', an: boolean, fehler?: string,
  *   setze: (name: string, w: boolean) => void, children: preact.ComponentChildren }} props
  */
 function Haken({ name, an, fehler, setze, children }) {
@@ -64,7 +65,13 @@ export function Beitreten() {
   const [sendet, setSendet] = useState(false);
   if (!entwurf.start) entwurf.start = Date.now();
   const liste = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const setze = (/** @type {string} */ name, /** @type {string | boolean} */ w) => setF({ ...f, [name]: w });
+  const setze = (/** @type {string} */ name, /** @type {string | boolean} */ w) => {
+    const neu = { ...f, [name]: w };
+    // Kontoinhaber mit dem Namen vorbelegen, bis er selbst geändert wird
+    if (name === 'kontoinhaber') neu.kontoinhaber_eigen = true;
+    else if (!f.kontoinhaber_eigen && ['art', 'vorname', 'nachname', 'organisation'].includes(name)) neu.kontoinhaber = nameAlsInhaber(neu);
+    setF(neu);
+  };
   const text = (/** @type {string} */ k) => !fehler[k] ? undefined
     : fehler[k] === 'zuNiedrig' ? (mindest !== null ? B.beitragZuNiedrig(euro(mindest)) : B.beitragZuNiedrigOhne)
       : B.fehler[k] ?? B.fehler.art;
@@ -83,7 +90,7 @@ export function Beitreten() {
     const client = supabase();
     if (!client) { setMeldung('vorschau'); return; }
     setSendet(true);
-    const r = await beitrittSenden(client, f, (Date.now() - entwurf.start) / 1000);
+    const r = await beitrittSenden(client, f, (Date.now() - entwurf.start) / 1000, B.mandatFassung);
     setSendet(false);
     if ('ergebnis' in r) {
       entwurf.gesendetBeitrag = centAus(f.antrag_beitrag);
@@ -143,6 +150,21 @@ export function Beitreten() {
           <Feld name="antrag_beitrag" label={B.beitragLabel} pflicht einheit="€" hilfe={mindest !== null ? B.beitragHilfe(euro(mindest)) : B.beitragHilfeOhne}
             f={f} setze={setze} fehler={text('antrag_beitrag')} />
           <p class="leise klein-text">{B.beitragText}</p>
+        </fieldset>
+        <fieldset><legend>{B.lastschriftTitel}<span class="pflicht"> *</span></legend>
+          <p class="leise klein-text">{B.lastschriftPflicht}</p>
+          <div class="zeile2">
+            <Feld name="kontoinhaber" label={B.kontoinhaber} pflicht hilfe={B.kontoinhaberHilfe} f={f} setze={setze} fehler={text('kontoinhaber')} />
+            <Feld name="iban" label={B.iban} pflicht hilfe={B.ibanHilfe} f={f} setze={setze} fehler={text('iban')} />
+          </div>
+          <details class="mandat-text" open>
+            <summary><b>{B.mandatText.kopf}</b></summary>
+            <p>{B.mandatText.angaben(B.mandatText.glaeubigerOhne)}</p>
+            <p>{B.mandatText.ermaechtigung}</p>
+            <p class="leise">{B.mandatText.erstattung}</p>
+          </details>
+          <Haken name="mandat" an={f.mandat} fehler={text('mandat')} setze={setze}>{B.mandatVor}<b>{B.mandatFett}</b>{B.mandatNach}</Haken>
+          <p class="leise klein-text">{B.mandatGilt}</p>
         </fieldset>
         <fieldset><legend>{B.erklaerungen}</legend>
           <Haken name="satzung" an={f.satzung} fehler={text('satzung')} setze={setze}>{B.satzungVor}<a href={Texte.satzungUrl} target="_blank" rel="noopener noreferrer">{B.satzungLink}</a>{B.satzungNach}</Haken>

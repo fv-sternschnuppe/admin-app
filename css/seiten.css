@@ -316,3 +316,8 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
   .mandat-am-mitglied .tabelle tr { display: grid; gap: .125rem; padding: var(--abstand-2) 0; border-bottom: 1px solid var(--farbe-rand); }
   .mandat-am-mitglied .tabelle td { border: 0; padding: 0; }
 }
+
+/* B5c: Online-Mandat im Formular „Mitglied werden“ (Mockup B5, S11/S12) */
+.mandat-text { border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche-2); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); display: grid; gap: var(--abstand-2); }
+.mandat-text summary { cursor: pointer; }
+.mandat-text p { margin: var(--abstand-2) 0 0; }

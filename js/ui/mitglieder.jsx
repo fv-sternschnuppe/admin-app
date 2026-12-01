@@ -280,7 +280,7 @@ const Zurueck = () => <div class="pfad"><a href={adresse('mitglieder')}>{T.zurue
 
 /**
  * Feld mit Label, Hilfe und Fehler (verknüpft über aria-describedby).
- * @param {{ name: keyof import('../daten/mitglieder.js').Formular, label: string, pflicht?: boolean, hilfe?: string,
+ * @param {{ name: keyof import('../daten/mitglieder.js').Formular | 'kontoinhaber' | 'iban', label: string, pflicht?: boolean, hilfe?: string,
  *   fehler?: string, typ?: string, gesperrt?: boolean, f: any, setze: (name: string, w: string) => void, platzhalter?: string,
  *   einheit?: string }} props  einheit: z. B. „€“ hinter dem Feld (Betrag)
  */

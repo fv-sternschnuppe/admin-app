@@ -10,7 +10,8 @@ create function pg_temp.als(uid uuid) returns void language sql as $$
 $$;
 create function pg_temp.antrag(email text, beitrag jsonb) returns jsonb language sql as $$
   select jsonb_build_object('art', 'natuerlich', 'vorname', 'Sonja', 'nachname', 'Sonnenschein', 'strasse', 'Sonnenallee 1',
-    'plz', '27793', 'ort', 'Wildeshausen', 'email', email, 'volljaehrig', true, 'satzung', true, 'datenschutz', true, 'beitrag', beitrag)
+    'plz', '27793', 'ort', 'Wildeshausen', 'email', email, 'volljaehrig', true, 'satzung', true, 'datenschutz', true, 'beitrag', beitrag,
+    'kontoinhaber', 'Sonja Sonnenschein', 'iban', 'DE12 5001 0517 0648 4898 90', 'mandat', true, 'mandat_fassung', 1)
 $$;
 grant execute on function pg_temp.antrag(text, jsonb) to service_role;
 create function pg_temp.h(n int) returns text language sql as $$ select lpad(to_hex(n), 64, '0') $$;
