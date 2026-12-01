@@ -490,7 +490,8 @@ Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kas
 ## K1 – Konten & Buchungen
 
 Quelle: [`k1-kasse.html`](k1-kasse.html). Stichtag 10.02.2027, fiktive Daten. Satzung § 1 Abs. 4, § 3, § 7 Abs. 2;
-Konzept 2.3. Vorschläge zur Freigabe und offene Entscheidungen stehen oben im Mockup.
+Konzept 2.3. Vorschläge zur Freigabe stehen oben im Mockup. **Entschieden:** buchen nur der Kassenwart (keine
+Vertretung); Zahlungen zum Beitrag werden automatisch gebucht; nur Girokonto und Barkasse (keine weiteren Konten).
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|
