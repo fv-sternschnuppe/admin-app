@@ -248,3 +248,21 @@
 .mit-einheit input { text-align: right; font-variant-numeric: tabular-nums; }
 .mit-einheit .einheit { color: var(--farbe-text-leise); font-weight: 600; }
 .box dd .unterzeile { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }
+
+/* B3b: Zahlungen (Mockup B3) */
+.filter { display: flex; gap: var(--abstand-2); flex-wrap: wrap; margin: 0 0 var(--abstand-4); }
+.filter button { border: 1px solid var(--farbe-rand); border-radius: 999px; padding: .375rem .875rem; font: 600 var(--text-s) var(--schrift); background: var(--farbe-flaeche); color: var(--farbe-text); cursor: pointer; min-height: 2.25rem; }
+.filter button[aria-pressed="true"] { border-color: var(--farbe-akzent); background: var(--farbe-akzent-zart); color: var(--farbe-akzent); }
+.marke.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+span.marke { width: auto; height: auto; }
+.stand .marke { white-space: nowrap; }
+.stand .unterzeile, .mkarte .unterzeile { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.tabelle td.jahr { white-space: nowrap; }
+.tabelle td.jahr small { white-space: normal; }
+.tabelle tr.storniert td { color: var(--farbe-text-leise); text-decoration: line-through; }
+.tabelle tr.storniert td.grund { text-decoration: none; }
+ul.karten { list-style: none; margin: 0; padding: 0; }
+.zahlungen-am-mitglied h3 { font-size: var(--text-m); margin: var(--abstand-4) 0 var(--abstand-2); }
+.zahlungen-am-mitglied dl { margin-top: var(--abstand-2); }
+.dialog-inhalt fieldset.feld { border: 0; padding: 0; margin: 0; }
+.dialog-inhalt fieldset.feld legend { font-weight: 600; font-size: var(--text-s); margin-bottom: var(--abstand-1); }
