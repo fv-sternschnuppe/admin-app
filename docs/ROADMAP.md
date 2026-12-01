@@ -143,6 +143,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - Eigene Domain
 - PDF-Erzeugung mit Bibliothek statt Druck-CSS (falls Druck nicht reicht)
 - E-Mail an das Vereinspostfach bei neuem Online-Antrag (ohne Personendaten; aus M6 verschoben, 2026-12-01)
+- Prüfhilfe für `ABSENDER_STELLE`: zeitweise Anzeige der Einträge in `X-Forwarded-For` (per Secret freigeschaltet), um am Projekt die echte Absenderadresse zu bestimmen; bis dahin schützen die Gesamtgrenzen (2026-12-01)
 
 ## Verlauf
 
