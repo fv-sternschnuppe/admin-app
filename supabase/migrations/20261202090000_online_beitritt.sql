@@ -72,16 +72,17 @@ begin
   end if;
 
   nat := eingabe ->> 'art' = 'natuerlich';
-  if eingabe ->> 'art' not in ('natuerlich', 'juristisch')
+  if coalesce(eingabe ->> 'art', '') not in ('natuerlich', 'juristisch')
      or nullif(btrim(eingabe ->> 'email'), '') is null
      or (nat and (eingabe -> 'volljaehrig') is distinct from 'true'::jsonb)
      or (eingabe -> 'satzung') is distinct from 'true'::jsonb
      or (eingabe -> 'datenschutz') is distinct from 'true'::jsonb then
     raise exception 'Eingabe unvollständig.' using errcode = '23514';
   end if;
-  -- Dublette: unentschiedener Antrag mit derselben Adresse → nichts anlegen, gleiche Antwort
+  -- Dublette: offener Antrag oder bestehende Mitgliedschaft mit derselben Adresse → nichts anlegen, gleiche Antwort
   t := lower(btrim(eingabe ->> 'email'));
-  if exists (select 1 from public.mitglieder m where lower(btrim(m.email)) = t and m.status in ('beantragt', 'aufgenommen')) then
+  if exists (select 1 from public.mitglieder m where lower(btrim(m.email)) = t
+               and m.status in ('beantragt', 'aufgenommen', 'aktiv', 'gekuendigt')) then
     return 'eingegangen';
   end if;
 
@@ -124,7 +125,8 @@ declare
 begin
   if tg_op = 'DELETE' and tg_table_name = 'mitglieder' and rolle = 'authenticated'
      and vorher ->> 'status' = 'beantragt' and vorher ->> 'antrag_form' = 'online' and vorher ->> 'beschluss_am' is null then
-    delete from public.audit_log l where l.tabelle = 'mitglieder' and l.datensatz_id = vorher ->> 'id';
+    delete from public.audit_log l
+     where (l.tabelle = 'mitglieder' and l.datensatz_id = vorher ->> 'id') or l.mitglied_id = (vorher ->> 'id')::uuid;
     insert into public.audit_log (tabelle, datensatz_id, mitglied_id, aktion, alt, neu, geaendert_von, geaendert_von_mitglied, rolle)
     values ('mitglieder', vorher ->> 'id', null, 'geloescht', null, '{"verworfen": true}'::jsonb, auth.uid(), intern.eigenes_mitglied(), rolle);
     return null;

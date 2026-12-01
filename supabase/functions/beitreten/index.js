@@ -32,12 +32,36 @@ async function anlegen(absender, eingabe) {
   return await r.json();
 }
 
+/**
+ * Inhalt lesen, höchstens MAX_LAENGE Bytes (auch ohne Content-Length).
+ * @param {Request} anfrage
+ * @returns {Promise<string | null>} null, wenn zu groß
+ */
+async function lesen(anfrage) {
+  if (!anfrage.body) return '';
+  const leser = anfrage.body.getReader();
+  /** @type {Uint8Array[]} */
+  const teile = [];
+  let summe = 0;
+  for (;;) {
+    const { done, value } = await leser.read();
+    if (done) break;
+    summe += value.length;
+    if (summe > MAX_LAENGE) { await leser.cancel(); return null; }
+    teile.push(value);
+  }
+  const alles = new Uint8Array(summe);
+  let pos = 0;
+  for (const t of teile) { alles.set(t, pos); pos += t.length; }
+  return new TextDecoder().decode(alles);
+}
+
 Deno.serve(async anfrage => {
   const kopf = cors(anfrage.headers.get('Origin'), ERLAUBT);
   if (anfrage.method === 'OPTIONS') return new Response(null, { status: 204, headers: kopf });
   if (anfrage.method !== 'POST') return senden(kopf, antwort('nicht-erlaubt'));
   if (!istJson(anfrage.headers.get('Content-Type'))) return senden(kopf, antwort('falscher-typ'));
-  // Größe vor dem Lesen prüfen (Content-Length), danach noch einmal am gelesenen Inhalt
+  // Größe vor dem Lesen prüfen (Content-Length); ohne Angabe (chunked) höchstens MAX_LAENGE Bytes lesen
   const laenge = Number(anfrage.headers.get('Content-Length') ?? '0');
   if (!Number.isFinite(laenge) || laenge > MAX_LAENGE) return senden(kopf, antwort('zu-gross'));
 
@@ -45,7 +69,8 @@ Deno.serve(async anfrage => {
     if (!SALZ) throw new Error('kein-salz');
     const jetzt = new Date();
     const absender = await absenderHash(absenderAdresse(anfrage.headers.get('X-Forwarded-For'), STELLE), heuteBerlin(jetzt), SALZ);
-    const text = await anfrage.text();
+    const text = await lesen(anfrage);
+    if (text === null) return senden(kopf, antwort('zu-gross'));
     return senden(kopf, await ablauf({ anlegen: eingabe => anlegen(absender, eingabe) }, text));
   } catch (f) {
     console.error('beitreten fehlgeschlagen:', f instanceof Error && /^(rpc-\d+|kein-salz|unerwartetes Ergebnis)$/.test(f.message) ? f.message : 'unbekannt');

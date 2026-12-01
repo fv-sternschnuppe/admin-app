@@ -128,6 +128,8 @@ offensichtlichen Spam darf jedes Vorstandsmitglied verwerfen.
 - Löschen im SQL Editor (Administrator) lässt das Protokoll unverändert; in der App verwirft auch der Administrator
   mit Protokoll ohne Angaben.
 - Im Formular „Antrag erfassen“ (M3) ist „Online“ nicht mehr wählbar; bestehende Online-Anträge behalten die Form.
+- Dubletten auch gegen bestehende Mitgliedschaften (aktiv, gekündigt) mit derselben Adresse – gleiche Antwort.
+- Ohne `Content-Length` liest die Funktion höchstens 4 KB.
 
 ## Konsequenzen
 

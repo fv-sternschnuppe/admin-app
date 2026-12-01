@@ -26,6 +26,7 @@ grant execute on function pg_temp.h(int) to service_role;
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000001', 'anna.beispiel@example.org'),
+  ('00000000-0000-4000-8000-000000000004', 'david.schreiber@example.org'),
   ('00000000-0000-4000-8000-000000000003', 'carla.kasse@example.org'),
   ('00000000-0000-4000-8000-000000000005', 'emil.regenbogen@example.org'),
   ('00000000-0000-4000-8000-000000000006', 'ohne.mitglied@example.org'),
@@ -33,15 +34,19 @@ insert into auth.users (id, email) values
 insert into public.mitglieder (id, art, vorname, nachname, eingetreten_am) values
   ('10000000-0000-4000-8000-000000000001', 'natuerlich', 'Anna', 'Beispiel', '2026-11-22'),
   ('10000000-0000-4000-8000-000000000003', 'natuerlich', 'Carla', 'Kasse', '2026-11-22'),
+  ('10000000-0000-4000-8000-000000000004', 'natuerlich', 'David', 'Schreiber', '2026-11-22'),
   ('10000000-0000-4000-8000-000000000005', 'natuerlich', 'Emil', 'Regenbogen', '2026-11-22');
+update public.mitglieder set email = 'emil.regenbogen@example.org' where nachname = 'Regenbogen';
 insert into public.profile (user_id, mitglied_id) values
   ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001'),
   ('00000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000003'),
+  ('00000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000004'),
   ('00000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000005');
 insert into public.administratoren (user_id) values ('00000000-0000-4000-8000-0000000000a1');
 insert into public.aemter (mitglied_id, amt, von) values
   ('10000000-0000-4000-8000-000000000001', 'vorsitz', '2026-11-22'),
-  ('10000000-0000-4000-8000-000000000003', 'kassenwart', '2026-11-22');
+  ('10000000-0000-4000-8000-000000000003', 'kassenwart', '2026-11-22'),
+  ('10000000-0000-4000-8000-000000000004', 'schriftwart', '2026-11-22');
 
 -- Rechte: nur service_role ruft beitritt_anlegen; die Tabelle der Versuche erreicht niemand über die API
 select ok(has_function_privilege('service_role', 'public.beitritt_anlegen(text, jsonb)', 'execute'), 'service_role darf beitritt_anlegen');
@@ -51,6 +56,9 @@ select ok(not has_table_privilege('anon', 'intern.beitritt_versuche', 'select') 
 select ok(not has_column_privilege('authenticated', 'public.mitglieder', 'satzung_anerkannt', 'INSERT')
   and not has_column_privilege('authenticated', 'public.mitglieder', 'satzung_anerkannt', 'UPDATE'), 'satzung_anerkannt setzt kein angemeldeter Nutzer');
 select ok(has_column_privilege('authenticated', 'public.mitglieder', 'antrag_form', 'INSERT'), 'Anlegen mit den übrigen Spalten weiter möglich');
+select table_privs_are('intern', 'beitritt_versuche', 'anon', array[]::text[], 'Versuche: anon ohne Rechte');
+select table_privs_are('intern', 'beitritt_versuche', 'authenticated', array[]::text[], 'Versuche: authenticated ohne Rechte');
+select table_privs_are('intern', 'beitritt_versuche', 'service_role', array['SELECT', 'INSERT', 'DELETE'], 'Versuche: service_role lesen, zählen, aufräumen');
 
 -- Anlegen als service_role: feste Werte
 set local role service_role;
@@ -66,6 +74,11 @@ set local role service_role;
 select is(public.beitritt_anlegen(pg_temp.h(2), pg_temp.antrag(' Sonja.Sonnenschein@Example.org ')), 'eingegangen', 'Dublette: gleiche Antwort');
 -- nur zählen (ungültige Eingabe, verstecktes Feld, zu schnell)
 select is(public.beitritt_anlegen(pg_temp.h(3), null), 'gezaehlt', 'nur gezählt');
+-- zusätzliche Schlüssel ändern nichts an den festen Werten
+select is(public.beitritt_anlegen(pg_temp.h(13), pg_temp.antrag('trick@example.org', 'Trick') || '{"status": "aktiv", "eingetreten_am": "2026-01-01", "antrag_form": "papier", "beschluss_am": "2026-01-01", "id": "10000000-0000-4000-8000-000000000001"}'), 'eingegangen', 'Antrag mit Zusatzschlüsseln');
+-- bestehendes Mitglied mit derselben Adresse: gleiche Antwort, nichts angelegt
+select is(public.beitritt_anlegen(pg_temp.h(14), pg_temp.antrag('Emil.Regenbogen@example.org', 'Regenbogen')), 'eingegangen', 'Mitglied mit derselben Adresse: gleiche Antwort');
+select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(15), pg_temp.antrag('ohne.art@example.org') - 'art') $$, '23514', null, 'ohne Art abgelehnt');
 -- Organisation: Felder der Person werden nicht übernommen
 select is(public.beitritt_anlegen(pg_temp.h(4), jsonb_build_object('art', 'juristisch', 'vorname', 'X', 'organisation', 'Bäckerei Krümel GmbH',
   'ansprechperson', 'Klara Krümel', 'strasse', 'Backstube 1', 'plz', '27793', 'ort', 'Wildeshausen', 'email', 'kruemel@example.org',
@@ -79,6 +92,10 @@ select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(9), pg_temp.antrag(
 reset role;
 select is((select row(organisation, ansprechperson, vorname, volljaehrig)::text from public.mitglieder where email = 'kruemel@example.org'),
   row('Bäckerei Krümel GmbH', 'Klara Krümel', null::text, null::boolean)::text, 'Organisation ohne Personenfelder');
+select is((select row(status::text, antrag_form, eingetreten_am, beschluss_am, id <> '10000000-0000-4000-8000-000000000001')::text from public.mitglieder where nachname = 'Trick'),
+  row('beantragt', 'online', null::date, null::date, true)::text, 'Zusatzschlüssel ignoriert: feste Werte');
+select is((select count(*)::int from public.mitglieder where nachname = 'Regenbogen'), 1, 'kein Antrag für ein bestehendes Mitglied');
+delete from public.mitglieder where nachname = 'Trick';
 select is((select count(*)::int from public.mitglieder where antrag_form = 'online'), 2, 'zwei Online-Anträge, keine Dublette');
 
 -- Begrenzung je Absender: 3 je Stunde
@@ -142,6 +159,44 @@ select is((select count(*)::int from public.audit_log l where l.neu ->> 'organis
 select is((select row(aktion, mitglied_id, alt, neu, geaendert_von_mitglied)::text from public.audit_log l
   where l.tabelle = 'mitglieder' and l.neu ->> 'verworfen' = 'true'),
   row('geloescht', null::uuid, null::jsonb, '{"verworfen": true}'::jsonb, '10000000-0000-4000-8000-000000000003'::uuid)::text, 'ein Eintrag „gelöscht“ mit Person, ohne Bezug');
+-- bearbeitet, dann verworfen (Schriftwart): auch die Änderungen mit Angaben entfallen
+set local role service_role;
+select is(public.beitritt_anlegen(pg_temp.h(20), pg_temp.antrag('bearbeitet@example.org', 'Bearbeitet')), 'eingegangen', 'weiterer Online-Antrag');
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000004');
+select lives_ok($$ update public.mitglieder set nachname = 'Geändert', telefon = '0000 123456' where email = 'bearbeitet@example.org' $$, 'Online-Antrag bearbeiten');
+select is(pg_temp.zeilen($q$ delete from public.mitglieder where email = 'bearbeitet@example.org' $q$), 1, 'Schriftwart verwirft');
+reset role;
+select is((select count(*)::int from public.audit_log l where l.alt::text like '%Bearbeitet%' or l.neu::text like '%Bearbeitet%' or l.neu::text like '%Geändert%' or l.alt::text like '%Geändert%'), 0, 'auch Änderungen mit Angaben entfallen');
+-- abgelehnte und zurückgezogene Online-Anträge werden nicht verworfen
+set local role service_role;
+select public.beitritt_anlegen(pg_temp.h(21), pg_temp.antrag('abgelehnt@example.org', 'Abgelehnt'));
+select public.beitritt_anlegen(pg_temp.h(22), pg_temp.antrag('zurueck@example.org', 'Zurueck'));
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000001');
+select lives_ok($$ update public.mitglieder set status = 'abgelehnt', beschluss_am = intern.heute() where nachname = 'Abgelehnt' $$, 'Online-Antrag abgelehnt');
+select lives_ok($$ update public.mitglieder set status = 'zurueckgezogen' where nachname = 'Zurueck' $$, 'Online-Antrag zurückgezogen');
+select is(pg_temp.zeilen($q$ delete from public.mitglieder where nachname in ('Abgelehnt', 'Zurueck') $q$), 0, 'abgelehnte und zurückgezogene nicht verwerfbar');
+reset role;
+-- Administrator in der App: verwirft mit Protokoll ohne Angaben; löscht ein Mitglied mit vollem Protokoll
+set local role service_role;
+select public.beitritt_anlegen(pg_temp.h(23), pg_temp.antrag('admin.spam@example.org', 'Adminspam'));
+reset role;
+insert into public.mitglieder (art, vorname, nachname, eingetreten_am) values ('natuerlich', 'Lotte', 'Loeschbar', '2026-11-22');
+select pg_temp.als('00000000-0000-4000-8000-0000000000a1');
+select is(pg_temp.zeilen($q$ delete from public.mitglieder where nachname = 'Adminspam' $q$), 1, 'Administrator verwirft in der App');
+select is(pg_temp.zeilen($q$ delete from public.mitglieder where nachname = 'Loeschbar' $q$), 1, 'Administrator löscht ein Mitglied');
+reset role;
+select is((select count(*)::int from public.audit_log l where l.neu::text like '%Adminspam%' or l.alt::text like '%Adminspam%'), 0, 'Verwerfen durch den Administrator: ohne Angaben');
+select is((select count(*)::int from public.audit_log l where l.aktion = 'geloescht' and l.alt ->> 'nachname' = 'Loeschbar'), 1, 'Löschen eines Mitglieds: Protokoll mit Angaben');
+-- Vorsitz verwirft ebenfalls
+set local role service_role;
+select public.beitritt_anlegen(pg_temp.h(24), pg_temp.antrag('vorsitz.spam@example.org', 'Vorsitzspam'));
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000001');
+select is(pg_temp.zeilen($q$ delete from public.mitglieder where nachname = 'Vorsitzspam' $q$), 1, 'Vorsitz verwirft');
+reset role;
+
 -- entschiedener Online-Antrag wird nicht mehr verworfen
 select pg_temp.als('00000000-0000-4000-8000-000000000001');
 select lives_ok($$ update public.mitglieder set status = 'aufgenommen', beschluss_am = intern.heute() where email = 'sonja.sonnenschein@example.org' $$, 'Online-Antrag angenommen');

@@ -70,5 +70,5 @@ Mitglieds (D2) wird `geaendert_von_mitglied` in den Einträgen über andere Mitg
 
 Einzige Ausnahme von „unveränderlich“ (ADR 0012): Verwirft ein Vorstandsmitglied in der App einen unentschiedenen
 Online-Antrag als Spam, ersetzt `intern.protokollieren()` die Einträge zu diesem Datensatz durch einen Eintrag
-„gelöscht“ mit Person und Zeitpunkt, ohne Angaben (`alt` leer, `neu = {"verworfen": true}`) und ohne Bezug auf das
-Mitglied. Sonst blieben Daten aus Spam zwei Jahre gespeichert. Löschen im SQL Editor bleibt unverändert.
+„gelöscht“ mit Person und Zeitpunkt, ohne Angaben (`alt` leer, `neu = {"verworfen": true}`, `mitglied_id` leer; nur
+die zufällige ID des gelöschten Datensatzes bleibt). Auch Einträge anderer Tabellen zu diesem Datensatz entfallen. Sonst blieben Daten aus Spam zwei Jahre gespeichert. Löschen im SQL Editor bleibt unverändert.
