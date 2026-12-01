@@ -189,7 +189,7 @@ export function ZahlungenAmMitglied({ mitgliedId }) {
                 <td class="betrag">{euro(z.betrag)}</td>
                 <td class="grund">{z.storniert_am
                   ? <span class="marke">{Z.storniert(z.storno_grund ?? '')}</span>
-                  : darf && <button type="button" class="knopf sekundaer klein" onClick={() => setStorno({ z, name })}>{Z.stornieren}</button>}</td>
+                  : darf && z.art !== 'lastschrift' && <button type="button" class="knopf sekundaer klein" onClick={() => setStorno({ z, name })}>{Z.stornieren}</button>}</td>
               </tr>
             ))}
           </tbody>

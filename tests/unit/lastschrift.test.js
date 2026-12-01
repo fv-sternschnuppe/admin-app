@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ersterEinzug, mandatErloschen, naechsterEinzug, vorabinformiert } from '../../js/regeln/lastschrift.js';
+import {
+  bankarbeitstag, ersterEinzug, lastschriftHindernisse, laufTermin, mandatErloschen, naechsterBankarbeitstag, naechsterEinzug, ostersonntag, vorabBis, vorabinformiert,
+  vorigerBankarbeitstag,
+} from '../../js/regeln/lastschrift.js';
 
 describe('ersterEinzug (Satzung § 5 Abs. 3, F23)', () => {
   it('zu Beginn des Beitragsjahres, wenn die Aushändigung mindestens 14 Tage vorher war', () => {
@@ -70,4 +73,61 @@ describe('naechsterEinzug (Satzung § 5 Abs. 3, F23)', () => {
   it('sonst im folgenden Beitragsjahr', () => {
     expect(naechsterEinzug('2025-11-01', 11, '2026-12-01')).toEqual({ beginn: '2027-11-01', einzugAm: '2027-11-01' });
   });
+});
+
+describe('Bankarbeitstage (TARGET2) und Termin des Laufs', () => {
+  it('Ostersonntag', () => {
+    expect(ostersonntag(2026)).toBe('2026-04-05');
+    expect(ostersonntag(2027)).toBe('2027-03-28');
+    expect(ostersonntag(2028)).toBe('2028-04-16');
+  });
+  it('Wochenende und Feiertage sind keine Bankarbeitstage', () => {
+    expect(bankarbeitstag('2027-03-01')).toBe(true);
+    expect(bankarbeitstag('2027-05-01')).toBe(false); // Samstag und 1. Mai
+    expect(bankarbeitstag('2026-05-01')).toBe(false); // Freitag, 1. Mai
+    expect(bankarbeitstag('2027-01-01')).toBe(false);
+    expect(bankarbeitstag('2027-03-26')).toBe(false); // Karfreitag
+    expect(bankarbeitstag('2027-03-29')).toBe(false); // Ostermontag
+    expect(bankarbeitstag('2026-12-25')).toBe(false);
+    expect(bankarbeitstag('2026-12-26')).toBe(false);
+    expect(bankarbeitstag('2026-10-03')).toBe(false); // Samstag
+    expect(bankarbeitstag('2027-10-04')).toBe(true);
+  });
+  it('nächster und voriger Bankarbeitstag', () => {
+    expect(naechsterBankarbeitstag('2027-01-01')).toBe('2027-01-04');
+    expect(naechsterBankarbeitstag('2027-03-01')).toBe('2027-03-01');
+    expect(vorigerBankarbeitstag('2027-03-01')).toBe('2027-02-26');
+    expect(vorigerBankarbeitstag('2027-03-30')).toBe('2027-03-25');
+  });
+  it('Fälligkeit: erster Bankarbeitstag des Monats, sonst frühestens zwei Bankarbeitstage nach heute', () => {
+    expect(laufTermin('2027-03', '2027-02-09')).toEqual({ faelligAm: '2027-03-01', einreichenBis: '2027-02-26' });
+    expect(laufTermin('2027-01', '2026-12-01')).toEqual({ faelligAm: '2027-01-04', einreichenBis: '2026-12-31' });
+    expect(laufTermin('2027-03', '2027-03-01')).toEqual({ faelligAm: '2027-03-03', einreichenBis: '2027-03-02' });
+    expect(laufTermin('2027-03', '2027-02-26')).toEqual({ faelligAm: '2027-03-02', einreichenBis: '2027-03-01' });
+  });
+});
+
+describe('lastschriftHindernisse', () => {
+  const soll = { betrag: 2400, offen: 2400, einzugAm: '2027-03-01' };
+  const mandat = { gueltigAb: '2026-03-01', letzterEinzug: null, iban: true };
+  const vorab = { betrag: 2400, einzugsmonat: 3, mitgeteiltAm: '2026-02-01' };
+  it('alles passt', () => expect(lastschriftHindernisse(soll, mandat, vorab, '2027-03-01', '2027-02-09')).toEqual([]));
+  it('bezahlt, ohne Mandat, noch nicht gültig, verfallen, ohne IBAN', () => {
+    expect(lastschriftHindernisse({ ...soll, offen: 0 }, mandat, vorab, '2027-03-01', '2027-02-09')).toEqual(['bezahlt']);
+    expect(lastschriftHindernisse(soll, null, null, '2027-03-01', '2027-02-09')).toEqual(['kein-mandat']);
+    expect(lastschriftHindernisse(soll, { ...mandat, gueltigAb: null }, vorab, '2027-03-01', '2027-02-09')).toEqual(['nicht-gueltig']);
+    expect(lastschriftHindernisse(soll, { ...mandat, gueltigAb: '2023-01-01' }, vorab, '2027-03-01', '2027-02-09')).toEqual(['verfallen']);
+    expect(lastschriftHindernisse(soll, { ...mandat, iban: false }, vorab, '2027-03-01', '2027-02-09')).toEqual(['keine-iban']);
+  });
+  it('Vorabinformation: anderer Betrag, anderer Monat, zu spät; 14 Tage genau reichen', () => {
+    expect(lastschriftHindernisse(soll, mandat, { ...vorab, betrag: 1200 }, '2027-03-01', '2027-02-09')).toEqual(['vorab']);
+    expect(lastschriftHindernisse(soll, mandat, { ...vorab, einzugsmonat: 4 }, '2027-03-01', '2027-02-09')).toEqual(['vorab']);
+    expect(lastschriftHindernisse(soll, mandat, { ...vorab, mitgeteiltAm: '2027-02-16' }, '2027-03-01', '2027-02-16')).toEqual(['vorab']);
+    expect(lastschriftHindernisse(soll, mandat, { ...vorab, mitgeteiltAm: '2027-02-15' }, '2027-03-01', '2027-02-15')).toEqual([]);
+    expect(lastschriftHindernisse(soll, mandat, null, '2027-03-01', '2027-02-09')).toEqual(['vorab']);
+  });
+  it('Teilzahlung: Rest per Lastschrift, Vorabinformation über den vollen Betrag', () => {
+    expect(lastschriftHindernisse({ ...soll, offen: 1000 }, mandat, vorab, '2027-03-01', '2027-02-09')).toEqual([]);
+  });
+  it('Frist der Vorabinformation', () => expect(vorabBis('2027-03-01')).toBe('2027-02-15'));
 });

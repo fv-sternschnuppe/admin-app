@@ -199,6 +199,28 @@ Mandats denselben Betrag und Einzugsmonat nennt und mindestens 14 Tage vor dem E
 - **Fassung des Mandatstexts:** `MANDAT_FASSUNG` in der Edge Function, `mandatFassung` in `js/texte.js` und
   `intern.mandat_fassung()` – eine Änderung des Texts erhöht alle drei.
 
+### Nachtrag B5d (Umsetzung)
+
+- **Tabellen** `lastschrift_laeufe` (je Monat höchstens ein gültiger Lauf; Nachrichten-ID für die Datei, Fälligkeit,
+  gutgeschrieben bzw. verworfen) und `lastschriften` (Sollstellung, Mandat, Betrag, End-to-End-ID, Zahlung, Rückgabe
+  mit Grund) – **ohne IBAN**; lesen nur der Kassenwart, schreiben nur über Funktionen (`security definer` in `intern`,
+  prüfen zuerst das Amt Kassenwart; Aufrufe in `public` mit `security invoker`).
+- **Auswahl in der Datenbank:** `lastschriftlauf_anlegen(monat, faellig_am)` nimmt die Sollstellungen mit Einzug im
+  Monat und offenem Betrag, gültigem, nicht verfallenem Mandat mit IBAN und passender letzter Vorabinformation (Betrag
+  der Sollstellung, Einzugsmonat, mindestens 14 Tage vor dem Einzug). Einzug an einem Werktag nach heute; die
+  Oberfläche schlägt den ersten Bankarbeitstag (TARGET2) vor, der sich noch einen Bankarbeitstag vorher einreichen lässt.
+- **Datei im Browser:** `pain.008.001.08`, eine Sammellastschrift (`BtchBookg`), Sequenz `RCUR` auch beim ersten
+  Einzug, ohne BIC (`NOTPROVIDED`), Zeichensatz SEPA (Umlaute umgeschrieben). Sie entsteht aus dem gespeicherten Lauf,
+  „Erneut herunterladen“ liefert dieselbe Datei. Die IBAN liest dafür nur der Browser des Kassenwarts.
+- **Zahlungen:** Art `lastschrift` mit `lastschrift_id`, nur über „Einzug gutgeschrieben“ (setzt auch den letzten
+  Einzug am Mandat); Storno nur als Rücklastschrift mit Rückgabegrund (ISO 20022), bei AC04 und MD01 endet das Mandat.
+  Ein Mandat mit eingereichter, noch nicht gutgeschriebener Lastschrift lässt sich nicht beenden (erst gutschreiben
+  oder den Lauf verwerfen).
+- **Vorabinformation bei Änderung** trägt der Kassenwart nach dem Senden ein (Brief oder E-Mail, mitgeteilt heute);
+  erst dann kommt der Beitrag in den Lauf. Die App versendet nichts.
+- **Aufbewahrung:** Läufe und Lastschriften als Buchungsgrundlage wie Zahlungen 10 Jahre (§ 147 AO); sie verhindern
+  das Löschen von Mitglied, Mandat und Sollstellung (Anonymisierung mit D2).
+
 ## Begründung
 
 - **Zwei Tabellen statt einer Spalte:** Nur so erzwingt die Datenbank „IBAN nur Kassenwart“, während Vorstand und

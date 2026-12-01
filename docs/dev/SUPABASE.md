@@ -219,6 +219,11 @@ update public.verein_intern set glaeubiger_id = 'DE..ZZZ...........';
 in der App nur der Kassenwart; im Änderungsprotokoll steht sie nur gekürzt. Im SQL Editor ist sie sichtbar – dort
 nur zur Löschung (unten) oder zur Klärung mit dem Kassenwart ansehen.
 
+**Lastschriftläufe** (`lastschrift_laeufe`, `lastschriften`, B5d): lesen nur der Kassenwart, schreiben nur über
+`lastschriftlauf_anlegen`, `lastschriftlauf_verwerfen`, `lastschriftlauf_gutschreiben` und `ruecklastschrift_erfassen`.
+Die SEPA-Datei entsteht im Browser und wird nicht gespeichert. Zahlungen mit Art „Lastschrift“ entstehen nur über
+„Einzug gutgeschrieben“; im SQL Editor nichts davon von Hand ändern.
+
 ## Änderungsprotokoll (G6)
 
 Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch

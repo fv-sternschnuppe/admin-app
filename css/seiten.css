@@ -321,3 +321,20 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
 .mandat-text { border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche-2); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); display: grid; gap: var(--abstand-2); }
 .mandat-text summary { cursor: pointer; }
 .mandat-text p { margin: var(--abstand-2) 0 0; }
+
+/* B5d: SEPA-Lastschrift im Beitragslauf (Mockup B5, S6–S9) */
+.nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lastschrift-lauf { margin-top: var(--abstand-6); }
+.lastschrift-lauf h2 { display: flex; align-items: center; gap: var(--abstand-2); }
+.lastschrift-pruefung { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--abstand-4); align-items: center; margin-bottom: var(--abstand-4); }
+.pruefliste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--abstand-3); }
+.pruefliste li { display: grid; grid-template-columns: 1.25rem 1fr; gap: var(--abstand-2); align-items: start; }
+.pruefliste li > svg { color: var(--farbe-ok); margin-top: .15rem; }
+.pruefliste li.warn > svg { color: var(--farbe-warnung); }
+.pruefliste .feld { margin: 0; }
+.datei-zeile { display: grid; grid-template-columns: auto 1fr auto; gap: var(--abstand-3); align-items: center; border: 1px dashed var(--farbe-rand); border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-4); }
+@media (max-width: 48rem) {
+  .lastschrift-pruefung { grid-template-columns: 1fr; }
+  .datei-zeile { grid-template-columns: auto 1fr; }
+  .datei-zeile .knopf { grid-column: 1 / -1; justify-self: start; }
+}
