@@ -17,7 +17,7 @@ test.describe('Desktop', () => {
     await expect(navi.getByRole('link', { name: 'Mitglieder' })).toHaveAttribute('aria-current', 'page');
     await expect(navi.getByRole('link', { name: 'Übersicht' })).not.toHaveAttribute('aria-current');
 
-    for (const [name, schritt] of [['Beiträge', 'B2'], ['Kasse', 'K1'], ['Spenden', 'S1'], ['Förderung', 'F1'], ['Vorstand & MV', 'V2']]) {
+    for (const [name, schritt] of [['Kasse', 'K1'], ['Spenden', 'S1'], ['Förderung', 'F1'], ['Vorstand & MV', 'V2']]) {
       await navi.getByRole('link', { name }).click();
       await expect(page.getByText(`kommt mit Schritt ${schritt}`)).toBeVisible();
     }

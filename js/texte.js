@@ -210,7 +210,6 @@ export const Texte = {
     amt: 'Amt',
     keinAmt: 'kein Vorstandsamt',
     beitraege: 'Beiträge',
-    beitraegeText: 'Beitrag und Einzugsmonat folgen mit Phase 3 (B2).',
     verlauf: 'Verlauf',
     verlaufLeer: 'Noch keine Änderungen protokolliert.',
     verlaufHinweis: 'Änderungsprotokoll: jede Änderung mit Person und Zeitpunkt, 2 Jahre gespeichert.',
@@ -469,6 +468,140 @@ export const Texte = {
       gruss: 'Vielen Dank für Ihre Unterstützung des Fördervereins!',
       zurueck: 'Zurück zum Mitglied',
       keineKuendigung: 'Für dieses Mitglied ist keine Kündigung eingetragen.',
+    },
+  },
+
+  /** Beiträge (B2b, Mockup B2, ADR 0013) */
+  beitraege: {
+    titel: 'Beiträge',
+    pfad: 'Verein',
+    laedt: 'Beiträge werden geladen …',
+    ladeFehler: 'Die Beiträge konnten nicht geladen werden. Bitte später erneut versuchen.',
+    monate: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+    monateKurz: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'],
+    /** @param {string} m Monatsname @param {string} j Jahr */
+    lauf: (m, j) => `Beitragslauf ${m} ${j}`,
+    mindest: 'Mindestbeitrag je Beitragsjahr',
+    /** @param {string} d */
+    mindestSeit: d => `gilt seit ${d} · Beschluss der MV, § 5 Abs. 2`,
+    mindestSatzung: 'laut Satzung § 5 Abs. 1',
+    neuerBeschluss: 'Neuer Beschluss der MV',
+    naechstesJahr: 'Einzüge in den nächsten 12 Monaten',
+    /** @param {number} n */
+    mitglieder: n => `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'}`,
+    nachlass: 'Ermäßigt bzw. erlassen',
+    nachlassText: 'im laufenden Beitragsjahr · § 4 Abs. 9',
+    einzuege: 'Einzüge je Monat',
+    einzuegeZusatz: 'nächste 12 Monate · Anzahl und Summe',
+    erklaerung: 'Beitragsjahr = zwölf Monate ab dem Beitrittsmonat (Konzept Kap. 9 Nr. 6); fällig im Voraus (§ 5 Abs. 3). Ein verschobener Einzugsmonat gilt als Stundung (F23).',
+    /** @param {number} n */
+    nachholen: n => `${n} ${n === 1 ? 'Beitragsjahr ist' : 'Beitragsjahre sind'} schon fällig, aber noch nicht festgestellt – im Beitragslauf des laufenden Monats nachholen.`,
+    liste: 'Beiträge der Mitglieder',
+    spalten: { name: 'Mitglied', betrag: 'Beitrag je Jahr', monat: 'Einzugsmonat', jahr: 'Beitragsjahr', hinweis: 'Hinweis' },
+    nichtFestgelegt: 'nicht festgelegt',
+    /** @param {string} b */
+    statt: b => `statt ${b}`,
+    hinweise: {
+      gestundet: 'Einzug verschoben', ermaessigt: 'ermäßigt (§ 4 Abs. 9)', erlass: 'erlassen (§ 4 Abs. 9)', 'nicht-festgelegt': 'Beitrag fehlt',
+      endet: 'Mitgliedschaft endet', mindestbeitrag: 'unter Mindestbeitrag', nachholen: 'nachholen',
+    },
+    /** @param {string} d */
+    gekuendigt: d => `gekündigt zum ${d}`,
+    keine: 'Noch keine Mitglieder.',
+    laufInfo: 'Alle Mitglieder, deren Beitrag in diesem Monat eingezogen wird (§ 5 Abs. 3). Die Sollstellung legt die Beträge fest; Zahlungen erfassen folgt mit B3, Lastschrift mit B5.',
+    laufSpalten: { name: 'Mitglied', jahr: 'Beitragsjahr', faellig: 'Fällig', soll: 'Soll', hinweis: 'Hinweis' },
+    /** @param {string} f @param {string} e */
+    gestundetBis: (f, e) => `${f} · Einzug ${e}`,
+    /** @param {number} n */
+    summe: n => `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'}`,
+    laufLeer: 'In diesem Monat ist kein Beitrag einzuziehen.',
+    laufErledigt: 'Alle Beiträge dieses Monats sind festgestellt.',
+    laufNicht: 'Nicht dabei: Mitglieder, deren Mitgliedschaft bei Fälligkeit endet oder noch nicht wirksam ist, und schon festgestellte Beiträge.',
+    /** @param {number} n */
+    schonAngelegt: n => `${n} ${n === 1 ? 'Beitrag ist' : 'Beiträge sind'} für diesen Monat schon festgestellt.`,
+    zukunft: 'Sollstellung erst ab Beginn des Beitragsjahres möglich.',
+    drucken: 'Liste drucken',
+    /** @param {string} m */
+    anlegen: m => `Sollstellung für ${m} anlegen`,
+    legtAn: 'Wird angelegt …',
+    /** @param {number} n */
+    angelegt: n => `${n} ${n === 1 ? 'Sollstellung' : 'Sollstellungen'} angelegt.`,
+    /** @type {Record<string, string>} */
+    fehler: {
+      recht: 'Keine Berechtigung (Kassenwart, Vorsitz, stellv. Vorsitz oder Administrator; nie für sich selbst).',
+      pruefung: 'Die Angaben passen nicht zu den Regeln (Satzung § 4 Abs. 9, § 5). Bitte prüfen.',
+      doppelt: 'Schon vorhanden – bitte die Seite neu laden.',
+      fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+    },
+    zurueck: 'Beiträge',
+    /** Am Mitglied */
+    box: 'Beitrag',
+    gewaehlt: 'Gewählter Beitrag',
+    jeJahr: 'je Beitragsjahr',
+    /** @param {string} m */
+    mindestStatt: m => `nicht festgelegt – es gilt der Mindestbeitrag (${m})`,
+    ermaessigung: 'Ermäßigung',
+    keine2: 'keine',
+    /** @param {string} b @param {string} j @param {string} d */
+    ermaessigtAuf: (b, j, d) => `auf ${b} für das Beitragsjahr ${j} · Beschluss des Vorstands vom ${d}`,
+    /** @param {string} j @param {string} d */
+    erlassen: (j, d) => `erlassen für das Beitragsjahr ${j} · Beschluss des Vorstands vom ${d}`,
+    einzugsmonat: 'Einzugsmonat',
+    beitrittsmonat: '(Beitrittsmonat)',
+    beitragsjahr: 'Beitragsjahr',
+    /** @param {number} nr */
+    nr: nr => `(${nr}.)`,
+    naechste: 'Nächste Fälligkeit',
+    beitragAendern: 'Beitrag ändern',
+    nachlassKnopf: 'Ermäßigung / Erlass',
+    eigenes: 'Den eigenen Beitrag pflegt ein anderes Vorstandsmitglied.',
+    keinMitglied: 'Beiträge gibt es erst ab der Aushändigung der Aufnahmebestätigung.',
+    dialog: {
+      beitrag: 'Beitrag ändern',
+      betrag: 'Beitrag je Beitragsjahr',
+      /** @param {string} m */
+      betragHilfe: m => `mindestens ${m} (§ 5 Abs. 1–2), sonst frei`,
+      monat: 'Einzugsmonat',
+      /** @param {string} m */
+      monatHilfe: m => `Beitrittsmonat: ${m}`,
+      /** @param {string} m @param {string} b */
+      stundung: (m, b) => `Einzug im ${m} statt ${b}: Der Beitrag ist zu Beginn des Beitragsjahres fällig und wird bis zum Einzug gestundet (F23); Rückstand erst danach. Gut, um Monate mit vielen Buchungen zu entlasten.`,
+      gilt: 'Gilt für alle Beitragsjahre, deren Beitrag noch nicht festgestellt ist; eine angelegte Sollstellung bleibt.',
+      betragUngueltig: 'Bitte einen Betrag in Euro angeben, z. B. 24 oder 24,50.',
+      zuVieleStimmen: 'Höchstens vier Stimmen – der Vorstand hat vier Mitglieder (§ 7 Abs. 1).',
+      /** @param {string} m */
+      unterMindest: m => `Mindestens ${m} (§ 5 Abs. 1–2).`,
+      nachlass: 'Ermäßigung oder Erlass',
+      arten: { ermaessigung: 'Ermäßigung', erlass: 'Erlass (0,00 €)' },
+      ermaessigt: 'Ermäßigter Beitrag',
+      ermaessigtHilfe: 'auch unter dem Mindestbeitrag (F24)',
+      fuerJahr: 'Für das Beitragsjahr',
+      beschlussAm: 'Beschluss des Vorstands am',
+      antragAm: 'Antrag vom',
+      ja: 'Ja-Stimmen',
+      nein: 'Nein-Stimmen',
+      stich: 'Bei Stimmengleichheit: Vorsitz (bzw. Stellvertretung) hat mit Ja gestimmt',
+      /** @param {number} j @param {number} n */
+      beschlossen: (j, n) => `Beschlossen (${j} : ${n} gültige Stimmen, § 7 Abs. 5).`,
+      nichtBeschlossen: 'Kein Beschluss: einfache Mehrheit der gültigen Stimmen nötig; bei Gleichheit entscheidet der Vorsitz (§ 7 Abs. 5).',
+      taetigkeit: 'Gemeinnützige Arbeit (kurz)',
+      taetigkeitHilfe: 'Nur die Tätigkeit für den Verein, höchstens 100 Zeichen – keine Angaben zu Einkommen, Gesundheit o. Ä.',
+      nachlassText: 'Nur auf Antrag und wenn das Mitglied den Verein durch gemeinnützige Arbeit fördert (§ 4 Abs. 9). Nur ordnungsgemäß gefasste Beschlüsse eintragen.',
+      mindest: 'Mindestbeitrag – Beschluss der Mitgliederversammlung',
+      neu: 'Neuer Mindestbeitrag',
+      giltAb: 'Gilt ab',
+      mvAm: 'Beschluss der MV am',
+      anwesende: 'Anwesende Personen',
+      anwesendeHilfe: 'Mitglieder bzw. deren Vertretung – Gäste zählen nicht (F27)',
+      /** @param {number} j @param {number} a @param {number} noetig */
+      zweiDrittel: (j, a, noetig) => `Zweidrittelmehrheit der anwesenden Personen erreicht (${j} von ${a}; nötig ${noetig}, § 5 Abs. 2).`,
+      /** @param {number} j @param {number} a @param {number} noetig */
+      keineZweiDrittel: (j, a, noetig) => `Keine Zweidrittelmehrheit (${j} von ${a}; nötig ${noetig}, § 5 Abs. 2).`,
+      mindestText: 'Maßgeblich ist der Mindestbeitrag zu Beginn des jeweiligen Beitragsjahres; schon festgestellte Beitragsjahre bleiben. Die MV kann ihn auch unter 12,00 € festsetzen (F27).',
+      abbrechen: 'Abbrechen',
+      speichern: 'Speichern',
+      eintragen: 'Eintragen',
+      beschlussEintragen: 'Beschluss eintragen',
     },
   },
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -62,14 +62,14 @@ describe('ladeRolle', () => {
 
   it('Vorstand mit aktuellem Amt', async () => {
     const c = client({ profile: { data: { mitglied_id: 'm1', mitglieder: CARLA } }, administratoren: { data: null }, aemter: { data: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] } });
-    expect(await ladeRolle(c, 'u1', '2026-11-30')).toEqual({ art: 'vorstand', name: 'Carla Kasse', vorname: 'Carla', amt: 'kassenwart', admin: false });
+    expect(await ladeRolle(c, 'u1', '2026-11-30')).toEqual({ art: 'vorstand', name: 'Carla Kasse', vorname: 'Carla', amt: 'kassenwart', admin: false, mitgliedId: 'm1' });
     expect(c.abfragen).toContainEqual(['aemter', 'amt, von, bis', 'mitglied_id', 'm1']);
     expect(c.abfragen[0]).toEqual(['profile', expect.stringContaining('mitglieder('), 'user_id', 'u1']);
   });
 
   it('Administrator ohne bzw. mit Mitglied, aber ohne Amt', async () => {
     expect(await ladeRolle(client({ profile: { data: null }, administratoren: { data: { user_id: 'u1' } } }), 'u1', '2026-11-30')).toEqual({ art: 'admin', name: '', vorname: '' });
-    expect(await ladeRolle(client({ profile: { data: { mitglied_id: 'm1', mitglieder: CARLA } }, administratoren: { data: { user_id: 'u1' } }, aemter: { data: [] } }), 'u1', '2026-11-30')).toEqual({ art: 'admin', name: 'Carla Kasse', vorname: 'Carla' });
+    expect(await ladeRolle(client({ profile: { data: { mitglied_id: 'm1', mitglieder: CARLA } }, administratoren: { data: { user_id: 'u1' } }, aemter: { data: [] } }), 'u1', '2026-11-30')).toEqual({ art: 'admin', name: 'Carla Kasse', vorname: 'Carla', mitgliedId: 'm1' });
   });
 
   it('Mitglied ohne Amt (auch mit abgelaufenem Amt) und Konto ohne Mitglied', async () => {
@@ -83,6 +83,15 @@ describe('ladeRolle', () => {
     expect(await ladeRolle(client({ profile: { data: null, error: { code: 'x' } }, administratoren: { data: null } }), 'u1', '2026-11-30')).toEqual({ art: 'fehler' });
     expect(await ladeRolle(client({ profile: { data: { mitglied_id: 'm1', mitglieder: CARLA } }, administratoren: { data: null }, aemter: { data: null, error: { code: 'y' } } }), 'u1', '2026-11-30')).toEqual({ art: 'fehler' });
     expect(await ladeRolle({ from: () => { throw 'kaputt'; } }, 'u1', '2026-11-30')).toEqual({ art: 'fehler' });
+  });
+
+  it('darfBeitraege: Kassenwart, Vorsitz, Stellv., Administrator – nicht Schriftwart', () => {
+    for (const amt of /** @type {const} */ (['vorsitz', 'stv_vorsitz', 'kassenwart'])) expect(darfBeitraege({ art: 'vorstand', name: '', vorname: '', amt, admin: false })).toBe(true);
+    expect(darfBeitraege({ art: 'vorstand', name: '', vorname: '', amt: 'schriftwart', admin: false })).toBe(false);
+    expect(darfBeitraege({ art: 'vorstand', name: '', vorname: '', amt: 'schriftwart', admin: true })).toBe(true);
+    expect(darfBeitraege({ art: 'admin', name: '', vorname: '' })).toBe(true);
+    expect(darfBeitraege({ art: 'mitglied', name: '', vorname: '' })).toBe(false);
+    expect(darfBeitraege(null)).toBe(false);
   });
 
   it('verwaltet: nur Vorstand und Administrator', () => {

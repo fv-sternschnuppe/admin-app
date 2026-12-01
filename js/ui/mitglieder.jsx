@@ -18,6 +18,7 @@ import { gehe, offeneAntraege, offeneLaden, rolle } from './core.js';
 import { Icon } from './icons.jsx';
 import { Aufnahme } from './aufnahme.jsx';
 import { EndeAbschnitt, Kuendigungsbestaetigung } from './austritt.jsx';
+import { BeitragBox } from './beitraege.jsx';
 
 const T = Texte.mitglieder;
 const F = T.formular;
@@ -229,7 +230,7 @@ function Detail({ id }) {
             <dt>{T.amt}</dt><dd>{m.amt ? AMT_NAMEN[m.amt] : <span class="leise">{T.keinAmt}</span>}</dd>
           </dl></section>
           {darfEintritt(rolle.value) && <EndeAbschnitt m={m} geaendert={laden} />}
-          <section class="box"><h2>{T.beitraege}</h2><p class="leise klein-text">{T.beitraegeText}</p></section>
+          <BeitragBox m={m} />
         </div>
         <section class="box"><h2><Icon name="verlauf" />{T.verlauf}</h2>
           {verlauf === null ? <p class="leise klein-text">{T.laedt}</p>

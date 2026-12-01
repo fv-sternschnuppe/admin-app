@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  beitragslauf, nachzuholen, centAus, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
+  beitragslauf, nachzuholen, centAus, euro, ladeBeitragVon, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
   sollstellungenAnlegen, speichereBeitrag, stornieren,
 } from '../../js/daten/beitraege.js';
 
@@ -120,6 +120,11 @@ describe('Eingaben und Ergebnisse', () => {
     expect(centAus(' 120 ')).toBe(12000);
     for (const x of ['', 'abc', '12.50', '12,505', '-1', '1234567']) expect(centAus(x)).toBeNull();
   });
+  it('Euro-Anzeige', () => {
+    expect(euro(1200)).toBe('12,00 €');
+    expect(euro(12050)).toBe('120,50 €');
+    expect(euro(0)).toBe('0,00 €');
+  });
   it('Fehlercodes', () => {
     expect(ergebnis(null)).toBe(true);
     expect(ergebnis({ code: '42501' })).toEqual({ fehler: 'recht' });
@@ -148,6 +153,15 @@ describe('Laden und Speichern', () => {
     expect(vorhanden.aufrufe.some(a => a[0] === 'upsert')).toBe(false);
     expect(await nachlassEintragen(client({ error: { code: '42501' } }), /** @type {any} */ ({}))).toEqual({ fehler: 'recht' });
     expect(await mindestbeitragEintragen(client({ error: { code: '23514' } }), /** @type {any} */ ({}))).toEqual({ fehler: 'pruefung' });
+  });
+  it('Beitragsdaten eines Mitglieds laden', async () => {
+    const c = client({ mindestbeitraege: { data: [] }, beitraege: { data: [{ mitglied_id: 'm', betrag: 2400 }] }, nachlaesse: { data: [] }, sollstellungen: { data: [] } }, true);
+    expect(await ladeBeitragVon(c, 'm')).toEqual({ beschluesse: [], beitrag: { mitglied_id: 'm', betrag: 2400 }, nachlaesse: [], sollstellungen: [] });
+    expect(c.aufrufe).toContainEqual(['eq', 'mitglied_id', 'm']);
+    const ohne = client({ mindestbeitraege: { data: [] }, beitraege: { data: [] }, nachlaesse: { data: null }, sollstellungen: { data: null } }, true);
+    expect((await ladeBeitragVon(ohne, 'm'))?.beitrag).toBeNull();
+    const f = client({ mindestbeitraege: { data: [] }, beitraege: { data: [] }, nachlaesse: { error: { code: 'x' } }, sollstellungen: { data: [] } }, true);
+    expect(await ladeBeitragVon(f, 'm')).toBeNull();
   });
   it('Sollstellungen in einem Aufruf anlegen', async () => {
     const c = client({});
