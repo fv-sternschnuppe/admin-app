@@ -328,7 +328,7 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
 <div class="erlaeuterung">
   <h1>Mockup M6 – Online-Beitrittserklärung (öffentliches Formular)</h1>
   <p>Statischer Entwurf ohne Funktion, Rahmen und Farben aus G2, Aufnahme aus M3. Alle Namen fiktiv. Satzung § 4 Abs. 1–2, § 11; Konzept Kap. 1 (Interessent), 5.4. Technik (Edge Function, Schutz vor Missbrauch, Benachrichtigung) entscheidet eine ADR.</p>
-  <p><b>Vorschläge zur Freigabe:</b> (1) öffentliche Seite <code>#/beitreten</code>, verlinkt von der Anmeldeseite und der Vereinswebsite; (2) online nur volljährige Personen und Organisationen – Minderjährige auf Papier mit Unterschrift der Eltern (keine Daten über Kinder online); (3) Pflicht: Name, Anschrift, E-Mail, Satzung anerkannt, Datenschutzhinweise bestätigt; kein Beitrag, keine Bankverbindung (folgen mit B2/B5); (4) Schutz ohne externes Captcha: verstecktes Feld, Mindest-Ausfüllzeit, Begrenzung je Absender und insgesamt in der Edge Function; (5) keine Bestätigungs-Mail an Antragstellende (kein Double-Opt-in), der Vorstand prüft; (6) Benachrichtigung nur an das Vereinspostfach, ohne Personendaten, höchstens einmal je Stunde, dazu die Zahl an „Aufnahme“; (7) offensichtlicher Spam kann vom Vorstand sofort verworfen (gelöscht) werden – nur unentschiedene Online-Anträge.</p>
+  <p><b>Vorschläge zur Freigabe:</b> (1) öffentliche Seite <code>#/beitreten</code>, verlinkt von der Anmeldeseite und der Vereinswebsite; (2) online nur volljährige Personen und Organisationen – Minderjährige auf Papier mit Unterschrift der Eltern (keine Daten über Kinder online); (3) Pflicht: Name, Anschrift, E-Mail, Satzung anerkannt, Datenschutzhinweise bestätigt; kein Beitrag, keine Bankverbindung (folgen mit B2/B5); (4) Schutz ohne externes Captcha: verstecktes Feld, Mindest-Ausfüllzeit, Begrenzung je Absender und insgesamt in der Edge Function; (5) keine Bestätigungs-Mail an Antragstellende (kein Double-Opt-in), der Vorstand prüft; (6) vorerst keine E-Mail-Benachrichtigung – der Vorstand sieht neue Anträge an der Zahl bei „Aufnahme“; (7) offensichtlichen Spam kann jedes Vorstandsmitglied sofort verwerfen (löschen) – nur unentschiedene Online-Anträge.</p>
 </div>
 <section class="screen desktop" id="s1-formular">
   <span class="titel-mockup">S1 · Öffentliches Formular „Mitglied werden“ (#/beitreten)</span>
@@ -436,18 +436,8 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
     </div>
   </div>
 </section>
-<section class="screen" id="s6-mail" style="padding:24px;background:var(--farbe-hintergrund)">
-  <span class="titel-mockup">S6 · Benachrichtigung an das Vereinspostfach (ohne Personendaten)</span>
-  <div class="mail">
-    <div class="kopf-mail"><span>Von</span><b>Förderverein Sternschnuppe – Verwaltung</b><span>An</span><b>fv.sternschnuppe@web.de</b><span>Betreff</span><b>Neuer Aufnahmeantrag eingegangen</b></div>
-    <p>Hallo Vorstand,</p>
-    <p>über das Online-Formular ist am 01.12.2026 um 14:32 ein neuer Aufnahmeantrag eingegangen. Name und Angaben stehen aus Datenschutzgründen nur in der App.</p>
-    <p><a href="#">Zur Aufnahme in der Verwaltung</a> (Anmeldung erforderlich)</p>
-    <p class="leise">Offene Anträge: 2. Diese Nachricht wurde automatisch versendet; höchstens eine je Stunde.</p>
-  </div>
-</section>
-<section class="screen desktop" id="s7-aufnahme">
-  <span class="titel-mockup">S7 · Vorstand: Online-Antrag in der Aufnahme</span>
+<section class="screen desktop" id="s6-aufnahme">
+  <span class="titel-mockup">S6 · Vorstand: Online-Antrag in der Aufnahme</span>
   <div class="rahmen">
     <header class="kopf">
       <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
@@ -473,7 +463,7 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
       <div class="pfad">Verein › Mitglieder › Aufnahme</div>
       <div class="seitentitel"><h1>Mitglieder</h1><button class="knopf primaer"><svg class="i"><use href="#i-plus"/></svg>Antrag erfassen</button></div>
       <nav class="reiter" aria-label="Mitglieder"><a href="#">Mitglieder</a><a href="#" aria-current="page">Aufnahme<span class="zahl">2</span></a></nav>
-      <div class="kasten-info"><svg class="i"><use href="#i-info"/></svg><span>Online-Anträge kommen direkt hierher (Form „Online“). Angaben sind ungeprüft – offensichtlich unsinnige Anträge kann der Vorstand verwerfen.</span></div>
+      <div class="kasten-info"><svg class="i"><use href="#i-info"/></svg><span>Online-Anträge kommen direkt hierher (Form „Online“). Angaben sind ungeprüft – offensichtlich unsinnige Anträge kann jedes Vorstandsmitglied verwerfen.</span></div>
       <table class="tabelle"><thead><tr><th>Name</th><th>Eingang</th><th>Form</th><th>Stand</th><th></th></tr></thead><tbody>
         <tr><td><a class="name" href="#">Sonja Sonnenschein</a><br><span class="art"><svg class="i"><use href="#i-person"/></svg>natürliche Person</span></td><td>01.12.2026</td><td><span class="status online"><svg class="i"><use href="#i-post"/></svg>Online</span></td><td><span class="status neu"><svg class="i"><use href="#i-post"/></svg>beantragt</span></td><td><button class="knopf primaer klein">Entscheiden</button></td></tr>
         <tr><td><a class="name" href="#">Familie Sonnenschein</a><br><span class="art"><svg class="i"><use href="#i-person"/></svg>natürliche Person</span></td><td>28.11.2026</td><td>Papier</td><td><span class="status neu"><svg class="i"><use href="#i-post"/></svg>beantragt</span></td><td><button class="knopf primaer klein">Entscheiden</button></td></tr>
@@ -483,8 +473,8 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
   </div>
 
 </section>
-<section class="screen desktop" id="s8-antrag">
-  <span class="titel-mockup">S8 · Vorstand: Online-Antrag prüfen</span>
+<section class="screen desktop" id="s7-antrag">
+  <span class="titel-mockup">S7 · Vorstand: Online-Antrag prüfen</span>
   <div class="rahmen">
     <header class="kopf">
       <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
@@ -533,8 +523,8 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
   </div>
 
 </section>
-<section class="screen desktop" id="s9-verwerfen">
-  <span class="titel-mockup">S9 · Offensichtlichen Spam verwerfen</span>
+<section class="screen desktop" id="s8-verwerfen">
+  <span class="titel-mockup">S8 · Offensichtlichen Spam verwerfen</span>
   <div class="rahmen">
     <header class="kopf">
       <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>

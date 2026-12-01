@@ -236,10 +236,9 @@ Quelle: [`m6-beitreten.html`](m6-beitreten.html) (Anmeldeseite aus G2, Aufnahme 
 | S3 | **Gesendet**: was als Nächstes passiert | ![](m6-s3-gesendet-hell.png) | ![](m6-s3-gesendet-dunkel.png) |
 | S4 | **Begrenzung und Fehler**: zu viele Anträge, sonstiger Fehler ohne technische Details | ![](m6-s4-zu-viele-mobil-hell.png) | ![](m6-s4-zu-viele-mobil-dunkel.png) |
 | S5 | **Anmeldeseite** mit Verweis „Mitglied werden“ | ![](m6-s5-anmelden-mobil-hell.png) | ![](m6-s5-anmelden-mobil-dunkel.png) |
-| S6 | **Benachrichtigung** an das Vereinspostfach, ohne Personendaten | ![](m6-s6-mail-hell.png) | ![](m6-s6-mail-dunkel.png) |
-| S7 | **Vorstand**: Online-Antrag in der Aufnahme (Form „Online“, Zahl am Reiter) | ![](m6-s7-aufnahme-hell.png) | ![](m6-s7-aufnahme-dunkel.png) |
-| S8 | **Vorstand**: Online-Antrag prüfen, Hinweis „ungeprüft“ | ![](m6-s8-antrag-hell.png) | ![](m6-s8-antrag-dunkel.png) |
-| S9 | **Spam verwerfen**: sofort löschen, nur unentschiedene Online-Anträge | ![](m6-s9-verwerfen-hell.png) | ![](m6-s9-verwerfen-dunkel.png) |
+| S6 | **Vorstand**: Online-Antrag in der Aufnahme (Form „Online“, Zahl am Reiter) | ![](m6-s6-aufnahme-hell.png) | ![](m6-s6-aufnahme-dunkel.png) |
+| S7 | **Vorstand**: Online-Antrag prüfen, Hinweis „ungeprüft“ | ![](m6-s7-antrag-hell.png) | ![](m6-s7-antrag-dunkel.png) |
+| S8 | **Spam verwerfen**: sofort löschen, nur unentschiedene Online-Anträge | ![](m6-s8-verwerfen-hell.png) | ![](m6-s8-verwerfen-dunkel.png) |
 
 ### Entscheidungen zur Freigabe
 
@@ -255,8 +254,8 @@ Quelle: [`m6-beitreten.html`](m6-beitreten.html) (Anmeldeseite aus G2, Aufnahme 
    Ein Captcha-Dienst nur, falls das nicht reicht (dann neue ADR).
 5. **Keine Bestätigungs-Mail an Antragstellende** (kein Double-Opt-in): die Seite „Gesendet“ genügt; der Vorstand
    prüft die Angaben spätestens mit der Aufnahmebestätigung.
-6. **Benachrichtigung:** E-Mail an das Vereinspostfach ohne Personendaten, höchstens einmal je Stunde; in der App die
-   Zahl an „Aufnahme“ (wie M3).
-7. **Spam verwerfen:** unentschiedene Online-Anträge kann der Vorstand sofort löschen (im Änderungsprotokoll nur
+6. **Benachrichtigung:** vorerst keine E-Mail; neue Anträge zeigt die Zahl an „Aufnahme“ (wie M3). Eine E-Mail an das
+   Vereinspostfach ist für später vorgemerkt (Backlog).
+7. **Spam verwerfen:** unentschiedene Online-Anträge kann jedes Vorstandsmitglied sofort löschen (im Änderungsprotokoll nur
    „gelöscht“); echte Anträge werden abgelehnt (Löschfrist 6 Monate).
-8. **Technik** (Edge Function, Rechte, Versand) entscheidet eine eigene ADR vor der Umsetzung (M6a/M6b).
+8. **Technik** (Edge Function, Rechte) entscheidet eine eigene ADR vor der Umsetzung (M6a/M6b).
