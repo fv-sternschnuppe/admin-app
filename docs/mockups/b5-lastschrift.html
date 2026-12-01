@@ -461,6 +461,7 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
   <p><b>Vorschläge zur Freigabe:</b> (1) <b>Einstellungen → Verein</b>: Bankverbindung (Eingabemaske, bisher SQL Editor) und <b>Gläubiger-ID</b> mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator. (2) <b>SEPA-Basislastschrift, wiederkehrend</b>, je Monatslauf <b>eine Sammellastschrift</b> (eine Buchung, Buchungsbudget) am Einzugstag. (3) <b>Mandat online oder auf Papier</b>: Im Formular „Mitglied werden“ ist das <b>Online-Mandat Pflicht</b> – keine Überweisung bei Online-Anträgen (wer überweisen will, stellt den Antrag auf Papier); erteilt wird es (Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert werden Zeitpunkt und Fassung des Textes). Es gilt ab der Aufnahme; Mandatsreferenz, Betrag und erster Einzug stehen in der Aufnahmebestätigung (zugleich Vorabinformation). Liegt der Einzug im Beitrittsmonat weniger als 14 Tage nach der Bestätigung, zieht die App im Folgemonat ein. Bestehende Mitglieder, Papier-Anträge und abweichende Kontoinhaber: vorausgefülltes <b>Papierformular</b>, das der Kassenwart nach Eingang erfasst. (4) <b>Mandatsreferenz</b> vergibt die App fortlaufend (<code>FVS-JJJJ-NNNN</code>), nie doppelt. (5) <b>Vorabinformation</b> einmal mit dem Mandat (Betrag und Termin, jährlich gleich); ändern sich Betrag oder Einzugsmonat, verlangt die App eine neue Vorabinformation mindestens <b>14 Tage</b> vorher (E-Mail-Text oder Brief wie B4) – sonst bleibt der Beitrag aus der Datei. (6) <b>IBAN der Mitglieder</b> vollständig nur für den <b>Kassenwart</b>; andere Vorstandsmitglieder sehen sie gekürzt; nie im Verlauf. Mandate erfassen, ändern, beenden und die SEPA-Datei erstellen: nur Kassenwart. (7) <b>SEPA-Datei</b> (pain.008) im Beitragslauf mit Prüfliste (Sollstellung, Gläubiger-ID, gültige Mandate, Vorabinformation, Einreichfrist); die App reicht nichts ein. (8) <b>„Einzug gutgeschrieben“</b> trägt die Zahlungen (Art „Lastschrift“) zum Fälligkeitstag ein; <b>Rücklastschrift</b> storniert die Zahlung mit Rückgabegrund, der Beitrag ist wieder offen (Mahnung B4). (9) <b>Keine Rücklastschriftgebühren</b> an Mitglieder (Satzung sieht keine vor). (10) Mandat endet mit Widerruf, Ende der Mitgliedschaft (nach dem letzten Einzug), Rücklastschrift „Konto erloschen“/„kein Mandat“ oder <b>36 Monaten ohne Einzug</b>. (11) Umsetzung geteilt: <b>B5a</b> Datenbank (ADR), <b>B5b</b> Einstellungen, Mandate und Formular, <b>B5c</b> Online-Mandat im Beitrittsformular (Edge Function <code>beitreten</code>) und Aufnahmebestätigung, <b>B5d</b> SEPA-Datei, Einzug, Rücklastschrift, Vorabinformation.</p>
   <p><b>Zu klären mit der Bank:</b> Lässt die Lastschriftvereinbarung Online-Mandate (ohne Unterschrift) zu? Risiko: Bei einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben werden; mit Papier-Mandat nur 8 Wochen.</p>
   <p><b>Entschieden:</b> Lastschriften (SEPA-Datei) erstellt <b>nur der Kassenwart</b> – auch bei längerer Abwesenheit keine Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kassenwart (UEBERGABE.md).</p>
+  <p><b>Ergänzung B5b</b> (S15–S19): <b>Mandat verfallen</b> (36 Monate ohne Einzug, z. B. bei Erlass) zeigt die App nur als Hinweis am Mitglied (Entscheidung des Vorstands) – der Kassenwart holt ein neues Mandat ein, bis dahin Überweisung. <b>Frühere Mandate</b> bleiben mit gekürzter IBAN sichtbar. <b>Mandat beenden</b> mit Datum und Grund. Liegt die Unterschrift weniger als 14 Tage vor dem nächsten Einzug, weist die App darauf hin, dass dieser Einzug noch nicht per Lastschrift läuft. Ohne Mandat: „Mandatsformular drucken“ und „Mandat erfassen“ (nur Kassenwart). Ohne Gläubiger-ID: Hinweis „Lastschrift noch nicht möglich“.</p>
 </div>
 <section class="screen desktop" id="s1-verein">
   <span class="titel-mockup">S1 · Einstellungen → Verein: Bankverbindung, Gläubiger-ID, Vorabinformation</span>
@@ -984,6 +985,216 @@ Förderverein Sternschnuppe Wildeshausen</textarea></div>
   <p>Die Datenschutzhinweise für Mitglieder haben Sie mit dem Antrag erhalten. Herzlich willkommen im Förderverein!</p>
   <div class="unterschriften"><div>Für den Vorstand: Anna Beispiel (Vorsitz)</div><div>Ausgehändigt am ____________</div></div>
   <div class="fusszeile"><div><b>Vorstand nach § 26 BGB</b><br>Anna Beispiel (Vorsitz)<br>Ben Muster (stellv. Vorsitz)</div><div><b>Kontakt</b><br>fv.sternschnuppe@web.de</div><div><b>Verein</b><br>Vereinsregister: nach Eintragung</div></div>
+</section>
+<section class="screen desktop" id="s15-verfallen">
+  <span class="titel-mockup">S15 · Mitglied (Sicht Vorsitz): Mandat verfallen – nur Hinweis; frühere Mandate</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Anna Beispiel</b><span class="amt">Vorsitz · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:720px">
+      <div class="pfad"><a href="#">Mitglieder</a> › Familie Sonnenschein</div>
+      <div class="kopf-detail"><div><h1>Familie Sonnenschein</h1><div class="unter"><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>aktiv</span><span class="leise" style="font-size:var(--text-s)">Mitglied seit 01.03.2023</span></div></div></div>
+      <div class="raster">
+        <div class="box"><h2>Beitrag <span class="leise" style="font-weight:400;font-size:var(--text-s)">§ 4 Abs. 8–9, § 5</span></h2><dl>
+          <dt>Gewählter Beitrag</dt><dd>36,00 € je Beitragsjahr</dd>
+          <dt>Ermäßigung</dt><dd>Erlass für Mär 2027 – Feb 2028 (§ 4 Abs. 9)</dd>
+          <dt>Zahlweise</dt><dd><b>SEPA-Lastschrift</b></dd></dl>
+          <h3 style="margin:var(--abstand-3) 0 var(--abstand-1);font-size:var(--text-m)">Lastschriftmandat</h3>
+          <div class="warnkasten neu-markiert"><svg class="i"><use href="#i-warnung"/></svg> <b>Mandat verfallen:</b> seit dem letzten Einzug am 01.03.2024 mehr als 36 Monate ohne Lastschrift (z. B. wegen Erlass). Für den nächsten Einzug ein neues Mandat einholen – bis dahin Überweisung.</div>
+          <dl style="margin-top:var(--abstand-3)">
+          <dt>Mandatsreferenz</dt><dd><span class="iban">FVS-2024-0002</span></dd>
+          <dt>Kontoinhaber</dt><dd>Sonja Sonnenschein</dd>
+          <dt>IBAN</dt><dd><span class="iban">DE02 •••• •••• •••• ••50 30</span><span class="unterzeile">vollständig nur für den Kassenwart</span></dd>
+          <dt>Letzter Einzug</dt><dd>01.03.2024</dd></dl>
+          <h3 style="margin:var(--abstand-3) 0 var(--abstand-1);font-size:var(--text-m)">Frühere Mandate</h3>
+          <table class="tabelle neu-markiert"><thead><tr><th>Referenz</th><th>IBAN</th><th>gültig</th><th>Ende</th></tr></thead><tbody>
+            <tr><td><span class="iban">FVS-2023-0005</span></td><td><span class="iban">DE12 •••• •••• •••• ••98 90</span></td><td>15.03.2023</td><td>02.02.2024<small>ersetzt (neue Kontoverbindung)</small></td></tr>
+          </tbody></table>
+          <p class="hinweis-klein" style="margin-top:var(--abstand-3)">Mandate erfassen und beenden kann nur der Kassenwart.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s16-beenden">
+  <span class="titel-mockup">S16 · Mandat beenden (Kassenwart)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:640px">
+      <div class="pfad"><a href="#">Mitglieder</a> › Emil Regenbogen</div>
+      <div class="kopf-detail"><div><h1>Emil Regenbogen</h1><div class="unter"><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>aktiv</span><span class="leise" style="font-size:var(--text-s)">Mitglied seit 22.11.2026</span></div></div></div>
+    </main>
+  </div>
+  <div class="abdunkeln-voll"></div>
+  <div class="dialog neu-markiert" role="dialog" aria-label="Mandat beenden" style="width:34rem">
+    <h2>Mandat beenden</h2>
+    <div class="zeile"><span>Mandat</span><span><span class="iban">FVS-2027-0003</span> · Emil Regenbogen · <span class="iban">DE89 3704 0044 0532 0130 00</span></span></div>
+    <div class="zeile2"><div class="feld"><label>Beendet am <span class="pflicht">*</span></label><input value="10.02.2027"><span class="hilfe">nicht in der Zukunft</span></div>
+      <div class="feld"><label>Grund <span class="pflicht">*</span></label><select><option>Widerruf durch das Mitglied</option></select><span class="hilfe">Widerruf · Ende der Mitgliedschaft · Konto erloschen · kein Mandat (Rückgabe) · verfallen (36 Monate)</span></div></div>
+    <div class="vorschau">Danach zahlt Emil Regenbogen per Überweisung, bis ein neues Mandat erfasst ist. Für eine neue Kontoverbindung stattdessen „Kontoverbindung ändern“ (neues Mandat, das alte endet als „ersetzt“).</div>
+    <p class="hinweis-klein">Ein beendetes Mandat bleibt mit gekürzter IBAN sichtbar; die vollständige IBAN wird 14 Monate nach dem letzten Einzug gelöscht.</p>
+    <div class="knoepfe"><button class="knopf sekundaer">Abbrechen</button><button class="knopf primaer">Mandat beenden</button></div>
+  </div>
+</section>
+<section class="screen desktop" id="s17-knapp">
+  <span class="titel-mockup">S17 · Nach dem Erfassen: Vorabinformation zu knapp für den nächsten Einzug</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:600px">
+      <div class="pfad"><a href="#">Mitglieder</a> › Ben Muster</div>
+      <div class="kopf-detail"><div><h1>Ben Muster</h1><div class="unter"><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>aktiv</span><span class="leise" style="font-size:var(--text-s)">Mitglied seit 01.03.2024</span></div></div></div>
+      <div class="raster">
+        <div class="box"><h2>Beitrag <span class="leise" style="font-weight:400;font-size:var(--text-s)">§ 4 Abs. 8–9, § 5</span></h2><dl>
+          <dt>Gewählter Beitrag</dt><dd>24,00 € je Beitragsjahr</dd>
+          <dt>Nächste Fälligkeit</dt><dd>01.03.2027 · 24,00 €</dd>
+          <dt>Zahlweise</dt><dd><b>SEPA-Lastschrift</b></dd></dl>
+          <div class="meldung ok" style="margin-top:var(--abstand-3)"><svg class="i"><use href="#i-ok"/></svg><span>Mandat <b>FVS-2027-0005</b> erfasst.</span></div>
+          <div class="kasten-info neu-markiert" style="margin-top:var(--abstand-2)"><svg class="i"><use href="#i-info"/></svg><span>Unterschrieben am 20.02.2027 – weniger als 14 Tage vor dem Einzug am 01.03.2027. Dieser Beitrag kommt nicht in die Lastschrift (Vorabinformation zu spät); bitte überweisen lassen. Ab dem nächsten Einzug am 01.03.2028 per Lastschrift.</span></div>
+          <dl style="margin-top:var(--abstand-3)">
+          <dt>Mandatsreferenz</dt><dd><span class="iban">FVS-2027-0005</span></dd>
+          <dt>IBAN</dt><dd><span class="iban">DE02 1203 0000 0000 2020 51</span></dd>
+          <dt>Vorabinformation</dt><dd>24,00 € jährlich zum 01.03. – mit dem Mandat (20.02.2027)</dd></dl>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s18-ohne-mandat">
+  <span class="titel-mockup">S18 · Mitglied ohne Mandat (Kassenwart): Formular drucken, Mandat erfassen</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:480px">
+      <div class="pfad"><a href="#">Mitglieder</a> › Bäckerei Krümel GmbH</div>
+      <div class="kopf-detail"><div><h1>Bäckerei Krümel GmbH</h1><div class="unter"><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>aktiv</span><span class="leise" style="font-size:var(--text-s)">Mitglied seit 01.03.2024</span></div></div></div>
+      <div class="raster">
+        <div class="box"><h2>Beitrag <span class="leise" style="font-weight:400;font-size:var(--text-s)">§ 4 Abs. 8–9, § 5</span></h2><dl>
+          <dt>Gewählter Beitrag</dt><dd>120,00 € je Beitragsjahr</dd>
+          <dt>Zahlweise</dt><dd class="neu-markiert">Überweisung<span class="unterzeile">kein Lastschriftmandat</span></dd></dl>
+          <div class="aktionen-ende neu-markiert"><button class="knopf sekundaer klein"><svg class="i"><use href="#i-drucken"/></svg>Mandatsformular drucken</button><button class="knopf sekundaer klein"><svg class="i"><use href="#i-plus"/></svg>Mandat erfassen</button></div>
+          <p class="hinweis-klein">Das Formular nennt Mandatsreferenz, Betrag und Einzugsmonat (Vorabinformation); erfassen erst mit dem unterschriebenen Original bzw. Scan.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s19-ohne-glaeubiger">
+  <span class="titel-mockup">S19 · Einstellungen → Verein: noch keine Gläubiger-ID – Lastschrift nicht möglich</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Ben Muster</b><span class="amt">stellv. Vorsitz · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#" aria-current="page"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:520px">
+      <div class="pfad">Einstellungen › Verein</div>
+      <div class="seitentitel"><h1>Einstellungen</h1></div>
+      <nav class="reiter" aria-label="Einstellungen"><a href="#">Vorstand &amp; Konten</a><a href="#" aria-current="page">Verein</a></nav>
+      <div class="grid2">
+        <div class="box"><h2><svg class="i"><use href="#i-bank"/></svg>Bankverbindung des Vereins</h2><dl>
+          <dt>Kontoinhaber</dt><dd class="leise">Name des Vereins</dd>
+          <dt>IBAN</dt><dd><span class="iban">DE02 1203 0000 0000 2020 51</span></dd>
+          <dt>Kreditinstitut</dt><dd class="leise">nicht angegeben</dd></dl>
+          <div class="aktionen-ende"><button class="knopf sekundaer klein"><svg class="i"><use href="#i-stift"/></svg>Bearbeiten</button></div>
+        </div>
+        <div class="box neu-markiert"><h2>SEPA-Lastschrift</h2><dl>
+          <dt>Gläubiger-ID</dt><dd class="leise">noch nicht eingetragen</dd>
+          <dt>Lastschrift möglich</dt><dd><span class="status keins"><svg class="i"><use href="#i-strich"/></svg>noch nicht</span></dd></dl>
+          <p class="hinweis-klein">Die Gläubiger-ID beantragt der Verein online bei der Deutschen Bundesbank. Bis dahin lassen sich Mandate erfassen, aber keine Lastschriften einziehen.</p>
+          <div class="aktionen-ende"><button class="knopf sekundaer klein"><svg class="i"><use href="#i-stift"/></svg>Bearbeiten</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
 </section>
 </div>
 </body>

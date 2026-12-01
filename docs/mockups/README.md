@@ -20,7 +20,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | freigegeben, umgesetzt (B2c) |
 | B3 | [Zahlungen erfassen](b3-zahlungen.html) | freigegeben, umgesetzt (B3a/B3b) |
 | B4 | [Mahnung](b4-mahnung.html) | umgesetzt (B4a/B4b) |
-| B5 | [SEPA-Lastschrift](b5-lastschrift.html) | zur Freigabe |
+| B5 | [SEPA-Lastschrift](b5-lastschrift.html) | freigegeben (B5a umgesetzt); Ergänzung B5b (S15–S19) zur Freigabe |
 
 ---
 
@@ -427,6 +427,11 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
 | S12 | **Mobil**: Lastschrift mit Fehlern (Prüfziffer, Mandat nicht bestätigt) | ![](b5-s12-beitreten-mobil-hell.png) | ![](b5-s12-beitreten-mobil-dunkel.png) |
 | S13 | **Aufnahme**: Online-Antrag mit Lastschriftmandat (gültig ab der Aufnahme) | ![](b5-s13-antrag-hell.png) | ![](b5-s13-antrag-dunkel.png) |
 | S14 | **Aufnahmebestätigung** mit Mandatsreferenz und Vorabinformation (DIN A4) | ![](b5-s14-aufnahmebestaetigung-hell.png) | – |
+| S15 | **Mitglied (Sicht Vorsitz)**: Mandat verfallen – nur Hinweis; frühere Mandate mit gekürzter IBAN | ![](b5-s15-verfallen-hell.png) | ![](b5-s15-verfallen-dunkel.png) |
+| S16 | **Mandat beenden** mit Datum und Grund (Kassenwart) | ![](b5-s16-beenden-hell.png) | ![](b5-s16-beenden-dunkel.png) |
+| S17 | **Nach dem Erfassen**: Unterschrift weniger als 14 Tage vor dem Einzug – dieser Einzug noch nicht per Lastschrift | ![](b5-s17-knapp-hell.png) | ![](b5-s17-knapp-dunkel.png) |
+| S18 | **Mitglied ohne Mandat**: Mandatsformular drucken, Mandat erfassen | ![](b5-s18-ohne-mandat-hell.png) | ![](b5-s18-ohne-mandat-dunkel.png) |
+| S19 | **Einstellungen → Verein** ohne Gläubiger-ID: Lastschrift noch nicht möglich | ![](b5-s19-ohne-glaeubiger-hell.png) | ![](b5-s19-ohne-glaeubiger-dunkel.png) |
 
 ### Entscheidungen zur Freigabe
 
@@ -460,6 +465,18 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
     Beitrittsformular (Edge Function `beitreten`) und Aufnahmebestätigung, B5d SEPA-Datei, Einzug, Rücklastschrift und
     Vorabinformation. *Technik:* [ADR 0017](../adr/0017-lastschrift.md) (IBAN in eigener Tabelle nur für den
     Kassenwart, Datei `pain.008.001.08` im Browser).
+
+**Ergänzung für B5b (S15–S19):**
+
+12. **Mandat verfallen** (36 Monate ohne Einzug, z. B. bei Erlass): **nur ein Hinweis am Mitglied** (Entscheidung des
+    Vorstands) – der Kassenwart holt ein neues Mandat ein, bis dahin Überweisung; die App beendet nichts selbst.
+13. **Frühere Mandate** bleiben am Mitglied mit gekürzter IBAN, Gültigkeit und Ende sichtbar.
+14. **Mandat beenden** mit Datum (nicht in der Zukunft) und Grund (Widerruf, Ende der Mitgliedschaft, Konto
+    erloschen, kein Mandat, verfallen); neue Kontoverbindung über „Kontoverbindung ändern“ (altes endet „ersetzt“).
+15. **Vorabinformation zu knapp:** Liegt die Unterschrift weniger als 14 Tage vor dem nächsten Einzug, weist die App
+    nach dem Erfassen darauf hin, dass dieser Einzug noch nicht per Lastschrift läuft.
+16. **Ohne Mandat** zeigt der Kasten „Beitrag“ die Zahlweise Überweisung mit „Mandatsformular drucken“ und „Mandat
+    erfassen“ (nur Kassenwart); **ohne Gläubiger-ID** zeigen die Einstellungen „Lastschrift noch nicht möglich“.
 
 **Mit der Bank zu klären:** Lässt die Lastschriftvereinbarung Online-Mandate (ohne Unterschrift) zu? Risiko: Bei
 einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben werden, mit Papier-Mandat nur 8 Wochen.
