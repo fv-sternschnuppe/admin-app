@@ -529,6 +529,19 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
     bisher der ersten Lesart (Kap. 2.6). *Vom Vorstand zu entscheiden (F21).*
 17. **Ausschluss eines Vorstandsmitglieds** (§ 4 Abs. 4, § 7 Abs. 5): Ob das betroffene Vorstandsmitglied mitstimmt,
     regelt die Satzung nicht. Die App zählt die eingetragenen Stimmen. *Vom Vorstand zu entscheiden (F22).*
+18. **Verschobener Einzugsmonat** (§ 5 Abs. 3, Kap. 2.2): Fällig ist der Beitrag zu Beginn des Beitragsjahres. Verschiebt
+    der Kassenwart den Einzugsmonat, wertet die App das als Stundung: Rückstand und Frist für den Ausschluss beginnen
+    erst am Ersten des Einzugsmonats (`einzugAm`). *Vom Vorstand zu bestätigen (F23).*
+19. **Ermäßigung unter dem Mindestbeitrag** (§ 4 Abs. 9, § 5 Abs. 1): Der Vorstand kann den Beitrag „ermäßigen oder
+    erlassen“; die App lässt eine Ermäßigung auch unter den Mindestbeitrag zu (ein Erlass ist 0 €). *Vom Vorstand zu
+    bestätigen (F24).*
+20. **Kein Einzug nach Kündigung** (§ 5 Abs. 3, Kap. 2.2): Die Satzung verlangt den Beitrag bis zum Ende der
+    Mitgliedschaft. Die App erhebt keinen Beitrag mehr, der nach Eingang einer Kündigung fällig wird (Verzicht des
+    Vereins); geht die Kündigung am Tag der Fälligkeit ein, wird er noch erhoben. *Vom Vorstand zu entscheiden (F25),
+    mit dem Beschluss zum Beitragsjahr (Nr. 6).*
+21. **Frist für den Ausschluss wegen Rückstands** (§ 4 Abs. 3): „trotz Mahnung länger als ein halbes Jahr im Rückstand“.
+    Die App rechnet das halbe Jahr ab Fälligkeit (bzw. Einzug, Nr. 18); gemahnt sein muss irgendwann danach und bis
+    zum Stichtag. Alternative: Frist erst ab der Mahnung. *Vom Vorstand zu entscheiden (F26).*
 
 
 ---

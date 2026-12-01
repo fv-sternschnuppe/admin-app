@@ -2,7 +2,8 @@
  * Mitgliedsbeitrag nach Satzung § 4 Abs. 3, 5, 8–9 und § 5: Beitragsjahr, Fälligkeit, Mindestbeitrag mit Gültigkeit,
  * Sollbetrag mit Ermäßigung bzw. Erlass, Rückstand, Ausschlussreife, kein Einzug nach Kündigung. Reine Funktionen
  * ohne DOM; Beträge in Cent (Ganzzahl), Daten als YYYY-MM-DD bzw. Monate als YYYY-MM (Europe/Berlin).
- * Auslegungen: Konzept Kap. 2.2 und Kap. 9 Nr. 6 (Beitragsjahr – vorbehaltlich Beschluss der Mitgliederversammlung).
+ * Auslegungen: Konzept Kap. 2.2 und Kap. 9 Nr. 6 (Beitragsjahr – vorbehaltlich Beschluss der Mitgliederversammlung)
+ * sowie Nr. 18–21 (Einzug als Stundung, Ermäßigung, kein Einzug nach Kündigung, Frist für den Ausschluss).
  */
 
 /** Mindestbeitrag laut Satzung in Cent, bis die Mitgliederversammlung einen anderen festsetzt (§ 5 Abs. 1–2) */
@@ -20,7 +21,8 @@ export const RUECKSTAND_MONATE_AUSSCHLUSS = 6;
 /**
  * Beitragsjahr an einem Tag: zwölf Monate ab dem Monat, in dem die Mitgliedschaft wirksam wurde (rollierend, nicht
  * Kalenderjahr). Beispiel: wirksam im März 2027 → März 2027 – Februar 2028, März 2028 – Februar 2029 …
- * Vor dem Beitrittsmonat: null.
+ * Vor dem Beitrittsmonat: null. Die Satzung legt das Beitragsjahr nicht fest – Auslegung vorbehaltlich Beschluss der
+ * Mitgliederversammlung (Konzept Kap. 9 Nr. 6); bei anderem Beschluss ist nur diese Funktion zu ändern.
  * Satzung: § 5 Abs. 1, 3
  * @param {string} wirksamAb Tag, ab dem die Mitgliedschaft wirksam ist (YYYY-MM-DD)
  * @param {string} tag YYYY-MM-DD
@@ -35,15 +37,24 @@ export function beitragsjahr(wirksamAb, tag) {
 }
 
 /**
- * Wann ist der Beitrag eines Beitragsjahres fällig? Im Voraus, also zu Beginn des Beitragsjahres; hat der
- * Kassenwart den Einzugsmonat verschoben (Ausgleich der Buchungen, Konzept 2.2), am Ersten dieses Monats innerhalb des
- * Beitragsjahres – bis dahin ist der Beitrag nicht rückständig.
+ * Wann ist der Beitrag eines Beitragsjahres fällig? Im Voraus, also zu Beginn des Beitragsjahres.
+ * Satzung: § 5 Abs. 3
+ * @param {Beitragsjahr} jahr
+ * @returns {string} YYYY-MM-DD
+ */
+export const faelligAm = jahr => jahr.beginn;
+
+/**
+ * Wann wird eingezogen bzw. bis wann ist zu zahlen? Am Ersten des Einzugsmonats innerhalb des Beitragsjahres. Hat der
+ * Kassenwart den Einzugsmonat verschoben (Ausgleich der Buchungen, Konzept 2.2), stundet der Verein den Beitrag bis
+ * dahin; Rückstand und Frist für den Ausschluss beginnen erst mit diesem Tag (Auslegung, Konzept Kap. 9 Nr. 18).
+ * Ohne Verschiebung ist das der Tag der Fälligkeit.
  * Satzung: § 5 Abs. 3
  * @param {Beitragsjahr} jahr
  * @param {number} einzugsmonat 1–12
  * @returns {string} YYYY-MM-DD
  */
-export function faelligAm(jahr, einzugsmonat) {
+export function einzugAm(jahr, einzugsmonat) {
   if (!Number.isInteger(einzugsmonat) || einzugsmonat < 1 || einzugsmonat > 12) throw new RangeError('Einzugsmonat 1–12');
   const start = monatsindex(jahr.beginn);
   const versatz = (einzugsmonat - 1 - (start % 12) + 12) % 12;
@@ -76,7 +87,8 @@ export function beitragZulaessig(betrag, mindestbeitrag) {
 /**
  * Sollbetrag eines Beitragsjahres: der gewählte Beitrag (nicht unter dem Mindestbeitrag), außer der Vorstand hat ihn
  * auf Antrag ermäßigt oder erlassen, weil das Mitglied den Verein durch gemeinnützige Arbeit fördert – dann auch
- * unter dem Mindestbeitrag.
+ * unter dem Mindestbeitrag (Auslegung, Konzept Kap. 9 Nr. 19). Eine „Ermäßigung“ über den Sollbetrag hinaus ändert
+ * nichts. Ob ein Beschluss des Vorstands vorliegt, prüft nicht diese Funktion, sondern die Datenbank (mit B2).
  * Satzung: § 4 Abs. 9, § 5 Abs. 1
  * @param {number} beitrag gewählter Beitrag in Cent
  * @param {number} mindestbeitrag Cent
@@ -94,9 +106,10 @@ export function sollbetrag(beitrag, mindestbeitrag, nachlass = null) {
 
 /**
  * Wird der Beitrag eines Beitragsjahres noch erhoben? Nur, wenn bei Fälligkeit eine Mitgliedschaft besteht und vorher
- * keine Kündigung eingegangen ist (Konzept 2.2: Fällt bis zum Ende der Mitgliedschaft noch ein Einzug, wird er nicht
- * mehr erhoben). Bereits gezahlte Beiträge werden nicht erstattet.
- * Satzung: § 4 Abs. 3, 5
+ * keine Kündigung eingegangen ist. Die Satzung verlangt den Beitrag bis zum Ende der Mitgliedschaft; dass der Verein
+ * nach einer Kündigung darauf verzichtet, ist eine Entscheidung (Konzept 2.2, Kap. 9 Nr. 20). Geht die Kündigung am
+ * Tag der Fälligkeit ein, wird der Beitrag noch erhoben. Bereits gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5).
+ * Satzung: § 5 Abs. 3, § 4 Abs. 3
  * @param {{ wirksamAb: string, endeAm: string | null, kuendigungAm: string | null }} m
  * @param {string} faellig YYYY-MM-DD
  */
@@ -116,15 +129,18 @@ export function beitragErheben(m, faellig) {
 export function monateImRueckstand(faellig, bezahltAm, tag) {
   const bis = bezahltAm !== null && bezahltAm < tag ? bezahltAm : tag;
   if (bis < faellig || (bezahltAm !== null && bezahltAm <= faellig)) return 0;
-  let monate = monatsindex(bis) - monatsindex(faellig);
-  if (Number(bis.slice(8)) < Number(faellig.slice(8))) monate -= 1;
-  return Math.max(0, monate);
+  // volle Monate wie plusMonate (am Monatsende gekürzt): n, solange faellig + n Monate ≤ bis
+  let monate = Math.max(0, monatsindex(bis) - monatsindex(faellig));
+  while (monate > 0 && plusMonate(faellig, monate) > bis) monate -= 1;
+  return monate;
 }
 
 /**
  * Ist ein Ausschluss wegen Beitragsrückstands möglich? Wenn das Mitglied trotz Mahnung länger als ein halbes Jahr im
  * Rückstand ist. Nur ein Hinweis an den Vorstand – ausschließen kann allein er mit Zweidrittelmehrheit (§ 4 Abs. 4).
- * „Länger als ein halbes Jahr“: nach Ablauf von sechs Monaten ab Fälligkeit, also ab dem Tag danach.
+ * „Länger als ein halbes Jahr“: nach Ablauf von sechs Monaten ab Fälligkeit bzw. Einzug (einzugAm), also ab dem Tag
+ * danach; gemahnt sein muss bis dahin (nach der Fälligkeit) – die Frist läuft ab Fälligkeit, nicht ab der Mahnung
+ * (Auslegung, Konzept Kap. 9 Nr. 21).
  * Satzung: § 4 Abs. 3
  * @param {{ faellig: string, bezahltAm: string | null, gemahntAm: string | null }} b
  * @param {string} tag

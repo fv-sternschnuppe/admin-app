@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ausschlussreif, beitragErheben, beitragsjahr, beitragZulaessig, faelligAm, MINDESTBEITRAG_SATZUNG, mindestbeitragAm,
+  ausschlussreif, beitragErheben, beitragsjahr, beitragZulaessig, einzugAm, faelligAm, MINDESTBEITRAG_SATZUNG, mindestbeitragAm,
   monateImRueckstand, plusMonate, sollbetrag,
 } from '../../js/regeln/beitrag.js';
 
@@ -22,16 +22,17 @@ describe('Beitragsjahr: zwölf Monate ab dem Beitrittsmonat (§ 5, Konzept 2.2)'
 
 describe('Fälligkeit im Voraus (§ 5 Abs. 3)', () => {
   const jahr = { nr: 1, beginn: '2027-03-01', ende: '2028-02-29' };
-  it('zu Beginn des Beitragsjahres', () => expect(faelligAm(jahr, 3)).toBe('2027-03-01'));
-  it('verschobener Einzugsmonat innerhalb des Beitragsjahres', () => {
-    expect(faelligAm(jahr, 9)).toBe('2027-09-01');
-    expect(faelligAm(jahr, 1)).toBe('2028-01-01');
-    expect(faelligAm(jahr, 2)).toBe('2028-02-01');
+  it('fällig zu Beginn des Beitragsjahres', () => expect(faelligAm(jahr)).toBe('2027-03-01'));
+  it('Einzug im Beitrittsmonat = Fälligkeit', () => expect(einzugAm(jahr, 3)).toBe('2027-03-01'));
+  it('verschobener Einzugsmonat innerhalb des Beitragsjahres (Stundung, Kap. 9 Nr. 18)', () => {
+    expect(einzugAm(jahr, 9)).toBe('2027-09-01');
+    expect(einzugAm(jahr, 1)).toBe('2028-01-01');
+    expect(einzugAm(jahr, 2)).toBe('2028-02-01');
   });
   it('ungültiger Monat', () => {
-    expect(() => faelligAm(jahr, 0)).toThrow(RangeError);
-    expect(() => faelligAm(jahr, 13)).toThrow(RangeError);
-    expect(() => faelligAm(jahr, 1.5)).toThrow(RangeError);
+    expect(() => einzugAm(jahr, 0)).toThrow(RangeError);
+    expect(() => einzugAm(jahr, 13)).toThrow(RangeError);
+    expect(() => einzugAm(jahr, 1.5)).toThrow(RangeError);
   });
 });
 
@@ -95,6 +96,9 @@ describe('Rückstand und Ausschlussreife (§ 4 Abs. 3)', () => {
     expect(monateImRueckstand('2027-03-01', '2027-03-01', '2027-12-01')).toBe(0);
     expect(monateImRueckstand('2027-03-01', '2027-05-10', '2027-12-01')).toBe(2);
     expect(monateImRueckstand('2027-03-01', '2027-12-05', '2027-06-01')).toBe(3);
+    // Monatsende wie plusMonate
+    expect(monateImRueckstand('2027-01-31', null, '2027-02-28')).toBe(1);
+    expect(monateImRueckstand('2027-01-31', null, '2027-02-27')).toBe(0);
   });
   it('trotz Mahnung länger als ein halbes Jahr', () => {
     const b = { faellig: '2027-03-01', bezahltAm: null, gemahntAm: '2027-05-01' };
@@ -107,6 +111,12 @@ describe('Rückstand und Ausschlussreife (§ 4 Abs. 3)', () => {
     expect(ausschlussreif({ faellig: '2027-03-01', bezahltAm: null, gemahntAm: '2027-02-01' }, '2028-01-01')).toBe(false);
     expect(ausschlussreif({ faellig: '2027-03-01', bezahltAm: null, gemahntAm: '2028-02-01' }, '2028-01-01')).toBe(false);
     expect(ausschlussreif({ faellig: '2027-03-01', bezahltAm: '2028-02-01', gemahntAm: '2027-05-01' }, '2028-01-01')).toBe(true);
+  });
+  it('Fälligkeit am 31.08.: ausschlussreif ab dem 01.03. (Schaltjahr und sonst)', () => {
+    expect(ausschlussreif({ faellig: '2027-08-31', bezahltAm: null, gemahntAm: '2027-10-01' }, '2028-02-29')).toBe(false);
+    expect(ausschlussreif({ faellig: '2027-08-31', bezahltAm: null, gemahntAm: '2027-10-01' }, '2028-03-01')).toBe(true);
+    expect(ausschlussreif({ faellig: '2026-08-31', bezahltAm: null, gemahntAm: '2026-10-01' }, '2027-02-28')).toBe(false);
+    expect(ausschlussreif({ faellig: '2026-08-31', bezahltAm: null, gemahntAm: '2026-10-01' }, '2027-03-01')).toBe(true);
   });
   it('Monate addieren mit Monatsende', () => {
     expect(plusMonate('2027-08-31', 6)).toBe('2028-02-29');
