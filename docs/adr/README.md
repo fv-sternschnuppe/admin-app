@@ -18,6 +18,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0011](0011-aenderungsprotokoll.md) | Änderungsprotokoll per Trigger | Angenommen |
 | [0012](0012-online-beitritt.md) | Online-Beitrittserklärung über die Edge Function `beitreten` | Angenommen |
 | [0013](0013-beitraege.md) | Beiträge, Ermäßigungen und Sollstellungen | Angenommen |
+| [0014](0014-beitrag-im-antrag.md) | Beitrag im Aufnahmeantrag | Vorgeschlagen |
 
 ## Vorlage
 
