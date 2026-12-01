@@ -3,6 +3,8 @@
  * Vorabinformationen laden, Mandat erfassen und beenden, Gläubiger-ID des Vereins. Ohne DOM, getestet. Die vollständige
  * IBAN liest nur der Kassenwart (RLS); für alle anderen bleibt sie leer. Die Datenbank prüft dasselbe und die Rechte.
  */
+import { mindestbeitragAm, sollbetrag } from '../regeln/beitrag.js';
+import { mandatErloschen, naechsterEinzug, vorabinformiert } from '../regeln/lastschrift.js';
 import { ergebnis } from './beitraege.js';
 
 /**
@@ -128,13 +130,13 @@ export async function ladeMandate(client, mitgliedId) {
  * Papier-Mandat erfassen (Referenz, gekürzte IBAN und Vorabinformation setzt die Datenbank); mit „ersetzen“ wird ein
  * offenes Mandat als „ersetzt“ beendet.
  * @param {Abfrage} client
- * @param {{ mitglied: string, kontoinhaber: string, iban: string, erteilt_am: string, ersetzen?: boolean }} m
+ * @param {{ mitglied: string, kontoinhaber: string, iban: string, erteilt_am: string, ersetzen?: boolean, referenz?: string | null }} m
  * @returns {Promise<{ id: string } | { fehler: 'recht' | 'pruefung' | 'doppelt' | 'fehler' }>}
  */
 export async function mandatErfassen(client, m) {
   if (!client.rpc) return { fehler: 'fehler' };
   const { data, error } = await client.rpc('mandat_erfassen', {
-    mitglied: m.mitglied, kontoinhaber: m.kontoinhaber.trim(), iban: normal(m.iban), erteilt_am: m.erteilt_am, ersetzen: m.ersetzen ?? false,
+    mitglied: m.mitglied, kontoinhaber: m.kontoinhaber.trim(), iban: normal(m.iban), erteilt_am: m.erteilt_am, ersetzen: m.ersetzen ?? false, referenz: m.referenz ?? null,
   });
   if (error) return /** @type {{ fehler: 'recht' | 'pruefung' | 'doppelt' | 'fehler' }} */ (ergebnis(error));
   return { id: /** @type {string} */ (data) };
@@ -163,4 +165,83 @@ export async function vereinBankSpeichern(client, v) {
   const { data, error } = await client.from('verein_intern').update(v).eq('id', 1).select('id');
   if (error) return ergebnis(error);
   return Array.isArray(data) && data.length === 1 ? true : { fehler: 'recht' };
+}
+
+/**
+ * Mandatsreferenz für das Formular reservieren (nur Kassenwart; erneutes Drucken liefert dieselbe).
+ * @param {Abfrage} client
+ * @param {string} mitglied
+ * @returns {Promise<string | null>} null bei Fehler bzw. ohne Recht
+ */
+export async function referenzReservieren(client, mitglied) {
+  if (!client.rpc) return null;
+  const { data, error } = await client.rpc('mandatsreferenz_reservieren', { mitglied });
+  if (error) { console.warn('Mandatsreferenz nicht reserviert', error.code); return null; }
+  return /** @type {string} */ (data);
+}
+
+/**
+ * Bankverbindung und Gläubiger-ID des Vereins (Vorstand, Administrator).
+ * @param {Abfrage} client
+ * @returns {Promise<{ iban: string | null, kontoinhaber: string | null, kreditinstitut: string | null, glaeubiger_id: string | null } | null>}
+ */
+export async function ladeVereinBank(client) {
+  const { data, error } = await client.from('verein_intern').select('iban, kontoinhaber, kreditinstitut, glaeubiger_id').maybeSingle();
+  if (error) { console.warn('Bankverbindung nicht geladen', error.code); return null; }
+  return data ?? { iban: null, kontoinhaber: null, kreditinstitut: null, glaeubiger_id: null };
+}
+
+/**
+ * Eingabe „Bankverbindung und Lastschrift“ prüfen (wie die Datenbank); leere Felder sind erlaubt.
+ * @param {{ iban: string, kontoinhaber: string, kreditinstitut: string, glaeubiger_id: string }} f
+ * @returns {Partial<Record<'iban' | 'kontoinhaber' | 'kreditinstitut' | 'glaeubiger_id', 'format' | 'pruefziffer' | 'lang'>>}
+ */
+export function pruefeBank(f) {
+  /** @type {Partial<Record<'iban' | 'kontoinhaber' | 'kreditinstitut' | 'glaeubiger_id', 'format' | 'pruefziffer' | 'lang'>>} */
+  const fehler = {};
+  const iban = normal(f.iban);
+  if (iban && (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) || (iban.startsWith('DE') && iban.length !== 22))) fehler.iban = 'format';
+  else if (iban && !ibanGueltig(iban)) fehler.iban = 'pruefziffer';
+  const g = normal(f.glaeubiger_id);
+  if (g && !/^DE[0-9]{2}[A-Z0-9]{3}[0-9]{11}$/.test(g)) fehler.glaeubiger_id = 'format';
+  else if (g && !glaeubigerIdGueltig(g)) fehler.glaeubiger_id = 'pruefziffer';
+  if (f.kontoinhaber.trim().length > 200) fehler.kontoinhaber = 'lang';
+  if (f.kreditinstitut.trim().length > 200) fehler.kreditinstitut = 'lang';
+  return fehler;
+}
+
+/**
+ * Vorabinformation für das Mandatsformular: nächster Einzug mit dem Betrag, den die Sollstellung ansetzt (wie die
+ * Datenbank beim Erfassen) – gewählter Beitrag, mindestens der Mindestbeitrag zu Beginn des Beitragsjahres, Ermäßigung;
+ * bei Erlass 0.
+ * Satzung: § 4 Abs. 9, § 5 Abs. 1–3
+ * @param {{ beitrag: { betrag: number, einzugsmonat: number } | null, beschluesse: { betrag: number, gueltig_ab: string }[],
+ *   nachlaesse: { beitragsjahr_beginn: string, art: 'ermaessigung' | 'erlass', betrag: number }[] }} d
+ * @param {string} eingetretenAm
+ * @param {string} heute
+ */
+export function vorabFuerFormular(d, eingetretenAm, heute) {
+  const monat = d.beitrag?.einzugsmonat ?? Number(eingetretenAm.slice(5, 7));
+  const n = naechsterEinzug(eingetretenAm, monat, heute);
+  const nl = d.nachlaesse.find(x => x.beitragsjahr_beginn === n.beginn);
+  const mindest = mindestbeitragAm(d.beschluesse.map(b => ({ betrag: b.betrag, gueltigAb: b.gueltig_ab })), n.beginn);
+  const betrag = sollbetrag(d.beitrag?.betrag ?? 0, mindest, nl ? (nl.art === 'erlass' ? { art: 'erlass' } : { art: 'ermaessigung', betrag: nl.betrag }) : null);
+  return { betrag, einzugsmonat: monat, einzugAm: n.einzugAm };
+}
+
+/**
+ * Hinweise zum offenen Mandat (Mockup B5, S15, S17): verfallen (36 Monate ohne Einzug) bzw. Vorabinformation zu knapp
+ * für den ersten Einzug.
+ * @param {MandatZeile} m
+ * @param {VorabZeile[]} vorab
+ * @param {string} heute
+ * @returns {{ verfallen: boolean, zuKnapp: { einzugAm: string } | null }}
+ */
+export function mandatHinweise(m, vorab, heute) {
+  const verfallen = mandatErloschen({ gueltigAb: m.gueltig_ab, letzterEinzug: m.letzter_einzug }, heute);
+  const erste = vorab.filter(v => v.mandat_id === m.id && v.form === 'mandat' && v.erster_einzug)[0];
+  const zuKnapp = erste && erste.erster_einzug && erste.erster_einzug >= heute && m.letzter_einzug === null
+    && !vorabinformiert({ betrag: erste.betrag, einzugsmonat: erste.einzugsmonat, mitgeteiltAm: erste.mitgeteilt_am }, { betrag: erste.betrag, einzugAm: erste.erster_einzug })
+    ? { einzugAm: erste.erster_einzug } : null;
+  return { verfallen, zuKnapp };
 }

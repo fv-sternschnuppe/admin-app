@@ -109,3 +109,21 @@ export function darfMahnungStornieren(r, mitgliedId) {
   if (r.art === 'vorstand' && r.amt === 'kassenwart') return true;
   return 'mitgliedId' in r && !!r.mitgliedId && r.mitgliedId !== mitgliedId;
 }
+
+/**
+ * Darf die Rolle Lastschrift-Mandate erfassen und beenden, Mandatsformulare drucken und die vollständige IBAN sehen?
+ * Nur der Kassenwart (ADR 0017, Entscheidung zum Mockup B5) – nur Anzeige; die Datenbank erzwingt es.
+ * @param {Rolle | null} r
+ */
+export function darfMandate(r) {
+  return !!r && r.art === 'vorstand' && r.amt === 'kassenwart';
+}
+
+/**
+ * Darf die Rolle Bankverbindung und Gläubiger-ID des Vereins ändern? Kassenwart, Vorsitz, stellv. Vorsitz,
+ * Administrator (ADR 0016, 0017; Policy verein_intern_aendern) – nur Anzeige.
+ * @param {Rolle | null} r
+ */
+export function darfVereinBank(r) {
+  return !!r && (r.art === 'admin' || (r.art === 'vorstand' && (r.admin || ['kassenwart', 'vorsitz', 'stv_vorsitz'].includes(r.amt))));
+}

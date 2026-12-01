@@ -1,6 +1,6 @@
 {
   "name": "admin-app",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "license": "MIT",
   "description": "Vereinsverwaltung des Fördervereins Sternschnuppe Wildeshausen – Web-App auf GitHub Pages mit Supabase.",

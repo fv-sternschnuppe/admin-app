@@ -1,5 +1,6 @@
 /*
- * Einstellungen → Vorstand & Konten (Mockup G5c): Besetzung der Ämter, Konto-Status, Einladen.
+ * Einstellungen → Vorstand & Konten (Mockup G5c): Besetzung der Ämter, Konto-Status, Einladen. Reiter „Verein“ (B5b) in
+ * mandate.jsx.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { einladen, ladeVorstand } from '../daten/konten.js';
@@ -8,6 +9,7 @@ import { AMT_NAMEN } from '../regeln/aemter.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
 import { Icon } from './icons.jsx';
+import { EinstellungenReiter, VereinEinstellungen } from './mandate.jsx';
 
 const T = Texte.einstellungen;
 
@@ -30,7 +32,13 @@ function Aktion({ b, amt, waehle }) {
     : <button type="button" class="knopf primaer klein" onClick={() => waehle(b, amt)}><Icon name="personPlus" />{T.einladen}</button>;
 }
 
-export function Einstellungen() {
+/** @param {{ unter?: string }} props */
+export function Einstellungen({ unter }) {
+  if (unter === 'verein') return <VereinEinstellungen />;
+  return <Konten />;
+}
+
+function Konten() {
   const [stand, setStand] = useState(/** @type {Awaited<ReturnType<typeof ladeVorstand>> | 'laedt'} */ ('laedt'));
   const [auswahl, setAuswahl] = useState(/** @type {{ b: any, amt: string } | null} */ (null));
   const [sendet, setSendet] = useState(false);
@@ -64,10 +72,7 @@ export function Einstellungen() {
     <>
       <div class="pfad">{T.titel} › {T.reiterKonten}</div>
       <div class="seitentitel"><h1>{T.titel}</h1></div>
-      <nav class="reiter" aria-label={T.titel}>
-        <a href="#/einstellungen" aria-current="page">{T.reiterKonten}</a>
-        <span class="spaeter" aria-disabled="true">{T.reiterVerein}</span>
-      </nav>
+      <EinstellungenReiter aktiv="konten" />
 
       {meldung && (
         <div class={`meldung ${meldung.art}`} role={meldung.art === 'ok' ? 'status' : 'alert'}>

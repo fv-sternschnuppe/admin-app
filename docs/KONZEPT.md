@@ -268,6 +268,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Zahlungen auf Beiträge (mit Storno-Grund) | 10 Jahre als Buchungsgrundlage (§ 147 AO) | Löschung; bis dahin am anonymisierten Mitglied |
 | Lastschrift-Mandat: IBAN (ADR 0017) | 14 Monate nach dem letzten Einzug bzw. dem Ende des Mandats (Erstattungsfrist bei bestrittenem Mandat 13 Monate) | Löschung (bis D2 von Hand, SUPABASE.md) |
 | Lastschrift-Mandat mit gekürzter IBAN, Vorabinformationen (ADR 0017) | wie die Stammdaten nach Austritt | Löschung bzw. Anonymisierung (D2); mit dem Mitglied gelöscht |
+| Reservierte Mandatsreferenz (Referenz, Mitglied, Zeitpunkt; ADR 0017) | wie das Mitglied | mit dem Mitglied gelöscht |
 | Mahnungen (ADR 0016) | ein Jahr nach Ende des Jahres, in dem der gemahnte Beitrag beglichen oder storniert wurde; nach einem Ausschluss wie die Angaben zum Ende | Löschung (bis D2 von Hand, SUPABASE.md); spätestens mit der Anonymisierung |
 | Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
 | Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |
@@ -590,6 +591,7 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F25 | Beitrag nach einer Kündigung (Kap. 9 Nr. 20) | kein Verzicht: erhoben, solange bei Fälligkeit die Mitgliedschaft besteht (2026-12-01) |
 | F26 | Frist für den Ausschluss wegen Rückstands (Kap. 9 Nr. 21) | ab Fälligkeit (bzw. Einzug, F23); Mahnung bis zum Stichtag (2026-12-01) |
 | F27 | Mindestbeitrag unter 12,00 €; Gäste bei der Zweidrittelmehrheit (Kap. 9 Nr. 22) | Senken unter 12,00 € zulässig; Gäste zählen nicht zu den anwesenden Personen (2026-12-01) |
+| F28 | Lastschrift-Mandat verfällt nach 36 Monaten ohne Einzug (z. B. bei Erlass über mehrere Jahre) | nur Hinweis am Mitglied; der Kassenwart holt ein neues Mandat ein, bis dahin Überweisung (Mockup B5, S15; 2026-12-01) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

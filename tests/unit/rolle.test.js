@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { darfBeitraege, darfMahnen, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -115,6 +115,20 @@ describe('ladeRolle', () => {
     expect(darfMahnungStornieren({ art: 'admin', name: '', vorname: '' }, 'm-emil')).toBe(false);
     expect(darfMahnungStornieren({ art: 'admin', name: '', vorname: '', mitgliedId: 'm-ich' }, 'm-emil')).toBe(true);
     expect(darfMahnungStornieren(null, 'm-emil')).toBe(false);
+  });
+
+  it('darfVereinBank: Kassenwart, Vorsitz, Stellv., Administrator', () => {
+    for (const amt of /** @type {const} */ (['vorsitz', 'stv_vorsitz', 'kassenwart'])) expect(darfVereinBank({ art: 'vorstand', name: '', vorname: '', amt, admin: false })).toBe(true);
+    expect(darfVereinBank({ art: 'vorstand', name: '', vorname: '', amt: 'schriftwart', admin: false })).toBe(false);
+    expect(darfVereinBank({ art: 'admin', name: '', vorname: '' })).toBe(true);
+    expect(darfVereinBank(null)).toBe(false);
+  });
+
+  it('darfMandate: nur der Kassenwart (ADR 0017)', () => {
+    expect(darfMandate({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: false })).toBe(true);
+    expect(darfMandate({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz', admin: true })).toBe(false);
+    expect(darfMandate({ art: 'admin', name: '', vorname: '' })).toBe(false);
+    expect(darfMandate(null)).toBe(false);
   });
 
   it('verwaltet: nur Vorstand und Administrator', () => {

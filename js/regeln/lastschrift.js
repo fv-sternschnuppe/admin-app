@@ -3,7 +3,7 @@
  * Funktionen ohne DOM; Beträge in Cent, Daten als YYYY-MM-DD (Europe/Berlin). Vorabinformation und Verfall folgen aus
  * dem SEPA-Regelwerk (nicht aus der Satzung); der Einzug zu Beginn des Beitragsjahres aus § 5 Abs. 3 mit Stundung (F23).
  */
-import { plusMonate } from './beitrag.js';
+import { beitragsjahr, einzugAm, plusMonate } from './beitrag.js';
 
 /** Mindestfrist der Vorabinformation vor dem Einzug in Tagen (Mandat, Aufnahmebestätigung, Mockup B5) */
 export const VORABINFORMATION_TAGE = 14;
@@ -53,4 +53,22 @@ export function vorabinformiert(vorab, einzug) {
 export function mandatErloschen(m, tag) {
   const ab = m.letzterEinzug ?? m.gueltigAb;
   return ab !== null && tag > plusMonate(ab, MANDAT_VERFALL_MONATE);
+}
+
+/**
+ * Nächster Einzug ab heute (wie die Vorabinformation beim Papier-Mandat in der Datenbank): im laufenden Beitragsjahr,
+ * wenn sein Einzug heute oder später ist, sonst im folgenden.
+ * Satzung: § 5 Abs. 3
+ * @param {string} wirksamAb Beginn der Mitgliedschaft
+ * @param {number} einzugsmonat 1–12
+ * @param {string} heute
+ * @returns {{ beginn: string, einzugAm: string }}
+ */
+export function naechsterEinzug(wirksamAb, einzugsmonat, heute) {
+  const jahr = beitragsjahr(wirksamAb, heute) ?? beitragsjahr(wirksamAb, wirksamAb);
+  const j = /** @type {NonNullable<typeof jahr>} */ (jahr);
+  const e = einzugAm(j, einzugsmonat);
+  if (e >= heute) return { beginn: j.beginn, einzugAm: e };
+  const naechstes = { ...j, beginn: plusMonate(j.beginn, 12) };
+  return { beginn: naechstes.beginn, einzugAm: einzugAm(naechstes, einzugsmonat) };
 }

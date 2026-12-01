@@ -208,7 +208,8 @@ Fehlt die IBAN, enthält das Mahnschreiben eine leere Zeile zum Ausfüllen. Nur 
 `service_role` scheitert die Änderung (keine Ausführung der IBAN-Prüfung).
 
 Die **Gläubiger-ID** (B5a, ADR 0017; von der Deutschen Bundesbank) steht in derselben Zeile und wird ebenso geprüft
-(Prüfziffer); bis zur Eingabemaske in B5b:
+(Prüfziffer). Seit B5b pflegen Kassenwart, Vorsitz, Stellvertretung und Administrator Bankverbindung und Gläubiger-ID
+in der App unter **Einstellungen → Verein**; im SQL Editor nur noch zur Einrichtung:
 
 ```sql
 update public.verein_intern set glaeubiger_id = 'DE..ZZZ...........';

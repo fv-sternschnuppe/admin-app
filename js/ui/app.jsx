@@ -58,7 +58,7 @@ export function App() {
   if (r.seite === 'unbekannt') return <Rahmen aktiv=""><Unbekannt pfad={r.pfad} /></Rahmen>;
   return (
     <Rahmen aktiv={r.id}>
-      {r.id === START ? <Uebersicht /> : r.id === 'satzung' ? <Satzung /> : r.id === 'einstellungen' ? <Einstellungen />
+      {r.id === START ? <Uebersicht /> : r.id === 'satzung' ? <Satzung /> : r.id === 'einstellungen' ? <Einstellungen unter={r.unter} />
         : r.id === 'mitglieder' ? <Mitglieder unter={r.unter} /> : r.id === 'beitraege' ? <Beitraege unter={r.unter} /> : <Platzhalter id={r.id} />}
     </Rahmen>
   );

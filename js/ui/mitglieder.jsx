@@ -21,6 +21,7 @@ import { Aufnahme } from './aufnahme.jsx';
 import { EndeAbschnitt, Kuendigungsbestaetigung } from './austritt.jsx';
 import { BeitragBox } from './beitraege.jsx';
 import { AusschlussHinweis } from './mahnungen.jsx';
+import { MandatFormular } from './mandate.jsx';
 
 const T = Texte.mitglieder;
 const F = T.formular;
@@ -39,6 +40,7 @@ export function Mitglieder({ unter }) {
   if (unter === 'neu') return <Bearbeiten key="neu" id={null} />;
   const [id, zusatz] = unter.split('/');
   // Kündigungsbestätigung wie der Abschnitt nur für Vorsitz, Stellv., Administrator
+  if (zusatz === 'mandat') return <MandatFormular key={unter} id={id} />;
   if (zusatz === 'kuendigung') return darfEintritt(rolle.value) ? <Kuendigungsbestaetigung key={unter} id={id} /> : <Detail key={unter} id={id} />;
   return zusatz === 'bearbeiten' ? <Bearbeiten key={unter} id={id} /> : <Detail key={unter} id={id} />;
 }

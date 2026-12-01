@@ -63,7 +63,7 @@ select ok(not has_column_privilege('authenticated', 'public.mandat_konten', 'iba
   and not has_column_privilege('authenticated', 'public.mandat_konten', 'iban', 'UPDATE'), 'IBAN nur über „Mandat erfassen“');
 select ok(has_column_privilege('authenticated', 'public.verein_intern', 'glaeubiger_id', 'UPDATE'), 'Gläubiger-ID änderbar (Policy: Kassenwart, Vorsitz, Stellv., Admin)');
 select ok(not has_table_privilege('service_role', 'public.mandat_konten', 'TRUNCATE'), 'kein truncate am Protokoll vorbei');
-select function_privs_are('public', 'mandat_erfassen', array['uuid', 'text', 'text', 'date', 'boolean'], 'anon', array[]::text[], 'anon erfasst keine Mandate');
+select function_privs_are('public', 'mandat_erfassen', array['uuid', 'text', 'text', 'date', 'boolean', 'text'], 'anon', array[]::text[], 'anon erfasst keine Mandate');
 select function_privs_are('intern', 'naechste_mandatsreferenz', array[]::text[], 'authenticated', array[]::text[], 'Referenzen nur über „Mandat erfassen“');
 
 -- ---------- Prüfregeln ----------

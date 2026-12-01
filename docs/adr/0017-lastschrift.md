@@ -174,6 +174,16 @@ Mandats denselben Betrag und Einzugsmonat nennt und mindestens 14 Tage vor dem E
   dem Tag des nächsten Einzugs. Liegt die Unterschrift weniger als 14 Tage davor, fällt dieser Einzug aus der Datei
   (Hinweis in B5b/B5d).
 
+### Nachtrag B5b (Umsetzung)
+
+- **Referenz auf dem Formular:** Beim Drucken des Mandatsformulars reserviert der Kassenwart die Mandatsreferenz
+  (`public.mandatsreferenz_reservieren` → `intern.mandatsreferenz_reservieren`, `security definer`, prüft zuerst das
+  Amt Kassenwart, dann die Mitgliedschaft); erneutes Drucken liefert dieselbe. `public.mandat_erfassen(mitglied,
+  kontoinhaber, iban, erteilt_am, ersetzen, referenz)` übernimmt die reservierte Referenz – nur die des Mitglieds,
+  nur einmal. Reservierungen (`intern.mandatsreferenzen_reserviert`, technische Tabelle ohne Änderungsprotokoll)
+  verschwinden mit dem Mitglied.
+- **Verfallenes Mandat** (F28): nur ein Hinweis am Mitglied; die App beendet nichts selbst.
+
 ## Begründung
 
 - **Zwei Tabellen statt einer Spalte:** Nur so erzwingt die Datenbank „IBAN nur Kassenwart“, während Vorstand und
