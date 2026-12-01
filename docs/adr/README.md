@@ -21,6 +21,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0014](0014-beitrag-im-antrag.md) | Beitrag im Aufnahmeantrag | Angenommen |
 | [0015](0015-zahlungen.md) | Zahlungen auf Beiträge | Angenommen |
 | [0016](0016-mahnungen.md) | Mahnungen und Bankverbindung des Vereins | Angenommen |
+| [0017](0017-lastschrift.md) | SEPA-Lastschrift: Mandate, Online-Mandat, Lastschriftläufe | Vorgeschlagen |
 
 ## Vorlage
 
