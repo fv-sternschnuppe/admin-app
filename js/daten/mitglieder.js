@@ -3,6 +3,7 @@
  * Ohne DOM, getestet. Über Rechte entscheidet die Datenbank (RLS, Trigger); die Oberfläche spiegelt sie nur.
  */
 import { aktuellesAmt } from '../regeln/aemter.js';
+import { mindestbeitragAm } from '../regeln/beitrag.js';
 import { istMitglied, stimmberechtigt } from '../regeln/mitgliedschaft.js';
 import { betragEingabe, centAus } from './beitraege.js';
 import { namen } from './rolle.js';
@@ -123,6 +124,22 @@ export function pruefe(f, als = 'mitglied', mindest = null) {
     else if (mindest !== null && cent < mindest) fehler.antrag_beitrag = 'zuNiedrig';
   }
   return fehler;
+}
+
+/**
+ * Mindestbeitrag für die Prüfung des Beitrags laut Antrag – wie die Datenbank: am Tag des Antrags, und nur wenn Betrag
+ * oder Antragstag neu sind (ein damals zulässiger Betrag bleibt zulässig, ADR 0014).
+ * Satzung: § 5 Abs. 1–2
+ * @param {Formular} f
+ * @param {Formular | null} ursprung gespeicherter Antrag (null = neu)
+ * @param {import('../regeln/beitrag.js').Mindestbeitrag[] | null} beschluesse null = unbekannt
+ * @param {string} heute
+ * @returns {number | null} Cent; null = nicht prüfen (unbekannt oder unverändert)
+ */
+export function antragMindest(f, ursprung, beschluesse, heute) {
+  if (!beschluesse) return null;
+  if (ursprung && f.antrag_beitrag === ursprung.antrag_beitrag && f.antrag_am === ursprung.antrag_am) return null;
+  return mindestbeitragAm(beschluesse, /^\d{4}-\d{2}-\d{2}$/.test(f.antrag_am) ? f.antrag_am : heute);
 }
 
 /**

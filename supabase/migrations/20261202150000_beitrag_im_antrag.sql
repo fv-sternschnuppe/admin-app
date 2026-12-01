@@ -77,6 +77,7 @@ end $$;
 
 -- Mindestbeitrag ohne Anmeldung lesen (Vorbelegung im Formular „Mitglied werden“): anon nur Betrag und Gültigkeit;
 -- angemeldete Personen ohne Amt sehen auch Datum und Stimmen des MV-Beschlusses (keine Personendaten).
+-- Bewusste Ausnahme von „nie pauschal authenticated“ (ADR 0014): keine Personendaten, öffentlich beschlossen – kein Muster.
 grant select (betrag, gueltig_ab) on public.mindestbeitraege to anon;
 create policy mindestbeitraege_lesen_alle on public.mindestbeitraege for select to anon, authenticated using (true);
 
@@ -117,8 +118,11 @@ begin
   end if;
   -- Beitrag je Beitragsjahr (Cent, ADR 0014): ganze Zahl bis 10 000 € prüft schon die Edge Function; den
   -- Mindestbeitrag prüft nur die Datenbank – ohne Exception, damit der Versuch gezählt bleibt
-  if jsonb_typeof(eingabe -> 'beitrag') is distinct from 'number'
-     or (eingabe ->> 'beitrag')::numeric <> trunc((eingabe ->> 'beitrag')::numeric)
+  -- erst den Typ prüfen, dann umwandeln (Postgres garantiert keine Reihenfolge in einer or-Kette)
+  if jsonb_typeof(eingabe -> 'beitrag') is distinct from 'number' then
+    raise exception 'Eingabe unvollständig.' using errcode = '23514';
+  end if;
+  if (eingabe ->> 'beitrag')::numeric <> trunc((eingabe ->> 'beitrag')::numeric)
      or (eingabe ->> 'beitrag')::numeric not between 1 and 1000000 then
     raise exception 'Eingabe unvollständig.' using errcode = '23514';
   end if;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  beitragslauf, nachzuholen, betragEingabe, centAus, euro, ladeBeitragVon, ladeMindestbeitrag, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
+  beitragslauf, nachzuholen, betragEingabe, centAus, euro, ladeBeitragVon, ladeMindestbeitrag, ladeMindestbeitraege, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
   sollstellungenAnlegen, speichereBeitrag, stornieren,
 } from '../../js/daten/beitraege.js';
 
@@ -169,6 +169,11 @@ describe('Laden und Speichern', () => {
     expect(c.aufrufe).toContainEqual(['select', 'betrag, gueltig_ab']);
     expect(await ladeMindestbeitrag(client({ mindestbeitraege: { data: [] } }, true), '2026-12-01')).toBe(1200);
     expect(await ladeMindestbeitrag(client({ mindestbeitraege: { error: { code: '42501' } } }, true), '2026-12-01')).toBeNull();
+  });
+  it('alle Mindestbeiträge (Betrag und Gültigkeit)', async () => {
+    expect(await ladeMindestbeitraege(client({ mindestbeitraege: { data: [{ betrag: 1500, gueltig_ab: '2027-01-01' }] } }, true))).toEqual([{ betrag: 1500, gueltigAb: '2027-01-01' }]);
+    expect(await ladeMindestbeitraege(client({ mindestbeitraege: { data: null } }, true))).toEqual([]);
+    expect(await ladeMindestbeitraege(client({ mindestbeitraege: { error: { code: 'x' } } }, true))).toBeNull();
   });
   it('Betrag als Eingabe ohne Tausenderpunkt', () => {
     expect(betragEingabe(1200)).toBe('12,00');

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aenderung, ladeAntraege, ladeAntrag, loeschenAb, naechsterSchritt, schritt, zaehleOffene } from '../../js/daten/aufnahme.js';
-import { formular, pruefe, zeileAus } from '../../js/daten/mitglieder.js';
+import { antragMindest, formular, pruefe, zeileAus } from '../../js/daten/mitglieder.js';
 
 /**
  * Nachgebildeter Client: jede Kette endet in `antwort`.
@@ -65,6 +65,17 @@ describe('Antrag erfassen (Formular)', () => {
     expect(zeileAus(f)).not.toHaveProperty('antrag_beitrag');
     expect(formular(/** @type {any} */ ({ ...ANTRAG, antrag_beitrag: 120000 }), HEUTE).antrag_beitrag).toBe('1200,00');
     expect(formular(null, HEUTE).antrag_beitrag).toBe('');
+  });
+  it('Mindestbeitrag am Antragstag, nur bei neuem Betrag oder Antragstag (wie die Datenbank)', () => {
+    const beschluesse = [{ betrag: 1200, gueltigAb: '2026-01-01' }, { betrag: 1500, gueltigAb: '2027-01-01' }];
+    const papier = { ...f, antrag_am: '2026-12-20', antrag_beitrag: '12' };
+    expect(antragMindest(papier, null, beschluesse, '2027-01-05')).toBe(1200);
+    expect(antragMindest({ ...papier, antrag_am: '2027-01-02' }, null, beschluesse, '2027-01-05')).toBe(1500);
+    expect(antragMindest(papier, papier, beschluesse, '2027-01-05')).toBeNull();
+    expect(antragMindest({ ...papier, telefon: '0000 123456' }, papier, beschluesse, '2027-01-05')).toBeNull();
+    expect(antragMindest({ ...papier, antrag_am: '2027-01-02' }, papier, beschluesse, '2027-01-05')).toBe(1500);
+    expect(antragMindest({ ...papier, antrag_am: 'kaputt' }, null, beschluesse, '2027-01-05')).toBe(1500);
+    expect(antragMindest(papier, null, null, '2027-01-05')).toBeNull();
   });
   it('Zeile: neuer Antrag mit Status, ohne Eintritt; bestehender Antrag ohne Statusänderung', () => {
     const neu = zeileAus({ ...f, datenschutzhinweis: true, antrag_form: 'email' }, 'neuer-antrag');

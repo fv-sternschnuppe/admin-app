@@ -4,11 +4,11 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  filtere, formular, ladeMitglied, ladeMitglieder, ladeVerlauf, pruefe, speichere, zeileAus,
+  antragMindest, filtere, formular, ladeMitglied, ladeMitglieder, ladeVerlauf, pruefe, speichere, zeileAus,
 } from '../daten/mitglieder.js';
 import { ladeAntrag } from '../daten/aufnahme.js';
 import { endenZumJahreswechsel, stand } from '../daten/austritt.js';
-import { betragEingabe, euro, ladeMindestbeitrag } from '../daten/beitraege.js';
+import { betragEingabe, euro, ladeMindestbeitraege } from '../daten/beitraege.js';
 import { darfEintritt } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
@@ -310,27 +310,33 @@ function Bearbeiten({ id, als = 'mitglied' }) {
   const [meldung, setMeldung] = useState(/** @type {string | null} */ (null));
   const [speichert, setSpeichert] = useState(false);
   const liste = useRef(/** @type {HTMLDivElement | null} */ (null));
-  // Mindestbeitrag für den Beitrag laut Antrag (B2c): Vorbelegung bei neuen Anträgen, Prüfung im Formular
-  const [mindest, setMindest] = useState(/** @type {number | null} */ (null));
+  // Mindestbeitrag für den Beitrag laut Antrag (B2c): am Tag des Antrags; Vorbelegung bei neuen Anträgen
+  const [beschluesse, setBeschluesse] = useState(/** @type {import('../regeln/beitrag.js').Mindestbeitrag[] | null} */ (null));
+  const [ursprung, setUrsprung] = useState(/** @type {ReturnType<typeof formular> | null} */ (null));
   useEffect(() => {
     const client = supabase();
     if (als !== 'antrag' || !client) return;
-    ladeMindestbeitrag(client, heute()).then(m => {
-      setMindest(m);
-      if (m !== null && !id) setF(alt => alt.antrag_beitrag ? alt : { ...alt, antrag_beitrag: betragEingabe(m) });
+    ladeMindestbeitraege(client).then(b => {
+      setBeschluesse(b);
+      if (b && !id) setF(alt => alt.antrag_beitrag ? alt : { ...alt, antrag_beitrag: betragEingabe(antragMindest(alt, null, b, heute()) ?? 0) });
     });
   }, [id, als]);
   useEffect(() => {
     const client = supabase();
     if (!id) return;
     if (!client) { setM(null); return; }
-    (als === 'antrag' ? ladeAntrag : ladeMitglied)(client, id, heute()).then(x => { setM(x); if (x && x !== 'unbekannt') setF(formular(x, heute())); });
+    (als === 'antrag' ? ladeAntrag : ladeMitglied)(client, id, heute()).then(x => {
+      setM(x);
+      if (x && x !== 'unbekannt') { setF(formular(x, heute())); setUrsprung(formular(x, heute())); }
+    });
   }, [id, als]);
 
   if (m === 'laedt') return <p class="leise" role="status">{T.laedt}</p>;
   if (m === null) return <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div>;
   if (m === 'unbekannt') return <><Zurueck /><p>{T.unbekannt}</p></>;
 
+  // Anzeige: Mindestbeitrag am Antragstag; Prüfung nur bei neuem Betrag oder Antragstag (wie die Datenbank)
+  const mindest = antragMindest(f, null, beschluesse, heute());
   const r = rolle.value;
   const darf = darfEintritt(r);
   const eintrittGesperrt = id !== null && !darf;
@@ -342,7 +348,7 @@ function Bearbeiten({ id, als = 'mitglied' }) {
 
   const absenden = async (/** @type {Event} */ e) => {
     e.preventDefault();
-    const p = pruefe(f, als, mindest);
+    const p = pruefe(f, als, antragMindest(f, ursprung, beschluesse, heute()));
     setFehler(p);
     if (Object.keys(p).length) { setMeldung(null); requestAnimationFrame(() => liste.current?.focus()); return; }
     const client = supabase();

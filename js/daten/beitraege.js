@@ -44,6 +44,17 @@ export async function ladeMindestbeitrag(client, heute) {
   return mindestbeitragAm((data ?? []).map((/** @type {{ betrag: number, gueltig_ab: string }} */ z) => ({ betrag: z.betrag, gueltigAb: z.gueltig_ab })), heute);
 }
 
+/**
+ * Alle Beschlüsse zum Mindestbeitrag (nur Betrag und Gültigkeit) – z. B. für den Mindestbeitrag am Tag eines Antrags.
+ * @param {{ from: (tabelle: string) => any }} client
+ * @returns {Promise<import('../regeln/beitrag.js').Mindestbeitrag[] | null>} null bei Fehler
+ */
+export async function ladeMindestbeitraege(client) {
+  const { data, error } = await client.from('mindestbeitraege').select('betrag, gueltig_ab').order('gueltig_ab');
+  if (error) { console.warn('Mindestbeiträge nicht geladen', error.code); return null; }
+  return (data ?? []).map((/** @type {{ betrag: number, gueltig_ab: string }} */ z) => ({ betrag: z.betrag, gueltigAb: z.gueltig_ab }));
+}
+
 /** Fehlercode der Datenbank → Ergebnis (ohne Details) @param {{ code?: string } | null} error @returns {Ergebnis} */
 export function ergebnis(error) {
   if (!error) return true;

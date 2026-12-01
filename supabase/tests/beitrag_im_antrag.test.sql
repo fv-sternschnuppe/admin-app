@@ -20,7 +20,8 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000001', 'anna.beispiel@example.org'),
   ('00000000-0000-4000-8000-000000000003', 'carla.kasse@example.org'),
   ('00000000-0000-4000-8000-000000000004', 'david.schreiber@example.org'),
-  ('00000000-0000-4000-8000-000000000005', 'emil.regenbogen@example.org');
+  ('00000000-0000-4000-8000-000000000005', 'emil.regenbogen@example.org'),
+  ('00000000-0000-4000-8000-000000000006', 'ohne.mitglied@example.org');
 insert into public.mitglieder (id, art, vorname, nachname, eingetreten_am) values
   ('10000000-0000-4000-8000-000000000001', 'natuerlich', 'Anna', 'Beispiel', '2026-01-10'),
   ('10000000-0000-4000-8000-000000000003', 'natuerlich', 'Carla', 'Kasse', '2026-01-10'),
@@ -101,12 +102,38 @@ select is((select betrag from public.beitraege where mitglied_id = '20000000-000
 select is((select count(*)::int from public.beitraege where mitglied_id = '20000000-0000-4000-8000-000000000003'), 0, 'Altfall ohne Beitrag laut Antrag: keine Übernahme');
 reset role;
 
+-- ---------- Ablehnung: Mitglied ohne Amt, Konto ohne Mitglied, anon; Lesen des Mindestbeitrags ----------
+create function pg_temp.zeilen(befehl text) returns int language plpgsql as $$
+declare n int;
+begin
+  execute 'with x as (' || befehl || ' returning 1) select count(*)::int from x' into n;
+  return n;
+end $$;
+grant execute on function pg_temp.zeilen(text) to authenticated, anon;
+select pg_temp.als('00000000-0000-4000-8000-000000000005');
+select is(pg_temp.zeilen($q$ update public.mitglieder set antrag_beitrag = 9900 where status = 'beantragt' $q$), 0, 'Mitglied ohne Amt ändert keinen Beitrag laut Antrag');
+select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am, antrag_beitrag) values ('natuerlich', 'X', 'beantragt', intern.heute(), 2400) $$, '42501', null, 'Mitglied ohne Amt erfasst keinen Antrag mit Beitrag');
+select is((select count(*)::int from public.mindestbeitraege), 2, 'Mitglied ohne Amt liest den Mindestbeitrag');
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000006');
+select is(pg_temp.zeilen($q$ update public.mitglieder set antrag_beitrag = 9900 where status = 'beantragt' $q$), 0, 'Konto ohne Mitglied ändert keinen Beitrag laut Antrag');
+select is((select count(*)::int from public.mindestbeitraege), 2, 'Konto ohne Mitglied liest den Mindestbeitrag');
+reset role;
+set local role anon;
+select throws_ok($$ update public.mitglieder set antrag_beitrag = 9900 $$, '42501', null, 'anon ändert keinen Beitrag laut Antrag');
+reset role;
+-- Vorsitz erfasst einen Antrag mit Beitrag
+select pg_temp.als('00000000-0000-4000-8000-000000000001');
+select lives_ok($$ insert into public.mitglieder (art, vorname, nachname, status, antrag_am, antrag_beitrag) values ('natuerlich', 'Rita', 'Regenschirm', 'beantragt', intern.heute(), 1500) $$, 'Vorsitz erfasst Antrag mit Beitrag');
+reset role;
+
 -- ---------- Online-Antrag (service_role) ----------
 set local role service_role;
 select is(public.beitritt_anlegen(pg_temp.h(1), pg_temp.antrag('wenig@example.org', '1200')), 'beitrag-zu-niedrig', 'unter dem Mindestbeitrag: eigene Antwort');
 select is(public.beitritt_anlegen(pg_temp.h(2), pg_temp.antrag('online@example.org', '2400')), 'eingegangen', 'mit Beitrag angenommen');
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(3), pg_temp.antrag('komma@example.org', '2400.5')) $$, '23514', null, 'nur ganze Cent');
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(4), pg_temp.antrag('text@example.org', '"2400"')) $$, '23514', null, 'kein Text');
+select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(7), pg_temp.antrag('abc@example.org', '"abc"')) $$, '23514', null, 'Text ohne Zahl: Prüfung, kein Umwandlungsfehler');
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(5), pg_temp.antrag('viel@example.org', '1000001')) $$, '23514', null, 'höchstens 10 000 €');
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(6), pg_temp.antrag('ohne@example.org', null) - 'beitrag') $$, '23514', null, 'ohne Beitrag abgelehnt');
 reset role;

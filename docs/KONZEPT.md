@@ -290,7 +290,8 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 |---|---|---|---|---|---|
 | Mitglieder: lesen | ✅ | ✅ | ✅ | nur sich | – |
 | Mitglieder: bearbeiten, aufnehmen | ✅ | ✅ | ✅ | Kontaktdaten | – |
-| Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno) | ✅ (nicht für sich selbst: Ermäßigung, Storno) | lesen | nur eigene (D4) | – |
+| Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno) | ✅ (nicht für sich selbst: Ermäßigung, Storno) | lesen; Beitrag laut Antrag wird mit der Aushändigung übernommen (B2c) | nur eigene (D4) | – |
+| Mindestbeitrag (Betrag, gültig ab) lesen | ✅ | ✅ | ✅ | ✅ (auch ohne Anmeldung, Formular „Mitglied werden“) | ✅ |
 | Buchungen, Belege | lesen | ✅ | lesen + Prüfvermerk | – | – |
 | Auslagen freigeben | ✅ (nicht eigene) | ✅ (nicht eigene) | ✅ (nicht eigene) | einreichen | – |
 | Spenden, Zuwendungsbestätigungen | lesen | ✅ | lesen | nur eigene | – |
@@ -300,7 +301,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 | Ein-/Austritt eines Mitglieds (Aushändigung nach Aufnahme: jedes Vorstandsmitglied, M3) | ✅ | – | – | – | – |
 | Konten verknüpfen (wer hat ein Konto) | lesen (Einladen ab G5c) | – | – | nur sich | – |
 
-> Festgeschrieben in [ADR 0009](adr/0009-mitglieder-aemter-konten.md) (Beiträge: [ADR 0013](adr/0013-beitraege.md)) und `supabase/tests/mitglieder_aemter.test.sql`.
+> Festgeschrieben in [ADR 0009](adr/0009-mitglieder-aemter-konten.md) (Beiträge: [ADR 0013](adr/0013-beitraege.md), Beitrag im Antrag: [ADR 0014](adr/0014-beitrag-im-antrag.md)) und `supabase/tests/mitglieder_aemter.test.sql`.
 > Dazu: Jede Person hat höchstens ein Amt zugleich; Ämter werden beendet, nicht gelöscht; der technische
 > Administrator (Einrichtung, nur per SQL eingetragen) darf Mitglieder, Ämter und Verknüpfungen pflegen.
 > Die genaue Matrix wird je Schritt als Test (pgTAP) festgeschrieben; jede Tabelle hat Policies, und für jede Policy
