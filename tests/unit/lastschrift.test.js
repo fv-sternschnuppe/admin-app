@@ -11,8 +11,16 @@ describe('ersterEinzug (Satzung § 5 Abs. 3, F23)', () => {
     expect(ersterEinzug('2026-12-01', '2026-12-19')).toBe('2027-02-01');
     expect(ersterEinzug('2027-01-01', '2026-12-19')).toBe('2027-02-01');
   });
-  it('genau 14 Tage reichen', () => {
-    expect(ersterEinzug('2026-11-01', '2026-12-18')).toBe('2027-01-01');
+  it('genau 14 Tage reichen; Aushändigung am Ersten des Beitrittsmonats', () => {
+    expect(ersterEinzug('2027-02-01', '2027-02-15')).toBe('2027-03-01');
+    expect(ersterEinzug('2027-02-01', '2027-02-16')).toBe('2027-04-01');
+    expect(ersterEinzug('2027-03-01', '2027-03-01')).toBe('2027-04-01');
+  });
+  it('Schaltjahr und Monatsende', () => {
+    expect(ersterEinzug('2028-02-01', '2028-02-15')).toBe('2028-03-01');
+    expect(ersterEinzug('2028-02-01', '2028-02-16')).toBe('2028-03-01');
+    expect(ersterEinzug('2028-02-01', '2028-02-17')).toBe('2028-04-01');
+    expect(ersterEinzug('2027-01-01', '2027-01-31')).toBe('2027-03-01');
   });
 });
 
@@ -28,6 +36,11 @@ describe('vorabinformiert (SEPA, 14 Tage)', () => {
     expect(vorabinformiert(vorab, { betrag: 2400, einzugAm: '2027-04-01' })).toBe(false);
     expect(vorabinformiert(null, { betrag: 2400, einzugAm: '2027-03-01' })).toBe(false);
   });
+  it('Schaltjahr und Jahreswechsel', () => {
+    expect(vorabinformiert({ betrag: 1200, einzugsmonat: 3, mitgeteiltAm: '2028-02-16' }, { betrag: 1200, einzugAm: '2028-03-01' })).toBe(true);
+    expect(vorabinformiert({ betrag: 1200, einzugsmonat: 3, mitgeteiltAm: '2028-02-17' }, { betrag: 1200, einzugAm: '2028-03-01' })).toBe(false);
+    expect(vorabinformiert({ betrag: 1200, einzugsmonat: 1, mitgeteiltAm: '2026-12-18' }, { betrag: 1200, einzugAm: '2027-01-01' })).toBe(true);
+  });
 });
 
 describe('mandatErloschen (36 Monate ohne Einzug)', () => {
@@ -36,5 +49,11 @@ describe('mandatErloschen (36 Monate ohne Einzug)', () => {
     expect(mandatErloschen({ gueltigAb: '2024-01-15', letzterEinzug: '2024-03-01' }, '2027-03-02')).toBe(true);
     expect(mandatErloschen({ gueltigAb: '2024-01-15', letzterEinzug: null }, '2027-01-16')).toBe(true);
     expect(mandatErloschen({ gueltigAb: null, letzterEinzug: null }, '2030-01-01')).toBe(false);
+  });
+  it('Monatsende und Schaltjahr', () => {
+    expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2025-08-31' }, '2028-08-31')).toBe(false);
+    expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2025-08-31' }, '2028-09-01')).toBe(true);
+    expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2024-02-29' }, '2027-02-28')).toBe(false);
+    expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2024-02-29' }, '2027-03-01')).toBe(true);
   });
 });

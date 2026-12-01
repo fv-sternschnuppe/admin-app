@@ -2,8 +2,9 @@
 -- Die vollständige IBAN eines Mandats liegt in einer eigenen Tabelle, die nur der Kassenwart liest (RLS schützt Zeilen,
 -- nicht Spalten je Amt); der übrige Vorstand sieht Mandat, Referenz und gekürzte IBAN. Das Änderungsprotokoll hält
 -- statt der IBAN nur die gekürzte Form fest. Mandate werden nicht geändert, nur beendet; eine neue Kontoverbindung ist
--- ein neues Mandat. Online-Mandate (B5c) und Lastschriftläufe (B5d) folgen.
--- Satzung: § 5 Abs. 3, § 7
+-- ein neues Mandat. Online-Mandate (B5c) und Lastschriftläufe (B5d) folgen. Wer was darf, folgt aus ADR 0017 (Entscheidung
+-- zum Mockup B5: Mandate und IBAN nur der Kassenwart), nicht aus der Satzung.
+-- Satzung: § 4 Abs. 2–3, § 5 Abs. 3
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- Gläubiger-ID des Vereins
@@ -95,8 +96,10 @@ create table public.mandate (
   mitglied_id uuid not null references public.mitglieder (id) on delete cascade,
   referenz text unique check (referenz ~ '^FVS-[0-9]{4}-[0-9]{4,}$'),
   form text not null check (form in ('online', 'papier')),
-  kontoinhaber text not null check (length(btrim(kontoinhaber)) between 1 and 70),
-  iban_kurz text not null,
+  kontoinhaber text not null check (length(btrim(kontoinhaber)) between 1 and 70 and kontoinhaber !~ '[[:cntrl:]]'),
+  -- nur gekürzt: Land, Prüfziffer, letzte vier Stellen, dazwischen Punkte – nie die volle IBAN (auch nicht als service_role)
+  iban_kurz text not null check (iban_kurz ~ '^[A-Z]{2}[0-9]{2} [ •0-9A-Z]+$' and iban_kurz like '%••••%'
+    and length(regexp_replace(iban_kurz, '[^0-9A-Z]', '', 'g')) = 8),
   erteilt_am date not null,
   -- nur Online-Mandat: Zeitpunkt, Fassung des Mandatstexts, bestätigte Erklärungen – keine IP-Adresse
   online_nachweis jsonb,
@@ -170,6 +173,10 @@ begin
   end if;
   new.iban := upper(regexp_replace(new.iban, '\s', '', 'g'));
   select m.mitglied_id into new.mitglied_id from public.mandate m where m.id = new.mandat_id;
+  -- die gekürzte IBAN am Mandat muss zu dieser IBAN passen (Anzeige für den Vorstand, Protokoll)
+  if not exists (select 1 from public.mandate m where m.id = new.mandat_id and m.iban_kurz = intern.iban_kurz(new.iban)) then
+    raise exception 'Gekürzte IBAN am Mandat passt nicht zur Kontoverbindung.' using errcode = '23514';
+  end if;
   return new;
 end $$;
 create trigger mandat_konten_pruefen before insert or update on public.mandat_konten
@@ -226,10 +233,11 @@ create trigger vorabinformationen_pruefen before insert or update on public.vora
 -- ---------------------------------------------------------------------------------------------------------------
 
 -- Legt Mandat und Konto in einer Transaktion an, vergibt die Referenz, setzt die gekürzte IBAN und trägt die
--- Vorabinformation vom Formular ein (Betrag und Einzugsmonat wie gewählt bzw. Mindestbeitrag und Beitrittsmonat).
+-- Vorabinformation vom Formular ein: nächster Einzug (heute oder später) mit dem Betrag, den die Sollstellung dafür
+-- ansetzt (gewählter Beitrag, mindestens der Mindestbeitrag zu Beginn des Beitragsjahres, Ermäßigung; bei Erlass keine).
 -- Mit „ersetzen“ wird ein offenes Mandat des Mitglieds beendet (Grund „ersetzt“). security definer, weil die IBAN-Tabelle
 -- keine Schreibrechte für angemeldete Personen hat – daher prüft die Funktion das Amt selbst.
--- Satzung: § 5 Abs. 1–3
+-- Satzung: § 4 Abs. 2–3 und 9, § 5 Abs. 1–3
 create function intern.mandat_anlegen(mitglied uuid, kontoinhaber text, iban text, erteilt_am date, ersetzen boolean)
   returns uuid
   language plpgsql security definer set search_path = '' as $$
@@ -238,6 +246,10 @@ declare
   normal text := upper(regexp_replace(coalesce(iban, ''), '\s', '', 'g'));
   neu uuid;
   b public.beitraege;
+  n public.nachlaesse;
+  monat int;
+  beginn date;
+  betrag int;
 begin
   if not intern.hat_amt('kassenwart') then
     raise exception 'Lastschrift-Mandate erfasst nur der Kassenwart.' using errcode = '42501';
@@ -257,10 +269,19 @@ begin
   values (mitglied, intern.naechste_mandatsreferenz(), 'papier', btrim(kontoinhaber), intern.iban_kurz(normal), erteilt_am, intern.heute())
   returning id into neu;
   insert into public.mandat_konten (mandat_id, iban) values (neu, normal);
+  -- nächster Einzug: im laufenden Beitragsjahr, sonst im folgenden (wie die Sollstellung)
   select * into b from public.beitraege x where x.mitglied_id = mitglied;
-  insert into public.vorabinformationen (mandat_id, betrag, einzugsmonat, mitgeteilt_am, form)
-  values (neu, coalesce(b.betrag, intern.mindestbeitrag_am(intern.heute())),
-          coalesce(b.einzugsmonat, extract(month from m.eingetreten_am)::smallint), erteilt_am, 'mandat');
+  monat := coalesce(b.einzugsmonat, extract(month from m.eingetreten_am)::int);
+  beginn := coalesce(intern.beitragsjahr_beginn(m.eingetreten_am, intern.heute()), m.eingetreten_am);
+  if intern.einzug_am(beginn, monat) < intern.heute() then
+    beginn := (beginn + interval '12 months')::date;
+  end if;
+  select * into n from public.nachlaesse x where x.mitglied_id = mitglied and x.beitragsjahr_beginn = beginn;
+  betrag := intern.sollbetrag(coalesce(b.betrag, 0), intern.mindestbeitrag_am(beginn), n.art, n.betrag);
+  if betrag > 0 then
+    insert into public.vorabinformationen (mandat_id, betrag, einzugsmonat, erster_einzug, mitgeteilt_am, form)
+    values (neu, betrag, monat, intern.einzug_am(beginn, monat), erteilt_am, 'mandat');
+  end if;
   return neu;
 end $$;
 revoke all on function intern.mandat_anlegen(uuid, text, text, date, boolean) from public, anon;

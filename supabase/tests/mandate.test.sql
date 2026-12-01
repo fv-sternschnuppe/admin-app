@@ -102,7 +102,7 @@ select is((select referenz from public.mandate where mitglied_id = '10000000-000
   'FVS-' || extract(year from intern.heute()) || '-0002', 'nächste Referenz');
 select results_eq($$ select betrag, einzugsmonat::int from public.vorabinformationen where mitglied_id = '10000000-0000-4000-8000-000000000007' $$,
   $$ values (3600, 3) $$, 'Vorabinformation mit gewähltem Beitrag und Einzugsmonat');
-select lives_ok($$ select public.mandat_erfassen('10000000-0000-4000-8000-000000000003', 'Carla Kasse', 'DE88100900001234567892', '2026-11-29') $$,
+select lives_ok($$ select public.mandat_erfassen('10000000-0000-4000-8000-000000000003', 'Carla Kasse', 'DE02120300000000202051', '2026-11-29') $$,
   'Kassenwart erfasst sein eigenes Mandat');
 
 select throws_ok($$ select public.mandat_erfassen('10000000-0000-4000-8000-000000000005', 'Emil Regenbogen', 'DE12500105170648489890', '2026-11-29') $$,
@@ -202,7 +202,7 @@ reset role;
 -- ---------- Änderungsprotokoll ohne IBAN ----------
 select is((select count(*)::int from public.audit_log where tabelle = 'mandat_konten'), 4, 'Konten im Protokoll');
 select is((select count(*)::int from public.audit_log where tabelle = 'mandat_konten' and neu ->> 'iban' !~ '•'), 0, 'Protokoll enthält nur die gekürzte IBAN');
-select is((select count(*)::int from public.audit_log where (coalesce(alt, '{}') || coalesce(neu, '{}'))::text ~ 'DE89370400440532013000|DE12500105170648489890'), 0,
+select is((select count(*)::int from public.audit_log where tabelle <> 'verein_intern' and coalesce(alt::text, '') || coalesce(neu::text, '') ~ '[A-Z]{2}[0-9]{2}[0-9A-Z]{11,30}'), 0,
   'keine vollständige IBAN irgendwo im Protokoll');
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
 select is((select count(*)::int from public.audit_log where tabelle = 'mandat_konten'), 4, 'Kassenwart sieht den Verlauf der Konten (gekürzt)');
@@ -211,6 +211,70 @@ reset role;
 -- ---------- Löschen mit dem Mitglied (Antrag, Löschfrist) ----------
 select lives_ok($$ delete from public.mitglieder where id = '10000000-0000-4000-8000-000000000007' $$, 'Mitglied löschen (Administrator per SQL)');
 select is((select count(*)::int from public.mandat_konten where mitglied_id = '10000000-0000-4000-8000-000000000007'), 0, 'IBAN mit dem Mitglied gelöscht');
+select is((select count(*)::int from public.mandate where mitglied_id = '10000000-0000-4000-8000-000000000007')
+        + (select count(*)::int from public.vorabinformationen where mitglied_id = '10000000-0000-4000-8000-000000000007'), 0, 'Mandat und Vorabinformation mit dem Mitglied gelöscht');
+select is((select count(*)::int from public.audit_log where tabelle = 'mandat_konten' and aktion = 'geloescht' and alt ->> 'iban' ~ '•'), 1, 'Löschen protokolliert nur die gekürzte IBAN');
+select is((select count(*)::int from public.audit_log where tabelle <> 'verein_intern' and coalesce(alt::text, '') || coalesce(neu::text, '') ~ '[A-Z]{2}[0-9]{2}[0-9A-Z]{11,30}'), 0,
+  'auch nach dem Löschen keine vollständige IBAN im Protokoll');
+
+-- volle IBAN nie als gekürzte (auch nicht als service_role, z. B. Online-Mandat B5c)
+set local role service_role;
+select throws_ok($$ insert into public.mandate (mitglied_id, form, kontoinhaber, iban_kurz, erteilt_am, online_nachweis)
+  values ('10000000-0000-4000-8000-000000000002', 'online', 'Ben Muster', 'DE89370400440532013000', '2026-11-29', '{}') $$, '23514', null, 'gekürzte IBAN: volle IBAN abgelehnt');
+select throws_ok($$ insert into public.mandate (mitglied_id, form, kontoinhaber, iban_kurz, erteilt_am, online_nachweis)
+  values ('10000000-0000-4000-8000-000000000002', 'online', E'Ben\nMuster', 'DE89 •••• •••• •••• ••30 00', '2026-11-29', '{}') $$, '23514', null, 'Kontoinhaber ohne Steuerzeichen');
+reset role;
+insert into public.mandate (id, mitglied_id, form, kontoinhaber, iban_kurz, erteilt_am, online_nachweis)
+  values ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'online', 'Ben Muster', 'DE89 •••• •••• •••• ••30 00', '2026-11-29', '{}');
+select throws_ok($$ insert into public.mandat_konten (mandat_id, iban) values ('20000000-0000-4000-8000-000000000001', 'DE12500105170648489890') $$,
+  '23514', null, 'Konto muss zur gekürzten IBAN passen');
+select lives_ok($$ insert into public.mandat_konten (mandat_id, iban) values ('20000000-0000-4000-8000-000000000001', 'DE89370400440532013000') $$,
+  'passendes Konto');
+
+-- weitere Ablehnungen
+select pg_temp.als('00000000-0000-4000-8000-000000000003');
+select throws_ok($$ update public.vorabinformationen set betrag = 1 $$, '42501', null, 'Kassenwart ändert keine Vorabinformation');
+select throws_ok($$ delete from public.vorabinformationen $$, '42501', null, 'Vorabinformationen nicht löschen');
+select throws_ok($$ delete from public.mandat_konten $$, '42501', null, 'Konten nicht löschen');
+reset role;
+update public.aemter set bis = intern.heute() - 1 where mitglied_id = '10000000-0000-4000-8000-000000000003';
+select pg_temp.als('00000000-0000-4000-8000-000000000003');
+select is((select count(*)::int from public.mandat_konten), 0, 'ehemaliger Kassenwart liest keine IBAN');
+select throws_ok($$ select public.mandat_erfassen('10000000-0000-4000-8000-000000000002', 'Ben Muster', 'DE12500105170648489890', '2026-11-29') $$,
+  '42501', null, 'ehemaliger Kassenwart erfasst kein Mandat');
+reset role;
+update public.aemter set bis = null where mitglied_id = '10000000-0000-4000-8000-000000000003';
+set local role anon;
+select throws_ok($$ select count(*) from public.vorabinformationen $$, '42501', null, 'anon liest keine Vorabinformationen');
+reset role;
+
+-- ---------- Vorabinformation wie die Sollstellung des nächsten Einzugs (§ 4 Abs. 9, § 5 Abs. 1–3) ----------
+-- Beitrittsmonat = nächster Monat: nächster Einzug am Ersten des nächsten Monats (unabhängig vom Testdatum)
+create temp table t as select (date_trunc('month', intern.heute()) + interval '1 month')::date as naechster;
+grant select on t to authenticated;
+insert into public.mitglieder (id, art, vorname, nachname, organisation, eingetreten_am, ausgetreten_am)
+select x.id::uuid, x.art::public.mitglied_art, x.vorname, x.nachname, x.org, (t.naechster - interval '1 year')::date, x.aus
+  from t, (values
+    ('10000000-0000-4000-8000-000000000012', 'juristisch', null, null, 'Bäckerei Krümel GmbH', null::date),
+    ('10000000-0000-4000-8000-000000000013', 'natuerlich', 'Lina', 'Lerche', null, null),
+    ('10000000-0000-4000-8000-000000000014', 'natuerlich', 'Mia', 'Mond', null, null),
+    ('10000000-0000-4000-8000-000000000015', 'natuerlich', 'Nils', 'Nebel', null, intern.heute() + 30),
+    ('10000000-0000-4000-8000-000000000016', 'natuerlich', 'Olga', 'Ozean', null, intern.heute())) x(id, art, vorname, nachname, org, aus);
+insert into public.mindestbeitraege (betrag, gueltig_ab, beschluss_am, ja_stimmen, anwesende) select 1500, naechster, intern.heute(), 3, 3 from t;
+insert into public.nachlaesse (mitglied_id, beitragsjahr_beginn, art, betrag, antrag_am, beschluss_am, ja_stimmen, nein_stimmen, taetigkeit)
+select '10000000-0000-4000-8000-000000000013'::uuid, naechster, 'erlass', 0, intern.heute(), intern.heute(), 3, 0, 'Kuchenbasar' from t
+union all
+select '10000000-0000-4000-8000-000000000014'::uuid, naechster, 'ermaessigung', 600, intern.heute(), intern.heute(), 3, 0, 'Gartenaktion' from t;
+select pg_temp.als('00000000-0000-4000-8000-000000000003');
+select lives_ok($$ select public.mandat_erfassen(x::uuid, 'Kontoinhaber', 'DE02120300000000202051', intern.heute())
+  from unnest(array['10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000013', '10000000-0000-4000-8000-000000000014',
+                    '10000000-0000-4000-8000-000000000015', '10000000-0000-4000-8000-000000000016']) x $$,
+  'Mandate auch bei Kündigung zum späteren Tag und mit Austritt heute');
+select results_eq($$ select betrag, erster_einzug from public.vorabinformationen where mitglied_id = '10000000-0000-4000-8000-000000000012' $$,
+  $$ select 1500, naechster from t $$, 'Mindestbeitrag zu Beginn des Beitragsjahres des nächsten Einzugs (erhöht)');
+select is((select count(*)::int from public.vorabinformationen where mitglied_id = '10000000-0000-4000-8000-000000000013'), 0, 'bei Erlass keine Vorabinformation');
+select is((select betrag from public.vorabinformationen where mitglied_id = '10000000-0000-4000-8000-000000000014'), 600, 'Ermäßigung in der Vorabinformation');
+reset role;
 
 select * from finish();
 rollback;

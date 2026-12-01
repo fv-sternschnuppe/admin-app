@@ -21,7 +21,7 @@ function plusTage(datum, n) {
  * Erster Einzug mit Online-Mandat: zu Beginn des Beitragsjahres, aber frühestens am ersten Monatsersten, der mindestens
  * 14 Tage nach der Aushändigung der Aufnahmebestätigung (= Vorabinformation) liegt; später gilt der Einzug als
  * Stundung (F23).
- * Satzung: § 5 Abs. 3
+ * Satzung: § 4 Abs. 2, § 5 Abs. 3
  * @param {string} beginn Beginn des Beitragsjahres (Monatserster)
  * @param {string} aushaendigungAm
  * @returns {string} Tag des ersten Einzugs (Monatserster)

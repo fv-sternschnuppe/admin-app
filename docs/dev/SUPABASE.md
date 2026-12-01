@@ -264,8 +264,16 @@ gekürzter IBAN bleibt):
 ```sql
 delete from public.mandat_konten k
  using public.mandate m
- where m.id = k.mandat_id and m.beendet_am is not null
-   and greatest(m.beendet_am, coalesce(m.letzter_einzug, m.beendet_am)) < intern.heute() - interval '14 months';
+ where m.id = k.mandat_id
+   and (
+     -- beendet: 14 Monate nach dem letzten Einzug bzw. dem Ende
+     (m.beendet_am is not null
+      and greatest(m.beendet_am, coalesce(m.letzter_einzug, m.beendet_am)) < intern.heute() - interval '14 months')
+     -- nicht beendet, aber Mitglied ausgetreten oder Mandat verfallen (36 Monate ohne Einzug) – dann auch beenden lassen
+     or exists (select 1 from public.mitglieder x where x.id = m.mitglied_id
+                 and x.ausgetreten_am < intern.heute() - interval '14 months')
+     or coalesce(m.letzter_einzug, m.gueltig_ab) < intern.heute() - interval '50 months'
+   );
 ```
 
 Mahnungen ein Jahr nach Ende des Jahres löschen, in dem der gemahnte Beitrag beglichen oder seine Sollstellung
