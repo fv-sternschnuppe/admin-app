@@ -10,6 +10,11 @@ export const MAX_LAENGE = 4096;
 export const MIN_DAUER = 5;
 /** Höchster Beitrag je Beitragsjahr im öffentlichen Formular in Cent (10 000 €, Plausibilität, ADR 0014) */
 export const MAX_BEITRAG = 1_000_000;
+/** Fassung des Mandatstexts im Formular (js/texte.js, intern.mandat_fassung in der Datenbank) – ADR 0017 */
+export const MANDAT_FASSUNG = 1;
+/** Länder des SEPA-Raums (wie intern.sepa_land) */
+const SEPA = new Set(['AD', 'AL', 'AT', 'BE', 'BG', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GI', 'GR', 'HR', 'HU', 'IE',
+  'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MC', 'MD', 'ME', 'MK', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'SM', 'VA']);
 /** Ursprünge, von denen die App die Funktion aufrufen darf (CORS), wenn ERLAUBTE_URSPRUENGE fehlt */
 export const STANDARD_URSPRUENGE = ['https://fv-sternschnuppe.github.io', 'http://127.0.0.1:5173', 'http://localhost:5173'];
 
@@ -31,13 +36,14 @@ const FELDER = Object.freeze({
   art: 'string', vorname: 'string', nachname: 'string', organisation: 'string', ansprechperson: 'string',
   strasse: 'string', plz: 'string', ort: 'string', email: 'string', telefon: 'string',
   volljaehrig: 'boolean', satzung: 'boolean', datenschutz: 'boolean', beitrag: 'number', website: 'string', dauer: 'number',
+  kontoinhaber: 'string', iban: 'string', mandat: 'boolean', mandat_fassung: 'number',
 });
 
 /**
  * @typedef {{ art: 'natuerlich' | 'juristisch', vorname?: string, nachname?: string, organisation?: string,
  *   ansprechperson?: string, strasse: string, plz: string, ort: string, email: string, telefon?: string,
  *   volljaehrig?: boolean, satzung: boolean, datenschutz: boolean, beitrag: number, website?: string,
- *   dauer?: number }} Formular  beitrag: je Beitragsjahr in Cent
+ *   dauer?: number, kontoinhaber: string, iban: string, mandat: boolean, mandat_fassung: number }} Formular  beitrag: je Beitragsjahr in Cent
  */
 
 /**
@@ -58,13 +64,28 @@ export function eingabe(text) {
   return { daten: /** @type {Formular} */ (daten) };
 }
 
+/**
+ * IBAN gültig und aus dem SEPA-Raum (wie intern.iban_gueltig und intern.sepa_land): Aufbau, Länge für DE, Prüfziffer.
+ * @param {string} eingabe
+ */
+export function ibanOk(eingabe) {
+  const iban = eingabe.replace(/\s/g, '').toUpperCase();
+  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban) || (iban.startsWith('DE') && iban.length !== 22) || !SEPA.has(iban.slice(0, 2))) return false;
+  let rest = 0;
+  for (const z of iban.slice(4) + iban.slice(0, 4)) {
+    for (const ziffer of /[0-9]/.test(z) ? z : String(z.charCodeAt(0) - 55)) rest = (rest * 10 + Number(ziffer)) % 97;
+  }
+  return rest === 1;
+}
+
 /** Wert als getrimmter Text */
 const t = (/** @type {unknown} */ w) => typeof w === 'string' ? w.trim() : '';
 
 /**
  * Felder prüfen – wie `pruefe` in js/daten/mitglieder.js, dazu: E-Mail Pflicht, natürliche Person nur volljährig
  * (Minderjährige auf Papier), Satzung anerkannt und Datenschutzhinweise bestätigt (Mockup M6), Beitrag je
- * Beitragsjahr als ganze Cent bis MAX_BEITRAG (Mockup B2c; den Mindestbeitrag prüft die Datenbank, ADR 0014).
+ * Beitragsjahr als ganze Cent bis MAX_BEITRAG (Mockup B2c; den Mindestbeitrag prüft die Datenbank, ADR 0014),
+ * Online-Mandat Pflicht (Mockup B5, ADR 0017): Kontoinhaber, IBAN (Prüfziffer, SEPA-Raum), Erklärung, aktuelle Fassung.
  * Satzung: § 4 Abs. 1, § 5 Abs. 1
  * @param {Formular} d
  * @returns {string[]} Namen der fehlerhaften Felder (leer = in Ordnung)
@@ -94,6 +115,12 @@ export function pruefen(d) {
   if (d.satzung !== true) fehler.push('satzung');
   if (d.datenschutz !== true) fehler.push('datenschutz');
   if (!Number.isInteger(d.beitrag) || d.beitrag < 1 || d.beitrag > MAX_BEITRAG) fehler.push('beitrag');
+  const inhaber = t(d.kontoinhaber);
+  // eslint-disable-next-line no-control-regex
+  if (!inhaber || inhaber.length > 70 || /[\u0000-\u001f\u007f]/.test(inhaber)) fehler.push('kontoinhaber');
+  if (!ibanOk(t(d.iban))) fehler.push('iban');
+  if (d.mandat !== true) fehler.push('mandat');
+  if (d.mandat_fassung !== MANDAT_FASSUNG) fehler.push('mandat_fassung');
   return fehler;
 }
 

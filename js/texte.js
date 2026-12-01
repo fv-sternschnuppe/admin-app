@@ -417,6 +417,17 @@ export const Texte = {
       /** @param {string} antrag @param {string} beschluss */
       text: (antrag, beschluss) => `der Vorstand hat Ihren Antrag auf Mitgliedschaft vom ${antrag} am ${beschluss} angenommen. Mit der Aushändigung dieser Bestätigung wird Ihre Mitgliedschaft wirksam (§ 4 Abs. 2 der Satzung).`,
       beitrag: 'Ihren Beitrag und den Monat des Einzugs teilen wir Ihnen gesondert mit.',
+      // mit Online-Mandat (B5c, Mockup B5 S14)
+      /** @param {string} b */
+      beitragMandat: b => `Ihr Beitrag beträgt ${b} je Beitragsjahr. Sie haben uns ein SEPA-Lastschriftmandat erteilt:`,
+      glaeubiger: 'Gläubiger-ID',
+      referenz: 'Mandatsreferenz',
+      konto: 'Konto',
+      einzug: 'Einzug',
+      /** @param {string} b @param {string} erster @param {string} monat */
+      einzugText: (b, erster, monat) => `${b} erstmals am ${erster}, danach jährlich zum 1. ${monat}`,
+      vorab: 'Diese Mitteilung ist die Vorabinformation zur Lastschrift. Ändern sich Betrag oder Termin, informieren wir Sie mindestens 14 Tage vorher.',
+      leer: '____________',
       gruss: 'Die Datenschutzhinweise für Mitglieder haben Sie mit dem Antrag erhalten. Herzlich willkommen im Förderverein!',
       ausgehaendigt: 'Ausgehändigt am ____________',
       zurueck: 'Zurück zum Antrag',
@@ -823,6 +834,19 @@ export const Texte = {
     ohneMandatHinweis: 'Das Formular nennt Mandatsreferenz, Betrag und Einzugsmonat (Vorabinformation); erfassen erst mit dem unterschriebenen Original bzw. Scan.',
     /** @param {string} r */
     erfasst: r => `Mandat ${r} erfasst.`,
+    // Mandat im Online-Antrag (S13)
+    antragTitel: 'Lastschriftmandat',
+    erteiltOnline: 'Erteilt',
+    /** @param {string} d @param {string} zeit */
+    erteiltAm: (d, zeit) => `${d}${zeit ? `, ${zeit}` : ''} · Online-Formular`,
+    /** @param {number} f */
+    nachweis: f => `Mandatstext Fassung ${f}, Bestätigung „Kontoinhaber/in bzw. verfügungsberechtigt“`,
+    gueltig: 'Gültig',
+    /** @param {string} r */
+    gueltigMitAushaendigung: r => r ? `mit der Aushändigung der Aufnahmebestätigung; Mandatsreferenz ${r}` : 'mit der Aushändigung der Aufnahmebestätigung; die Mandatsreferenz vergibt die App mit der Annahme',
+    /** @param {string} d */
+    gueltigSeit: d => `seit ${d}`,
+    antragHinweis: 'Bei Ablehnung oder Rückzug wird die Bankverbindung mit dem Antrag gelöscht. Stimmt etwas nicht (z. B. Kontoinhaber ist eine andere Person), vor der Aufnahme klären – ggf. mit einem Papier-Mandat.',
     // Mandat erfassen (S4)
     erfassenDialog: {
       titel: 'Lastschriftmandat erfassen',
@@ -1068,7 +1092,27 @@ export const Texte = {
     /** @param {string} m */
     beitragZuNiedrig: m => `Mindestens ${m} je Beitragsjahr (§ 5 Abs. 1–2).`,
     beitragZuNiedrigOhne: 'Der Beitrag liegt unter dem Mindestbeitrag (§ 5 Abs. 1–2).',
-    hinweis: 'Die Lastschrift vereinbaren wir nach der Aufnahme. Ihre Angaben sieht nur der Vorstand; bei Ablehnung löschen wir sie nach 6 Monaten. Eine Bestätigungs-Mail gibt es nicht.',
+    hinweis: 'Ihre Angaben sieht nur der Vorstand; bei Ablehnung löschen wir sie nach 6 Monaten. Eine Bestätigungs-Mail gibt es nicht.',
+    // Online-Mandat (B5c, Mockup B5 S11/S12, ADR 0017) – bei Änderung des Mandatstexts die Fassung erhöhen (auch in der Edge Function und der Datenbank)
+    mandatFassung: 1,
+    lastschriftTitel: 'SEPA-Lastschrift',
+    lastschriftPflicht: 'Online beantragte Mitgliedschaften zahlen den Beitrag per Lastschrift. Lieber überweisen oder das Konto gehört einer anderen Person? Dann bitte den Antrag auf Papier stellen (fv.sternschnuppe@web.de).',
+    kontoinhaber: 'Kontoinhaber/in',
+    kontoinhaberHilfe: 'vorbelegt mit Ihrem Namen',
+    iban: 'IBAN',
+    ibanHilfe: 'wird auf die Prüfziffer geprüft',
+    mandatText: {
+      kopf: 'SEPA-Lastschriftmandat',
+      /** @param {string} glaeubiger */
+      angaben: glaeubiger => `Zahlungsempfänger: Förderverein Sternschnuppe Wildeshausen · Gläubiger-ID ${glaeubiger} · Mandatsreferenz: teilen wir mit der Aufnahmebestätigung mit`,
+      glaeubigerOhne: 'wird mit der Aufnahmebestätigung mitgeteilt',
+      ermaechtigung: 'Ich ermächtige den Förderverein Sternschnuppe Wildeshausen, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die vom Förderverein auf mein Konto gezogenen Lastschriften einzulösen.',
+      erstattung: 'Hinweis: Ich kann innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit meinem Kreditinstitut vereinbarten Bedingungen.',
+    },
+    mandatVor: 'Ich erteile dieses ',
+    mandatFett: 'SEPA-Lastschriftmandat',
+    mandatNach: ' für meinen Mitgliedsbeitrag und bin Kontoinhaber/in bzw. berechtigt, über das Konto zu verfügen.',
+    mandatGilt: 'Das Mandat gilt erst, wenn Sie Mitglied werden. Mit der Aufnahmebestätigung erhalten Sie Mandatsreferenz, Betrag und Termin des ersten Einzugs (Vorabinformation). Bei Ablehnung löschen wir die Bankverbindung mit dem Antrag.',
     falle: 'Dieses Feld bitte leer lassen',
     absenden: 'Antrag absenden',
     sendet: 'Wird gesendet …',
@@ -1081,6 +1125,10 @@ export const Texte = {
       datenschutzhinweis: 'Bitte die Datenschutzhinweise bestätigen.', datenschutz: 'Bitte die Datenschutzhinweise bestätigen.',
       art: 'Bitte die Art auswählen.', ansprechperson: 'Ansprechperson ist zu lang.',
       antrag_beitrag: 'Bitte den Beitrag in Euro angeben, z. B. 24 oder 24,50 (höchstens 10.000 €).',
+      kontoinhaber: 'Bitte den Kontoinhaber angeben (höchstens 70 Zeichen).',
+      iban: 'Die IBAN stimmt nicht (Prüfziffer, nur SEPA-Raum) – bitte Zahlendreher prüfen.',
+      mandat: 'Bitte das Mandat bestätigen – ohne Lastschrift bitte den Antrag auf Papier stellen.',
+      mandat_fassung: 'Das Formular ist veraltet – bitte die Seite neu laden.',
     },
     zuViele: 'Gerade sind zu viele Anträge eingegangen.',
     zuVieleText: 'Bitte versuchen Sie es in einer Stunde erneut oder schreiben Sie an fv.sternschnuppe@web.de. Ihre Eingaben bleiben auf dieser Seite erhalten.',
@@ -1092,10 +1140,10 @@ export const Texte = {
     schritte: [
       'Der Vorstand prüft Ihren Antrag, in der Regel bei der nächsten Vorstandssitzung.',
       'Bei Annahme erhalten Sie die schriftliche Aufnahmebestätigung – damit sind Sie Mitglied.',
-      'Beitrag und Lastschrift vereinbaren wir danach mit Ihnen.',
+      'Mit der Aufnahmebestätigung erhalten Sie Mandatsreferenz und Termin des ersten Einzugs.',
     ],
     /** @param {string} b */
-    beitragSchritt: b => `Ihr Beitrag (${b} je Beitragsjahr) ist ab dem Monat der Aufnahme jährlich im Voraus fällig; die Lastschrift vereinbaren wir danach mit Ihnen.`,
+    beitragSchritt: b => `Ihr Beitrag (${b} je Beitragsjahr) ist ab dem Monat der Aufnahme jährlich im Voraus fällig; wir ziehen ihn per Lastschrift ein – Mandatsreferenz und ersten Termin nennt die Aufnahmebestätigung.`,
     fragen: 'Fragen? Schreiben Sie an',
     zumFormular: 'Zum Formular',
     datenschutzTitel: 'Datenschutzhinweise für Mitglieder',
@@ -1103,14 +1151,15 @@ export const Texte = {
     /** @type {{ titel: string, absaetze: string[] }[]} */
     hinweise: [
       { titel: 'Verantwortlich', absaetze: ['Förderverein Sternschnuppe Wildeshausen, Heidloge 16, 27793 Wildeshausen, E-Mail fv.sternschnuppe@web.de, vertreten durch den Vorstand nach § 26 BGB (Vorsitz und stellvertretender Vorsitz).'] },
-      { titel: 'Welche Daten und wofür', absaetze: ['Wir verarbeiten die Angaben aus Ihrem Antrag (Name bzw. Organisation, bei Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach § 4 Abs. 7 – kein Geburtsdatum –, Eingang des Antrags, gewählter Beitrag je Beitragsjahr, Bestätigung von Satzung und Datenschutzhinweisen) und als Mitglied Angaben zu Beitrag, Spenden und Ämtern. Zweck ist die Entscheidung über die Aufnahme und die Verwaltung der Mitgliedschaft (Satzung §§ 4, 5, 8, 11). Über Kinder speichern wir keine Daten.'] },
+      { titel: 'Welche Daten und wofür', absaetze: ['Wir verarbeiten die Angaben aus Ihrem Antrag (Name bzw. Organisation, bei Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach § 4 Abs. 7 – kein Geburtsdatum –, Eingang des Antrags, gewählter Beitrag je Beitragsjahr, Bestätigung von Satzung und Datenschutzhinweisen, das SEPA-Lastschriftmandat mit Kontoinhaber, IBAN und Zeitpunkt der Erteilung) und als Mitglied Angaben zu Beitrag, Spenden und Ämtern. Zweck ist die Entscheidung über die Aufnahme und die Verwaltung der Mitgliedschaft (Satzung §§ 4, 5, 8, 11). Über Kinder speichern wir keine Daten.'] },
       { titel: 'Online-Formular', absaetze: ['Zum Schutz vor Missbrauch speichern wir statt Ihrer IP-Adresse nur einen pseudonymisierten Prüfwert (Hash) und löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (Art. 6 Abs. 1 lit. f DSGVO). Unser Dienstleister Supabase protokolliert Aufrufe technisch und löscht diese Protokolle nach wenigen Tagen. Eine Bestätigungs-Mail gibt es nicht. Online ist die E-Mail-Adresse erforderlich. Der Vorstand prüft die Angaben spätestens bei der Aushändigung der Aufnahmebestätigung; Anträge im Namen anderer Personen und offensichtlicher Missbrauch werden sofort gelöscht.'] },
+      { titel: 'Lastschrift', absaetze: ['Ihre Bankverbindung verwenden wir nur für den Einzug des Mitgliedsbeitrags. Vollständig sieht sie nur der Kassenwart; andere Vorstandsmitglieder sehen sie gekürzt. Wir geben sie nur mit dem Einzug an unsere Bank weiter. Gespeichert bleibt sie bis 14 Monate nach dem letzten Einzug bzw. dem Ende des Mandats (Frist für Rückfragen zu Lastschriften), bei Ablehnung des Antrags wird sie mit diesem gelöscht. Sie können das Mandat jederzeit widerrufen.'] },
       { titel: 'Rechtsgrundlage', absaetze: ['Art. 6 Abs. 1 lit. b DSGVO (Antrag und Mitgliedschaft); für den Schutz des Online-Formulars Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse); für Buchungen und Zuwendungsbestätigungen Art. 6 Abs. 1 lit. c DSGVO (Aufbewahrungspflichten nach Abgabenordnung).'] },
       { titel: 'Wer Ihre Daten sieht', absaetze: ['Nur die Vorstandsmitglieder, die sie für ihr Amt brauchen, und der technische Administrator der Vereinsverwaltung. Gespeichert werden die Daten bei Supabase, Inc. als Auftragsverarbeiter (Rechenzentrum Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standardvertragsklauseln. E-Mails versenden wir über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Eine Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).'] },
       { titel: 'Wie lange', absaetze: ['Wird Ihr Antrag abgelehnt oder ziehen Sie ihn zurück, löschen wir Ihre Angaben nach 6 Monaten; über Anträge ohne Entscheidung entscheiden wir spätestens nach 12 Monaten. Sonst für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht bzw. anonymisiert.'] },
       { titel: 'Ihre Rechte', absaetze: ['Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Der Verarbeitung zum Schutz des Formulars (Art. 6 Abs. 1 lit. f DSGVO) können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Sie können sich außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.'] },
       { titel: 'Organisationen', absaetze: ['Bitte informieren Sie Ihre Ansprechperson darüber, dass wir ihren Namen für die Mitgliedschaft speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.'] },
-      { titel: 'Pflichtangaben', absaetze: ['Name, Anschrift, die Höhe Ihres Beitrags je Beitragsjahr (§ 5 Abs. 1) und – online – die E-Mail-Adresse sind für den Antrag erforderlich; ohne sie ist eine Aufnahme über das Formular nicht möglich. Telefon ist freiwillig.'] },
+      { titel: 'Pflichtangaben', absaetze: ['Name, Anschrift, die Höhe Ihres Beitrags je Beitragsjahr (§ 5 Abs. 1) und – online – die E-Mail-Adresse und das Lastschriftmandat sind für den Antrag erforderlich; ohne sie ist eine Aufnahme über das Formular nicht möglich. Telefon ist freiwillig.'] },
     ],
     anmelden: 'Noch kein Mitglied?',
     anmeldenLink: 'Jetzt Mitglied werden',
@@ -1182,7 +1231,7 @@ export const Texte = {
         {
           titel: 'Online-Antrag „Mitglied werden“',
           absaetze: [
-            'Mit dem Formular „Mitglied werden“ beantragen volljährige Personen und Organisationen die Mitgliedschaft (Art. 6 Abs. 1 lit. b DSGVO, Satzung § 4 Abs. 1). Gespeichert werden die Angaben aus dem Formular einschließlich des gewählten Beitrags, das Datum des Eingangs und dass Satzung und Datenschutzhinweise bestätigt wurden. Sie sieht nur der Vorstand; was weiter mit ihnen geschieht, steht in den Datenschutzhinweisen für Mitglieder. Eine Bestätigungs-Mail gibt es nicht.',
+            'Mit dem Formular „Mitglied werden“ beantragen volljährige Personen und Organisationen die Mitgliedschaft (Art. 6 Abs. 1 lit. b DSGVO, Satzung § 4 Abs. 1). Gespeichert werden die Angaben aus dem Formular einschließlich des gewählten Beitrags und des SEPA-Lastschriftmandats (Kontoinhaber, IBAN, Zeitpunkt und Fassung des Mandatstexts), das Datum des Eingangs und dass Satzung und Datenschutzhinweise bestätigt wurden; die vollständige IBAN sieht nur der Kassenwart. Sie sieht nur der Vorstand; was weiter mit ihnen geschieht, steht in den Datenschutzhinweisen für Mitglieder. Eine Bestätigungs-Mail gibt es nicht.',
             'Zum Schutz vor Missbrauch begrenzen wir die Zahl der Anträge. Dafür speichern wir statt der IP-Adresse nur einen pseudonymisierten Prüfwert (Hash aus IP-Adresse, Datum und einem geheimen Schlüssel) und löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Schutz des Formulars). Supabase protokolliert Aufrufe technisch (u. a. IP-Adresse, Zeitpunkt) und löscht diese Protokolle nach wenigen Tagen.',
             'Wird ein Antrag abgelehnt oder zurückgezogen, löschen wir die Angaben nach 6 Monaten. Offensichtlich missbräuchliche Eingaben (Spam, Anträge im Namen anderer) löscht der Vorstand sofort.',
           ],

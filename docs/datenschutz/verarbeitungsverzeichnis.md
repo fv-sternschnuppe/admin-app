@@ -67,10 +67,10 @@ Abs. 4).
 | Zweck | Aufnahmeantrag über das öffentliche Formular „Mitglied werden“; Schutz des Formulars vor Missbrauch |
 | Rechtsgrundlage | Antrag: Art. 6 Abs. 1 lit. b DSGVO (vorvertraglich); Begrenzung: Art. 6 Abs. 1 lit. f (Schutz vor Missbrauch) |
 | Betroffene | volljährige Antragsteller, Ansprechpersonen von Organisationen; Absender des Formulars |
-| Daten | wie beim Aufnahmeantrag (Nr. 1, einschließlich Beitrag je Beitragsjahr), dazu „Satzung anerkannt“; Begrenzung: Hash aus IP-Adresse, Datum und Secret (nicht die Adresse selbst), Zeitpunkt; Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
+| Daten | wie beim Aufnahmeantrag (Nr. 1, einschließlich Beitrag je Beitragsjahr), dazu „Satzung anerkannt“; SEPA-Lastschriftmandat (Pflicht, ADR 0017: Kontoinhaber, IBAN, Zeitpunkt, Fassung des Mandatstexts, bestätigte Erklärung – keine IP-Adresse); Begrenzung: Hash aus IP-Adresse, Datum und Secret (nicht die Adresse selbst), Zeitpunkt; Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
 | Empfänger | Vorstand, Administrator; Auftragsverarbeiter Supabase |
-| Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten); als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (kein zeitgesteuerter Job; mit dem Secret ließe sich ein Hash zu einer vermuteten Adresse nachrechnen – deshalb zählt die Löschung); Logs nach den Fristen des Free-Plans |
-| Tabellen | `mitglieder`, `intern.beitritt_versuche` |
+| Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten), das Online-Mandat mit ihm; als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (kein zeitgesteuerter Job; mit dem Secret ließe sich ein Hash zu einer vermuteten Adresse nachrechnen – deshalb zählt die Löschung); Logs nach den Fristen des Free-Plans |
+| Tabellen | `mitglieder`, `mandate`, `mandat_konten`, `intern.beitritt_versuche` |
 
 ### 4b. Beiträge (B2, ADR 0013)
 

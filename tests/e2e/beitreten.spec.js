@@ -28,6 +28,8 @@ async function ausfuellen(page) {
   await page.getByLabel('E-Mail').fill('sonja.sonnenschein@example.org');
   await page.getByLabel(/erkenne die Satzung an/).check();
   await page.getByLabel(/Datenschutzhinweise für Mitglieder zur Kenntnis/).check();
+  await page.getByLabel('IBAN').fill('DE12 5001 0517 0648 4898 90');
+  await page.getByLabel(/Ich erteile dieses SEPA-Lastschriftmandat/).check();
 }
 
 test.describe('öffentlich', () => {
@@ -74,9 +76,35 @@ test.describe('öffentlich', () => {
     expect(gesendet[0]).toMatchObject({
       art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', volljaehrig: true, plz: '27793',
       email: 'sonja.sonnenschein@example.org', satzung: true, datenschutz: true, beitrag: 2400, website: '',
+      kontoinhaber: 'Sonja Sonnenschein', iban: 'DE12500105170648489890', mandat: true, mandat_fassung: 1,
     });
     expect(Object.keys(gesendet[0])).not.toContain('organisation');
     expect(typeof gesendet[0].dauer).toBe('number');
+  });
+
+  test('Online-Mandat (Mockup B5, S11/S12): Pflicht, Prüfziffer, Kontoinhaber vorbelegt und änderbar', async ({ page }) => {
+    const gesendet = await beitretenNachbilden(page);
+    await page.goto('./#/beitreten');
+    await expect(page.getByText('Online beantragte Mitgliedschaften zahlen den Beitrag per Lastschrift.')).toBeVisible();
+    await expect(page.locator('.mandat-text')).toContainText('Ich ermächtige den Förderverein Sternschnuppe Wildeshausen');
+    await ausfuellen(page);
+    await expect(page.getByRole('textbox', { name: /^Kontoinhaber\/in/ })).toHaveValue('Sonja Sonnenschein');
+    await page.getByLabel('IBAN').fill('DE12 5001 0517 0648 4898 09');
+    await page.getByLabel(/Ich erteile dieses SEPA-Lastschriftmandat/).uncheck();
+    await page.getByRole('button', { name: 'Antrag absenden' }).click();
+    const liste = page.getByRole('alert');
+    await expect(liste).toContainText('Die IBAN stimmt nicht (Prüfziffer, nur SEPA-Raum)');
+    await expect(liste).toContainText('Bitte das Mandat bestätigen – ohne Lastschrift bitte den Antrag auf Papier stellen.');
+    expect(gesendet).toHaveLength(0);
+    await page.getByRole('textbox', { name: /^Kontoinhaber\/in/ }).fill('Sonja und Sonne Sonnenschein');
+    await page.getByLabel('Vorname').fill('Sonja Maria');
+    await expect(page.getByRole('textbox', { name: /^Kontoinhaber\/in/ })).toHaveValue('Sonja und Sonne Sonnenschein');
+    await page.getByLabel('IBAN').fill('DE12 5001 0517 0648 4898 90');
+    await page.getByLabel(/Ich erteile dieses SEPA-Lastschriftmandat/).check();
+    await page.getByRole('button', { name: 'Antrag absenden' }).click();
+    await expect(page).toHaveURL(/#\/beitreten\/gesendet$/);
+    expect(gesendet[0]).toMatchObject({ kontoinhaber: 'Sonja und Sonne Sonnenschein', iban: 'DE12500105170648489890', mandat: true, mandat_fassung: 1 });
+    await expect(page.getByText('Mit der Aufnahmebestätigung erhalten Sie Mandatsreferenz und Termin des ersten Einzugs.').or(page.getByText(/wir ziehen ihn per Lastschrift ein/))).toBeVisible();
   });
 
   test('verstecktes Feld ist für Tastatur und Screenreader nicht erreichbar', async ({ page }) => {
@@ -100,9 +128,12 @@ test.describe('öffentlich', () => {
     await page.getByLabel('E-Mail').fill('kruemel@example.org');
     await page.getByLabel(/erkenne die Satzung an/).check();
     await page.getByLabel(/Datenschutzhinweise für Mitglieder zur Kenntnis/).check();
+    await expect(page.getByRole('textbox', { name: /^Kontoinhaber\/in/ })).toHaveValue('Bäckerei Krümel GmbH');
+    await page.getByLabel('IBAN').fill('DE02120300000000202051');
+    await page.getByLabel(/Ich erteile dieses SEPA-Lastschriftmandat/).check();
     await page.getByRole('button', { name: 'Antrag absenden' }).click();
     await expect(page).toHaveURL(/#\/beitreten\/gesendet$/);
-    expect(gesendet[0]).toMatchObject({ art: 'juristisch', organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel' });
+    expect(gesendet[0]).toMatchObject({ art: 'juristisch', organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel', kontoinhaber: 'Bäckerei Krümel GmbH', iban: 'DE02120300000000202051' });
     expect(gesendet[0]).not.toHaveProperty('volljaehrig');
   });
 

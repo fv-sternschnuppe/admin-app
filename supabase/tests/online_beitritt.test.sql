@@ -17,7 +17,8 @@ grant execute on function pg_temp.zeilen(text) to authenticated;
 
 create function pg_temp.antrag(email text, nachname text default 'Sonnenschein') returns jsonb language sql as $$
   select jsonb_build_object('art', 'natuerlich', 'vorname', 'Sonja', 'nachname', nachname, 'strasse', 'Sonnenallee 1',
-    'plz', '27793', 'ort', 'Wildeshausen', 'email', email, 'volljaehrig', true, 'satzung', true, 'datenschutz', true, 'beitrag', 2400)
+    'plz', '27793', 'ort', 'Wildeshausen', 'email', email, 'volljaehrig', true, 'satzung', true, 'datenschutz', true, 'beitrag', 2400,
+    'kontoinhaber', 'Sonja Sonnenschein', 'iban', 'DE12 5001 0517 0648 4898 90', 'mandat', true, 'mandat_fassung', 1)
 $$;
 grant execute on function pg_temp.antrag(text, text) to service_role;
 -- Hashes (64 Hex-Zeichen) für Absender
@@ -82,7 +83,8 @@ select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(15), pg_temp.antrag
 -- Organisation: Felder der Person werden nicht übernommen
 select is(public.beitritt_anlegen(pg_temp.h(4), jsonb_build_object('art', 'juristisch', 'vorname', 'X', 'organisation', 'Bäckerei Krümel GmbH',
   'ansprechperson', 'Klara Krümel', 'strasse', 'Backstube 1', 'plz', '27793', 'ort', 'Wildeshausen', 'email', 'kruemel@example.org',
-  'volljaehrig', false, 'satzung', true, 'datenschutz', true, 'beitrag', 12000)), 'eingegangen', 'Organisation angenommen');
+  'volljaehrig', false, 'satzung', true, 'datenschutz', true, 'beitrag', 12000, 'kontoinhaber', 'Bäckerei Krümel GmbH',
+  'iban', 'DE02120300000000202051', 'mandat', true, 'mandat_fassung', 1)), 'eingegangen', 'Organisation angenommen');
 -- unvollständig: Minderjährige, ohne Erklärungen, ohne E-Mail
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(5), pg_temp.antrag('minder@example.org') || '{"volljaehrig": false}') $$, '23514', null, 'Minderjährige nicht online');
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(6), pg_temp.antrag('ohne@example.org') || '{"satzung": false}') $$, '23514', null, 'Satzung muss anerkannt sein');

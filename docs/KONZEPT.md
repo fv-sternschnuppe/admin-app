@@ -259,8 +259,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Protokoll der Einladungen (wer wen wann eingeladen hat) | 2 Jahre wie das Änderungsprotokoll; mit dem Mitglied gelöscht | Löschung (D2) |
 | Angaben zum Ende (Eingang und Form der Kündigung; Datum, Form und Stimmen eines Ausschlusses) | wie die Stammdaten nach Austritt (Nachweis) | mit der Anonymisierung leeren (D2); der Ausschlussbeschluss bleibt im Protokoll der Vorstandssitzung |
 | Anmelde- und Sitzungsprotokolle (Supabase Auth: IP-Adresse, Browser) | 90 Tage | Löschung (bis D2 von Hand, SUPABASE.md) |
-| Abgelehnte und zurückgezogene Aufnahmeanträge | 6 Monate nach Beschluss (abgelehnt) bzw. Antrag (zurückgezogen) | Löschung samt Verlauf (bis D2 von Hand, SUPABASE.md) |
-| Online-Anträge, als Spam verworfen (ADR 0012) | sofort | samt Änderungsprotokoll (nur „gelöscht“ mit Person und Zeitpunkt bleibt) |
+| Abgelehnte und zurückgezogene Aufnahmeanträge (samt Online-Mandat) | 6 Monate nach Beschluss (abgelehnt) bzw. Antrag (zurückgezogen) | Löschung samt Verlauf (bis D2 von Hand, SUPABASE.md) |
+| Online-Anträge, als Spam verworfen (ADR 0012) | sofort, samt Online-Mandat (Kontoinhaber, IBAN) | samt Änderungsprotokoll (nur „gelöscht“ mit Person und Zeitpunkt bleibt) |
 | Begrenzung des Online-Formulars (Hash aus IP-Adresse, Datum und Secret) | 24 Stunden (Löschung spätestens beim nächsten Aufruf des Formulars) | Löschung |
 | Beitrag, Einzugsmonat, Ermäßigung/Erlass (ADR 0013) | wie die Stammdaten nach Austritt | Löschung bzw. Anonymisierung (D2) |
 | Angabe der gemeinnützigen Arbeit bei Ermäßigung/Erlass | ein Jahr nach Ende des Beitragsjahres | leeren, auch im Änderungsprotokoll (D2) |

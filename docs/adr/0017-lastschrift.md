@@ -184,6 +184,21 @@ Mandats denselben Betrag und Einzugsmonat nennt und mindestens 14 Tage vor dem E
   verschwinden mit dem Mitglied.
 - **Verfallenes Mandat** (F28): nur ein Hinweis am Mitglied; die App beendet nichts selbst.
 
+### Nachtrag B5c (Umsetzung)
+
+- **Referenz mit der Annahme** (nicht erst mit der Aushändigung), damit sie in der Aufnahmebestätigung steht; gültig
+  wird das Mandat mit der Aushändigung (`gueltig_ab` = Eintritt). Prüfbedingung dafür gelockert: gültig nie ohne
+  Referenz, Referenz aber schon vorher.
+- **Erster Einzug und Vorabinformation** setzt die Datenbank bei der Aushändigung (Trigger
+  `intern.online_mandat_aufnahme`): Einzugsmonat auf den ersten Monatsersten mindestens 14 Tage nach dem Eintritt,
+  Vorabinformation „Aufnahme“ mit diesem Tag. Die gedruckte Bestätigung rechnet vorab mit dem Tag des Drucks; wird
+  später ausgehändigt, kann der erste Einzug einen Monat später liegen – der Lauf (B5d) prüft die gespeicherte
+  Vorabinformation.
+- **Gläubiger-ID im Formular:** Das öffentliche Formular kann `verein_intern` nicht lesen; der Mandatstext nennt die
+  Gläubiger-ID daher „mit der Aufnahmebestätigung“ (dort steht sie mit der Referenz).
+- **Fassung des Mandatstexts:** `MANDAT_FASSUNG` in der Edge Function, `mandatFassung` in `js/texte.js` und
+  `intern.mandat_fassung()` – eine Änderung des Texts erhöht alle drei.
+
 ## Begründung
 
 - **Zwei Tabellen statt einer Spalte:** Nur so erzwingt die Datenbank „IBAN nur Kassenwart“, während Vorstand und

@@ -132,6 +132,11 @@ offensichtlichen Spam darf jedes Vorstandsmitglied verwerfen.
 - Dubletten auch gegen bestehende Mitgliedschaften (aktiv, gekündigt) mit derselben Adresse – gleiche Antwort.
 - Ohne `Content-Length` liest die Funktion höchstens 4 KB.
 
+## Nachtrag 2026-12-01 (B5c, ADR 0017)
+
+- Neue Pflichtfelder für das Online-Mandat: `kontoinhaber`, `iban`, `mandat` (true), `mandat_fassung` (aktuelle Fassung
+  des Mandatstexts). `beitritt_anlegen` legt Mandat und Konto mit dem Antrag an; ohne Mandat kein Online-Antrag.
+
 ## Konsequenzen
 
 - Umsetzung in zwei PRs: **M6a** (Migration, Datenbankfunktion, Edge Function, pgTAP und Unit-Tests; „DB ausrollen“

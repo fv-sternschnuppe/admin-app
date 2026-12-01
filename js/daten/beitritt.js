@@ -5,22 +5,33 @@
  * Satzung: § 4 Abs. 1
  */
 import { centAus } from './beitraege.js';
+import { ibanGueltig, normal, sepaLand } from './mandate.js';
 import { formular, ladeNamen, pruefe } from './mitglieder.js';
 
 /**
- * @typedef {import('./mitglieder.js').Formular & { satzung: boolean, website: string }} Beitritt
+ * @typedef {import('./mitglieder.js').Formular & { satzung: boolean, website: string, kontoinhaber: string, kontoinhaber_eigen: boolean,
+ *   iban: string, mandat: boolean }} Beitritt
  * @typedef {'fehlt' | 'format' | 'zuNiedrig' | 'bestaetigen'} Fehlerart
  * @typedef {{ ergebnis: 'eingegangen' } | { fehler: 'zu-viele' | 'pruefung' | 'beitrag-zu-niedrig' | 'fehler', felder?: string[] }} SendeErgebnis
  */
 
 /** Leeres Formular (heute als Platzhalter für das Antragsdatum, das die Datenbank selbst setzt) */
 export function leererBeitritt() {
-  return /** @type {Beitritt} */ ({ ...formular(null, '2000-01-01'), volljaehrig: false, satzung: false, website: '' });
+  return /** @type {Beitritt} */ ({ ...formular(null, '2000-01-01'), volljaehrig: false, satzung: false, website: '', kontoinhaber: '', kontoinhaber_eigen: false, iban: '', mandat: false });
+}
+
+/**
+ * Name für den Kontoinhaber (Vorbelegung, solange nicht selbst geändert).
+ * @param {Beitritt} f
+ */
+export function nameAlsInhaber(f) {
+  return f.art === 'natuerlich' ? `${f.vorname.trim()} ${f.nachname.trim()}`.trim() : f.organisation.trim();
 }
 
 /**
  * Prüfen wie beim erfassten Antrag (mit Beitrag je Beitragsjahr, Mockup B2c), dazu: E-Mail Pflicht, natürliche Person
- * nur volljährig (Minderjährige auf Papier, Mockup M6), Satzung anerkannt und Datenschutzhinweise bestätigt.
+ * nur volljährig (Minderjährige auf Papier, Mockup M6), Satzung anerkannt und Datenschutzhinweise bestätigt; Online-Mandat
+ * Pflicht (Kontoinhaber, IBAN mit Prüfziffer aus dem SEPA-Raum, Erklärung; Mockup B5).
  * Satzung: § 4 Abs. 1, 7, § 5 Abs. 1–2
  * @param {Beitritt} f
  * @param {number | null} [mindest] Mindestbeitrag in Cent (null = unbekannt, prüft dann die Datenbank)
@@ -33,6 +44,13 @@ export function pruefeBeitritt(f, mindest = null) {
   if (f.art === 'natuerlich' && f.volljaehrig !== true) fehler.volljaehrig = 'bestaetigen';
   if (!f.satzung) fehler.satzung = 'bestaetigen';
   if (!f.datenschutzhinweis) fehler.datenschutzhinweis = 'bestaetigen';
+  // Online-Mandat (Pflicht, ADR 0017)
+  const inhaber = f.kontoinhaber.trim();
+  // eslint-disable-next-line no-control-regex
+  if (!inhaber || inhaber.length > 70 || /[\u0000-\u001f\u007f]/.test(inhaber)) fehler.kontoinhaber = inhaber ? 'format' : 'fehlt';
+  if (!f.iban.trim()) fehler.iban = 'fehlt';
+  else if (!ibanGueltig(f.iban) || !sepaLand(f.iban)) fehler.iban = 'format';
+  if (!f.mandat) fehler.mandat = 'bestaetigen';
   return fehler;
 }
 
@@ -40,8 +58,9 @@ export function pruefeBeitritt(f, mindest = null) {
  * Inhalt für die Edge Function: nur die Felder des Formulars, getrimmt, Felder der anderen Art weggelassen.
  * @param {Beitritt} f
  * @param {number} dauer Sekunden seit Anzeige des Formulars
+ * @param {number} fassung Fassung des Mandatstexts
  */
-export function anfrage(f, dauer) {
+export function anfrage(f, dauer, fassung) {
   const nat = f.art === 'natuerlich';
   return {
     art: f.art,
@@ -49,6 +68,7 @@ export function anfrage(f, dauer) {
       : { organisation: f.organisation.trim(), ansprechperson: f.ansprechperson.trim() }),
     strasse: f.strasse.trim(), plz: f.plz.trim(), ort: f.ort.trim(), email: f.email.trim(), telefon: f.telefon.trim(),
     satzung: f.satzung, datenschutz: f.datenschutzhinweis, beitrag: centAus(f.antrag_beitrag) ?? 0, website: f.website, dauer: Math.min(86400, Math.max(0, Math.round(dauer))),
+    kontoinhaber: f.kontoinhaber.trim(), iban: normal(f.iban), mandat: f.mandat, mandat_fassung: fassung,
   };
 }
 
@@ -57,11 +77,12 @@ export function anfrage(f, dauer) {
  * @param {any} client Supabase-Client
  * @param {Beitritt} f
  * @param {number} dauer
+ * @param {number} fassung Fassung des Mandatstexts
  * @returns {Promise<SendeErgebnis>}
  */
-export async function beitrittSenden(client, f, dauer) {
+export async function beitrittSenden(client, f, dauer, fassung) {
   try {
-    const { error } = await client.functions.invoke('beitreten', { body: anfrage(f, dauer) });
+    const { error } = await client.functions.invoke('beitreten', { body: anfrage(f, dauer, fassung) });
     if (!error) return { ergebnis: 'eingegangen' };
     const inhalt = await error.context?.json?.().catch(() => null);
     if (inhalt?.fehler === 'zu-viele') return { fehler: 'zu-viele' };

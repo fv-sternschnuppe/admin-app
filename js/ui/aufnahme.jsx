@@ -14,6 +14,7 @@ import { datumIso, datumKurz } from '../zeit.js';
 import { Brief } from './brief.jsx';
 import { gehe, offeneLaden } from './core.js';
 import { Icon } from './icons.jsx';
+import { lastschriftFuerBestaetigung, MandatImAntrag } from './mandate.jsx';
 import { Reiter } from './mitglieder.jsx';
 
 const A = Texte.aufnahme;
@@ -252,7 +253,9 @@ function AntragDetail({ id }) {
             ? <>{A.jeJahr(euro(a.antrag_beitrag))}<span class="unterzeile">{A.erklaert(datumKurz(a.antrag_am ?? ''), a.antrag_form === 'online' ? O.eingang : '')}</span></>
             : <span class="leise">{A.ohneBeitrag}</span>}</dd>
           <dt>{A.einzugsmonat}</dt><dd>{a.eingetreten_am ? Texte.beitraege.monate[Number(a.eingetreten_am.slice(5, 7)) - 1] : <span class="leise">{A.einzugOffen}</span>}</dd>
-        </dl>{!a.eingetreten_am && a.antrag_beitrag ? <p class="leise klein-text">{A.uebernahme}</p> : null}</section></div>
+        </dl>{!a.eingetreten_am && a.antrag_beitrag ? <p class="leise klein-text">{A.uebernahme}</p> : null}</section>
+        {/* Online-Mandat (B5c, Mockup B5 S13) */}
+        {a.antrag_form === 'online' && <MandatImAntrag key={a.status} antragId={a.id} />}</div>
       </div>
       {verwerfenOffen && <VerwerfenDialog a={a} fertig={ok => {
         setVerwerfenOffen(false);
@@ -314,18 +317,35 @@ function VerwerfenDialog({ a, fertig }) {
  */
 function Bestaetigung({ id }) {
   const [a, setA] = useState(/** @type {Antrag | 'unbekannt' | null | 'laedt'} */ ('laedt'));
+  const [ls, setLs] = useState(/** @type {Awaited<ReturnType<typeof lastschriftFuerBestaetigung>>} */ (null));
   useEffect(() => {
     const client = supabase();
     if (!client) { setA(null); return; }
-    ladeAntrag(client, id, heute()).then(setA);
+    ladeAntrag(client, id, heute()).then(async x => {
+      if (x && x !== 'unbekannt' && x.antrag_form === 'online') setLs(await lastschriftFuerBestaetigung(x.id, x.antrag_beitrag ?? null, x.eingetreten_am));
+      setA(x);
+    });
   }, [id]);
   if (a === 'laedt') return <p class="leise" role="status">{A.laedt}</p>;
   if (a === null || a === 'unbekannt') return <p>{A.unbekannt}</p>;
   const B = A.brief;
   // nur nach der Annahme (sonst gäbe es keinen Beschluss zu bestätigen)
   if (a.status !== 'aufgenommen' && a.status !== 'aktiv') return <><a href={zuAntrag(a.id)}>{B.zurueck}</a><p>{B.erstNachAnnahme}</p></>;
+  const text = B.text(datumKurz(a.antrag_am ?? ''), datumKurz(a.beschluss_am ?? ''));
+  if (!ls) {
+    return <Brief titel={B.titel} zurueck={{ href: zuAntrag(a.id), text: B.zurueck }} an={a} zusatz={B.ausgehaendigt} absaetze={[text, B.beitrag, B.gruss]} />;
+  }
+  // mit Online-Mandat: Lastschrift und Vorabinformation (Mockup B5, S14)
   return (
-    <Brief titel={B.titel} zurueck={{ href: zuAntrag(a.id), text: B.zurueck }} an={a} zusatz={B.ausgehaendigt}
-      absaetze={[B.text(datumKurz(a.antrag_am ?? ''), datumKurz(a.beschluss_am ?? '')), B.beitrag, B.gruss]} />
+    <Brief titel={B.titel} zurueck={{ href: zuAntrag(a.id), text: B.zurueck }} an={a} zusatz={B.ausgehaendigt} absaetze={[text, B.beitragMandat(euro(ls.betrag))]}>
+      <div class="bank lastschrift">
+        <span>{B.glaeubiger}</span><span>{ls.glaeubiger ?? B.leer}</span>
+        <span>{B.referenz}</span><span><b>{ls.referenz ?? B.leer}</b></span>
+        <span>{B.konto}</span><span>{ls.kontoinhaber} · {ls.ibanKurz}</span>
+        <span>{B.einzug}</span><span>{B.einzugText(euro(ls.betrag), datumKurz(ls.erster), Texte.beitraege.monate[Number(ls.erster.slice(5, 7)) - 1])}</span>
+      </div>
+      <p class="klein-text">{B.vorab}</p>
+      <p>{B.gruss}</p>
+    </Brief>
   );
 }
