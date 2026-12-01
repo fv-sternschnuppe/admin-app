@@ -28,6 +28,7 @@
 - Online-Beitritt in der Datenbank: Edge Function `beitreten` (öffentlich, Prüfungen, verstecktes Feld, Mindest-Ausfüllzeit, Begrenzung per gesalzenem Hash, Dubletten ohne Auskunft) und `beitritt_anlegen`; „Online“ nur über das Formular; Spam verwerfen durch jedes Vorstandsmitglied mit Protokoll ohne Angaben (M6a, ADR 0012).
 - „Mitglied werden“ nach Mockup M6: öffentliches Formular `#/beitreten` (Person oder Organisation, Prüfungen, Satzung und Datenschutzhinweise bestätigen, verstecktes Feld gegen Bots), Seite „Gesendet“, Datenschutzhinweise ohne Anmeldung, Verweis auf der Anmeldeseite; im Vorstand Form „Online“, Hinweis „ungeprüft“, Uhrzeit des Eingangs und „Als Spam verwerfen“ mit Rückfrage; Datenschutzerklärung ergänzt (M6b).
 - Beitragsregeln als getestete Funktionen: Beitragsjahr ab Beitrittsmonat, Fälligkeit im Voraus, Einzug im (verschobenen) Einzugsmonat, Mindestbeitrag zu Beginn des Beitragsjahres, Sollbetrag mit Ermäßigung/Erlass, Beitrag bis zum Ende der Mitgliedschaft, Rückstand und Ausschlussreife; Entscheidungen F23–F26 (B1).
+- Beiträge in der Datenbank: Mindestbeitrag nach MV-Beschluss (Zweidrittelmehrheit), Beitrag und Einzugsmonat je Mitglied, Ermäßigung/Erlass mit Vorstandsbeschluss (nie für sich selbst), Sollstellungen genau zum Sollbetrag mit Storno statt Löschen; Regeln aus B1 auch als SQL mit gleichen Testfällen; Beitragslauf und Einzüge je Monat in `js/daten/beitraege.js` (B2a, ADR 0013).
 
 ### Behoben
 

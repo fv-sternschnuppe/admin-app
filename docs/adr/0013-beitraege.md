@@ -1,6 +1,6 @@
 # ADR 0013: Beiträge, Ermäßigungen und Sollstellungen
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0007](0007-satzungsregeln-als-code.md),
   [ADR 0009](0009-mitglieder-aemter-konten.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup
