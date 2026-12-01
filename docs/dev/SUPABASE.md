@@ -191,6 +191,22 @@ update public.verein set
 **Vor der Inbetriebnahme Pflicht** (§ 5 DDG verlangt die Namen der Vertretungsberechtigten), danach nach jeder
 Vorstandswahl ([Übergabe-Checkliste](UEBERGABE.md)). Nur Namen und Amt, keine privaten Anschriften.
 
+## Bankverbindung des Vereins (B4a, ADR 0016)
+
+Die IBAN für Mahnschreiben liegt in `public.verein_intern` (nicht öffentlich; lesen nur Vorstand und Administrator).
+Bis zur Eingabemaske in B5 trägt der Administrator sie im SQL Editor ein – Leerzeichen und Kleinbuchstaben sind
+erlaubt, die Datenbank vereinheitlicht und prüft die Prüfziffer:
+
+```sql
+update public.verein_intern set
+  iban = 'DE.. .... .... .... .... ..',        -- Vereinskonto
+  kontoinhaber = null,                          -- null: Name aus `verein`
+  kreditinstitut = 'Name der Bank';
+```
+
+Fehlt die IBAN, enthält das Mahnschreiben eine leere Zeile zum Ausfüllen. Nur im SQL Editor pflegen – über den Dienst
+`service_role` scheitert die Änderung (keine Ausführung der IBAN-Prüfung).
+
 ## Änderungsprotokoll (G6)
 
 Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch
@@ -229,6 +245,22 @@ create temp table weg on commit drop as
 delete from public.mitglieder where id in (select id from weg);
 delete from public.audit_log where mitglied_id in (select id from weg);
 commit;
+```
+
+Mahnungen ein Jahr nach Ende des Jahres löschen, in dem der gemahnte Beitrag beglichen oder seine Sollstellung
+storniert wurde – nicht bei ausgeschlossenen Mitgliedern (dort gilt die Frist der Angaben zum Ende, ADR 0016):
+
+```sql
+delete from public.mahnungen m
+ using public.sollstellungen s
+ where s.id = m.sollstellung_id
+   and not exists (select 1 from public.mitglieder x where x.id = m.mitglied_id and x.status = 'ausgeschlossen')
+   and coalesce(
+         s.storniert_am::date,
+         (select max(z.eingang_am) from public.zahlungen z
+           where z.sollstellung_id = s.id and z.storniert_am is null
+          having sum(z.betrag) >= s.betrag)
+       ) < make_date(extract(year from intern.heute())::int - 1, 1, 1);
 ```
 
 Wird ein Mitglied gelöscht, auch seine Protokolleinträge löschen:

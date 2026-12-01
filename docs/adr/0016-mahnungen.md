@@ -1,6 +1,6 @@
 # ADR 0016: Mahnungen und Bankverbindung des Vereins
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0013](0013-beitraege.md) (Sollstellungen), [ADR 0015](0015-zahlungen.md) (Zahlungen),
   [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup
@@ -58,7 +58,8 @@ Spaltenrechte: anlegen nur `schreiben_id`, `sollstellung_id`, `gemahnt_am`, `for
 - **Hinweis „Ausschluss möglich“** (nur Anzeige, keine Speicherung): die bestehende Regel `ausschlussreif({ faellig:
   einzugAm, bezahltAm, gemahntAm }, tag)` je Beitragsjahr (im Konzept Kap. 5.3 bisher als
   `ausschlussMoeglichWegenRueckstand` geführt – dort angeglichen); neue Hilfsregel `ausschlussMoeglichAb(einzugAm,
-  gemahntAm)` = Tag nach sechs Monaten ab Einzug, sofern bis dahin gemahnt. Nicht mehr nach dem Ende der Mitgliedschaft (dann ist kein Ausschluss
+  gemahntAm)` = Tag nach sechs Monaten ab Einzug, frühestens der Tag der Mahnung (gemahnt nach der Fälligkeit und bis
+  zum Stichtag, Konzept Kap. 9 Nr. 21); liegt dieser Tag nach dem Ende der Mitgliedschaft, keiner. Nicht mehr nach dem Ende der Mitgliedschaft (dann ist kein Ausschluss
   möglich; der Beitrag bleibt geschuldet, F25). Ausschließen bleibt ein Beschluss des Vorstands mit Zweidrittelmehrheit
   (§ 4 Abs. 4, M4) – die App schließt nie selbst aus.
 - **Keine Mahngebühren**; eine Mahnung ändert weder Soll noch Zahlungen.
@@ -89,7 +90,7 @@ Spaltenrechte: anlegen nur `schreiben_id`, `sollstellung_id`, `gemahnt_am`, `for
 | Aktion | wer |
 |---|---|
 | Mahnungen lesen, Verlauf (`audit_log_lesen` erweitert) | Vorstand, Administrator |
-| Mahnung eintragen, stornieren | Kassenwart, Vorsitz, stellv. Vorsitz, Administrator (wie Zahlungen) |
+| Mahnung eintragen, stornieren | Kassenwart, Vorsitz, stellv. Vorsitz, Administrator – die eigene Mahnung nur der **Kassenwart**; ein Administratorkonto ohne Mitglied storniert nicht |
 | `verein_intern` lesen | Vorstand, Administrator |
 | `verein_intern` ändern | Kassenwart, Vorsitz, stellv. Vorsitz, Administrator |
 
@@ -152,3 +153,16 @@ Spaltenrechte: anlegen nur `schreiben_id`, `sollstellung_id`, `gemahnt_am`, `for
   CHANGELOG, Text `rueckstandText` (Mahnung folgt nicht mehr mit B4).
 - **Prüfung:** `datenschutz-pruefer` und `satzung-pruefer` für B4a; pgTAP je Rolle (Vorsitz, Stellv., Kassenwart,
   Schriftwart, Mitglied ohne Amt, Konto ohne Mitglied, Administrator mit und ohne Mitglied, `anon`).
+
+## Nachtrag 2026-12-01 (B4a umgesetzt, Datenschutzprüfung)
+
+- **Eigene Mahnung:** Die Datenschutzprüfung wies darauf hin, dass das Storno der eigenen Mahnung einen Vorteil für
+  sich selbst bringt (der Hinweis „Ausschluss möglich“ ließe sich verhindern). *Entscheidung des Vorstands:* Der
+  **Kassenwart** darf seine eigene Mahnung eintragen und stornieren; für Vorsitz, stellv. Vorsitz und Administrator
+  bleibt sie gesperrt, ein Administratorkonto ohne verknüpftes Mitglied storniert nicht. Jedes Storno steht mit Grund
+  und Person im Änderungsprotokoll.
+- Ein Schreiben lässt sich auch als Ganzes stornieren; die Zeilen werden in fester Reihenfolge eingefügt (keine
+  gegenseitige Blockade paralleler Schreiben).
+- `verein_intern` pflegt bis B5 nur der Administrator im SQL Editor (der Dienst `service_role` darf die IBAN-Prüfung
+  nicht ausführen).
+
