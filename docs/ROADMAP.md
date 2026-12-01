@@ -70,7 +70,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| B1 | Regeln Beitrag | `js/regeln/beitrag.js`: Beitragsjahr ab Beitrittsmonat, Fälligkeit, Mindestbeitrag zum Beginn des Beitragsjahres, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung), kein Einzug nach Kündigung | Unit-Tests |
+| B1 ✅ | Regeln Beitrag | `js/regeln/beitrag.js`: Beitragsjahr ab Beitrittsmonat, Fälligkeit, Mindestbeitrag zum Beginn des Beitragsjahres, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung), Beitrag bis zum Ende der Mitgliedschaft (F25: kein Verzicht nach Kündigung); Entscheidungen F23–F26 | Unit-Tests |
 | B2 🎨 | Beiträge & monatlicher Beitragslauf | Mindestbeitrag mit Gültigkeit und Beschlussverweis, Beitrag und Einzugsmonat je Mitglied, Ermäßigung/Erlass mit Begründung (§ 4 Abs. 9), Beitragslauf für einen Monat, Vorschau der Einzüge je Monat | Beitragslauf März 2027 → nur Mitglieder mit Einzugsmonat März |
 | B3 | Zahlungen erfassen | Zahlung manuell (bar/Überweisung) gegen Sollbetrag, Übersicht offen/bezahlt, Beitragsstatus am Mitglied | Zahlung buchen → Mitglied „bezahlt“ |
 | B4 | Mahnung | Mahnliste, Mahnschreiben (Druck/E-Mail-Vorlage), Mahndatum, Hinweis „Ausschluss möglich“ | Rückständiges Testmitglied erscheint nach Stichtag |
