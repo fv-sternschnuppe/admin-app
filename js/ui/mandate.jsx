@@ -12,7 +12,7 @@ import {
   pruefeBank, pruefeMandat, referenzReservieren, vereinBankSpeichern, vorabFuerFormular,
 } from '../daten/mandate.js';
 import { ladeMitglied, ladeNamen } from '../daten/mitglieder.js';
-import { darfBeitraege, darfMandate } from '../daten/rolle.js';
+import { darfMandate, darfVereinBank } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { plusMonate } from '../regeln/beitrag.js';
 import { adresse } from '../route.js';
@@ -61,7 +61,7 @@ export function VereinEinstellungen() {
   </>;
   if (bank === 'laedt') return <>{kopf}<p class="leise" role="status">{L.laedt}</p></>;
   if (bank === null) return <>{kopf}<div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{L.ladeFehler}</span></div></>;
-  const darf = darfBeitraege(rolle.value);
+  const darf = darfVereinBank(rolle.value);
   const bereit = Boolean(bank.iban && bank.glaeubiger_id);
   const knopf = darf && <div class="knoepfe-reihe"><button type="button" class="knopf sekundaer klein" onClick={() => setBearbeiten(true)}><Icon name="stift" />{L.bearbeiten}</button></div>;
   return (

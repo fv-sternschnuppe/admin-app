@@ -1,6 +1,7 @@
 -- B5b (ADR 0017, Mockup B5 S4/S5): Die Mandatsreferenz steht schon auf dem gedruckten Formular. Beim Drucken reserviert
 -- der Kassenwart sie für das Mitglied (erneutes Drucken liefert dieselbe); „Mandat erfassen“ übernimmt die reservierte
--- Referenz. Reservierungen ohne Mandat verschwinden mit dem Mitglied; jede Referenz bleibt einmalig.
+-- Referenz. Reservierungen verschwinden mit dem Mitglied; jede Referenz bleibt einmalig. Die Reservierungen sind eine
+-- technische Tabelle im Schema intern ohne Änderungsprotokoll (wie intern.mandatsreferenzen): Nachweis ist das Mandat.
 -- Satzung: § 4 Abs. 2–3
 
 create table intern.mandatsreferenzen_reserviert (
@@ -13,7 +14,7 @@ revoke all on intern.mandatsreferenzen_reserviert from public, anon, authenticat
 
 -- Mitglied, für das ein Mandat erfasst werden darf (wirksame, nicht beendete Mitgliedschaft)
 create function intern.mandat_moeglich(mitglied uuid) returns boolean
-  language sql stable security definer set search_path = '' as $$
+  language sql stable set search_path = '' as $$
   select exists (select 1 from public.mitglieder m where m.id = mitglied and m.eingetreten_am is not null
                    and (m.ausgetreten_am is null or m.ausgetreten_am >= intern.heute()))
 $$;

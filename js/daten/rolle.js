@@ -118,3 +118,12 @@ export function darfMahnungStornieren(r, mitgliedId) {
 export function darfMandate(r) {
   return !!r && r.art === 'vorstand' && r.amt === 'kassenwart';
 }
+
+/**
+ * Darf die Rolle Bankverbindung und Gläubiger-ID des Vereins ändern? Kassenwart, Vorsitz, stellv. Vorsitz,
+ * Administrator (ADR 0016, 0017; Policy verein_intern_aendern) – nur Anzeige.
+ * @param {Rolle | null} r
+ */
+export function darfVereinBank(r) {
+  return !!r && (r.art === 'admin' || (r.art === 'vorstand' && (r.admin || ['kassenwart', 'vorsitz', 'stv_vorsitz'].includes(r.amt))));
+}
