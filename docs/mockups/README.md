@@ -21,6 +21,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B3 | [Zahlungen erfassen](b3-zahlungen.html) | freigegeben, umgesetzt (B3a/B3b) |
 | B4 | [Mahnung](b4-mahnung.html) | umgesetzt (B4a/B4b) |
 | B5 | [SEPA-Lastschrift](b5-lastschrift.html) | freigegeben, umgesetzt (B5a–B5d) |
+| K1 | [Konten & Buchungen](k1-kasse.html) | Entwurf |
 
 ---
 
@@ -483,3 +484,22 @@ einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben wer
 
 **Entschieden:** Lastschriften (SEPA-Datei) erstellt **nur der Kassenwart** – auch bei längerer Abwesenheit keine
 Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kassenwart (`docs/dev/UEBERGABE.md`).
+
+---
+
+## K1 – Konten & Buchungen
+
+Quelle: [`k1-kasse.html`](k1-kasse.html). Stichtag 10.02.2027, fiktive Daten. Satzung § 1 Abs. 4, § 3, § 7 Abs. 2;
+Konzept 2.3. Vorschläge zur Freigabe und offene Entscheidungen stehen oben im Mockup.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Kasse** (Kassenwart): Kontostände Giro und Bar, Ergebnis des Geschäftsjahres, Buchungen mit Nummer, Gegenpartei, Kategorie und steuerlichem Bereich, Filter (Zeitraum, Konto, Bereich, Kategorie, Einnahmen/Ausgaben, Suche) und Summen | ![](k1-s1-kasse-hell.png) | ![](k1-s1-kasse-dunkel.png) |
+| S2 | **Buchung erfassen**: Einnahme/Ausgabe/Umbuchung, Datum, Konto, Betrag, Gegenpartei, Text, Kategorie – der Bereich folgt aus der Kategorie; Belegnummer für den Papierbeleg bis K2 | ![](k1-s2-erfassen-hell.png) | ![](k1-s2-erfassen-dunkel.png) |
+| S3 | **Umbuchung** zwischen eigenen Konten (Bareinzahlung), weder Einnahme noch Ausgabe | ![](k1-s3-umbuchung-hell.png) | ![](k1-s3-umbuchung-dunkel.png) |
+| S4 | **Buchung ansehen und stornieren**: nichts ändern oder löschen, Storno als Gegenbuchung mit Grund, Verlauf | ![](k1-s4-buchung-hell.png) | ![](k1-s4-buchung-dunkel.png) |
+| S5 | **Konten & Kategorien**: Anfangsbestand zum Stichtag, Stand heute; Kategorien je steuerlichem Bereich, vom Kassenwart ergänzbar | ![](k1-s5-konten-hell.png) | ![](k1-s5-konten-dunkel.png) |
+| S6 | **Zahlung zum Beitrag bucht automatisch** (Vorschlag): Überweisung → Giro, bar → Barkasse, Sammellastschrift als eine Buchung je Lauf, Storno über die Zahlung | ![](k1-s6-zahlung-hell.png) | ![](k1-s6-zahlung-dunkel.png) |
+| S7 | **Nur lesen** (Schriftwart/Kassenprüfer, Vorsitz): gleiche Liste ohne Knöpfe | ![](k1-s7-lesen-hell.png) | ![](k1-s7-lesen-dunkel.png) |
+| S8 | **Mobil**: Kontostände, „Buchung erfassen“, letzte Buchungen als Karten | ![](k1-s8-mobil-hell.png) | ![](k1-s8-mobil-dunkel.png) |
+
