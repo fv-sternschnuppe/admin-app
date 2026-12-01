@@ -1,5 +1,6 @@
 /*
- * Welche Seite wird gezeigt (ADR 0004): Ohne Anmeldung nur Anmeldung, Impressum und Datenschutz.
+ * Welche Seite wird gezeigt (ADR 0004): Ohne Anmeldung nur Anmeldung, Impressum, Datenschutz und „Mitglied werden“
+ * (öffentliches Formular, ADR 0012).
  * Ohne eingerichtetes Supabase (lokale Vorschau) ist alles sichtbar. Ohne DOM, getestet.
  *
  * NUR NAVIGATION, KEIN ZUGRIFFSSCHUTZ: Daten schützt allein RLS in der Datenbank (Konzept 3.1, ADR 0006).
@@ -12,7 +13,9 @@
  */
 
 /** Seiten, die ohne Anmeldung erreichbar sind */
-const OFFEN = new Set(['anmelden', 'gesendet', 'link', 'impressum', 'datenschutz']);
+const OFFEN = new Set(['anmelden', 'gesendet', 'link', 'impressum', 'datenschutz', 'beitreten', 'beitreten-gesendet', 'beitreten-datenschutz']);
+/** Öffentliche Seiten, die auch Angemeldete sehen */
+const IMMER = new Set(['impressum', 'datenschutz', 'beitreten', 'beitreten-gesendet', 'beitreten-datenschutz']);
 
 /**
  * Ziel für eine Route: dieselbe Route oder eine Umleitung (Hash).
@@ -29,7 +32,7 @@ export function ziel(r, zugang, verwaltung = 'ja') {
   if (zugang === 'abgemeldet') return OFFEN.has(r.seite) ? { zeigen: true } : { zeigen: false, umleiten: '#/anmelden' };
   // angemeldet: Anmeldeseiten führen zur Übersicht
   if (r.seite === 'anmelden' || r.seite === 'gesendet' || r.seite === 'link') return { zeigen: false, umleiten: '#/' };
-  const nurUebersicht = r.seite === 'impressum' || r.seite === 'datenschutz' || (r.seite === 'bereich' && r.id === 'uebersicht');
+  const nurUebersicht = IMMER.has(r.seite) || (r.seite === 'bereich' && r.id === 'uebersicht');
   if (verwaltung === 'ja' || nurUebersicht) return { zeigen: true };
   return verwaltung === 'laedt' ? { zeigen: false, umleiten: null } : { zeigen: false, umleiten: '#/' };
 }

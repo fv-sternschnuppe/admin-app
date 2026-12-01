@@ -28,16 +28,25 @@ function anfordern(email) {
 /** @param {import('../daten/anmeldung.js').LinkErgebnis['ergebnis']} e */
 const meldungZu = e => e === 'zu-viele' ? Texte.anmeldung.zuViele : e === 'fehler' ? Texte.anmeldung.fehler : '';
 
-/** @param {{ children: preact.ComponentChildren, breit?: boolean }} props */
-function Karte({ children, breit = false }) {
+/**
+ * Karte der öffentlichen Seiten (Anmeldung, Rechtliches, Mitglied werden).
+ * @param {{ children: preact.ComponentChildren, breit?: boolean, kopf?: preact.ComponentChildren, satzung?: boolean, unter?: string }} props
+ *   kopf: rechts neben dem Logo (z. B. „Schon Mitglied? Anmelden“); satzung: Verweis auf die Satzung im Fuß;
+ *   unter: Unterzeile am Logo (Standard „Verwaltung“)
+ */
+export function Karte({ children, breit = false, kopf, satzung = false, unter = Texte.app }) {
   return (
     <div class="anmeldung">
       <div class={breit ? 'karte breit' : 'karte'}>
-        <span class="logo"><Bildmarke /><span class="name">{Texte.vereinKurz}<small>{Texte.app}</small></span></span>
+        <div class="kopfzeile">
+          <span class="logo"><Bildmarke /><span class="name">{Texte.vereinKurz}<small>{unter}</small></span></span>
+          {kopf}
+        </div>
         {children}
         <div class="fuss">
           <a href={adresse('impressum')}>{Texte.impressum}</a>
           <a href={adresse('datenschutz')}>{Texte.datenschutz}</a>
+          {satzung && <a href={Texte.satzungUrl}>{Texte.beitreten.satzungLink}</a>}
         </div>
       </div>
     </div>
@@ -77,6 +86,7 @@ export function Anmelden() {
         <button class="knopf primaer breit" type="submit" disabled={sendet}><Icon name="post" />{Texte.anmeldung.senden}</button>
       </form>
       <div class="kasten">{Texte.anmeldung.nurEingeladen}</div>
+      <div class="kasten-info"><Icon name="info" /><span><b>{Texte.beitreten.anmelden}</b> <a href={adresse('beitreten')}>{Texte.beitreten.anmeldenLink}</a>{Texte.beitreten.anmeldenZusatz}</span></div>
     </Karte>
   );
 }

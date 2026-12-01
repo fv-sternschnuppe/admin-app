@@ -1,7 +1,7 @@
 /*
  * Hash-Routing (GitHub Pages kennt keine Umleitungen): #/<bereich>, #/anmelden, #/anmelden/gesendet,
  * #/mitglieder/neu, #/mitglieder/<id>, #/mitglieder/<id>/bearbeiten,
- * #/impressum, #/datenschutz und der Anmeldelink aus der Mail: #/anmelden/link?token_hash=…&type=email|invite
+ * #/impressum, #/datenschutz, #/beitreten[/gesendet|/datenschutz] (öffentlich, M6b) und der Anmeldelink aus der Mail: #/anmelden/link?token_hash=…&type=email|invite
  * (js/daten/anmeldung.js). Ohne DOM, getestet.
  */
 import { bereich, START } from './bereiche.js';
@@ -9,6 +9,7 @@ import { bereich, START } from './bereiche.js';
 /**
  * @typedef {{ seite: 'bereich', id: string, unter?: string }
  *   | { seite: 'anmelden' } | { seite: 'gesendet' } | { seite: 'impressum' } | { seite: 'datenschutz' }
+ *   | { seite: 'beitreten' } | { seite: 'beitreten-gesendet' } | { seite: 'beitreten-datenschutz' }
  *   | { seite: 'link', tokenHash: string, art: import('./daten/anmeldung.js').LinkArt }
  *   | { seite: 'unbekannt', pfad: string }} Route
  */
@@ -22,6 +23,9 @@ const SEITEN = /** @type {const} */ ({
   'anmelden/gesendet': 'gesendet',
   'impressum': 'impressum',
   'datenschutz': 'datenschutz',
+  'beitreten': 'beitreten',
+  'beitreten/gesendet': 'beitreten-gesendet',
+  'beitreten/datenschutz': 'beitreten-datenschutz',
 });
 
 /**

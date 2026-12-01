@@ -1,0 +1,104 @@
+/*
+ * Online-Beitritt (M6b, Mockup M6, ADR 0012): Formular „Mitglied werden“ prüfen und an die Edge Function `beitreten`
+ * senden; im Vorstand offensichtlichen Spam verwerfen und verworfene Anträge anzeigen. Ohne DOM, getestet.
+ * Die Edge Function und die Datenbank prüfen dasselbe noch einmal (supabase/functions/beitreten/regeln.js).
+ * Satzung: § 4 Abs. 1
+ */
+import { formular, ladeNamen, pruefe } from './mitglieder.js';
+
+/**
+ * @typedef {import('./mitglieder.js').Formular & { satzung: boolean, website: string }} Beitritt
+ * @typedef {'fehlt' | 'format' | 'bestaetigen'} Fehlerart
+ * @typedef {{ ergebnis: 'eingegangen' } | { fehler: 'zu-viele' | 'pruefung' | 'fehler', felder?: string[] }} SendeErgebnis
+ */
+
+/** Leeres Formular (heute als Platzhalter für das Antragsdatum, das die Datenbank selbst setzt) */
+export function leererBeitritt() {
+  return /** @type {Beitritt} */ ({ ...formular(null, '2000-01-01'), volljaehrig: false, satzung: false, website: '' });
+}
+
+/**
+ * Prüfen wie beim erfassten Antrag, dazu: E-Mail Pflicht, natürliche Person nur volljährig (Minderjährige auf
+ * Papier, Mockup M6), Satzung anerkannt und Datenschutzhinweise bestätigt.
+ * Satzung: § 4 Abs. 1, 7
+ * @param {Beitritt} f
+ * @returns {Partial<Record<string, Fehlerart>>} leer = in Ordnung
+ */
+export function pruefeBeitritt(f) {
+  /** @type {Partial<Record<string, Fehlerart>>} */
+  const fehler = { ...pruefe({ ...f, antrag_am: '2000-01-01' }, 'antrag') };
+  if (!f.email.trim()) fehler.email = 'fehlt';
+  if (f.art === 'natuerlich' && f.volljaehrig !== true) fehler.volljaehrig = 'bestaetigen';
+  if (!f.satzung) fehler.satzung = 'bestaetigen';
+  if (!f.datenschutzhinweis) fehler.datenschutzhinweis = 'bestaetigen';
+  return fehler;
+}
+
+/**
+ * Inhalt für die Edge Function: nur die Felder des Formulars, getrimmt, Felder der anderen Art weggelassen.
+ * @param {Beitritt} f
+ * @param {number} dauer Sekunden seit Anzeige des Formulars
+ */
+export function anfrage(f, dauer) {
+  const nat = f.art === 'natuerlich';
+  return {
+    art: f.art,
+    ...(nat ? { vorname: f.vorname.trim(), nachname: f.nachname.trim(), volljaehrig: f.volljaehrig === true }
+      : { organisation: f.organisation.trim(), ansprechperson: f.ansprechperson.trim() }),
+    strasse: f.strasse.trim(), plz: f.plz.trim(), ort: f.ort.trim(), email: f.email.trim(), telefon: f.telefon.trim(),
+    satzung: f.satzung, datenschutz: f.datenschutzhinweis, website: f.website, dauer: Math.min(86400, Math.max(0, Math.round(dauer))),
+  };
+}
+
+/**
+ * Antrag senden (Edge Function `beitreten`, ohne Anmeldung).
+ * @param {any} client Supabase-Client
+ * @param {Beitritt} f
+ * @param {number} dauer
+ * @returns {Promise<SendeErgebnis>}
+ */
+export async function beitrittSenden(client, f, dauer) {
+  try {
+    const { error } = await client.functions.invoke('beitreten', { body: anfrage(f, dauer) });
+    if (!error) return { ergebnis: 'eingegangen' };
+    const inhalt = await error.context?.json?.().catch(() => null);
+    if (inhalt?.fehler === 'zu-viele') return { fehler: 'zu-viele' };
+    if (inhalt?.fehler === 'pruefung') return { fehler: 'pruefung', felder: Array.isArray(inhalt.felder) ? inhalt.felder : [] };
+    return { fehler: 'fehler' };
+  } catch {
+    return { fehler: 'fehler' };
+  }
+}
+
+/**
+ * Darf dieser Antrag als Spam verworfen werden? Nur unentschiedene Online-Anträge (die Datenbank prüft das ebenso).
+ * @param {{ status: string, antrag_form: string | null, beschluss_am: string | null }} a
+ */
+export const verwerfbar = a => a.status === 'beantragt' && a.antrag_form === 'online' && a.beschluss_am === null;
+
+/**
+ * Online-Antrag verwerfen (löschen; im Änderungsprotokoll bleibt nur „gelöscht“ mit Person und Zeitpunkt).
+ * @param {{ from: (tabelle: string) => any }} client
+ * @param {string} id
+ * @returns {Promise<true | { fehler: 'recht' | 'fehler' }>}
+ */
+export async function verwerfen(client, id) {
+  const { data, error } = await client.from('mitglieder').delete().eq('id', id).select('id');
+  if (error) { console.warn('Antrag nicht verworfen', error.code); return { fehler: error.code === '42501' ? 'recht' : 'fehler' }; }
+  return Array.isArray(data) && data.length === 1 ? true : { fehler: 'recht' };
+}
+
+/**
+ * Zuletzt verworfene Online-Anträge (wer, wann) – Nachweis für den Vorstand (ADR 0012).
+ * @param {{ from: (tabelle: string) => any }} client
+ * @returns {Promise<{ am: string, von: string | null }[]>}
+ */
+export async function ladeVerworfene(client) {
+  const { data, error } = await client.from('audit_log').select('geaendert_am, geaendert_von_mitglied')
+    .eq('tabelle', 'mitglieder').eq('aktion', 'geloescht').contains('neu', { verworfen: true })
+    .order('geaendert_am', { ascending: false }).limit(5);
+  if (error) { console.warn('Verworfene nicht geladen', error.code); return []; }
+  const zeilen = /** @type {{ geaendert_am: string, geaendert_von_mitglied: string | null }[]} */ (data ?? []);
+  const namen = await ladeNamen(client, [...new Set(zeilen.map(z => z.geaendert_von_mitglied).filter(x => x !== null))]);
+  return zeilen.map(z => ({ am: z.geaendert_am, von: z.geaendert_von_mitglied ? namen.get(z.geaendert_von_mitglied) ?? null : null }));
+}

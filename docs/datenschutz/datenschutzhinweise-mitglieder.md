@@ -38,6 +38,13 @@ bzw. anonymisiert.
 Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Sie können sich
 außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.
 
+**Online-Formular „Mitglied werden“:** Stellen Sie den Antrag online, speichern wir zusätzlich, dass Sie Satzung
+und Datenschutzhinweise bestätigt haben. Zum Schutz vor Missbrauch speichern wir statt Ihrer IP-Adresse nur einen
+verschlüsselten Wert (Hash) für höchstens 24 Stunden (Art. 6 Abs. 1 lit. f DSGVO); Supabase protokolliert Aufrufe
+technisch und löscht diese Protokolle nach wenigen Tagen. Eine Bestätigungs-Mail gibt es nicht. Der Vorstand prüft
+die Angaben spätestens bei der Aushändigung der Aufnahmebestätigung; Anträge im Namen anderer und offensichtlicher
+Missbrauch werden sofort gelöscht. Online ist der Antrag nur für Volljährige und Organisationen möglich.
+
 **Organisationen:** Bitte informieren Sie Ihre Ansprechperson darüber, dass wir ihren Namen für die Mitgliedschaft
 speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.
 

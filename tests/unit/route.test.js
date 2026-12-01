@@ -37,4 +37,10 @@ describe('adresse', () => {
       expect(r.seite === 'bereich' ? r.id : r.seite).toBe(ziel);
     }
   });
+
+  it('öffentliche Seiten „Mitglied werden“ (M6b)', () => {
+    expect(routeAus('#/beitreten')).toEqual({ seite: 'beitreten' });
+    expect(routeAus('#/beitreten/gesendet')).toEqual({ seite: 'beitreten-gesendet' });
+    expect(routeAus('#/beitreten/datenschutz/')).toEqual({ seite: 'beitreten-datenschutz' });
+  });
 });
