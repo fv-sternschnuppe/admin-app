@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ausschlussreif, beitragErheben, beitragsjahr, beitragZulaessig, einzugAm, faelligAm, MINDESTBEITRAG_SATZUNG, mindestbeitragAm,
-  beitragsstand, monateImRueckstand, plusMonate, sollbetrag,
+  ausschlussMoeglichAb, beitragsstand, mahnbarAb, monateImRueckstand, plusMonate, sollbetrag,
 } from '../../js/regeln/beitrag.js';
 
 describe('Beitragsjahr: zwölf Monate ab dem Beitrittsmonat (§ 5, Konzept 2.2)', () => {
@@ -145,5 +145,28 @@ describe('beitragsstand (Mockup B3, ADR 0015)', () => {
   });
   it('mehr als Soll (nur Altfälle) zählt als bezahlt', () => {
     expect(beitragsstand({ soll: 1200, bezahlt: 1500, einzugAm: '2026-11-01' }, '2027-03-15').stand).toBe('bezahlt');
+  });
+});
+
+describe('Mahnung (Mockup B4, ADR 0016)', () => {
+  it('mahnbar frühestens vier Wochen nach dem Einzug', () => {
+    expect(mahnbarAb('2026-11-01')).toBe('2026-11-29');
+    expect(mahnbarAb('2027-02-01')).toBe('2027-03-01');
+    expect(mahnbarAb('2027-12-15')).toBe('2028-01-12');
+  });
+  it('Ausschluss möglich ab: Tag nach sechs Monaten ab Einzug, frühestens am Tag der Mahnung', () => {
+    expect(ausschlussMoeglichAb('2026-12-01', '2027-03-20')).toBe('2027-06-02');
+    expect(ausschlussMoeglichAb('2026-12-01', '2027-07-10')).toBe('2027-07-10');
+    expect(ausschlussMoeglichAb('2026-12-01', null)).toBeNull();
+    expect(ausschlussMoeglichAb('2026-12-01', '2026-11-30')).toBeNull();
+    expect(ausschlussMoeglichAb('2027-08-31', '2027-10-01')).toBe('2028-03-01');
+  });
+  it('passt zu ausschlussreif: am Tag davor nicht, ab dem Tag schon', () => {
+    for (const [einzug, gemahnt] of [['2026-12-01', '2027-03-20'], ['2026-12-01', '2027-07-10'], ['2027-08-31', '2027-10-01']]) {
+      const ab = /** @type {string} */ (ausschlussMoeglichAb(einzug, gemahnt));
+      const davor = new Date(`${ab}T00:00:00Z`); davor.setUTCDate(davor.getUTCDate() - 1);
+      expect(ausschlussreif({ faellig: einzug, bezahltAm: null, gemahntAm: gemahnt }, ab)).toBe(true);
+      expect(ausschlussreif({ faellig: einzug, bezahltAm: null, gemahntAm: gemahnt }, davor.toISOString().slice(0, 10))).toBe(false);
+    }
   });
 });

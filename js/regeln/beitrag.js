@@ -157,7 +157,8 @@ export function beitragsstand(b, tag) {
  * Ist ein Ausschluss wegen Beitragsrückstands möglich? Wenn das Mitglied trotz Mahnung länger als ein halbes Jahr im
  * Rückstand ist. Nur ein Hinweis an den Vorstand – ausschließen kann allein er mit Zweidrittelmehrheit (§ 4 Abs. 4).
  * „Länger als ein halbes Jahr“: nach Ablauf von sechs Monaten ab Fälligkeit bzw. Einzug (einzugAm), also ab dem Tag
- * danach; gemahnt sein muss bis dahin (nach der Fälligkeit) – die Frist läuft ab Fälligkeit, nicht ab der Mahnung
+ * danach; gemahnt sein muss nach der Fälligkeit und bis zum Stichtag (auch erst nach den sechs Monaten) – die Frist läuft
+ * ab Fälligkeit, nicht ab der Mahnung
  * (entschieden F26, Konzept Kap. 9 Nr. 21).
  * Satzung: § 4 Abs. 3
  * @param {{ faellig: string, bezahltAm: string | null, gemahntAm: string | null }} b
@@ -167,6 +168,39 @@ export function ausschlussreif(b, tag) {
   if (b.bezahltAm !== null && b.bezahltAm <= tag) return false;
   if (b.gemahntAm === null || b.gemahntAm > tag || b.gemahntAm < b.faellig) return false;
   return tag > plusMonate(b.faellig, RUECKSTAND_MONATE_AUSSCHLUSS);
+}
+
+/** Frühester Abstand zwischen Einzug und Mahnung in Tagen (Mockup B4, ADR 0016) */
+export const MAHNUNG_FRUEHESTENS_TAGE = 28;
+
+/**
+ * Ab wann darf gemahnt werden? Vier Wochen nach dem Einzug (Überweisungen brauchen Zeit, Mockup B4) – damit liegt jede
+ * Mahnung auch nach der Fälligkeit, wie `ausschlussreif` es verlangt (F26). Die Datenbank prüft dasselbe.
+ * Satzung: § 4 Abs. 3, § 5 Abs. 3
+ * @param {string} einzugAm YYYY-MM-DD
+ */
+export const mahnbarAb = einzugAm => plusTage(einzugAm, MAHNUNG_FRUEHESTENS_TAGE);
+
+/**
+ * Ab welchem Tag ist ein Ausschluss wegen Beitragsrückstands möglich (Hinweis an den Vorstand)? Am Tag nach Ablauf von
+ * sechs Monaten ab Einzug (F23/F26), frühestens am Tag der Mahnung – derselbe erste Tag, an dem `ausschlussreif` gilt,
+ * solange nicht gezahlt wird. Ohne Mahnung (oder mit einer Mahnung vor dem Einzug) nie: null.
+ * Satzung: § 4 Abs. 3
+ * @param {string} einzugAm
+ * @param {string | null} gemahntAm früheste gültige Mahnung
+ * @returns {string | null}
+ */
+export function ausschlussMoeglichAb(einzugAm, gemahntAm) {
+  if (gemahntAm === null || gemahntAm < einzugAm) return null;
+  const ab = plusTage(plusMonate(einzugAm, RUECKSTAND_MONATE_AUSSCHLUSS), 1);
+  return gemahntAm > ab ? gemahntAm : ab;
+}
+
+/** Datum plus n Tage (YYYY-MM-DD) @param {string} datum @param {number} n */
+function plusTage(datum, n) {
+  const d = new Date(`${datum}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
 }
 
 /** Monate seit Jahr 0 (YYYY-MM… → Zahl) @param {string} d */

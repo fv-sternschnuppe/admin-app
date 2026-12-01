@@ -1,6 +1,6 @@
 # ADR 0016: Mahnungen und Bankverbindung des Vereins
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0013](0013-beitraege.md) (Sollstellungen), [ADR 0015](0015-zahlungen.md) (Zahlungen),
   [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup
@@ -58,7 +58,8 @@ Spaltenrechte: anlegen nur `schreiben_id`, `sollstellung_id`, `gemahnt_am`, `for
 - **Hinweis „Ausschluss möglich“** (nur Anzeige, keine Speicherung): die bestehende Regel `ausschlussreif({ faellig:
   einzugAm, bezahltAm, gemahntAm }, tag)` je Beitragsjahr (im Konzept Kap. 5.3 bisher als
   `ausschlussMoeglichWegenRueckstand` geführt – dort angeglichen); neue Hilfsregel `ausschlussMoeglichAb(einzugAm,
-  gemahntAm)` = Tag nach sechs Monaten ab Einzug, sofern bis dahin gemahnt. Nicht mehr nach dem Ende der Mitgliedschaft (dann ist kein Ausschluss
+  gemahntAm)` = Tag nach sechs Monaten ab Einzug, frühestens der Tag der Mahnung (gemahnt nach der Fälligkeit und bis
+  zum Stichtag, Konzept Kap. 9 Nr. 21); liegt dieser Tag nach dem Ende der Mitgliedschaft, keiner. Nicht mehr nach dem Ende der Mitgliedschaft (dann ist kein Ausschluss
   möglich; der Beitrag bleibt geschuldet, F25). Ausschließen bleibt ein Beschluss des Vorstands mit Zweidrittelmehrheit
   (§ 4 Abs. 4, M4) – die App schließt nie selbst aus.
 - **Keine Mahngebühren**; eine Mahnung ändert weder Soll noch Zahlungen.

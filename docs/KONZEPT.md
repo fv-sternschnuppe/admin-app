@@ -264,6 +264,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Angabe der gemeinnützigen Arbeit bei Ermäßigung/Erlass | ein Jahr nach Ende des Beitragsjahres | leeren, auch im Änderungsprotokoll (D2) |
 | Sollstellungen (Beitrag je Beitragsjahr) | 10 Jahre als Buchungsgrundlage (§ 147 AO) | Löschung; bis dahin am anonymisierten Mitglied |
 | Zahlungen auf Beiträge (mit Storno-Grund) | 10 Jahre als Buchungsgrundlage (§ 147 AO) | Löschung; bis dahin am anonymisierten Mitglied |
+| Mahnungen (ADR 0016) | ein Jahr nach Ende des Jahres, in dem der gemahnte Beitrag beglichen oder storniert wurde; nach einem Ausschluss wie die Angaben zum Ende | Löschung (bis D2 von Hand, SUPABASE.md); spätestens mit der Anonymisierung |
 | Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
 | Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |
 
