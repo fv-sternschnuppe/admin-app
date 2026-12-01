@@ -19,6 +19,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben, umgesetzt (B2a/B2b) |
 | B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | freigegeben, umgesetzt (B2c) |
 | B3 | [Zahlungen erfassen](b3-zahlungen.html) | freigegeben, umgesetzt (B3a/B3b) |
+| B4 | [Mahnung](b4-mahnung.html) | zur Freigabe |
 
 ---
 
@@ -360,3 +361,41 @@ Quelle: [`b3-zahlungen.html`](b3-zahlungen.html) (Rahmen aus G2, Beiträge aus B
    vor. Bis dahin führt der Kassenwart das Kassenbuch wie bisher.
 9. **Mahnung** (B4): Der Rückstand ist hier sichtbar; Mahnliste und Ausschlussreife folgen mit B4.
 10. **Umsetzung** in B3a (Datenbank, ADR) und B3b (Oberfläche).
+
+---
+
+## B4 – Mahnung
+
+Quelle: [`b4-mahnung.html`](b4-mahnung.html) (Rahmen aus G2, Beiträge und Zahlungen aus B2/B3, Brief wie M3). Alle
+Namen fiktiv, Stichtag 15.06.2027, die IBAN ist die offizielle Test-IBAN. Neues ist gestrichelt umrandet.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Beiträge → Mahnungen**: Rückstände je Mitglied mit offenem Betrag, Stand der Mahnung und Hinweis zum Ausschluss | ![](b4-s1-mahnliste-hell.png) | ![](b4-s1-mahnliste-dunkel.png) |
+| S2 | **Mahnung erstellen** als Brief: Beitragsjahre, Zahlungsfrist, Vorschau, drucken, eintragen | ![](b4-s2-brief-hell.png) | ![](b4-s2-brief-dunkel.png) |
+| S3 | **Mahnschreiben** (DIN A4 wie M3) mit Bankverbindung, Hinweis auf Ermäßigung (§ 4 Abs. 9) und § 4 Abs. 3 | ![](b4-s3-mahnschreiben-hell.png) | – |
+| S4 | **Mahnung als E-Mail-Text**: kopieren oder im eigenen E-Mail-Programm öffnen | ![](b4-s4-email-hell.png) | ![](b4-s4-email-dunkel.png) |
+| S5 | **Als gemahnt eintragen**: Datum, ab wann ein Ausschluss möglich wäre | ![](b4-s5-eintragen-hell.png) | ![](b4-s5-eintragen-dunkel.png) |
+| S6 | **Mitglied**: Mahnung im Kasten „Beitrag“, Hinweis „Ausschluss möglich“ mit Weg zu „Mitgliedschaft beenden“ | ![](b4-s6-mitglied-hell.png) | ![](b4-s6-mitglied-dunkel.png) |
+| S7 | **Mobil**: Mahnliste | ![](b4-s7-mobil-hell.png) | ![](b4-s7-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Reiter „Mahnungen“** unter Beiträge: alle Beiträge im Rückstand (ab Einzug, F23) je Mitglied mit offenem
+   Betrag, Monaten, Stand der Mahnung und Hinweis zum Ausschluss.
+2. **Ein Schreiben je Mitglied** über alle rückständigen Beitragsjahre; eingetragen wird die Mahnung je Beitragsjahr.
+3. **Brief zum Drucken** (DIN A4 wie M3) oder **E-Mail-Text** zum Kopieren bzw. Öffnen im eigenen E-Mail-Programm –
+   die App versendet nichts.
+4. **Erst senden, dann eintragen:** Datum (nicht in der Zukunft), Form, Zahlungsfrist (Vorschlag 14 Tage).
+5. Mahnen frühestens **4 Wochen nach dem Einzug** (Überweisungen brauchen Zeit). Eine Mahnung genügt für § 4 Abs. 3;
+   erneutes Mahnen ist möglich und wird ebenfalls eingetragen.
+6. **Keine Mahngebühren** (die Satzung sieht keine vor).
+7. **Hinweis „Ausschluss möglich“** nach der Regel aus B1 (trotz Mahnung, sechs Monate ab Fälligkeit bzw. Einzug,
+   F26) in der Liste und am Mitglied, mit Weg zu „Mitgliedschaft beenden“ – die App schließt nie selbst aus. Nach dem
+   Austritt kein Hinweis mehr; der Beitrag bleibt geschuldet (F25).
+8. **Im Schreiben** ein Hinweis auf Ermäßigung oder Erlass auf Antrag (§ 4 Abs. 9) und auf § 4 Abs. 3.
+9. **Bankverbindung des Vereins** im Schreiben aus den Vereinsdaten (Einstellungen): Das Feld IBAN des Vereins aus B5
+   wird vorgezogen – nur das Vereinskonto, keine Daten von Mitgliedern.
+10. **Rechte wie bei Zahlungen:** Kassenwart, Vorsitz, Stellvertretung, Administrator; Schriftwart und Kassenprüfer
+    lesen.
+11. **Umsetzung** in B4a (Datenbank, ADR) und B4b (Oberfläche).
