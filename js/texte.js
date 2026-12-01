@@ -490,6 +490,113 @@ export const Texte = {
   },
 
   /** Beiträge (B2b, Mockup B2, ADR 0013) */
+  /** Zahlungen auf Beiträge (Mockup B3, ADR 0015) */
+  zahlungen: {
+    reiter: { uebersicht: 'Übersicht', zahlungen: 'Zahlungen' },
+    pfad: 'Verein',
+    titel: 'Beiträge',
+    laedt: 'Zahlungen werden geladen …',
+    ladeFehler: 'Die Zahlungen konnten nicht geladen werden. Bitte später erneut versuchen.',
+    offen: 'Offen',
+    /** @param {number} n @param {number} t */
+    offenText: (n, t) => `${n} ${n === 1 ? 'Beitragsjahr' : 'Beitragsjahre'}${t > 0 ? ` · davon ${t} teilweise bezahlt` : ''}`,
+    rueckstand: 'Im Rückstand seit mehr als 3 Monaten',
+    rueckstandText: 'Mahnung folgt mit B4; Ausschluss erst nach Mahnung (§ 4 Abs. 3)',
+    /** @param {string} j */
+    eingegangen: j => `Eingegangen ${j}`,
+    /** @param {number} n */
+    eingegangenText: n => `${n} ${n === 1 ? 'Zahlung' : 'Zahlungen'} · Geschäftsjahr = Kalenderjahr`,
+    filterLabel: 'Stand',
+    filter: {
+      /** @param {number} n */ offen: n => `Offen (${n})`,
+      /** @param {number} n */ bezahlt: n => `Bezahlt (${n})`,
+      /** @param {number} n */ alle: n => `Alle (${n})`,
+    },
+    spalten: { mitglied: 'Mitglied', jahr: 'Beitragsjahr', soll: 'Soll', bezahlt: 'Bezahlt', offen: 'Offen', stand: 'Stand' },
+    aktion: 'Aktion',
+    /** @param {string} d */
+    faellig: d => `fällig ${d}`,
+    /** @param {string} d */
+    einzug: d => `Einzug ${d}`,
+    /** @param {number} n */
+    summe: n => `${n} ${n === 1 ? 'Beitragsjahr' : 'Beitragsjahre'}`,
+    keine: { offen: 'Keine offenen Beiträge.', bezahlt: 'Noch keine bezahlten Beiträge.', alle: 'Noch keine Sollstellungen – zuerst den Beitragslauf anlegen.' },
+    hinweis: 'Grundlage sind die Sollstellungen aus dem Beitragslauf. Rückstand ab Einzug (Fälligkeit bzw. gestundeter Einzug, F23/F26). Lastschriften kommen mit B5 automatisch aus dem Einzug.',
+    nurLesen: 'Schriftwart und Kassenprüfer sehen Zahlungen, erfassen und stornieren aber nicht.',
+    stand: {
+      rueckstand: 'im Rückstand', teilweise: 'teilweise bezahlt', offen: 'offen', erlassen: 'erlassen (§ 4 Abs. 9)',
+      /** @param {string} d */ bezahlt: d => `bezahlt am ${d}`,
+    },
+    /** @param {string} d @param {number} n */
+    seit: (d, n) => `seit ${d} (${n} ${n === 1 ? 'Monat' : 'Monate'})`,
+    /** @param {string} d */
+    offenSeit: d => `offen seit Einzug ${d}`,
+    /** @param {string} d */
+    offenBis: d => `Einzug ${d} (Stundung)`,
+    /** @param {string} d */
+    gekuendigt: d => `gekündigt zum ${d}`,
+    arten: { ueberweisung: 'Überweisung', bar: 'bar' },
+    /** @param {string} n */
+    erfasstVon: n => `erfasst von ${n}`,
+    administrator: 'Administrator',
+    erfassen: 'Zahlung erfassen',
+    /** @param {string} n */
+    erfassenFuer: n => `Zahlung erfassen: ${n}`,
+    // am Mitglied (Mockup B3, S4)
+    standLabel: 'Stand',
+    /** @param {string} o */
+    standOffen: o => `offen ${o}`,
+    zahlungenTitel: 'Zahlungen',
+    boxSpalten: { eingang: 'Eingang', jahr: 'Beitragsjahr', art: 'Art', betrag: 'Betrag' },
+    keineZahlungen: 'Noch keine Zahlungen.',
+    keineSoll: 'Noch keine Sollstellung – Zahlungen erst nach dem Beitragslauf.',
+    stornieren: 'Stornieren',
+    /** @param {string} g */
+    storniert: g => `storniert: ${g}`,
+    dialog: {
+      titel: 'Zahlung erfassen',
+      mitglied: 'Mitglied',
+      jahr: 'Beitragsjahr',
+      offen: 'Offen',
+      /** @param {string} o @param {string} s */
+      offenVon: (o, s) => `${o} von ${s}`,
+      eingang: 'Eingang am',
+      eingangHilfe: 'Tag der Gutschrift bzw. der Barzahlung, nicht in der Zukunft',
+      betrag: 'Betrag',
+      betragHilfe: 'vorbelegt mit dem offenen Betrag',
+      art: 'Art',
+      lastschrift: 'Lastschrift (ab B5)',
+      danachBezahlt: 'Danach: bezahlt',
+      /** @param {string} o */
+      danachTeilweise: o => `Danach: teilweise bezahlt, offen ${o}`,
+      hinweis: 'Wer die Zahlung erfasst, steht im Verlauf. Die Buchung im Kassenbuch folgt mit der Kasse (K1).',
+      speichern: 'Zahlung speichern',
+      fehler: {
+        eingang_am: { fehlt: 'Bitte das Eingangsdatum angeben.', format: 'Das Datum ist nicht gültig.', zukunft: 'Der Eingang liegt in der Zukunft.' },
+        betrag: { fehlt: 'Bitte den Betrag angeben.', format: 'Betrag in Euro, z. B. 12 oder 12,50.' },
+        /** @param {string} o */
+        zuViel: o => `Höchstens der offene Betrag (${o}).`,
+        art: 'Bitte die Art wählen.',
+      },
+      mehrHinweis: 'Mehr als offen? Den Mehrbetrag nicht als Beitrag erfassen – er ist eine Spende (Erfassung folgt mit Phase 5) oder geht zurück. Ein höherer Beitrag für die nächsten Jahre wird unter „Beitrag ändern“ festgelegt.',
+      storno: {
+        titel: 'Zahlung stornieren?',
+        zahlung: 'Zahlung',
+        text: 'Nur für Fehleingaben (falscher Betrag, falsches Mitglied, doppelt erfasst). Die Zahlung bleibt mit Grund sichtbar und zählt nicht mehr; der Beitrag ist danach wieder offen.',
+        grund: 'Grund',
+        grundHilfe: 'höchstens 200 Zeichen, keine Angaben zu persönlichen Umständen',
+        keineErstattung: 'Gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5) – das Storno ist keine Rückzahlung.',
+        knopf: 'Stornieren',
+      },
+    },
+    /** @type {Record<string, string>} */
+    fehler: {
+      recht: 'Keine Berechtigung für diese Zahlung.',
+      pruefung: 'Nicht gespeichert: Betrag höher als offen, Datum in der Zukunft oder Sollstellung storniert. Bitte neu laden und prüfen.',
+      doppelt: 'Diese Zahlung gibt es schon.',
+      fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+    },
+  },
   beitraege: {
     titel: 'Beiträge',
     pfad: 'Verein',

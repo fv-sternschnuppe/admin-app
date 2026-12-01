@@ -4,7 +4,7 @@
  * Ermäßigung/Erlass, Mindestbeitrag). Regeln aus js/regeln/beitrag.js; die Datenbank prüft dasselbe und die Rechte.
  * Satzung: § 4 Abs. 9, § 5
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import {
   beitragslauf, centAus, einzuegeJeMonat, euro, ladeBeitragsdaten, ladeBeitragVon, mindestbeitragEintragen, nachlassEintragen, nachzuholen, sollstellungenAnlegen, speichereBeitrag,
 } from '../daten/beitraege.js';
@@ -17,6 +17,8 @@ import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
 import { rolle } from './core.js';
+import { Dialog, DFeld } from './dialog.jsx';
+import { BeitraegeReiter, Zahlungen, ZahlungenAmMitglied } from './zahlungen.jsx';
 import { Icon } from './icons.jsx';
 
 const T = Texte.beitraege;
@@ -38,6 +40,7 @@ function plusMonat(m, n) {
 /** @param {{ unter?: string }} props */
 export function Beitraege({ unter }) {
   const lauf = unter?.match(/^lauf\/(\d{4}-\d{2})$/);
+  if (unter === 'zahlungen') return <Zahlungen />;
   return lauf ? <Beitragslauf key={unter} monat={lauf[1]} /> : <Uebersicht />;
 }
 
@@ -91,6 +94,7 @@ function Uebersicht() {
         <h1>{T.titel}</h1>
         <a class="knopf primaer" href={adresse(`beitraege/lauf/${h.slice(0, 7)}`)}><Icon name="beitraege" />{T.lauf(T.monate[Number(h.slice(5, 7)) - 1], h.slice(0, 4))}</a>
       </div>
+      <BeitraegeReiter aktiv="uebersicht" />
       <div class="kacheln">
         <div class="kachel"><span class="bez">{T.mindest}</span><span class="wert">{euro(mindest)}</span>
           <span class="bez">{letzter ? T.mindestSeit(datumKurz(letzter.gueltig_ab)) : T.mindestSatzung}</span>
@@ -253,6 +257,8 @@ export function BeitragBox({ m }) {
       {jahr && <><dt>{T.beitragsjahr}</dt><dd>{jahrText(jahr)} {T.nr(jahr.nr)}</dd></>}
       {naechstes && !endet && <><dt>{T.naechste}</dt><dd>{einzugAm(naechstes, einzugsmonat) === naechstes.beginn ? datumKurz(naechstes.beginn) : T.gestundetBis(datumKurz(naechstes.beginn), datumKurz(einzugAm(naechstes, einzugsmonat)))} · {euro(naechsterBetrag)}</dd></>}
     </dl>
+      {/* Stand und Zahlungen je Beitragsjahr (Mockup B3, S4) */}
+      <ZahlungenAmMitglied mitgliedId={m.id} />
       {darf && jahr && <div class="knoepfe-reihe">
         <button type="button" class="knopf sekundaer klein" onClick={() => setOffen('beitrag')}><Icon name="stift" />{T.beitragAendern}</button>
         {/* Ermäßigung nur mit eigenem Mitglied (Trigger nachlass_pruefen, ADR 0013) */}
@@ -270,43 +276,6 @@ function nachTag(d) {
   const x = new Date(`${d}T00:00:00Z`);
   x.setUTCDate(x.getUTCDate() + 1);
   return x.toISOString().slice(0, 10);
-}
-
-/**
- * Rahmen eines Dialogs mit Formular, Fehler und Knöpfen.
- * @param {{ titel: string, id: string, knopf: string, fehler: string | null, sendet: boolean, gesperrt?: boolean,
- *   absenden: () => Promise<void>, fertig: (ok: boolean) => void, children: preact.ComponentChildren }} props
- */
-function Dialog({ titel, id, knopf, fehler, sendet, gesperrt, absenden, fertig, children }) {
-  const dialog = useRef(/** @type {HTMLDialogElement | null} */ (null));
-  useEffect(() => { dialog.current?.showModal(); }, []);
-  return (
-    <dialog class="dialog-einladen" ref={dialog} aria-labelledby={id} onClose={() => fertig(false)}>
-      <form class="dialog-inhalt" onSubmit={async e => { e.preventDefault(); await absenden(); }}>
-        <h2 id={id}>{titel}</h2>
-        {fehler && <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{fehler}</span></div>}
-        {children}
-        <div class="knoepfe">
-          <button type="button" class="knopf sekundaer" onClick={() => dialog.current?.close()}>{D.abbrechen}</button>
-          <button type="submit" class="knopf primaer" disabled={sendet || gesperrt}>{knopf}</button>
-        </div>
-      </form>
-    </dialog>
-  );
-}
-
-/**
- * Feld im Dialog.
- * @param {{ id: string, label: string, pflicht?: boolean, hilfe?: string, children: preact.ComponentChildren }} props
- */
-function DFeld({ id, label, pflicht, hilfe, children }) {
-  return (
-    <div class="feld">
-      <label for={id}>{label}{pflicht && <span class="pflicht"> *</span>}</label>
-      {children}
-      {hilfe && <span class="hilfe" id={`${id}-hilfe`}>{hilfe}</span>}
-    </div>
-  );
 }
 
 /** Ergebnis speichern und Dialog schließen @param {import('../daten/beitraege.js').Ergebnis} e @param {(t: string | null) => void} setFehler @param {(ok: boolean) => void} fertig */

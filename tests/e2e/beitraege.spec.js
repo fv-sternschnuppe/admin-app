@@ -17,6 +17,7 @@ const DATEN = {
     { id: 's3', mitglied_id: 'm-emil', beitragsjahr_beginn: '2026-11-01', faellig_am: '2026-11-01', einzug_am: '2026-11-01', betrag: 1200, angelegt_am: '2026-11-30T10:00:00Z', storniert_am: null, storno_grund: null },
     { id: 's4', mitglied_id: 'm-rita', beitragsjahr_beginn: '2026-11-01', faellig_am: '2026-11-01', einzug_am: '2026-11-01', betrag: 1200, angelegt_am: '2026-11-30T10:00:00Z', storniert_am: null, storno_grund: null },
   ],
+  zahlungen: [],
 };
 
 /**
