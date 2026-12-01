@@ -33,6 +33,10 @@ GitHub-Organisation, Repository und Supabase. Diese Liste sorgt dafür, dass der
 - [ ] Konto (Authentication → Users) ausgeschiedener Vorstandsmitglieder löschen
 - [ ] Verpflichtung auf Vertraulichkeit unterschrieben (§ 11 Abs. 3 Satzung, ab G7)
 
+- **Administratorkonto mit dem eigenen Mitglied verknüpfen** (`profile`), wenn der Administrator zugleich Mitglied
+  ist: Nur dann greifen die Sperren „nie für sich selbst“ bei Ermäßigung und Storno (ADR 0013); ein Konto ohne
+  Mitglied darf beides nicht.
+
 ## Inbetriebnahme (einmalig)
 
 - [ ] Impressum: `vertreten_durch` (und nach der Eintragung `registereintrag`) setzen ([SUPABASE.md](SUPABASE.md#impressum-g7))

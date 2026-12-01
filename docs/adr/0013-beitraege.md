@@ -1,6 +1,6 @@
 # ADR 0013: Beiträge, Ermäßigungen und Sollstellungen
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0007](0007-satzungsregeln-als-code.md),
   [ADR 0009](0009-mitglieder-aemter-konten.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup
@@ -51,7 +51,7 @@ und bekommen eigene Tabellen.
   ohne Zeile in `beitraege` Mindestbeitrag und Beitrittsmonat. Nicht änderbar; **kein Löschen, sondern Storno** mit
   Pflichtgrund (sichtbar für die Kassenprüfung), nur durch Vorsitz, stellv. Vorsitz oder Administrator und nie für das
   eigene Mitglied. Ab B3 kein Storno mehr, wenn Zahlungen bestehen.
-- **Hilfsfunktionen** im Schema `intern` (`intern.beitragsjahr`, `intern.mindestbeitrag_am`, `intern.sollbetrag`):
+- **Hilfsfunktionen** im Schema `intern` (`intern.beitragsjahr_beginn`, `intern.einzug_am`, `intern.mindestbeitrag_am`, `intern.sollbetrag`, `intern.vorstand_beschlossen`):
   `security invoker`, `set search_path = ''`, für `anon` gesperrt, mit Satzungsverweis.
 - **Gleiche Fälle in JS und SQL:** Zu jedem Testfall von `beitrag.js` in `tests/unit/beitrag.test.js` gibt es einen
   pgTAP-Gegenfall für die SQL-Funktionen; `satzung-pruefer` prüft das bei Änderungen.
@@ -80,6 +80,26 @@ und bekommen eigene Tabellen.
 - **B2a:** Migration (Tabellen, Policies, Trigger, Hilfsfunktionen), pgTAP je Rolle, Datenzugriff
   `js/daten/beitraege.js` (ohne Oberfläche).
 - **B2b:** Oberfläche nach Mockup B2 (Bereich „Beiträge“, Beitragslauf, Beitrag am Mitglied, Dialoge), E2E-Tests.
+
+## Nachtrag 2026-12-01 (B2a umgesetzt, Befunde der Prüfungen)
+
+- **Stichentscheid** (§ 7 Abs. 5 Satz 2): `nachlaesse.stichentscheid` – bei Stimmengleichheit entscheidet die Stimme des
+  Vorsitzes bzw. der Stellvertretung; Regel `vorstandBeschlossen` in `js/regeln/vorstand.js` und
+  `intern.vorstand_beschlossen` (gleiche Fälle); höchstens vier Stimmen (§ 7 Abs. 1).
+- **Nie für sich selbst** gilt auch für den eigenen Beitrag und Einzugsmonat (ein verschobener Einzug ist eine
+  Stundung, F23). Ein Administratorkonto **ohne verknüpftes Mitglied** trägt keine Nachlässe ein und storniert nicht
+  (sonst griffe die Sperre nicht) – das Administratorkonto des Kassenwarts muss mit seinem Mitglied verknüpft sein.
+- **Gesperrt nach der Sollstellung** auch für neue Einträge: kein Nachlass und kein Mindestbeitrag für schon
+  festgestellte Beitragsjahre (sonst Storno und neue Sollstellung); Sollstellungen nur für begonnene Beitragsjahre.
+- **Wer angelegt bzw. storniert hat**, steht als Mitglied (`angelegt_von_mitglied`, `storniert_von_mitglied`), nicht
+  als Konto – die Zuordnung Konto ↔ Mitglied sehen nur Vorsitz, Stellv. und Administrator (ADR 0011, Nachtrag M2b).
+- Beitrag anlegen ohne `upsert` (erst ändern, sonst anlegen); `mitglied_id` und Beitragsjahr eines Nachlasses sind
+  nicht änderbar. Ein später zu niedrig gewordener Beitrag bleibt änderbar (Einzugsmonat); geprüft wird nur ein neuer
+  Betrag.
+- **F27:** Die MV darf den Mindestbeitrag auch unter 12,00 € senken (geprüft wird nur > 0 €); bei der
+  Zweidrittelmehrheit zählen Gäste nicht zu den anwesenden Personen (Hinweis im Dialog, B2b).
+- **Nachholen:** `nachzuholen()` findet begonnene Beitragsjahre mit vergangenem Einzug ohne Sollstellung (z. B. nach
+  zurückverlegtem Einzugsmonat) – Hinweis im Beitragslauf (B2b).
 
 ## Begründung
 

@@ -71,7 +71,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
 | B1 ✅ | Regeln Beitrag | `js/regeln/beitrag.js`: Beitragsjahr ab Beitrittsmonat, Fälligkeit, Mindestbeitrag zum Beginn des Beitragsjahres, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung), Beitrag bis zum Ende der Mitgliedschaft (F25: kein Verzicht nach Kündigung); Entscheidungen F23–F26 | Unit-Tests |
-| B2a | Beiträge (Datenbank) | [ADR 0013](adr/0013-beitraege.md); Tabellen `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen` mit RLS je Amt, Prüfungen nach § 4 Abs. 9 und § 5 (wie `js/regeln/beitrag.js`), Sollstellung nur passend zum Sollbetrag; `js/daten/beitraege.js`; pgTAP | `supabase test db` grün |
+| B2a ✅ | Beiträge (Datenbank) | [ADR 0013](adr/0013-beitraege.md); Tabellen `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen` mit RLS je Amt, Prüfungen nach § 4 Abs. 9 und § 5 (wie `js/regeln/beitrag.js`), Sollstellung nur passend zum Sollbetrag; `js/daten/beitraege.js`; pgTAP | `supabase test db` grün |
 | B2b 🎨 | Beiträge & monatlicher Beitragslauf (Oberfläche) | Mockup [`b2-beitraege.html`](mockups/b2-beitraege.html) (freigegeben); Bereich „Beiträge“ mit Mindestbeitrag und Einzügen je Monat, Beitragslauf mit Sollstellung, Beitrag/Einzugsmonat und Ermäßigung am Mitglied | Beitragslauf März 2027 → nur Mitglieder mit Einzugsmonat März |
 | B3 | Zahlungen erfassen | Zahlung manuell (bar/Überweisung) gegen Sollbetrag, Übersicht offen/bezahlt, Beitragsstatus am Mitglied | Zahlung buchen → Mitglied „bezahlt“ |
 | B4 | Mahnung | Mahnliste, Mahnschreiben (Druck/E-Mail-Vorlage), Mahndatum, Hinweis „Ausschluss möglich“ | Rückständiges Testmitglied erscheint nach Stichtag |

@@ -72,6 +72,18 @@ Abs. 4).
 | Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten); als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (kein zeitgesteuerter Job; mit dem Secret ließe sich ein Hash zu einer vermuteten Adresse nachrechnen – deshalb zählt die Löschung); Logs nach den Fristen des Free-Plans |
 | Tabellen | `mitglieder`, `intern.beitritt_versuche` |
 
+### 4b. Beiträge (B2, ADR 0013)
+
+| | |
+|---|---|
+| Zweck | Mitgliedsbeiträge festlegen und einziehen (Satzung § 4 Abs. 8–9, § 5) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft); Sollstellungen als Buchungsgrundlage zusätzlich lit. c (§ 147 AO) |
+| Betroffene | Mitglieder |
+| Daten | gewählter Beitrag, Einzugsmonat, Datum der Erklärung; Ermäßigung bzw. Erlass mit Beitragsjahr, Antrag, Beschluss (Stimmen) und kurzer Angabe der gemeinnützigen Arbeit (≤ 100 Zeichen, keine Angaben zu Einkommen, Gesundheit oder sozialen Umständen); Sollbeträge je Beitragsjahr mit Fälligkeit, Einzug, Storno und Grund; Mindestbeiträge (keine Personendaten) |
+| Empfänger | Vorstand (lesen), Kassenwart, Vorsitz, stellv. Vorsitz, Administrator (bearbeiten); Auftragsverarbeiter Supabase |
+| Löschfrist | Beitrag und Ermäßigung wie die Stammdaten nach Austritt; Angabe zur gemeinnützigen Arbeit ein Jahr nach Ende des Beitragsjahres samt Änderungsprotokoll; Sollstellungen 10 Jahre (§ 147 AO), bei Anonymisierung des Mitglieds mit dem anonymisierten Datensatz (D2) |
+| Tabellen | `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen` |
+
 ### 5. Änderungsprotokoll
 
 | | |
@@ -79,8 +91,8 @@ Abs. 4).
 | Zweck | Nachvollziehbarkeit von Änderungen (Kassenprüfung, Entlastung, Integrität, Art. 5 Abs. 2 DSGVO) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto (nur im SQL Editor lesbar) bzw. Datenbankrolle, Mitglied der ändernden Person, Zeitpunkt, betroffenes Mitglied |
-| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein; Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
-| Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); bis D2 von Hand (SUPABASE.md) |
+| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen); Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
+| Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); die Angabe der gemeinnützigen Arbeit bei Nachlässen ein Jahr nach Ende des Beitragsjahres (ADR 0013); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `audit_log` |
 
 ### 6. E-Mail-Versand (Einladungen, Anmeldelinks)
