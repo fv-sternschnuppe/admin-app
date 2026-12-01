@@ -34,7 +34,7 @@ Das sind neue Tabellen mit Personendaten (Gegenpartei: Mitglieder, Spender, Firm
 | `bezeichnung` | `text`, 1–40 Zeichen („Girokonto“, „Barkasse“) |
 | `anfangsbestand` | `bigint`, Cent (darf bei der Barkasse nicht negativ sein) |
 | `stichtag` | `date` – Stand laut Kontoauszug bzw. Kassenzählung; gebucht wird ab diesem Tag |
-| `hinweis` | `text`, ≤ 100 Zeichen, z. B. „verwahrt von Carla Kasse“ – keine weiteren Angaben zur Person |
+| `hinweis` | `text`, ≤ 100 Zeichen, z. B. „verwahrt vom Kassenwart“ – Amt statt Name, keine Angaben zur Person |
 
 Kein Anlegen und Löschen über die API. Anfangsbestand und Stichtag ändert der Kassenwart nur, **solange das Konto keine
 Buchungen hat**; die Bezeichnung und der Hinweis jederzeit. Die IBAN des Girokontos bleibt in `verein_intern` (ADR 0016).
@@ -67,7 +67,7 @@ Löschen nur ohne Buchungen. Die Kategorie mit Schlüssel `mitgliedsbeitraege` l
 | `kategorie_id` | `uuid`, Pflicht außer bei `umbuchung`; Richtung muss passen |
 | `gegenpartei` | `text`, 1–70 Zeichen (bei Umbuchung leer) |
 | `text` | `text`, 1–140 Zeichen |
-| `mitglied_id` | `uuid`, nur bei Buchungen aus Zahlungen (`on delete restrict`, wie `zahlungen`) |
+| `mitglied_id` | `uuid`, nur bei Buchungen aus Zahlungen und Rücklastschriften (`on delete restrict`, wie `zahlungen`) |
 | `zahlung_id` | `uuid unique`, Buchung aus einer Zahlung (Überweisung, bar) |
 | `lauf_id` | `uuid unique`, Sammelbuchung eines Lastschriftlaufs |
 | `lastschrift_id` | `uuid unique`, Rückgabe einer Lastschrift |
@@ -76,7 +76,9 @@ Löschen nur ohne Buchungen. Die Kategorie mit Schlüssel `mitgliedsbeitraege` l
 | `storno_grund` | `text`, 1–200 Zeichen, nur bei `storno` |
 | `erfasst_am`, `erfasst_von_mitglied` | setzt der Trigger |
 
-- **Unveränderlich:** kein `update` und kein `delete` über die API (auch nicht für den Kassenwart). Eine Buchung gilt
+- **Unveränderlich:** kein `update` und kein `delete` – ein Trigger `before update or delete` weist jede Änderung ab,
+  **auch im SQL Editor** (`postgres`, Konzept 10.1); einzige Ausnahme ist später die Löschung nach Ablauf der Frist
+  über eine eigene Funktion (D2). Eine Buchung gilt
   als storniert, wenn eine Gegenbuchung auf sie zeigt; die Gegenbuchung hat den umgekehrten Betrag, dasselbe Konto,
   dieselbe Kategorie, das Datum des Stornos und einen Grund. Eine Gegenbuchung lässt sich nicht stornieren (richtig
   neu buchen). Eine Umbuchung wird als Ganzes storniert (beide Hälften).
@@ -84,7 +86,11 @@ Löschen nur ohne Buchungen. Die Kategorie mit Schlüssel `mitgliedsbeitraege` l
   keinem Bereich und nicht als Einnahme oder Ausgabe.
 - **Steuerlicher Bereich** nur über die Kategorie (keine eigene Spalte, keine Abweichung je Buchung).
 - **Barkasse nie negativ:** Eine Buchung, nach der der Bestand der Barkasse am Buchungsdatum oder danach unter 0 läge,
-  lehnt die Datenbank ab.
+  lehnt die Datenbank ab (Sperre je Konto per Advisory Lock gegen gleichzeitige Buchungen). Das gilt auch für die
+  automatische Gegenbuchung eines Bar-Stornos: Dann wird das Storno der Zahlung mit einer verständlichen Meldung
+  abgewiesen („erst die Barkasse ausgleichen“) – lieber keine Buchung als ein falscher Bestand.
+- **Gegenbuchung** trägt nur `storno_von` (keine `zahlung_id`, `lauf_id`, `lastschrift_id`), damit die Eindeutigkeit
+  der Herkunft bleibt.
 
 ### Schreiben nur über Funktionen (Kassenwart)
 
@@ -94,24 +100,29 @@ Angemeldete Personen haben kein Schreibrecht auf `buchungen`. Funktionen in `int
 
 - `buchen(datum, konto, betrag, kategorie, gegenpartei, text)` – Einnahme bzw. Ausgabe nach dem Vorzeichen,
 - `umbuchen(von, nach, datum, betrag, text)`,
-- `buchung_stornieren(buchung, grund)` – nicht für Buchungen aus Zahlungen, Läufen oder Rücklastschriften (die
-  storniert die Zahlung bzw. Rücklastschrift, s. u.).
+- `buchung_stornieren(buchung, grund)` – für eigene Buchungen und Umbuchungen; für die **Sammelbuchung eines Laufs**
+  und die **Buchung einer Rücklastschrift** ebenfalls (Korrekturweg, z. B. falsches Datum: stornieren und als normale
+  Buchung richtig neu buchen – Zahlungen und Lauf bleiben davon unberührt). Nicht für Buchungen aus einer Zahlung
+  (Überweisung, bar): die bucht nur das Storno der Zahlung zurück.
 
 `konten` und `kategorien` ändert der Kassenwart direkt (Spaltenrechte, Policies, Trigger für die Regeln oben).
 **Keine Vertretung:** Vorsitz, Stellvertretung und Administrator buchen nicht (Entscheidung zum Mockup).
 
 ### Buchungen aus Zahlungen und Lastschriftläufen (automatisch)
 
-Triggerfunktionen in `intern` (`security definer`, ohne Amtsprüfung – sie laufen nur als Folge einer erlaubten
-Zahlung bzw. eines Laufs, deren Rechte ADR 0015/0017 regeln):
+Triggerfunktionen bzw. Ergänzungen in `intern` (`security definer`, ohne eigene Amtsprüfung – sie laufen nur als
+Folge einer erlaubten Zahlung bzw. eines Laufs, deren Rechte ADR 0015/0017 regeln; `returns trigger` bzw. nur aus den
+Funktionen des Laufs aufgerufen, kein Ausführungsrecht für `authenticated` oder `anon`). Alle Werte stammen aus der
+Zahlung bzw. dem Lauf und dem Mitglied, nichts aus der Eingabe; `erfasst_von_mitglied` ist, wer die Zahlung erfasst
+hat. Auslöser sind eindeutig, damit nichts doppelt bucht:
 
 | Anlass | Buchung |
 |---|---|
-| Zahlung Überweisung erfasst | Einnahme auf dem Girokonto, Datum = Eingang, Kategorie `mitgliedsbeitraege`, Gegenpartei = Name des Mitglieds, Text „Mitgliedsbeitrag <Beitragsjahr> · Überweisung“ |
-| Zahlung bar erfasst | dasselbe auf der Barkasse |
-| Zahlung storniert | Gegenbuchung (Art `storno`, Grund = Storno-Grund der Zahlung) |
-| „Einzug gutgeschrieben“ | **eine** Einnahme auf dem Girokonto über die Summe des Laufs (Sammelbuchung, wie auf dem Kontoauszug), Gegenpartei „Beitragslauf <Monat>“, Text „Sammellastschrift · n Beiträge“; die einzelnen Zahlungen (Art `lastschrift`) buchen nicht einzeln |
-| Rücklastschrift | Ausgabe auf dem Girokonto über den Betrag, Datum der Rückbuchung, Kategorie `mitgliedsbeitraege`, Gegenpartei = Mitglied, Text „Rücklastschrift <Grund>“ – die Sammelbuchung bleibt unverändert |
+| Zahlung Überweisung erfasst (nur `art = 'ueberweisung'`) | Einnahme auf dem Girokonto, Datum = Eingang, Kategorie `mitgliedsbeitraege`, Gegenpartei = Name des Mitglieds, Text „Mitgliedsbeitrag <Beitragsjahr> · Überweisung“ |
+| Zahlung bar erfasst (nur `art = 'bar'`) | dasselbe auf der Barkasse |
+| Zahlung Überweisung oder bar storniert | Gegenbuchung (Art `storno`, Grund = Storno-Grund der Zahlung) |
+| „Einzug gutgeschrieben“ (in `intern.lastschriftlauf_gutschreiben`) | **eine** Einnahme auf dem Girokonto über die Summe des Laufs (Sammelbuchung, wie auf dem Kontoauszug), Datum = Tag der Gutschrift, Kategorie `mitgliedsbeitraege`, Gegenpartei „Beitragslauf <Monat>“, Text „Sammellastschrift · n Beiträge“, `lauf_id`; Zahlungen mit `art = 'lastschrift'` buchen **nicht** einzeln |
+| Rücklastschrift (in `intern.ruecklastschrift_erfassen`) | **genau eine** Ausgabe auf dem Girokonto über den Betrag, Datum der Rückbuchung, Kategorie `mitgliedsbeitraege`, Gegenpartei = Mitglied (nicht der Kontoinhaber), `mitglied_id`, `lastschrift_id`, Text „Rücklastschrift“ ohne Rückgabecode (der bleibt in `lastschriften`, nur Kassenwart); das Storno der Lastschrift-Zahlung bucht nicht zusätzlich; die Sammelbuchung bleibt unverändert |
 
 - Liegt das Datum vor dem Stichtag des Kontos, entsteht keine Buchung (Bestand vor dem Start steckt im
   Anfangsbestand); ein späteres Storno einer solchen Zahlung bucht ebenfalls nicht.
@@ -122,13 +133,22 @@ Zahlung bzw. eines Laufs, deren Rechte ADR 0015/0017 regeln):
 
 `konten`, `kategorien`, `buchungen`: Vorstand (alle Ämter) und Administrator lesen (Schriftwart zugleich
 Kassenprüfer, § 7 Abs. 1d; Prüfvermerke K7). Mitglieder ohne Amt und `anon`: nichts. Änderungsprotokoll der drei
-Tabellen: wie Zahlungen (Vorstand, Administrator).
+Tabellen: wie Zahlungen (Vorstand, Administrator) – die Policy `audit_log_lesen` nimmt sie in die Vorstandsgruppe auf.
+Der Zähler `intern.buchungsnummern` hat keine Rechte für angemeldete Personen.
+
+Wer Zahlungen erfassen darf (Kassenwart, Vorsitz, Stellvertretung, **Administrator**, ADR 0015), löst damit
+Buchungen aus, ohne selbst buchen zu dürfen.
 
 ### Regeln (`js/regeln/kasse.js`, getestet, in der Datenbank wiederholt)
 
 Geschäftsjahr einer Buchung (Kalenderjahr, § 1 Abs. 4), Buchungsnummer, Kontostand zu einem Tag (Anfangsbestand +
 Buchungen bis einschließlich), Summen nach Bereich und Kategorie ohne Umbuchungen (Grundlage der Jahresrechnung K6),
 Storno erlaubt (nicht schon storniert, keine Gegenbuchung, nicht aus Zahlung), Barkasse nicht negativ.
+
+### Abweichung von ADR 0015
+
+ADR 0015 kündigte `zahlungen.buchung_id` an; verknüpft wird umgekehrt über `buchungen.zahlung_id` (die Zahlung
+entsteht zuerst, die Buchung folgt ihr; `zahlungen` bleibt unverändert).
 
 ### Umsetzung (geteilt, Roadmap)
 
@@ -149,7 +169,7 @@ Storno erlaubt (nicht schon storniert, keine Gegenbuchung, nicht aus Zahlung), B
 - **Bereich über die Kategorie**: Ehrenamtliche wählen eine verständliche Kategorie, die steuerliche Zuordnung bleibt
   einheitlich; die Jahresrechnung (K6) summiert danach.
 - **Schreiben über Funktionen** wie bei Mandaten und Läufen: die Regeln (Nummer, Vorzeichen, Bestand der Barkasse,
-  Storno) stehen an einer Stelle und gelten auch für den SQL Editor nur dort, wo Trigger sie prüfen.
+  Storno) stehen an einer Stelle; die Unveränderlichkeit sichert zusätzlich ein Trigger, der auch im SQL Editor greift.
 - **Automatisch buchen** (Entscheidung): keine doppelte Erfassung, Beiträge in der Kasse stimmen mit den Zahlungen
   überein; die Sammelbuchung entspricht dem Kontoauszug und dem Buchungsbudget der Bank.
 - **Nur zwei Konten** (Entscheidung): kein Anlegen, weniger Oberfläche; ein drittes Konto bräuchte eine neue ADR.
@@ -166,14 +186,30 @@ Storno erlaubt (nicht schon storniert, keine Gegenbuchung, nicht aus Zahlung), B
 ## Datenschutz & Sicherheit
 
 - **Personendaten:** Gegenpartei (Name von Mitgliedern, Spendern, Firmen, Händlern) und Text; bei Buchungen aus
-  Zahlungen der Bezug zum Mitglied. Keine IBAN, keine Anschrift, **keine Angaben über Kinder** im Text (Hinweis im
-  Formular). Hinweis bei der Barkasse nur „verwahrt von <Name>“.
-- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. c DSGVO (Buchführung, § 147 AO), lit. b (Mitgliedschaft), lit. f
-  (Gegenparteien, die nicht Mitglied sind).
-- **Aufbewahrung:** Buchungen 10 Jahre (§ 147 AO); das Mitglied wird in dieser Zeit anonymisiert statt gelöscht (D2),
-  der Name in der Buchung bleibt als Teil des Buchungssatzes. Danach Löschung (D2).
+  Zahlungen und Rücklastschriften der Bezug zum Mitglied. Keine IBAN, keine Anschrift.
+- **Keine Daten über Kinder und ihre Familien** (Konzept 3.5) – weder im Text noch in der **Gegenpartei**: bei
+  Kostenübernahmen ist die Gegenpartei der Träger bzw. die Kita, nie Eltern; bei Barverkäufen kein Käufername
+  („Kuchenverkauf Sommerfest“). Hilfetext an beiden Feldern.
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. c DSGVO (Aufzeichnungspflichten § 63 Abs. 3, § 147 AO; Rechenschaft des
+  Vorstands § 27 Abs. 3, § 666 BGB), lit. b (Mitgliedschaft; Verträge mit Händlern), lit. f (Spender und andere
+  Dritte). Das Verarbeitungsverzeichnis bekommt die Betroffenengruppe „Dritte (Spender, Händler)“; die Information nach
+  Art. 14 DSGVO für Dritte klärt spätestens S1 (Spenden).
+- **Aufbewahrung:** Buchungen 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO), Belege (K2) 8 Jahre.
+  **Der Name in der Gegenpartei bleibt als Teil des Buchungssatzes bis zur Löschung der Buchung** (Art. 17 Abs. 3
+  lit. b DSGVO) – wie im Konzept 3.3 („Name und Anschrift bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen
+  Buchungen“); eine frühere Anonymisierung des Mitglieds ändert Buchungen nicht. `erfasst_von_mitglied` wird wie im
+  Änderungsprotokoll mit dem Mitglied geleert (D2). Buchungen mit Bezug zum Mitglied gehören in die Auskunft (D4).
 - **Rechte:** RLS auf allen drei Tabellen, lesen nur Vorstand und Administrator, schreiben nur der Kassenwart über
-  Funktionen bzw. Policies; `anon` nichts. pgTAP je Rolle (Zugriff und Ablehnung), auch: Zahlung durch den Vorsitz
-  bucht, der Vorsitz selbst bucht nicht; keine Änderung oder Löschung einer Buchung, auch nicht durch den Kassenwart.
+  Funktionen bzw. Policies; `anon` nichts. pgTAP je Rolle (Kassenwart, Kassenwart mit beendetem Amt, Vorsitz,
+  Stellvertretung, Schriftwart, Administrator, Mitglied ohne Amt, Konto ohne Mitglied, `anon`): Lesen, Funktionen und
+  direkte Aufrufe der `intern`-Funktionen; Triggerfunktionen ohne Ausführungsrecht. Fachlich: Zahlung durch Vorsitz
+  bzw. Administrator bucht, sie selbst buchen nicht; Lastschrift-Zahlung bucht nicht einzeln, Lauf bucht einmal,
+  Rücklastschrift genau einmal; Zahlung vor dem Stichtag bucht nicht (auch ihr Storno nicht); Barkasse nicht negativ
+  (auch rückdatiert, auch beim Bar-Storno); Storno einer Gegenbuchung und doppeltes Storno abgewiesen; Umbuchung nur als
+  Ganzes; Bereich/Richtung einer benutzten Kategorie fest, `mitgliedsbeitraege` nicht ausblendbar; Anfangsbestand mit
+  Buchungen fest, Konten weder anlegen noch löschen; **`update`/`delete` einer Buchung auch als `postgres` abgewiesen**;
+  Protokoll für den Vorstand sichtbar, nicht für Mitglieder.
 - **Änderungsprotokoll** (Trigger `protokoll`) auf allen drei Tabellen; lesen wie die Tabellen.
-- Verarbeitungsverzeichnis: neue Verarbeitung „Kasse und Buchführung“ (Daten, Empfänger, Frist) mit K1a.
+- Verarbeitungsverzeichnis: neue Verarbeitung „Kasse und Buchführung“ (Daten, Empfänger, Frist, Dritte) und
+  Konzept 3.3 (Frist für Buchungen und Belege festlegen) mit K1a.
+- Die Jahressperre (K6) muss auch automatische Buchungen mit zurückdatiertem Eingang abfangen.
