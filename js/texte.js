@@ -582,7 +582,7 @@ export const Texte = {
       danachBezahlt: 'Danach: bezahlt',
       /** @param {string} o */
       danachTeilweise: o => `Danach: teilweise bezahlt, offen ${o}`,
-      hinweis: 'Wer die Zahlung erfasst, steht im Verlauf. Die Buchung im Kassenbuch folgt mit der Kasse (K1).',
+      hinweis: 'Wer die Zahlung erfasst, steht im Verlauf. Die Zahlung bucht automatisch in der Kasse (Überweisung auf das Girokonto, bar in die Barkasse; ab dem Stichtag des Kontos).',
       speichern: 'Zahlung speichern',
       fehler: {
         eingang_am: { fehlt: 'Bitte das Eingangsdatum angeben.', format: 'Das Datum ist nicht gültig.', zukunft: 'Der Eingang liegt in der Zukunft.' },
@@ -598,14 +598,14 @@ export const Texte = {
         text: 'Nur für Fehleingaben (falscher Betrag, falsches Mitglied, doppelt erfasst). Die Zahlung bleibt mit Grund sichtbar und zählt nicht mehr; der Beitrag ist danach wieder offen.',
         grund: 'Grund',
         grundHilfe: 'höchstens 200 Zeichen, keine Angaben zu persönlichen Umständen',
-        keineErstattung: 'Gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5) – das Storno ist keine Rückzahlung.',
+        keineErstattung: 'Gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5) – das Storno ist keine Rückzahlung. In der Kasse entsteht eine Gegenbuchung.',
         knopf: 'Stornieren',
       },
     },
     /** @type {Record<string, string>} */
     fehler: {
       recht: 'Keine Berechtigung für diese Zahlung.',
-      pruefung: 'Nicht gespeichert: Betrag höher als offen, Datum in der Zukunft oder Sollstellung storniert. Bitte neu laden und prüfen.',
+      pruefung: 'Nicht gespeichert: Betrag höher als offen, Datum in der Zukunft, Sollstellung storniert – oder beim Storno einer Barzahlung reicht die Barkasse nicht. Bitte neu laden und prüfen.',
       doppelt: 'Diese Zahlung gibt es schon.',
       fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
     },
@@ -1079,7 +1079,7 @@ export const Texte = {
       fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
     },
   },
-  /** Kasse: Konten und Buchungen (K1b, Mockup K1, ADR 0018) */
+  /** Kasse: Konten und Buchungen (K1b, K1c, Mockup K1, ADR 0018) */
   kasse: {
     titel: 'Kasse',
     laedt: 'Kasse wird geladen …',
@@ -1175,7 +1175,8 @@ export const Texte = {
       unbekannt: 'Diese Buchung gibt es nicht.',
       stornieren: 'Stornieren …',
       hinweis: 'Gebuchtes lässt sich nicht ändern oder löschen. Ein Fehler wird storniert: Die App legt eine Gegenbuchung mit Grund an (beide bleiben sichtbar), danach wird richtig neu gebucht.',
-      zahlungHinweis: 'Buchung aus einer Zahlung: Storno über Beiträge → Zahlungen.',
+      zahlungHinweis: 'Buchung aus einer Zahlung zum Beitrag: Storno über Beiträge → Zahlungen (bucht automatisch zurück).',
+      laufHinweis: 'Sammelbuchung aus dem Beitragslauf („Einzug gutgeschrieben“). Bei einem Fehler (z. B. falsches Datum) stornieren und richtig neu buchen – die Zahlungen bleiben.',
     },
     storno: {
       /** @param {string} nr */

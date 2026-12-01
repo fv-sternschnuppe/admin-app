@@ -227,7 +227,9 @@ Die SEPA-Datei entsteht im Browser und wird nicht gespeichert. Zahlungen mit Art
 **Kasse** (`konten`, `kategorien`, `buchungen`, K1a, ADR 0018): buchen, umbuchen und stornieren nur der Kassenwart über
 `buchen`, `umbuchen` und `buchung_stornieren`. Buchungen sind **auch im SQL Editor unveränderlich** (Trigger, auch gegen `truncate`) – Fehler
 stornieren. Trigger nie abschalten (`disable trigger`, `session_replication_role`); das Änderungsprotokoll und die
-Kassenprüfung würden es zeigen. Auskunft an Dritte (Spender, Händler): Suche in `buchungen.gegenpartei` (D4). Anfangsbestand und Stichtag der beiden Konten trägt der Kassenwart vor der ersten Buchung ein (danach fest):
+Kassenprüfung würden es zeigen. Auskunft an Dritte (Spender, Händler): Suche in `buchungen.gegenpartei` (D4).
+Zahlungen zum Beitrag, „Einzug gutgeschrieben“ und Rücklastschriften buchen automatisch (K1c) – ab dem Stichtag des
+jeweiligen Kontos. Anfangsbestand und Stichtag der beiden Konten trägt der Kassenwart vor der ersten Buchung ein (danach fest):
 
 ```sql
 update public.konten set anfangsbestand = 102000, stichtag = '2027-01-01' where art = 'giro';  -- Cent

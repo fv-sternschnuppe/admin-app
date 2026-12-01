@@ -419,6 +419,8 @@ function BuchungSeite({ id }) {
         <section class="box">
           <p class="hinweis-klein">{D.hinweis}</p>
           {hindernis === 'zahlung' && <p class="hinweis-klein">{D.zahlungHinweis}</p>}
+          {(b.lauf_id || b.lastschrift_id) && <p class="hinweis-klein">{D.laufHinweis}</p>}
+          {b.zahlung_id && <p><a href={adresse('beitraege/zahlungen')}>{Texte.zahlungen.titel} → {Texte.zahlungen.reiter.zahlungen}</a></p>}
         </section>
       </div>
       {storno && <StornoDialog b={b} fertig={neu => { setStorno(false); if (neu) { setMeldung({ ok: true, text: K.storno.erledigt }); laden(); } }} />}

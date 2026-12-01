@@ -87,9 +87,15 @@ export function pruefeBuchung(f, k) {
   return fehler;
 }
 
-/** Kategorien, die zu Einnahme bzw. Ausgabe passen (aktiv) @param {Kategorie[]} liste @param {boolean} einnahme */
+/**
+ * Kategorien, die zu Einnahme bzw. Ausgabe passen (aktiv). „Mitgliedsbeiträge“ nur bei Einnahmen – Ausgaben dort
+ * entstehen nur als Rücklastschrift (keine Rückzahlung von Beiträgen).
+ * Satzung: § 4 Abs. 5
+ * @param {Kategorie[]} liste
+ * @param {boolean} einnahme
+ */
 export const passendeKategorien = (liste, einnahme) =>
-  liste.filter(k => k.aktiv && (k.richtung === 'beide' || (k.richtung === 'einnahme') === einnahme));
+  liste.filter(k => k.aktiv && (k.richtung === 'beide' || (k.richtung === 'einnahme') === einnahme) && (einnahme || k.schluessel !== 'mitgliedsbeitraege'));
 
 /**
  * Aufruf einer Funktion mit uuid als Ergebnis.

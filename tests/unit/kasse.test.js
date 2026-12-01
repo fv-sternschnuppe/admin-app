@@ -139,6 +139,10 @@ describe('Daten der Kasse', () => {
     expect(pruefeBuchung({ ...f, datum: '' }, k)).toEqual({ datum: 'fehlt' });
     expect(passendeKategorien(KATEGORIEN, true).map(x => x.id)).toEqual(['veranst']);
     expect(passendeKategorien(KATEGORIEN, false).map(x => x.id)).toEqual(['kita', 'veranst']);
+    // Mitgliedsbeiträge („beide“ für Rücklastschriften) nur bei Einnahmen anbieten (§ 4 Abs. 5)
+    const beitraege = { id: 'mb', name: 'Mitgliedsbeiträge', bereich: /** @type {const} */ ('ideell'), richtung: /** @type {const} */ ('beide'), schluessel: 'mitgliedsbeitraege', aktiv: true };
+    expect(passendeKategorien([beitraege], true).map(x => x.id)).toEqual(['mb']);
+    expect(passendeKategorien([beitraege], false)).toEqual([]);
   });
   it('buchen, umbuchen, stornieren über Funktionen', async () => {
     const c = client({ buchen: { data: 'b1' }, umbuchen: { data: 'u1' }, buchung_stornieren: { error: { code: '23514' } } });

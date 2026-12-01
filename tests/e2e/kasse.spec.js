@@ -32,11 +32,12 @@ const BUCHUNGEN = [
 /**
  * Tabellen und Funktionen der Kasse nachbilden; liefert die geschriebenen Anfragen.
  * @param {import('@playwright/test').Page} page
+ * @param {any[]} [zusatz] weitere Buchungen
  */
-async function kasseNachbilden(page) {
+async function kasseNachbilden(page, zusatz = []) {
   /** @type {{ ziel: string, methode: string, inhalt: any }[]} */
   const geschrieben = [];
-  const buchungen = [...BUCHUNGEN];
+  const buchungen = [...zusatz, ...BUCHUNGEN];
   for (const [t, daten] of /** @type {[string, any[]][]} */ ([['konten', KONTEN], ['kategorien', KATEGORIEN]])) {
     await page.route(`${SUPABASE}/rest/v1/${t}*`, route => {
       const req = route.request();
@@ -221,4 +222,23 @@ test('Mobil: Kontostände und Buchungen als Karten (S8)', async ({ page }) => {
   await expect(page.getByRole("button", { name: "Buchung erfassen" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Umbuchung" })).toBeHidden();
   await expect(page.locator('#kasse-bereich')).toBeHidden();
+});
+
+test('Buchungen aus Zahlung und Beitragslauf: Herkunft, Storno nur über die Zahlung (S6)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  await kasseNachbilden(page, [
+    buchung({ id: 'bz', nummer: '2027-0016', datum: '2027-02-10', betrag: 2400, kategorie_id: 'k-beitraege', gegenpartei: 'Emil Regenbogen', text: 'Mitgliedsbeitrag 02/2027–01/2028 · Überweisung', mitglied_id: 'm-emil', zahlung_id: 'z1' }),
+    buchung({ id: 'bl', nummer: '2027-0010', datum: '2027-02-01', betrag: 14400, kategorie_id: 'k-beitraege', gegenpartei: 'Beitragslauf 02/2027', text: 'Sammellastschrift · 6 Beiträge', lauf_id: 'l1' }),
+  ]);
+  await page.goto('./#/kasse');
+  const tabelle = page.locator('table.buchungen');
+  await expect(tabelle.getByRole('row', { name: /^2027-0016 / })).toContainText('aus Zahlung');
+  await expect(tabelle.getByRole('row', { name: /^2027-0010 / })).toContainText('aus Beitragslauf');
+  await page.goto('./#/kasse/buchung/bz');
+  await expect(page.getByText(/Storno über Beiträge → Zahlungen/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stornieren …' })).toHaveCount(0);
+  await page.goto('./#/kasse/buchung/bl');
+  await expect(page.getByText(/Sammelbuchung aus dem Beitragslauf/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stornieren …' })).toBeVisible();
 });

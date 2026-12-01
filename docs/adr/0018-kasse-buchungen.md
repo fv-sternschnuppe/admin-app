@@ -237,3 +237,20 @@ entsteht zuerst, die Buchung folgt ihr; `zahlungen` bleibt unverändert).
   Buchungen lässt sich nicht löschen (Fremdschlüssel), nur ausblenden.
 - Regeln in `js/regeln/kasse.js` (Geschäftsjahr, Nummer, Kontostand, Seite und Summen, Storno, Barkasse), Datenzugriff in
   `js/daten/kasse.js`; Oberfläche K1b, automatische Buchungen K1c.
+
+## Nachtrag K1c (Umsetzung)
+
+- **Trigger `zahlungen_buchen`** (`intern.zahlung_buchen`, `security definer`, ohne Ausführungsrecht für
+  angemeldete Personen) bucht nur Zahlungen mit Art `ueberweisung` bzw. `bar` – beim Anlegen eine Einnahme, beim
+  Storno die Gegenbuchung zum heutigen Tag mit dem Storno-Grund der Zahlung. Reicht die Barkasse für das Storno einer
+  Barzahlung nicht, lehnt die Datenbank das ganze Storno ab (Meldung im Zahlungsdialog).
+- **„Einzug gutgeschrieben“** und **Rücklastschrift**: `intern.lastschriftlauf_gutschreiben` und
+  `intern.ruecklastschrift_erfassen` (ADR 0017) neu angelegt (`create or replace`) mit der Sammelbuchung bzw. der
+  Ausgabe am Ende; Rechte und Prüfungen unverändert.
+- **Kategorie „Mitgliedsbeiträge“** hat jetzt die Richtung „beides“: Rücklastschriften mindern als Ausgabe die
+  Beitragseinnahmen derselben Kategorie (in der Jahresrechnung brutto ausgewiesen). Die Oberfläche bietet sie bei
+  manuellen Ausgaben nicht an (keine Rückzahlung von Beiträgen, § 4 Abs. 5). Die Prüfung „Richtung fest, sobald
+  gebucht“ hat die Migration dafür einmalig umgangen; die Bedeutung alter Buchungen ändert sich nicht.
+- **Gegenpartei** ist der Name des Mitglieds (`intern.mitglied_name`, ohne Anschrift), auch bei der Rücklastschrift –
+  nicht der Kontoinhaber des Mandats; der Text nennt das Beitragsjahr (`MM/JJJJ–MM/JJJJ`) und die Zahlart.
+
