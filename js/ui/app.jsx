@@ -6,6 +6,7 @@ import { bereich, START } from '../bereiche.js';
 import { Texte } from '../texte.js';
 import { ziel } from '../zugang.js';
 import { Anmelden, Gesendet, Link, RechtlichesOffen } from './anmeldung.jsx';
+import { Beitreten, BeitretenDatenschutz, BeitretenGesendet } from './beitreten.jsx';
 import { verwaltet } from '../daten/rolle.js';
 import { gehe, rolle, route, zugang } from './core.js';
 import { Einstellungen } from './einstellungen.jsx';
@@ -23,6 +24,8 @@ function tabTitel(r) {
     : r.seite === 'anmelden' || r.seite === 'gesendet' || r.seite === 'link' ? Texte.anmelden
     : r.seite === 'impressum' ? Texte.impressum
     : r.seite === 'datenschutz' ? Texte.datenschutz
+    : r.seite === 'beitreten' || r.seite === 'beitreten-gesendet' ? Texte.beitreten.titel
+    : r.seite === 'beitreten-datenschutz' ? Texte.beitreten.datenschutzTitel
     : Texte.unbekannt.titel;
   return seite ? `${seite} – ${Texte.titel}` : Texte.titel;
 }
@@ -40,6 +43,10 @@ export function App() {
   if (r.seite === 'anmelden') return <Anmelden />;
   if (r.seite === 'gesendet') return <Gesendet />;
   if (r.seite === 'link') return <Link tokenHash={r.tokenHash} art={r.art} />;
+  // „Mitglied werden“: öffentlich, immer ohne App-Rahmen (auch für Angemeldete)
+  if (r.seite === 'beitreten') return <Beitreten />;
+  if (r.seite === 'beitreten-gesendet') return <BeitretenGesendet />;
+  if (r.seite === 'beitreten-datenschutz') return <BeitretenDatenschutz />;
   if (r.seite === 'impressum' || r.seite === 'datenschutz') {
     const titel = r.seite === 'impressum' ? Texte.impressum : Texte.datenschutz;
     // Ohne Anmeldung ohne App-Rahmen (sonst sähe es aus, als wäre man angemeldet)

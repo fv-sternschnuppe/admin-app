@@ -132,6 +132,14 @@ describe('ziel (wer sieht was)', () => {
     expect(ziel(uebersicht, 'angemeldet', 'laedt')).toEqual({ zeigen: true });
   });
 
+  it('„Mitglied werden“ ist öffentlich – auch für Angemeldete ohne Verwaltung', () => {
+    for (const seite of /** @type {const} */ (['beitreten', 'beitreten-gesendet', 'beitreten-datenschutz'])) {
+      expect(ziel({ seite }, 'abgemeldet')).toEqual({ zeigen: true });
+      expect(ziel({ seite }, 'laedt')).toEqual({ zeigen: true });
+      expect(ziel({ seite }, 'angemeldet', 'nein')).toEqual({ zeigen: true });
+    }
+  });
+
   it('abgemeldet: Bereiche und unbekannte Adressen führen zur Anmeldung', () => {
     expect(ziel(bereich, 'abgemeldet')).toEqual({ zeigen: false, umleiten: '#/anmelden' });
     expect(ziel(unbekannt, 'abgemeldet')).toEqual({ zeigen: false, umleiten: '#/anmelden' });

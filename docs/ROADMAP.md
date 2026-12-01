@@ -60,7 +60,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | M4a ✅ | Austritt & Ende (Regeln, Datenbank) | Mockup [`m4-austritt.html`](mockups/m4-austritt.html) (freigegeben); Zweidrittelmehrheit als Regel; Kündigung, Ausschluss, Tod/Erlöschen in der Datenbank, Austrittsdatum aus dem Status, Ämter enden mit; pgTAP | `supabase test db` grün |
 | M4b ✅ | Austritt & Ende (Oberfläche) | Kündigung erfassen (Form, Eingang) mit berechnetem Wirksamkeitsdatum, Kündigungsbestätigung, Ausschluss mit Stimmen, Tod/Erlöschen, Hinweis zum Jahreswechsel; ab 1.1. „ausgetreten“ aus dem Datum (der Status bleibt „gekündigt“, alle Auswertungen nutzen das Datum); Entscheidungen F16–F19 | Kündigung am 4.12. → wirksam zum 31.12. Folgejahr angezeigt |
 | M6a ✅ | Online-Beitritt (Datenbank, Edge Function) | [ADR 0012](adr/0012-online-beitritt.md); Spalte `satzung_anerkannt`, Prüfbedingung für Online-Anträge, Datenbankfunktion `beitritt_anlegen` mit Begrenzung (`intern.beitritt_versuche`), „Online“ nur über das Formular, Edge Function `beitreten` (öffentlich, Prüfungen, verstecktes Feld, Mindestzeit, Begrenzung, Dubletten ohne Auskunft), Spam verwerfen durch jedes Vorstandsmitglied mit Protokoll ohne Angaben; pgTAP und Unit-Tests | `supabase test db` grün; Aufruf gegen lokales Supabase legt Antrag als „beantragt“/„Online“ an |
-| M6b 🎨 | Online-Beitritt (Oberfläche) | Mockup [`m6-beitreten.html`](mockups/m6-beitreten.html) (freigegeben); öffentliche Seite `#/beitreten`, Verweis auf der Anmeldeseite, Datenschutzhinweise ohne Anmeldung, Form „Online“ und „ungeprüft“ in der Aufnahme, Spam verwerfen mit Rückfrage (nur offensichtlicher Spam, sonst ablehnen); Datenschutzhinweise und -erklärung zum Formular (IP-Hash, 24 Stunden, keine Bestätigungs-Mail); vor dem Freischalten `BEITRITT_SALZ`, `ERLAUBTE_URSPRUENGE` und `ABSENDER_STELLE` am Projekt setzen; vorerst keine E-Mail an den Vorstand | Formular ausfüllen → Antrag erscheint in der Aufnahme |
+| M6b 🎨 ✅ | Online-Beitritt (Oberfläche) | Mockup [`m6-beitreten.html`](mockups/m6-beitreten.html) (freigegeben); öffentliche Seite `#/beitreten`, Verweis auf der Anmeldeseite, Datenschutzhinweise ohne Anmeldung, Form „Online“ und „ungeprüft“ in der Aufnahme, Spam verwerfen mit Rückfrage (nur offensichtlicher Spam, sonst ablehnen); Datenschutzhinweise und -erklärung zum Formular (IP-Hash, 24 Stunden, keine Bestätigungs-Mail); vor dem Freischalten `BEITRITT_SALZ`, `ERLAUBTE_URSPRUENGE` und `ABSENDER_STELLE` am Projekt setzen; vorerst keine E-Mail an den Vorstand | Formular ausfüllen → Antrag erscheint in der Aufnahme |
 
 **Ergebnis Phase 2:** Mitgliederverwaltung vollständig nach § 4.
 
@@ -143,6 +143,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - Eigene Domain
 - PDF-Erzeugung mit Bibliothek statt Druck-CSS (falls Druck nicht reicht)
 - E-Mail an das Vereinspostfach bei neuem Online-Antrag (ohne Personendaten; aus M6 verschoben, 2026-12-01)
+- Prüfhilfe für `ABSENDER_STELLE`: zeitweise Anzeige der Einträge in `X-Forwarded-For` (per Secret freigeschaltet), um am Projekt die echte Absenderadresse zu bestimmen; bis dahin schützen die Gesamtgrenzen (2026-12-01)
 
 ## Verlauf
 

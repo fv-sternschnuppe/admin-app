@@ -69,7 +69,7 @@ Abs. 4).
 | Betroffene | volljährige Antragsteller, Ansprechpersonen von Organisationen; Absender des Formulars |
 | Daten | wie beim Aufnahmeantrag (Nr. 1), dazu „Satzung anerkannt“; Begrenzung: Hash aus IP-Adresse, Datum und Secret (nicht die Adresse selbst), Zeitpunkt; Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
 | Empfänger | Vorstand, Administrator; Auftragsverarbeiter Supabase |
-| Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten); als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden (beim nächsten Aufruf), wegen des täglichen Salzes nach einem Tag nicht mehr zuordenbar; Logs nach den Fristen des Free-Plans |
+| Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten); als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (kein zeitgesteuerter Job; mit dem Secret ließe sich ein Hash zu einer vermuteten Adresse nachrechnen – deshalb zählt die Löschung); Logs nach den Fristen des Free-Plans |
 | Tabellen | `mitglieder`, `intern.beitritt_versuche` |
 
 ### 5. Änderungsprotokoll

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { aenderung, ladeAntraege, ladeAntrag, loeschenAb, naechsterSchritt, schritt } from '../daten/aufnahme.js';
+import { ladeEingang, ladeZuletztVerworfen, verwerfbar, verwerfen } from '../daten/beitritt.js';
 import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
@@ -17,6 +18,7 @@ import { Reiter } from './mitglieder.jsx';
 const A = Texte.aufnahme;
 const T = Texte.mitglieder;
 const D = A.dialog;
+const O = A.online;
 /** @typedef {import('../daten/aufnahme.js').Antrag} Antrag */
 
 const heute = () => datumIso(new Date());
@@ -53,11 +55,14 @@ function Naechster({ a }) {
 
 function Antraege() {
   const [liste, setListe] = useState(/** @type {Antrag[] | null | 'laedt'} */ ('laedt'));
+  const [verworfen, setVerworfen] = useState(/** @type {{ am: string, von: string | null } | null} */ (null));
   useEffect(() => {
     const client = supabase();
     if (!client) { setListe(null); return; }
     ladeAntraege(client, heute()).then(setListe);
+    ladeZuletztVerworfen(client).then(setVerworfen);
   }, []);
+  const online = Array.isArray(liste) && liste.some(a => a.antrag_form === 'online');
   return (
     <>
       <div class="pfad">{T.pfad} › {T.titel} › {A.titel}</div>
@@ -66,7 +71,7 @@ function Antraege() {
         <a class="knopf primaer schwebend-mobil" href={adresse('mitglieder/aufnahme/neu')}><Icon name="plus" /><span>{A.erfassen}</span></a>
       </div>
       <Reiter aktiv="aufnahme" />
-      <div class="kasten-info"><Icon name="info" /><span>{A.hinweis}</span></div>
+      <div class="kasten-info"><Icon name="info" /><span>{online ? O.hinweis : A.hinweis}</span></div>
       {liste === 'laedt' && <p class="leise" role="status">{A.laedt}</p>}
       {liste === null && <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{A.ladeFehler}</span></div>}
       {Array.isArray(liste) && (liste.length === 0 ? <p class="leise">{A.keine}</p> : <>
@@ -77,7 +82,7 @@ function Antraege() {
               <tr key={a.id}>
                 <th scope="row"><a class="name" href={zuAntrag(a.id)}>{a.name}</a><br /><span class="art"><Icon name={a.art === 'juristisch' ? 'haus' : 'person'} />{T.art[a.art]}</span></th>
                 <td>{a.antrag_am ? datumKurz(a.antrag_am) : ''}</td>
-                <td>{a.antrag_form ? A.formen[a.antrag_form] : ''}</td>
+                <td><Form a={a} /></td>
                 <td><Stand a={a} /><StandZusatz a={a} /></td>
                 <td class="rechts"><Naechster a={a} /></td>
               </tr>
@@ -93,8 +98,15 @@ function Antraege() {
           ))}
         </div>
       </>)}
+      {verworfen && <p class="leise klein-text">{O.verworfen(datumKurz(verworfen.am.slice(0, 10)), verworfen.von ?? '')}</p>}
     </>
   );
+}
+
+/** Form des Antrags; „Online“ hervorgehoben (Mockup M6, S6) @param {{ a: Antrag }} props */
+function Form({ a }) {
+  if (a.antrag_form === 'online') return <span class="status neu"><Icon name="post" />{O.form}</span>;
+  return <>{a.antrag_form ? A.formen[a.antrag_form] : ''}</>;
 }
 
 /**
@@ -163,10 +175,18 @@ function SchrittDialog({ art, a, fertig }) {
 function AntragDetail({ id }) {
   const [a, setA] = useState(/** @type {Antrag | 'unbekannt' | null | 'laedt'} */ ('laedt'));
   const [offen, setOffen] = useState(/** @type {'annehmen' | 'ablehnen' | 'zurueckziehen' | 'aushaendigen' | null} */ (null));
+  const [verwerfenOffen, setVerwerfenOffen] = useState(false);
+  const [eingang, setEingang] = useState(/** @type {string | null} */ (null));
   const laden = () => {
     const client = supabase();
     if (!client) { setA(null); return; }
-    ladeAntrag(client, id, heute()).then(setA);
+    ladeAntrag(client, id, heute()).then(x => {
+      setA(x);
+      // Uhrzeit des Online-Eingangs aus dem Änderungsprotokoll (angelegt durch die Edge Function)
+      if (x && x !== 'unbekannt' && x.antrag_form === 'online') {
+        ladeEingang(client, id).then(setEingang);
+      }
+    });
   };
   useEffect(laden, [id]);
 
@@ -185,7 +205,7 @@ function AntragDetail({ id }) {
     <>
       <div class="pfad"><a href={adresse('mitglieder')}>{T.zurueck}</a> › <a href={adresse('mitglieder/aufnahme')}>{A.titel}</a> › {a.name}</div>
       <div class="kopf-detail">
-        <div><h1>{a.name}</h1><div class="unter"><Stand a={a} />{a.antrag_am && <span class="leise klein-text">{A.antrag} {A.eingang} {datumKurz(a.antrag_am)}</span>}</div></div>
+        <div><h1>{a.name}</h1><div class="unter"><Stand a={a} />{a.antrag_form === 'online' && <Form a={a} />}{a.antrag_am && <span class="leise klein-text">{A.antrag} {A.eingang} {datumKurz(a.antrag_am)}</span>}</div></div>
         {a.status === 'aktiv'
           ? <a class="knopf sekundaer" href={adresse(`mitglieder/${a.id}`)}>{A.zumMitglied}</a>
           : s && <a class="knopf sekundaer" href={adresse(`mitglieder/aufnahme/${a.id}/bearbeiten`)}><Icon name="stift" />{A.bearbeitenKurz}</a>}
@@ -193,7 +213,9 @@ function AntragDetail({ id }) {
       <div class="raster">
         <section class="box"><h2>{A.titel}</h2>
           <ol class="schritte">
-            <li class="fertig"><span class="nr">1</span><span><b>{S.eingang}</b><small>{a.antrag_am ? A.eingangText(datumKurz(a.antrag_am), a.antrag_form ? A.formen[a.antrag_form] : '') : ''}</small></span></li>
+            <li class="fertig"><span class="nr">1</span><span><b>{S.eingang}</b><small>{a.antrag_form === 'online'
+              ? `${datumKurz(a.antrag_am ?? '')}${eingang ? `, ${uhrzeit(eingang)}` : ''} · ${O.eingang} · ${O.erklaert}`
+              : a.antrag_am ? A.eingangText(datumKurz(a.antrag_am), a.antrag_form ? A.formen[a.antrag_form] : '') : ''}</small></span></li>
             <li class={klasse(entschieden, !entschieden)}><span class="nr">2</span><span><b>{S.entscheidung}</b><small>{entscheidung}</small>
               {s === 'entscheiden' && <span class="knoepfe">
                 <button type="button" class="knopf primaer klein" onClick={() => setOffen('annehmen')}><Icon name="ok" />{A.annehmen}</button>
@@ -209,15 +231,27 @@ function AntragDetail({ id }) {
               </span>}</span></li>
             <li class={klasse(a.status === 'aktiv', false)}><span class="nr">4</span><span><b>{S.mitglied}</b><small>{a.eingetreten_am ? S.seit(datumKurz(a.eingetreten_am)) : S.wirksam}</small></span></li>
           </ol>
+          {verwerfbar(a) && (
+            <div class="kasten-warnung"><Icon name="warnung" /><span><b>{O.ungeprueft}</b> {O.ungeprueftText}
+              <span class="knoepfe"><button type="button" class="knopf sekundaer klein" onClick={() => setVerwerfenOffen(true)}>{O.verwerfen}</button></span></span></div>
+          )}
         </section>
         <section class="box"><h2>{A.angaben}</h2><dl>
           <dt>{T.anschrift}</dt><dd>{a.strasse ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <span class="leise">{T.nichtAngegeben}</span>}</dd>
           <dt>{T.email}</dt><dd>{a.email ?? <span class="leise">{T.nichtAngegeben}</span>}</dd>
-          {a.art === 'natuerlich' && <><dt>{T.volljaehrig}</dt><dd>{a.volljaehrig === null ? T.nichtAngegeben : a.volljaehrig ? T.ja : T.nein}</dd></>}
+          <dt>{T.telefon}</dt><dd>{a.telefon ?? <span class="leise">{T.nichtAngegeben}</span>}</dd>
+          {a.art === 'natuerlich' && <><dt>{T.volljaehrig}</dt><dd>{a.volljaehrig === null ? T.nichtAngegeben : a.volljaehrig ? (a.antrag_form === 'online' ? O.selbstErklaert : T.ja) : T.nein}</dd></>}
           {a.ansprechperson && <><dt>{Texte.mitglieder.formular.ansprechperson}</dt><dd>{a.ansprechperson}</dd></>}
           <dt>{A.datenschutzLabel}</dt><dd>{a.datenschutzhinweis ? A.zurKenntnis : <span class="leise">{A.nichtVermerkt}</span>}</dd>
+          {a.satzung_anerkannt && <><dt>{O.satzung}</dt><dd>{O.anerkannt(datumKurz(a.antrag_am ?? ''))}</dd></>}
         </dl></section>
       </div>
+      {verwerfenOffen && <VerwerfenDialog a={a} fertig={ok => {
+        setVerwerfenOffen(false);
+        if (!ok) return;
+        offeneLaden();
+        gehe(adresse('mitglieder/aufnahme'));
+      }} />}
       {offen && <SchrittDialog art={offen} a={a} fertig={ok => {
         setOffen(null);
         if (!ok) return;
@@ -225,6 +259,44 @@ function AntragDetail({ id }) {
         if (offen === 'aushaendigen') gehe(adresse(`mitglieder/${a.id}`)); else laden();
       }} />}
     </>
+  );
+}
+
+/** @param {string} zeitpunkt ISO mit Zeitzone */
+const uhrzeit = zeitpunkt => new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(new Date(zeitpunkt));
+
+/**
+ * Online-Antrag als Spam verwerfen (Mockup M6, S8) – mit Rückfrage; echte Anträge werden abgelehnt.
+ * @param {{ a: Antrag, fertig: (ok: boolean) => void }} props
+ */
+function VerwerfenDialog({ a, fertig }) {
+  const dialog = useRef(/** @type {HTMLDialogElement | null} */ (null));
+  const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
+  const [sendet, setSendet] = useState(false);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  const absenden = async (/** @type {Event} */ e) => {
+    e.preventDefault();
+    const client = supabase();
+    if (!client) return;
+    setSendet(true);
+    const r = await verwerfen(client, a.id);
+    setSendet(false);
+    if (r === true) { dialog.current?.close(); fertig(true); } else setFehler(O.fehler[r.fehler]);
+  };
+  return (
+    <dialog class="dialog-einladen" ref={dialog} aria-labelledby="verwerfen-titel" onClose={() => fertig(false)}>
+      <form class="dialog-inhalt" onSubmit={absenden}>
+        <h2 id="verwerfen-titel">{O.dialogTitel}</h2>
+        <div class="zeile"><span>{A.antrag}</span><span><b>{a.name}</b>, {O.online(datumKurz(a.antrag_am ?? ''))}</span></div>
+        {fehler && <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{fehler}</span></div>}
+        <p class="klein-text">{O.dialogText}</p>
+        <p class="leise klein-text">{O.dialogHinweis}</p>
+        <div class="knoepfe">
+          <button type="button" class="knopf sekundaer" onClick={() => dialog.current?.close()}>{D.abbrechen}</button>
+          <button type="submit" class="knopf primaer gefahr" disabled={sendet}>{O.verwerfenKnopf}</button>
+        </div>
+      </form>
+    </dialog>
   );
 }
 

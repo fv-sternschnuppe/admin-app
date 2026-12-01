@@ -258,7 +258,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Anmelde- und Sitzungsprotokolle (Supabase Auth: IP-Adresse, Browser) | 90 Tage | Löschung (bis D2 von Hand, SUPABASE.md) |
 | Abgelehnte und zurückgezogene Aufnahmeanträge | 6 Monate nach Beschluss (abgelehnt) bzw. Antrag (zurückgezogen) | Löschung samt Verlauf (bis D2 von Hand, SUPABASE.md) |
 | Online-Anträge, als Spam verworfen (ADR 0012) | sofort | samt Änderungsprotokoll (nur „gelöscht“ mit Person und Zeitpunkt bleibt) |
-| Begrenzung des Online-Formulars (Hash aus IP-Adresse, Datum und Secret) | 24 Stunden (Löschung beim nächsten Aufruf; durch das tägliche Salz nach einem Tag nicht mehr zuordenbar) | Löschung |
+| Begrenzung des Online-Formulars (Hash aus IP-Adresse, Datum und Secret) | 24 Stunden (Löschung spätestens beim nächsten Aufruf des Formulars) | Löschung |
 | Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
 | Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |
 

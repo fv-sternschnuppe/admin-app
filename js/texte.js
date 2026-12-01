@@ -228,7 +228,7 @@ export const Texte = {
       status: 'Status', antrag_am: 'Antrag vom', antrag_form: 'Form des Antrags', datenschutzhinweis: 'Datenschutzhinweise',
       beschluss_am: 'Beschluss am', beschluss_form: 'Beschluss', ausgehaendigt_am: 'Ausgehändigt am', aushaendigung_art: 'Aushändigung',
       kuendigung_am: 'Kündigung eingegangen', kuendigung_form: 'Form der Kündigung', ausschluss_am: 'Ausschluss beschlossen am',
-      ausschluss_form: 'Beschluss', ausschluss_ja: 'Ja-Stimmen', ausschluss_nein: 'Nein-Stimmen',
+      ausschluss_form: 'Beschluss', ausschluss_ja: 'Ja-Stimmen', ausschluss_nein: 'Nein-Stimmen', satzung_anerkannt: 'Satzung anerkannt',
     },
     leer: '–',
     formular: {
@@ -370,6 +370,29 @@ export const Texte = {
       pruefung: 'Dieser Schritt passt nicht (Datum oder Reihenfolge nach § 4). Bitte prüfen.',
       fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
     },
+    online: {
+      form: 'Online',
+      eingang: 'Online-Formular',
+      erklaert: 'Satzung anerkannt, Datenschutzhinweise bestätigt',
+      hinweis: 'Online-Anträge kommen direkt hierher (Form „Online“). Angaben sind ungeprüft – offensichtlich unsinnige Anträge kann jedes Vorstandsmitglied verwerfen.',
+      ungeprueft: 'Online-Antrag – Angaben ungeprüft.',
+      ungeprueftText: 'Name, Anschrift und E-Mail stammen aus dem öffentlichen Formular. Spätestens mit der Aufnahmebestätigung (Post oder persönlich) zeigt sich, ob sie stimmen.',
+      verwerfen: 'Als Spam verwerfen',
+      dialogTitel: 'Online-Antrag verwerfen?',
+      dialogText: 'Nur für offensichtlich unsinnige oder missbräuchliche Eingaben (z. B. Werbung, Fantasienamen, Anträge im Namen anderer). Der Antrag wird sofort gelöscht; im Änderungsprotokoll bleibt nur „gelöscht“ mit Person und Zeitpunkt.',
+      dialogHinweis: 'Echte Anträge nicht verwerfen, sondern ablehnen (§ 4 Abs. 2) – dann gilt die Löschfrist von 6 Monaten.',
+      verwerfenKnopf: 'Verwerfen und löschen',
+      /** @param {string} d */
+      online: d => `online am ${d}`,
+      selbstErklaert: 'ja (selbst erklärt)',
+      satzung: 'Satzung',
+      /** @param {string} d */
+      anerkannt: d => `anerkannt am ${d}`,
+      /** @param {string} d @param {string} wer */
+      verworfen: (d, wer) => `Als Spam verworfen: ${d}${wer ? ` von ${wer}` : ''}`,
+      /** @type {Record<string, string>} */
+      fehler: { recht: 'Dieser Antrag kann nicht mehr verworfen werden (nur unentschiedene Online-Anträge, nur Vorstand).', fehler: 'Verwerfen fehlgeschlagen. Bitte später erneut versuchen.' },
+    },
     brief: {
       titel: 'Bestätigung der Aufnahme',
       /** @param {string} antrag @param {string} beschluss */
@@ -449,6 +472,76 @@ export const Texte = {
     },
   },
 
+  /** Öffentliches Formular „Mitglied werden“ (M6b, Mockup M6, ADR 0012) */
+  beitreten: {
+    titel: 'Mitglied werden',
+    ort: 'Wildeshausen',
+    schonMitglied: 'Schon Mitglied? Anmelden',
+    einleitung: 'Mit diesem Formular beantragen Sie die Mitgliedschaft im Förderverein Sternschnuppe Wildeshausen. Über die Aufnahme entscheidet der Vorstand; wirksam wird sie mit der schriftlichen Aufnahmebestätigung (Satzung § 4 Abs. 1–2).',
+    als: 'Ich beantrage die Mitgliedschaft als',
+    arten: { natuerlich: 'Person', juristisch: 'Organisation (z. B. Firma, Verein)' },
+    person: 'Person',
+    organisation: 'Organisation',
+    organisationName: 'Name der Organisation',
+    ansprechperson: 'Ansprechperson',
+    volljaehrig: 'Ich bin volljährig',
+    volljaehrigZusatz: '(18 Jahre oder älter).',
+    minderjaehrig: 'Minderjährige stellen den Antrag bitte auf Papier mit Unterschrift der Eltern.',
+    kontakt: 'Anschrift und Kontakt',
+    emailHilfe: 'Für Rückfragen und Einladungen zur Mitgliederversammlung.',
+    erklaerungen: 'Erklärungen',
+    satzungVor: 'Ich möchte die Ziele des Vereins fördern und erkenne die ',
+    satzungLink: 'Satzung',
+    satzungNach: ' an.',
+    datenschutzVor: 'Ich habe die ',
+    datenschutzLink: 'Datenschutzhinweise für Mitglieder',
+    datenschutzNach: ' zur Kenntnis genommen.',
+    hinweis: 'Beitrag und Lastschrift vereinbaren wir nach der Aufnahme. Ihre Angaben sieht nur der Vorstand; bei Ablehnung löschen wir sie nach 6 Monaten. Eine Bestätigungs-Mail gibt es nicht.',
+    falle: 'Dieses Feld bitte leer lassen',
+    absenden: 'Antrag absenden',
+    sendet: 'Wird gesendet …',
+    pruefen: 'Bitte prüfen:',
+    /** @type {Record<string, string>} */
+    fehler: {
+      vorname: 'Vorname fehlt.', nachname: 'Nachname fehlt.', organisation: 'Name der Organisation fehlt.', strasse: 'Straße fehlt.',
+      plz: 'PLZ hat fünf Ziffern.', ort: 'Ort fehlt.', email: 'Bitte eine gültige E-Mail-Adresse angeben.', telefon: 'Telefon: nur Ziffern, Leerzeichen und + ( ) / -.',
+      volljaehrig: 'Online nur für Volljährige – Minderjährige bitte auf Papier.', satzung: 'Bitte die Satzung anerkennen.',
+      datenschutzhinweis: 'Bitte die Datenschutzhinweise bestätigen.', datenschutz: 'Bitte die Datenschutzhinweise bestätigen.',
+      art: 'Bitte die Art auswählen.', ansprechperson: 'Ansprechperson ist zu lang.',
+    },
+    zuViele: 'Gerade sind zu viele Anträge eingegangen.',
+    zuVieleText: 'Bitte versuchen Sie es in einer Stunde erneut oder schreiben Sie an fv.sternschnuppe@web.de. Ihre Eingaben bleiben auf dieser Seite erhalten.',
+    nichtGesendet: 'Der Antrag konnte nicht gesendet werden.',
+    nichtGesendetText: 'Bitte später erneut versuchen oder an fv.sternschnuppe@web.de schreiben.',
+    ohneDatenbank: 'Vorschau ohne Datenbank – der Antrag wird nicht gespeichert.',
+    gesendetTitel: 'Vielen Dank – Ihr Antrag ist eingegangen',
+    gesendetText: 'Der Vorstand entscheidet über die Aufnahme (Satzung § 4 Abs. 2). So geht es weiter:',
+    schritte: [
+      'Der Vorstand prüft Ihren Antrag, in der Regel bei der nächsten Vorstandssitzung.',
+      'Bei Annahme erhalten Sie die schriftliche Aufnahmebestätigung – damit sind Sie Mitglied.',
+      'Beitrag und Lastschrift vereinbaren wir danach mit Ihnen.',
+    ],
+    fragen: 'Fragen? Schreiben Sie an',
+    zumFormular: 'Zum Formular',
+    datenschutzTitel: 'Datenschutzhinweise für Mitglieder',
+    /** Datenschutzhinweise (Art. 13 DSGVO): Online-Fassung von docs/datenschutz/datenschutzhinweise-mitglieder.md */
+    /** @type {{ titel: string, absaetze: string[] }[]} */
+    hinweise: [
+      { titel: 'Verantwortlich', absaetze: ['Förderverein Sternschnuppe Wildeshausen, Heidloge 16, 27793 Wildeshausen, E-Mail fv.sternschnuppe@web.de, vertreten durch den Vorstand nach § 26 BGB (Vorsitz und stellvertretender Vorsitz).'] },
+      { titel: 'Welche Daten und wofür', absaetze: ['Wir verarbeiten die Angaben aus Ihrem Antrag (Name bzw. Organisation, bei Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach § 4 Abs. 7 – kein Geburtsdatum –, Eingang des Antrags, Bestätigung von Satzung und Datenschutzhinweisen) und als Mitglied Angaben zu Beitrag, Spenden und Ämtern. Zweck ist die Entscheidung über die Aufnahme und die Verwaltung der Mitgliedschaft (Satzung §§ 4, 5, 8, 11). Über Kinder speichern wir keine Daten.'] },
+      { titel: 'Online-Formular', absaetze: ['Zum Schutz vor Missbrauch speichern wir statt Ihrer IP-Adresse nur einen pseudonymisierten Prüfwert (Hash) und löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (Art. 6 Abs. 1 lit. f DSGVO). Unser Dienstleister Supabase protokolliert Aufrufe technisch und löscht diese Protokolle nach wenigen Tagen. Eine Bestätigungs-Mail gibt es nicht. Online ist die E-Mail-Adresse erforderlich. Der Vorstand prüft die Angaben spätestens bei der Aushändigung der Aufnahmebestätigung; Anträge im Namen anderer Personen und offensichtlicher Missbrauch werden sofort gelöscht.'] },
+      { titel: 'Rechtsgrundlage', absaetze: ['Art. 6 Abs. 1 lit. b DSGVO (Antrag und Mitgliedschaft); für den Schutz des Online-Formulars Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse); für Buchungen und Zuwendungsbestätigungen Art. 6 Abs. 1 lit. c DSGVO (Aufbewahrungspflichten nach Abgabenordnung).'] },
+      { titel: 'Wer Ihre Daten sieht', absaetze: ['Nur die Vorstandsmitglieder, die sie für ihr Amt brauchen, und der technische Administrator der Vereinsverwaltung. Gespeichert werden die Daten bei Supabase, Inc. als Auftragsverarbeiter (Rechenzentrum Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standardvertragsklauseln. E-Mails versenden wir über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Eine Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).'] },
+      { titel: 'Wie lange', absaetze: ['Wird Ihr Antrag abgelehnt oder ziehen Sie ihn zurück, löschen wir Ihre Angaben nach 6 Monaten; über Anträge ohne Entscheidung entscheiden wir spätestens nach 12 Monaten. Sonst für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht bzw. anonymisiert.'] },
+      { titel: 'Ihre Rechte', absaetze: ['Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Der Verarbeitung zum Schutz des Formulars (Art. 6 Abs. 1 lit. f DSGVO) können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Sie können sich außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.'] },
+      { titel: 'Organisationen', absaetze: ['Bitte informieren Sie Ihre Ansprechperson darüber, dass wir ihren Namen für die Mitgliedschaft speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.'] },
+      { titel: 'Pflichtangaben', absaetze: ['Name, Anschrift und – online – die E-Mail-Adresse sind für den Antrag erforderlich; ohne sie ist eine Aufnahme über das Formular nicht möglich. Telefon ist freiwillig.'] },
+    ],
+    anmelden: 'Noch kein Mitglied?',
+    anmeldenLink: 'Jetzt Mitglied werden',
+    anmeldenZusatz: ' – Antrag online stellen.',
+  },
+
   /** Gemeinsames der Briefe (Aufnahme- und Kündigungsbestätigung), Druck über den Browser */
   brief: {
     unterzeile: 'Förderverein des Kindergartens Sternschnuppe',
@@ -480,12 +573,12 @@ export const Texte = {
       kontakt: 'Kontakt',
       register: 'Registereintrag',
       hinweisTitel: 'Hinweis',
-      hinweis: 'Diese Web-App ist die interne Verwaltung des Vereins und nur für den Vorstand bestimmt. Der Quelltext ist öffentlich (MIT-Lizenz):',
+      hinweis: 'Diese Web-App ist die interne Verwaltung des Vereins und nur für den Vorstand bestimmt; öffentlich ist nur das Formular „Mitglied werden“. Der Quelltext ist öffentlich (MIT-Lizenz):',
       quelltext: 'Quelltext auf GitHub',
     },
     datenschutz: {
       stand: 'Stand: 1. Dezember 2026',
-      einleitung: 'Diese Web-App ist die interne Verwaltung des Fördervereins und wird nur vom Vorstand genutzt. Hier steht, welche personenbezogenen Daten dabei verarbeitet werden. Für Mitglieder gelten zusätzlich die Datenschutzhinweise in der Beitrittserklärung.',
+      einleitung: 'Diese Web-App ist die interne Verwaltung des Fördervereins und wird vom Vorstand genutzt; öffentlich ist nur das Formular „Mitglied werden“. Hier steht, welche personenbezogenen Daten dabei verarbeitet werden. Für Mitglieder gelten zusätzlich die Datenschutzhinweise in der Beitrittserklärung.',
       verantwortlich: 'Verantwortlich',
       keinDsb: 'Einen Datenschutzbeauftragten muss der Verein nicht benennen, weil weniger als 20 Personen regelmäßig Daten verarbeiten (§ 38 BDSG).',
       /** @type {{ titel: string, absaetze: string[] }[]} */
@@ -512,6 +605,14 @@ export const Texte = {
           ],
         },
         {
+          titel: 'Online-Antrag „Mitglied werden“',
+          absaetze: [
+            'Mit dem Formular „Mitglied werden“ beantragen volljährige Personen und Organisationen die Mitgliedschaft (Art. 6 Abs. 1 lit. b DSGVO, Satzung § 4 Abs. 1). Gespeichert werden die Angaben aus dem Formular, das Datum des Eingangs und dass Satzung und Datenschutzhinweise bestätigt wurden. Sie sieht nur der Vorstand; was weiter mit ihnen geschieht, steht in den Datenschutzhinweisen für Mitglieder. Eine Bestätigungs-Mail gibt es nicht.',
+            'Zum Schutz vor Missbrauch begrenzen wir die Zahl der Anträge. Dafür speichern wir statt der IP-Adresse nur einen pseudonymisierten Prüfwert (Hash aus IP-Adresse, Datum und einem geheimen Schlüssel) und löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Schutz des Formulars). Supabase protokolliert Aufrufe technisch (u. a. IP-Adresse, Zeitpunkt) und löscht diese Protokolle nach wenigen Tagen.',
+            'Wird ein Antrag abgelehnt oder zurückgezogen, löschen wir die Angaben nach 6 Monaten. Offensichtlich missbräuchliche Eingaben (Spam, Anträge im Namen anderer) löscht der Vorstand sofort.',
+          ],
+        },
+        {
           titel: 'E-Mails',
           absaetze: [
             'Einladungen und Anmeldelinks werden über das Postfach des Vereins bei WEB.DE (1&1 Mail & Media GmbH, Montabaur) versendet. Dabei werden die Empfängeradresse und der Inhalt der E-Mail verarbeitet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.',
@@ -535,7 +636,7 @@ export const Texte = {
         {
           titel: 'Widerspruchsrecht',
           absaetze: [
-            'Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten (Bereitstellung über GitHub Pages, Anmelde- und Änderungsprotokolle, Einladungsprotokoll), kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dazu an den Vorstand (E-Mail oben).',
+            'Soweit wir Daten auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO verarbeiten (Bereitstellung über GitHub Pages, Anmelde- und Änderungsprotokolle, Einladungsprotokoll, Begrenzung des Online-Formulars), kannst du aus Gründen, die sich aus deiner besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Schreib dazu an den Vorstand (E-Mail oben).',
           ],
         },
       ],

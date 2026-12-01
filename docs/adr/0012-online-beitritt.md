@@ -81,8 +81,9 @@ offensichtlichen Spam darf jedes Vorstandsmitglied verwerfen.
    - Insgesamt höchstens 50 Versuche je Tag und höchstens 30 unentschiedene Online-Anträge gleichzeitig. Weil die
      Grenze je Absender umgangen werden kann, tragen **diese Gesamtgrenzen den eigentlichen Schutz** (auch der Grenzen
      des kostenlosen Tarifs).
-   - Versuche werden bei jedem Aufruf nach 24 Stunden gelöscht, also spätestens beim nächsten Aufruf; wegen des
-     täglichen Salzes sind ältere Einträge ohnehin nicht mehr zuordenbar.
+   - Versuche werden bei jedem Aufruf nach 24 Stunden gelöscht, also spätestens beim nächsten Aufruf. Das tägliche
+     Salz verhindert, dass Hashes über Tage verknüpft werden; wer das Secret kennt, könnte einen Hash zu einer
+     vermuteten Adresse aber nachrechnen – maßgeblich ist daher die Löschung.
    Überschritten → 429 `zu-viele` (Mockup M6, S4, mit Hinweis auf Papier und E-Mail).
 4. Ein **Captcha-Dienst** (z. B. Cloudflare Turnstile) kommt nur, wenn das nicht reicht – mit neuer ADR, weil er eine
    externe Ressource und ein weiterer Dienstleister wäre.
