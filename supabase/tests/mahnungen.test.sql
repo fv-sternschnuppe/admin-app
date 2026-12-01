@@ -18,6 +18,7 @@ grant execute on function pg_temp.zeilen(text) to authenticated, anon;
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000001', 'anna.beispiel@example.org'),
+  ('00000000-0000-4000-8000-000000000002', 'ben.muster@example.org'),
   ('00000000-0000-4000-8000-000000000003', 'carla.kasse@example.org'),
   ('00000000-0000-4000-8000-000000000004', 'david.schreiber@example.org'),
   ('00000000-0000-4000-8000-000000000005', 'emil.regenbogen@example.org'),
@@ -25,22 +26,27 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000a1', 'admin@example.org');
 insert into public.mitglieder (id, art, vorname, nachname, eingetreten_am) values
   ('10000000-0000-4000-8000-000000000001', 'natuerlich', 'Anna', 'Beispiel', '2025-11-01'),
+  ('10000000-0000-4000-8000-000000000002', 'natuerlich', 'Ben', 'Muster', '2025-11-01'),
   ('10000000-0000-4000-8000-000000000003', 'natuerlich', 'Carla', 'Kasse', '2025-11-01'),
   ('10000000-0000-4000-8000-000000000004', 'natuerlich', 'David', 'Schreiber', '2025-11-01'),
   ('10000000-0000-4000-8000-000000000005', 'natuerlich', 'Emil', 'Regenbogen', '2026-11-01'),
   ('10000000-0000-4000-8000-000000000007', 'natuerlich', 'Familie', 'Sonnenschein', '2025-11-01');
 insert into public.profile (user_id, mitglied_id) values
   ('00000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001'),
+  ('00000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000002'),
   ('00000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000003'),
   ('00000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000004'),
   ('00000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000005');
 insert into public.administratoren (user_id) values ('00000000-0000-4000-8000-0000000000a1');
 insert into public.aemter (mitglied_id, amt, von) values
   ('10000000-0000-4000-8000-000000000001', 'vorsitz', '2025-11-01'),
+  ('10000000-0000-4000-8000-000000000002', 'stv_vorsitz', '2025-11-01'),
   ('10000000-0000-4000-8000-000000000003', 'kassenwart', '2025-11-01'),
   ('10000000-0000-4000-8000-000000000004', 'schriftwart', '2025-11-01');
 insert into public.sollstellungen (id, mitglied_id, beitragsjahr_beginn, faellig_am, einzug_am, betrag) values
+  ('30000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '2026-11-01', '2026-11-01', '2026-11-01', 1200),
   ('30000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000003', '2026-11-01', '2026-11-01', '2026-11-01', 1200),
+  ('30000000-0000-4000-8000-000000000031', '10000000-0000-4000-8000-000000000003', '2025-11-01', '2025-11-01', '2025-11-01', 1200),
   ('30000000-0000-4000-8000-000000000005', '10000000-0000-4000-8000-000000000005', '2026-11-01', '2026-11-01', '2026-11-01', 1200),
   ('30000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000007', '2025-11-01', '2025-11-01', '2025-11-01', 1200),
   ('30000000-0000-4000-8000-000000000072', '10000000-0000-4000-8000-000000000007', '2026-11-01', '2026-11-01', '2026-11-01', 1200);
@@ -81,9 +87,11 @@ select is(pg_temp.zeilen($q$ update public.verein_intern set kreditinstitut = 'x
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000005');
 select is((select count(*)::int from public.verein_intern), 0, 'Mitglied ohne Amt liest keine Bankverbindung');
+select is(pg_temp.zeilen($q$ update public.verein_intern set iban = null $q$), 0, 'Mitglied ohne Amt ändert keine Bankverbindung');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000006');
 select is((select count(*)::int from public.verein_intern), 0, 'Konto ohne Mitglied liest keine Bankverbindung');
+select is(pg_temp.zeilen($q$ update public.verein_intern set iban = null $q$), 0, 'Konto ohne Mitglied ändert keine Bankverbindung');
 reset role;
 set local role anon;
 select throws_ok($$ select iban from public.verein_intern $$, '42501', null, 'anon liest keine Bankverbindung');
@@ -100,8 +108,14 @@ select is((select string_agg(offen::text || '/' || (mitglied_id = '10000000-0000
   '1200/true/true,1200/true/true', 'offen, Mitglied und Erfasser aus dem Trigger');
 select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values ('40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000005', '2026-11-29', 'email', '2026-12-13') $$, 'Mahnung nach Teilzahlung');
 select is((select offen from public.mahnungen where schreiben_id = '40000000-0000-4000-8000-000000000002'), 600, 'gemahnt wird nur der offene Rest');
-select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000003', '2026-11-29', 'brief', '2026-12-13') $$,
-  '23514', 'Dieser Beitrag ist nicht offen.', 'bezahlter Beitrag wird nicht gemahnt');
+-- der Kassenwart darf die eigene Mahnung eintragen und stornieren (Entscheidung des Vorstands)
+select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values ('40000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000031', '2026-11-29', 'brief', '2026-12-13') $$, 'Kassenwart mahnt sich selbst');
+select is(pg_temp.zeilen($q$ update public.mahnungen set storniert_am = now(), storno_grund = 'bezahlt in bar' where schreiben_id = '40000000-0000-4000-8000-000000000004' $q$), 1, 'Kassenwart storniert die eigene Mahnung');
+select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values
+  ('40000000-0000-4000-8000-000000000009', '30000000-0000-4000-8000-000000000005', '2026-11-29', 'brief', '2026-12-13'),
+  ('40000000-0000-4000-8000-000000000009', '30000000-0000-4000-8000-000000000072', '2026-11-29', 'brief', '2026-12-13') $$,
+  '23514', null, 'zwei Mitglieder in einer Einfügung abgelehnt');
+select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values ('40000000-0000-4000-8000-000000000005', '30000000-0000-4000-8000-000000000001', '2026-11-29', 'brief', '2026-12-13') $$, 'Kassenwart mahnt die Vorsitzende');
 select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000005', '2026-11-28', 'brief', '2026-12-13') $$,
   '23514', null, 'frühestens vier Wochen nach dem Einzug');
 select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000005', intern.heute() + 1, 'brief', intern.heute() + 15) $$,
@@ -122,7 +136,27 @@ select throws_ok($$ delete from public.mahnungen $$, '42501', null, 'nicht lösc
 select throws_ok($$ update public.mahnungen set storniert_am = now() where schreiben_id = '40000000-0000-4000-8000-000000000003' $$, '23514', null, 'Storno nur mit Grund');
 select is(pg_temp.zeilen($q$ update public.mahnungen set storniert_am = now(), storno_grund = 'falsches Datum' where schreiben_id = '40000000-0000-4000-8000-000000000003' $q$), 1, 'Kassenwart storniert mit Grund');
 select throws_ok($$ update public.mahnungen set storniert_am = now(), storno_grund = 'noch einmal' where schreiben_id = '40000000-0000-4000-8000-000000000003' $$, '23514', null, 'nur einmal stornieren');
-select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '4/2', 'Erfassende sehen alle Sollstellungen und Zahlungen (offen stimmt)');
+select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '6/2', 'Erfassende sehen alle Sollstellungen und Zahlungen (Kassenwart)');
+reset role;
+
+-- Vorsitz: bezahlter Beitrag, eigene Mahnung nicht stornieren, fremde schon
+select pg_temp.als('00000000-0000-4000-8000-000000000001');
+select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '6/2', 'Erfassende sehen alle Sollstellungen und Zahlungen (Vorsitz)');
+select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000003', '2026-11-29', 'brief', '2026-12-13') $$,
+  '23514', 'Dieser Beitrag ist nicht offen.', 'bezahlter Beitrag wird nicht gemahnt');
+select throws_ok($$ update public.mahnungen set storniert_am = now(), storno_grund = 'zu streng' where schreiben_id = '40000000-0000-4000-8000-000000000005' $$,
+  '42501', 'Die eigene Mahnung storniert ein anderes Vorstandsmitglied.', 'eigene Mahnung nicht stornieren');
+select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000001', '2026-11-30', 'brief', '2026-12-14') $$,
+  '42501', null, 'eigene Mahnung nicht eintragen (Vorsitz)');
+select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values ('40000000-0000-4000-8000-000000000006', '30000000-0000-4000-8000-000000000005', '2026-11-30', 'email', '2026-12-14') $$, 'Vorsitz mahnt');
+select is(pg_temp.zeilen($q$ update public.mahnungen set storniert_am = now(), storno_grund = 'doppelt' where schreiben_id = '40000000-0000-4000-8000-000000000006' $q$), 1, 'Vorsitz storniert fremde Mahnung');
+select is(pg_temp.zeilen($q$ update public.verein_intern set kreditinstitut = 'Beispielbank' $q$), 1, 'Vorsitz ändert die Bankverbindung');
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000002');
+select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '6/2', 'Erfassende sehen alle Sollstellungen und Zahlungen (Stellvertretung)');
+select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values ('40000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000005', '2026-11-30', 'brief', '2026-12-14') $$, 'Stellvertretung mahnt');
+select is((select offen from public.mahnungen where schreiben_id = '40000000-0000-4000-8000-000000000007'), 600, 'offen nach Teilzahlung (Stellvertretung)');
+select is(pg_temp.zeilen($q$ update public.verein_intern set kreditinstitut = 'Beispielbank eG' $q$), 1, 'Stellvertretung ändert die Bankverbindung');
 reset role;
 
 -- stornierte Sollstellung (ohne Zahlungen) nimmt keine Mahnung mehr an
@@ -134,10 +168,15 @@ reset role;
 
 -- ---------- übrige Rollen ----------
 select pg_temp.als('00000000-0000-4000-8000-0000000000a1');
-select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000072', '2026-11-30', 'email', '2026-12-14') $$, 'Administrator ohne Mitglied mahnt');
+select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '6/2', 'Erfassende sehen alle Sollstellungen und Zahlungen (Administrator)');
+select lives_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values ('40000000-0000-4000-8000-000000000008', '30000000-0000-4000-8000-000000000072', '2026-11-30', 'email', '2026-12-14') $$, 'Administrator ohne Mitglied mahnt');
+select throws_ok($$ update public.mahnungen set storniert_am = now(), storno_grund = 'x' where schreiben_id = '40000000-0000-4000-8000-000000000008' $$,
+  '42501', null, 'Administrator ohne Mitglied storniert nicht');
+select is((select iban from public.verein_intern), 'DE02120300000000202051', 'Administrator liest die Bankverbindung');
+select is(pg_temp.zeilen($q$ update public.verein_intern set kontoinhaber = null $q$), 1, 'Administrator ändert die Bankverbindung');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000004');
-select is((select count(*)::int from public.mahnungen), 5, 'Schriftwart liest Mahnungen (auch stornierte)');
+select is((select count(*)::int from public.mahnungen), 9, 'Schriftwart liest Mahnungen (auch stornierte)');
 select ok((select count(*) from public.audit_log where tabelle = 'mahnungen') > 0 and (select count(*) from public.audit_log where tabelle = 'verein_intern') > 0, 'Schriftwart liest den Verlauf');
 select throws_ok($$ insert into public.mahnungen (schreiben_id, sollstellung_id, gemahnt_am, form, frist_bis) values (gen_random_uuid(), '30000000-0000-4000-8000-000000000005', '2026-11-30', 'brief', '2026-12-14') $$, '42501', null, 'Schriftwart mahnt nicht');
 select is(pg_temp.zeilen($q$ update public.mahnungen set storniert_am = now(), storno_grund = 'x' where storniert_am is null $q$), 0, 'Schriftwart storniert nicht');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   fristVorschlag, ibanAnzeige, ladeBankverbindung, ladeMahndaten, mahnliste, mahnungEintragen, mahnungStornieren, mahnzahlen, pruefeMahnung,
+  schreibenStornieren,
 } from '../../js/daten/mahnungen.js';
 import { posten } from '../../js/daten/zahlungen.js';
 
@@ -159,6 +160,18 @@ describe('Datenbank', () => {
     expect(await mahnungStornieren(client({ mahnungen: { data: [] } }), 'h1', 'x')).toEqual({ fehler: 'recht' });
     expect(await mahnungStornieren(client({ mahnungen: { error: { code: '42501' } } }), 'h1', 'x')).toEqual({ fehler: 'recht' });
     expect(await mahnungStornieren(client({}), 'h1', ' ')).toEqual({ fehler: 'pruefung' });
+  });
+  it('Schreiben als Ganzes stornieren; Zeilen in fester Reihenfolge', async () => {
+    const c = client({ mahnungen: { data: [{ id: 'h1' }, { id: 'h2' }] } });
+    expect(await schreibenStornieren(c, 'w1', 'falsches Datum')).toBe(true);
+    expect(c.aufrufe).toContainEqual(['eq', 'schreiben_id', 'w1']);
+    expect(c.aufrufe).toContainEqual(['is', 'storniert_am', null]);
+    expect(await schreibenStornieren(client({ mahnungen: { data: [] } }), 'w1', 'x')).toEqual({ fehler: 'recht' });
+    expect(await schreibenStornieren(client({ mahnungen: { error: { code: '42501' } } }), 'w1', 'x')).toEqual({ fehler: 'recht' });
+    expect(await schreibenStornieren(client({}), 'w1', '')).toEqual({ fehler: 'pruefung' });
+    const e = client({ mahnungen: {} });
+    await mahnungEintragen(e, { sollstellungen: ['s9', 's1'], gemahnt_am: HEUTE, form: 'brief', frist_bis: '2027-06-29' }, 'w2');
+    expect(e.aufrufe.find(a => a[0] === 'insert')?.[1].map((/** @type {any} */ z) => z.sollstellung_id)).toEqual(['s1', 's9']);
   });
   it('Bankverbindung des Vereins', async () => {
     expect(await ladeBankverbindung(client({ verein_intern: { data: { iban: 'DE02120300000000202051', kontoinhaber: null, kreditinstitut: null } } }))).toMatchObject({ iban: 'DE02120300000000202051' });

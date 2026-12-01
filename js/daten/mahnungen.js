@@ -164,9 +164,26 @@ export async function ladeBankverbindung(client) {
  */
 export async function mahnungEintragen(client, m, schreibenId = crypto.randomUUID()) {
   if (m.sollstellungen.length === 0) return { fehler: 'pruefung' };
-  const zeilen = m.sollstellungen.map(id => ({ schreiben_id: schreibenId, sollstellung_id: id, gemahnt_am: m.gemahnt_am, form: m.form, frist_bis: m.frist_bis }));
+  // sortiert: gleiche Reihenfolge der Sperren je Sollstellung, keine gegenseitige Blockade paralleler Schreiben
+  const zeilen = [...m.sollstellungen].sort().map(id => ({ schreiben_id: schreibenId, sollstellung_id: id, gemahnt_am: m.gemahnt_am, form: m.form, frist_bis: m.frist_bis }));
   const { error } = await client.from('mahnungen').insert(zeilen);
   return ergebnis(error);
+}
+
+/**
+ * Ein ganzes Schreiben stornieren (alle noch gültigen Beitragsjahre, z. B. bei falschem Datum), mit Grund.
+ * @param {Abfrage} client
+ * @param {string} schreibenId
+ * @param {string} grund
+ * @returns {Promise<Ergebnis>}
+ */
+export async function schreibenStornieren(client, schreibenId, grund) {
+  const t = grund.trim();
+  if (!t || t.length > 200) return { fehler: 'pruefung' };
+  const { data, error } = await client.from('mahnungen').update({ storniert_am: new Date().toISOString(), storno_grund: t })
+    .eq('schreiben_id', schreibenId).is('storniert_am', null).select('id');
+  if (error) return ergebnis(error);
+  return Array.isArray(data) && data.length > 0 ? true : { fehler: 'recht' };
 }
 
 /**

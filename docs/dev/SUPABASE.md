@@ -204,7 +204,8 @@ update public.verein_intern set
   kreditinstitut = 'Name der Bank';
 ```
 
-Fehlt die IBAN, enthält das Mahnschreiben eine leere Zeile zum Ausfüllen.
+Fehlt die IBAN, enthält das Mahnschreiben eine leere Zeile zum Ausfüllen. Nur im SQL Editor pflegen – über den Dienst
+`service_role` scheitert die Änderung (keine Ausführung der IBAN-Prüfung).
 
 ## Änderungsprotokoll (G6)
 

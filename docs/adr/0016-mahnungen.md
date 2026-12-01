@@ -90,7 +90,7 @@ Spaltenrechte: anlegen nur `schreiben_id`, `sollstellung_id`, `gemahnt_am`, `for
 | Aktion | wer |
 |---|---|
 | Mahnungen lesen, Verlauf (`audit_log_lesen` erweitert) | Vorstand, Administrator |
-| Mahnung eintragen, stornieren | Kassenwart, Vorsitz, stellv. Vorsitz, Administrator (wie Zahlungen) |
+| Mahnung eintragen, stornieren | Kassenwart, Vorsitz, stellv. Vorsitz, Administrator – die eigene Mahnung nur der **Kassenwart**; ein Administratorkonto ohne Mitglied storniert nicht |
 | `verein_intern` lesen | Vorstand, Administrator |
 | `verein_intern` ändern | Kassenwart, Vorsitz, stellv. Vorsitz, Administrator |
 
@@ -153,3 +153,16 @@ Spaltenrechte: anlegen nur `schreiben_id`, `sollstellung_id`, `gemahnt_am`, `for
   CHANGELOG, Text `rueckstandText` (Mahnung folgt nicht mehr mit B4).
 - **Prüfung:** `datenschutz-pruefer` und `satzung-pruefer` für B4a; pgTAP je Rolle (Vorsitz, Stellv., Kassenwart,
   Schriftwart, Mitglied ohne Amt, Konto ohne Mitglied, Administrator mit und ohne Mitglied, `anon`).
+
+## Nachtrag 2026-12-01 (B4a umgesetzt, Datenschutzprüfung)
+
+- **Eigene Mahnung:** Die Datenschutzprüfung wies darauf hin, dass das Storno der eigenen Mahnung einen Vorteil für
+  sich selbst bringt (der Hinweis „Ausschluss möglich“ ließe sich verhindern). *Entscheidung des Vorstands:* Der
+  **Kassenwart** darf seine eigene Mahnung eintragen und stornieren; für Vorsitz, stellv. Vorsitz und Administrator
+  bleibt sie gesperrt, ein Administratorkonto ohne verknüpftes Mitglied storniert nicht. Jedes Storno steht mit Grund
+  und Person im Änderungsprotokoll.
+- Ein Schreiben lässt sich auch als Ganzes stornieren; die Zeilen werden in fester Reihenfolge eingefügt (keine
+  gegenseitige Blockade paralleler Schreiben).
+- `verein_intern` pflegt bis B5 nur der Administrator im SQL Editor (der Dienst `service_role` darf die IBAN-Prüfung
+  nicht ausführen).
+

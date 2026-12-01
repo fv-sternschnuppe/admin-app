@@ -29,7 +29,7 @@ create index mahnungen_mitglied on public.mahnungen (mitglied_id);
 comment on table public.mahnungen is 'Mahnung je Beitragsjahr (Sollstellung): Datum, Form, Frist, offener Betrag; Storno mit Grund statt Löschen (ADR 0016).';
 comment on column public.mahnungen.storno_grund is 'Nur der Anlass des Stornos (z. B. „falsches Datum“) – keine Angaben zu persönlichen Umständen.';
 
--- Mahnung: nur gegen eine gültige Sollstellung mit offenem Betrag (Sperre je Sollstellung wie bei Zahlungen),
+-- Mahnung: nie für das eigene Mitglied (Vier-Augen, wie Sollstellungen) – außer beim Kassenwart; nur gegen eine gültige Sollstellung mit offenem Betrag (Sperre je Sollstellung wie bei Zahlungen),
 -- frühestens vier Wochen nach dem Einzug (damit auch nach der Fälligkeit, F26), nicht in der Zukunft; alle Zeilen eines
 -- Schreibens mit gleichem Mitglied, Datum, Form und Frist; danach nur einmal stornierbar.
 -- Satzung: § 4 Abs. 3, § 5 Abs. 3
@@ -49,6 +49,12 @@ begin
        or old.storniert_am is not null or new.storniert_am is null then
       raise exception 'Mahnungen werden nicht geändert, nur einmal storniert.' using errcode = '23514';
     end if;
+    -- die eigene Mahnung storniert ein anderes Vorstandsmitglied (sonst ließe sich „Ausschluss möglich“ verhindern) –
+    -- ausgenommen der Kassenwart (Entscheidung des Vorstands); ein Administratorkonto ohne Mitglied storniert nicht
+    if current_user in ('authenticated', 'anon') and not intern.hat_amt('kassenwart')
+       and (intern.eigenes_mitglied() is null or old.mitglied_id = intern.eigenes_mitglied()) then
+      raise exception 'Die eigene Mahnung storniert ein anderes Vorstandsmitglied.' using errcode = '42501';
+    end if;
     new.storniert_am := now();
     new.storniert_von_mitglied := intern.eigenes_mitglied();
     return new;
@@ -61,6 +67,9 @@ begin
   select * into s from public.sollstellungen x where x.id = new.sollstellung_id;
   if s.id is null or s.storniert_am is not null then
     raise exception 'Keine gültige Sollstellung für diese Mahnung.' using errcode = '23514';
+  end if;
+  if current_user in ('authenticated', 'anon') and not intern.hat_amt('kassenwart') and s.mitglied_id = intern.eigenes_mitglied() then
+    raise exception 'Die eigene Mahnung trägt ein anderes Vorstandsmitglied ein.' using errcode = '42501';
   end if;
   select coalesce(sum(z.betrag), 0) into bisher from public.zahlungen z
    where z.sollstellung_id = new.sollstellung_id and z.storniert_am is null;

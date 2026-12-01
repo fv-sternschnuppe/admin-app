@@ -293,7 +293,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 |---|---|---|---|---|---|
 | Mitglieder: lesen | ✅ | ✅ | ✅ | nur sich | – |
 | Mitglieder: bearbeiten, aufnehmen | ✅ | ✅ | ✅ | Kontaktdaten | – |
-| Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno) | ✅ (nicht für sich selbst: Ermäßigung, Storno; Zahlungen auch die eigene; Mahnungen) | lesen; Beitrag laut Antrag wird mit der Aushändigung übernommen (B2c) | nur eigene (D4) | – |
+| Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno) | ✅ (nicht für sich selbst: Ermäßigung, Storno; Zahlungen auch die eigene; eigene Mahnung nur der Kassenwart) | lesen; Beitrag laut Antrag wird mit der Aushändigung übernommen (B2c) | nur eigene (D4) | – |
 | Mindestbeitrag (Betrag, gültig ab) lesen | ✅ | ✅ | ✅ | ✅ (auch ohne Anmeldung, Formular „Mitglied werden“) | ✅ |
 | Buchungen, Belege | lesen | ✅ | lesen + Prüfvermerk | – | – |
 | Auslagen freigeben | ✅ (nicht eigene) | ✅ (nicht eigene) | ✅ (nicht eigene) | einreichen | – |
