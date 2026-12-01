@@ -96,6 +96,8 @@ und bekommen eigene Tabellen.
 - Beitrag anlegen ohne `upsert` (erst ändern, sonst anlegen); `mitglied_id` und Beitragsjahr eines Nachlasses sind
   nicht änderbar. Ein später zu niedrig gewordener Beitrag bleibt änderbar (Einzugsmonat); geprüft wird nur ein neuer
   Betrag.
+- **F27:** Die MV darf den Mindestbeitrag auch unter 12,00 € senken (geprüft wird nur > 0 €); bei der
+  Zweidrittelmehrheit zählen Gäste nicht zu den anwesenden Personen (Hinweis im Dialog, B2b).
 - **Nachholen:** `nachzuholen()` findet begonnene Beitragsjahre mit vergangenem Einzug ohne Sollstellung (z. B. nach
   zurückverlegtem Einzugsmonat) – Hinweis im Beitragslauf (B2b).
 

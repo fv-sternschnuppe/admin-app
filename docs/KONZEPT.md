@@ -545,8 +545,9 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
     zum Stichtag. Alternative: Frist erst ab der Mahnung. *Entschieden (F26): ab Fälligkeit.*
 22. **Mindestbeitrag unter 12,00 €?** (§ 5 Abs. 1–2): § 5 Abs. 1 nennt „mindestens 12,00 EUR“, Abs. 2 lässt die MV den
     Mindestbeitrag ändern. Ob sie ihn auch unter 12,00 € senken darf, ist offen; die App erlaubt jeden Betrag über 0 €.
-    Ebenso offen: Zählen Gäste zu den „anwesenden Personen“ der Zweidrittelmehrheit? Die App zählt, was eingetragen
-    wird. *Vom Vorstand zu klären (F27).*
+    Ebenso offen war, ob Gäste zu den „anwesenden Personen“ der Zweidrittelmehrheit zählen. *Entschieden (F27):* Die
+    MV darf den Mindestbeitrag auch unter 12,00 € senken (die App verlangt nur mehr als 0 €); Gäste zählen nicht –
+    „anwesende Personen“ sind die anwesenden Mitglieder bzw. deren Vertretung.
 
 
 ---
@@ -580,6 +581,7 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F24 | Ermäßigung unter dem Mindestbeitrag (Kap. 9 Nr. 19) | zulässig (§ 4 Abs. 9) (2026-12-01) |
 | F25 | Beitrag nach einer Kündigung (Kap. 9 Nr. 20) | kein Verzicht: erhoben, solange bei Fälligkeit die Mitgliedschaft besteht (2026-12-01) |
 | F26 | Frist für den Ausschluss wegen Rückstands (Kap. 9 Nr. 21) | ab Fälligkeit (bzw. Einzug, F23); Mahnung bis zum Stichtag (2026-12-01) |
+| F27 | Mindestbeitrag unter 12,00 €; Gäste bei der Zweidrittelmehrheit (Kap. 9 Nr. 22) | Senken unter 12,00 € zulässig; Gäste zählen nicht zu den anwesenden Personen (2026-12-01) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

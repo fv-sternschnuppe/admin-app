@@ -67,6 +67,7 @@ create table public.mindestbeitraege (
   check (gueltig_ab >= beschluss_am)
 );
 comment on table public.mindestbeitraege is 'Mindestbeitrag je Beitragsjahr nach Beschluss der Mitgliederversammlung (§ 5 Abs. 1–2); ohne Zeile 12,00 € laut Satzung.';
+comment on column public.mindestbeitraege.anwesende is 'Anwesende Personen der MV ohne Gäste (F27); auch unter 12,00 € zulässig (F27).';
 
 -- Mindestbeitrag, der an einem Tag gilt: jüngster Beschluss der MV bis dahin, sonst 12,00 € laut Satzung (in Cent);
 -- wie mindestbeitragAm(). Läuft mit den Rechten der aufrufenden Person (Vorstand liest mindestbeitraege).
