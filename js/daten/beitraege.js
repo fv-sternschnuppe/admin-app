@@ -10,7 +10,7 @@ import { beitragErheben, beitragsjahr, einzugAm, mindestbeitragAm, sollbetrag } 
  * @typedef {{ id: string, betrag: number, gueltig_ab: string, beschluss_am: string, ja_stimmen: number, anwesende: number }} MindestbeitragZeile
  * @typedef {{ mitglied_id: string, betrag: number, einzugsmonat: number, erklaert_am: string | null }} BeitragZeile
  * @typedef {{ id: string, mitglied_id: string, beitragsjahr_beginn: string, art: 'ermaessigung' | 'erlass', betrag: number,
- *   antrag_am: string, beschluss_am: string, ja_stimmen: number, nein_stimmen: number, taetigkeit: string }} NachlassZeile
+ *   antrag_am: string, beschluss_am: string, ja_stimmen: number, nein_stimmen: number, stichentscheid: boolean, taetigkeit: string }} NachlassZeile
  * @typedef {{ id: string, mitglied_id: string, beitragsjahr_beginn: string, faellig_am: string, einzug_am: string, betrag: number,
  *   angelegt_am: string, storniert_am: string | null, storno_grund: string | null }} SollstellungZeile
  * @typedef {{ id: string, name: string, eingetreten_am: string | null, ausgetreten_am: string | null }} MitgliedKurz
@@ -95,6 +95,31 @@ export function einzuegeJeMonat(ab, anzahl, d) {
   });
 }
 
+/**
+ * Begonnene Beitragsjahre, deren Einzug schon war, ohne Sollstellung – z. B. nach einem zurückverlegten Einzugsmonat
+ * oder einem Beitritt nach dem Lauf des Monats. Zum Nachholen im Beitragslauf.
+ * Satzung: § 5 Abs. 3
+ * @param {string} heute YYYY-MM-DD
+ * @param {Parameters<typeof beitragslauf>[1]} d
+ * @returns {Lauf[]}
+ */
+export function nachzuholen(heute, d) {
+  /** @type {Lauf[]} */
+  const liste = [];
+  for (const m of d.mitglieder) {
+    if (!m.eingetreten_am) continue;
+    let monat = m.eingetreten_am.slice(0, 7);
+    while (monat <= heute.slice(0, 7)) {
+      for (const l of beitragslauf(monat, { ...d, mitglieder: [m] })) if (l.einzugAm <= heute) liste.push(l);
+      const i = Number(monat.slice(0, 4)) * 12 + Number(monat.slice(5, 7));
+      monat = `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`;
+    }
+  }
+  const gesehen = new Set();
+  return liste.filter(l => { const k = `${l.mitgliedId}|${l.beitragsjahrBeginn}`; return gesehen.has(k) ? false : (gesehen.add(k), true); })
+    .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+}
+
 /** Laden: alle Zeilen einer Tabelle (RLS: Vorstand, Administrator) @param {Abfrage} client @param {string} tabelle @param {string} spalten */
 async function lade(client, tabelle, spalten) {
   const { data, error } = await client.from(tabelle).select(spalten);
@@ -111,7 +136,7 @@ export async function ladeBeitragsdaten(client) {
   const [beschluesse, beitraege, nachlaesse, sollstellungen] = await Promise.all([
     lade(client, 'mindestbeitraege', 'id, betrag, gueltig_ab, beschluss_am, ja_stimmen, anwesende'),
     lade(client, 'beitraege', 'mitglied_id, betrag, einzugsmonat, erklaert_am'),
-    lade(client, 'nachlaesse', 'id, mitglied_id, beitragsjahr_beginn, art, betrag, antrag_am, beschluss_am, ja_stimmen, nein_stimmen, taetigkeit'),
+    lade(client, 'nachlaesse', 'id, mitglied_id, beitragsjahr_beginn, art, betrag, antrag_am, beschluss_am, ja_stimmen, nein_stimmen, stichentscheid, taetigkeit'),
     lade(client, 'sollstellungen', 'id, mitglied_id, beitragsjahr_beginn, faellig_am, einzug_am, betrag, angelegt_am, storniert_am, storno_grund'),
   ]);
   if (!beschluesse || !beitraege || !nachlaesse || !sollstellungen) return null;
@@ -125,7 +150,12 @@ export async function ladeBeitragsdaten(client) {
  * @returns {Promise<Ergebnis>}
  */
 export async function speichereBeitrag(client, zeile) {
-  const { error } = await client.from('beitraege').upsert({ erklaert_am: null, ...zeile }, { onConflict: 'mitglied_id' });
+  // erst ändern, sonst anlegen (kein upsert: das bräuchte das Recht, mitglied_id zu ändern)
+  const { mitglied_id: id, ...werte } = { erklaert_am: null, ...zeile };
+  const geaendert = await client.from('beitraege').update(werte).eq('mitglied_id', id).select('mitglied_id');
+  if (geaendert.error) return ergebnis(geaendert.error);
+  if (Array.isArray(geaendert.data) && geaendert.data.length === 1) return true;
+  const { error } = await client.from('beitraege').insert({ mitglied_id: id, ...werte });
   return ergebnis(error);
 }
 

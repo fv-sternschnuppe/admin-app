@@ -543,6 +543,10 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 21. **Frist für den Ausschluss wegen Rückstands** (§ 4 Abs. 3): „trotz Mahnung länger als ein halbes Jahr im Rückstand“.
     Die App rechnet das halbe Jahr ab Fälligkeit (bzw. Einzug, Nr. 18); gemahnt sein muss irgendwann danach und bis
     zum Stichtag. Alternative: Frist erst ab der Mahnung. *Entschieden (F26): ab Fälligkeit.*
+22. **Mindestbeitrag unter 12,00 €?** (§ 5 Abs. 1–2): § 5 Abs. 1 nennt „mindestens 12,00 EUR“, Abs. 2 lässt die MV den
+    Mindestbeitrag ändern. Ob sie ihn auch unter 12,00 € senken darf, ist offen; die App erlaubt jeden Betrag über 0 €.
+    Ebenso offen: Zählen Gäste zu den „anwesenden Personen“ der Zweidrittelmehrheit? Die App zählt, was eingetragen
+    wird. *Vom Vorstand zu klären (F27).*
 
 
 ---

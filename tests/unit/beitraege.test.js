@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  beitragslauf, centAus, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
+  beitragslauf, nachzuholen, centAus, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
   sollstellungenAnlegen, speichereBeitrag, stornieren,
 } from '../../js/daten/beitraege.js';
 
@@ -45,7 +45,7 @@ const DATEN = {
     { mitglied_id: 'm-david', betrag: 1200, einzugsmonat: 3, erklaert_am: null },
   ],
   nachlaesse: [{ id: 'n1', mitglied_id: 'm-familie', beitragsjahr_beginn: '2026-11-01', art: /** @type {const} */ ('ermaessigung'), betrag: 600,
-    antrag_am: '2026-11-20', beschluss_am: '2026-11-28', ja_stimmen: 3, nein_stimmen: 1, taetigkeit: 'Bewegungsbaustelle' }],
+    antrag_am: '2026-11-20', beschluss_am: '2026-11-28', ja_stimmen: 3, nein_stimmen: 1, stichentscheid: false, taetigkeit: 'Bewegungsbaustelle' }],
   beschluesse: [{ id: 'b1', betrag: 1500, gueltig_ab: '2027-11-01', beschluss_am: '2027-03-15', ja_stimmen: 18, anwesende: 24 }],
   sollstellungen: [],
 };
@@ -87,6 +87,21 @@ describe('Beitragslauf je Monat (B1-Regeln)', () => {
     expect(beitragslauf('2026-11', { ...DATEN, sollstellungen: [soll('2026-12-01')] }).map(l => l.mitgliedId)).toContain('m-anna');
     expect(beitragslauf('2026-10', DATEN)).toEqual([]);
   });
+  it('nachzuholen: begonnene Beitragsjahre mit vergangenem Einzug ohne Sollstellung', () => {
+    const soll = (/** @type {string} */ id, /** @type {string} */ beginn) => ({ id: 's', mitglied_id: id, beitragsjahr_beginn: beginn, faellig_am: beginn,
+      einzug_am: beginn, betrag: 0, angelegt_am: '', storniert_am: null, storno_grund: null });
+    const offen = nachzuholen('2027-03-15', DATEN);
+    expect(offen.map(l => [l.name, l.beitragsjahrBeginn])).toEqual([
+      ['Anna Beispiel', '2026-11-01'], ['Bäckerei Krümel GmbH', '2026-11-01'], ['Ben Muster', '2027-03-01'],
+      ['David Schreiber', '2027-03-01'], ['Emil Regenbogen', '2026-11-01'], ['Familie Sonnenschein', '2026-11-01'],
+    ]);
+    const angelegt = ['m-anna', 'm-kruemel', 'm-ben', 'm-david', 'm-emil', 'm-familie'].map(id => soll(id, id === 'm-ben' || id === 'm-david' ? '2027-03-01' : '2026-11-01'));
+    expect(nachzuholen('2027-03-15', { ...DATEN, sollstellungen: angelegt })).toEqual([]);
+    // Einzugsmonat zurückverlegt (März → Dezember) im Januar: Einzug liegt zurück → nachholen
+    const zurueck = { ...DATEN, beitraege: DATEN.beitraege.map(b => b.mitglied_id === 'm-kruemel' ? { ...b, einzugsmonat: 12 } : b),
+      sollstellungen: angelegt.filter(s => s.mitglied_id !== 'm-kruemel') };
+    expect(nachzuholen('2027-01-10', zurueck).map(l => [l.mitgliedId, l.einzugAm])).toContainEqual(['m-kruemel', '2026-12-01']);
+  });
   it('Einzüge je Monat', () => {
     const v = einzuegeJeMonat('2026-11', 13, DATEN);
     expect(v).toHaveLength(13);
@@ -121,10 +136,16 @@ describe('Laden und Speichern', () => {
     const f = client({ mindestbeitraege: { data: [] }, beitraege: { error: { code: '42501' } }, nachlaesse: { data: [] }, sollstellungen: { data: [] } }, true);
     expect(await ladeBeitragsdaten(f)).toBeNull();
   });
-  it('Beitrag speichern (upsert), Nachlass und Mindestbeitrag eintragen', async () => {
-    const c = client({});
-    expect(await speichereBeitrag(c, { mitglied_id: 'm', betrag: 2400, einzugsmonat: 3 })).toBe(true);
-    expect(c.aufrufe).toContainEqual(['upsert', { erklaert_am: null, mitglied_id: 'm', betrag: 2400, einzugsmonat: 3 }, { onConflict: 'mitglied_id' }]);
+  it('Beitrag speichern: erst ändern, sonst anlegen (kein upsert); Nachlass und Mindestbeitrag eintragen', async () => {
+    const vorhanden = client({ data: [{ mitglied_id: 'm' }] });
+    expect(await speichereBeitrag(vorhanden, { mitglied_id: 'm', betrag: 2400, einzugsmonat: 3 })).toBe(true);
+    expect(vorhanden.aufrufe).toContainEqual(['update', { erklaert_am: null, betrag: 2400, einzugsmonat: 3 }]);
+    expect(vorhanden.aufrufe.some(a => a[0] === 'insert')).toBe(false);
+    const neu = client({ data: [] });
+    expect(await speichereBeitrag(neu, { mitglied_id: 'm', betrag: 2400, einzugsmonat: 3 })).toBe(true);
+    expect(neu.aufrufe).toContainEqual(['insert', { mitglied_id: 'm', erklaert_am: null, betrag: 2400, einzugsmonat: 3 }]);
+    expect(await speichereBeitrag(client({ error: { code: '42501' } }), { mitglied_id: 'm', betrag: 2400, einzugsmonat: 3 })).toEqual({ fehler: 'recht' });
+    expect(vorhanden.aufrufe.some(a => a[0] === 'upsert')).toBe(false);
     expect(await nachlassEintragen(client({ error: { code: '42501' } }), /** @type {any} */ ({}))).toEqual({ fehler: 'recht' });
     expect(await mindestbeitragEintragen(client({ error: { code: '23514' } }), /** @type {any} */ ({}))).toEqual({ fehler: 'pruefung' });
   });
