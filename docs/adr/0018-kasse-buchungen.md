@@ -1,6 +1,6 @@
 # ADR 0018: Kasse – Konten und Buchungen
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0015](0015-zahlungen.md) (Zahlungen), [ADR 0017](0017-lastschrift.md) (Lastschriftläufe,
   Rücklastschrift), [ADR 0016](0016-mahnungen.md) (`verein_intern`), [ADR 0011](0011-aenderungsprotokoll.md),
@@ -213,3 +213,17 @@ entsteht zuerst, die Buchung folgt ihr; `zahlungen` bleibt unverändert).
 - Verarbeitungsverzeichnis: neue Verarbeitung „Kasse und Buchführung“ (Daten, Empfänger, Frist, Dritte) und
   Konzept 3.3 (Frist für Buchungen und Belege festlegen) mit K1a.
 - Die Jahressperre (K6) muss auch automatische Buchungen mit zurückdatiertem Eingang abfangen.
+
+## Nachtrag K1a (Umsetzung)
+
+- **Kontostände** liefert die Sicht `kontostaende` (`security_invoker`, Anfangsbestand + Buchungen bis heute), damit
+  die App nicht alle Buchungen seit dem Stichtag laden muss; Buchungen lädt sie je Geschäftsjahr.
+- **Storno** erhält das Datum des Stornos (heute) und den Text „Storno zu <Nummer>“; das Storno einer Umbuchung bekommt
+  eine eigene `umbuchung_id` (Paar wie die Umbuchung, ohne Kategorie und Gegenpartei) und zählt wie diese in keinem
+  Bereich. Auch ein Storno darf die Barkasse nicht unter 0 bringen.
+- **Konten** legt die Migration an (Anfangsbestand 0, Stichtag = Tag der Migration, Hinweis „verwahrt vom
+  Kassenwart“); der Kassenwart trägt Anfangsbestand und Stichtag vor der ersten Buchung ein.
+- **Kategorien** vorbelegt wie im Mockup; der Name ist ohne Groß-/Kleinschreibung eindeutig; eine Kategorie mit
+  Buchungen lässt sich nicht löschen (Fremdschlüssel), nur ausblenden.
+- Regeln in `js/regeln/kasse.js` (Geschäftsjahr, Nummer, Kontostand, Seite und Summen, Storno, Barkasse), Datenzugriff in
+  `js/daten/kasse.js`; Oberfläche K1b, automatische Buchungen K1c.

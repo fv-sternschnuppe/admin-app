@@ -224,6 +224,14 @@ nur zur Löschung (unten) oder zur Klärung mit dem Kassenwart ansehen.
 Die SEPA-Datei entsteht im Browser und wird nicht gespeichert. Zahlungen mit Art „Lastschrift“ entstehen nur über
 „Einzug gutgeschrieben“; im SQL Editor nichts davon von Hand ändern.
 
+**Kasse** (`konten`, `kategorien`, `buchungen`, K1a, ADR 0018): buchen, umbuchen und stornieren nur der Kassenwart über
+`buchen`, `umbuchen` und `buchung_stornieren`. Buchungen sind **auch im SQL Editor unveränderlich** (Trigger) – Fehler
+stornieren. Anfangsbestand und Stichtag der beiden Konten trägt der Kassenwart vor der ersten Buchung ein (danach fest):
+
+```sql
+update public.konten set anfangsbestand = 102000, stichtag = '2027-01-01' where art = 'giro';  -- Cent
+```
+
 ## Änderungsprotokoll (G6)
 
 Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch
