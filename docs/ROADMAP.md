@@ -73,6 +73,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | B1 ✅ | Regeln Beitrag | `js/regeln/beitrag.js`: Beitragsjahr ab Beitrittsmonat, Fälligkeit, Mindestbeitrag zum Beginn des Beitragsjahres, Gültigkeit, Rückstand, Ausschlussreife (> 6 Monate trotz Mahnung), Beitrag bis zum Ende der Mitgliedschaft (F25: kein Verzicht nach Kündigung); Entscheidungen F23–F26 | Unit-Tests |
 | B2a ✅ | Beiträge (Datenbank) | [ADR 0013](adr/0013-beitraege.md); Tabellen `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen` mit RLS je Amt, Prüfungen nach § 4 Abs. 9 und § 5 (wie `js/regeln/beitrag.js`), Sollstellung nur passend zum Sollbetrag; `js/daten/beitraege.js`; pgTAP | `supabase test db` grün |
 | B2b ✅ | Beiträge & monatlicher Beitragslauf (Oberfläche) | Mockup [`b2-beitraege.html`](mockups/b2-beitraege.html) (freigegeben); `js/ui/beitraege.jsx`; Bereich „Beiträge“ mit Mindestbeitrag und Einzügen je Monat, Beitragslauf mit Sollstellung, Beitrag/Einzugsmonat und Ermäßigung am Mitglied | Beitragslauf März 2027 → nur Mitglieder mit Einzugsmonat März |
+| B2c 🎨 | Beitrag im Aufnahmeantrag | Mockup [`b2c-beitrag-antrag.html`](mockups/b2c-beitrag-antrag.html); ADR; Pflichtfeld „Beitrag je Beitragsjahr“ (≥ Mindestbeitrag, kein Einzugsmonat) im öffentlichen Formular und beim Erfassen eines Antrags, Anzeige im Antrag, Übernahme mit der Aufnahme | Online-Antrag mit 24 € → nach Aushändigung Beitrag 24 €, Einzug im Beitrittsmonat |
 | B3 | Zahlungen erfassen | Zahlung manuell (bar/Überweisung) gegen Sollbetrag, Übersicht offen/bezahlt, Beitragsstatus am Mitglied | Zahlung buchen → Mitglied „bezahlt“ |
 | B4 | Mahnung | Mahnliste, Mahnschreiben (Druck/E-Mail-Vorlage), Mahndatum, Hinweis „Ausschluss möglich“ | Rückständiges Testmitglied erscheint nach Stichtag |
 | B5 | SEPA-Lastschrift | Tabelle für nicht öffentliche Vereinsdaten (Bankverbindung, Gläubiger-ID) mit Policies je Amt (aus G5); Mandate (IBAN nur für Kassenwart sichtbar, Prüfziffer), Mandatsreferenz, Export `pain.008` je monatlichem Beitragslauf, Vorabinformation | Datei mit Validator prüfen und in Test-Banking importieren (Testplan) |
@@ -155,6 +156,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-12-01: M4 geteilt in M4a (Regeln, Datenbank) und M4b (Oberfläche).
 - 2026-12-01: M6 geteilt in M6a (Datenbank, Edge Function) und M6b (Oberfläche); ADR 0012.
 - 2026-12-01: B2 geteilt in B2a (Datenbank) und B2b (Oberfläche); ADR 0013.
+- 2026-12-01: B2c ergänzt – Beitrag im Aufnahmeantrag (Lücke aus M3/M6; Pflichtfeld, Einzugsmonat nicht wählbar).
 - 2026-12-01: M3 geteilt in M3a (Datenbank) und M3b (Oberfläche).
 - 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
