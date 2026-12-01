@@ -1,6 +1,6 @@
 # ADR 0017: SEPA-Lastschrift – Mandate, Online-Mandat, Lastschriftläufe
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0012](0012-online-beitritt.md) (Edge Function `beitreten`), [ADR 0013](0013-beitraege.md)
   (Sollstellungen, Einzugsmonat), [ADR 0014](0014-beitrag-im-antrag.md) (Übernahme mit der Aushändigung),

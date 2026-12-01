@@ -13,8 +13,8 @@ E-Mail fv.sternschnuppe@web.de, vertreten durch [Vorsitz] und [stellv. Vorsitz].
 **Welche Daten und wofür:** Wir verarbeiten die Angaben aus Ihrer Beitrittserklärung (Name bzw. Organisation, bei
 Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach
 § 4 Abs. 7 – kein Geburtsdatum –, Beitrittsdatum, gewählter Beitrag und Einzugsmonat, eine Ermäßigung bzw. ein Erlass mit kurzer Angabe Ihrer
-Tätigkeit für den Verein (§ 4 Abs. 9), die festgestellten Beiträge je Beitragsjahr und Ihre Zahlungen darauf (Datum, Betrag, Art), bei Rückstand unsere Mahnungen (Datum, Form, Frist, offener Betrag), bei Lastschrift die
-Bankverbindung)
+Tätigkeit für den Verein (§ 4 Abs. 9), die festgestellten Beiträge je Beitragsjahr und Ihre Zahlungen darauf (Datum, Betrag, Art), bei Rückstand unsere Mahnungen (Datum, Form, Frist, offener Betrag), bei Lastschrift das Mandat
+mit Kontoinhaber und IBAN sowie die Vorabinformationen zum Einzug – die vollständige IBAN sieht nur der Kassenwart)
 sowie Angaben zu Beiträgen, Spenden und Ämtern und – bei Ende der Mitgliedschaft – Eingang und Form Ihrer Kündigung,
 bei einem Ausschluss Datum, Form und Stimmen des Vorstandsbeschlusses (ohne Gründe). Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
 Zuwendungsbestätigungen und die Einladung zu Mitgliederversammlungen (Satzung §§ 4, 5, 8, 11).
