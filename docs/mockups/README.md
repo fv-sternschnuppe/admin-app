@@ -407,7 +407,7 @@ Namen fiktiv, Stichtag 15.06.2027, die IBAN ist die offizielle Test-IBAN. Neues 
 
 ## B5 – SEPA-Lastschrift
 
-Quelle: [`b5-lastschrift.html`](b5-lastschrift.html) (Rahmen aus G2, Beiträge aus B2–B4, Formular wie M3/B4). Alle
+Quelle: [`b5-lastschrift.html`](b5-lastschrift.html) (Rahmen aus G2, Beiträge aus B2–B4, Beitrittsformular aus M6/B2c, Briefe wie M3/B4). Alle
 Namen fiktiv, Stichtag 10.02.2027; IBANs sind offizielle Test-IBANs, die Gläubiger-ID ist die Test-ID der
 Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
 
@@ -423,6 +423,10 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
 | S8 | **Rücklastschrift erfassen** mit Rückgabegrund | ![](b5-s8-ruecklastschrift-hell.png) | ![](b5-s8-ruecklastschrift-dunkel.png) |
 | S9 | **Vorabinformation** nach Änderung von Betrag oder Termin (E-Mail-Text oder Brief wie B4) | ![](b5-s9-vorabinformation-hell.png) | ![](b5-s9-vorabinformation-dunkel.png) |
 | S10 | **Mobil**: Lastschriftmandat am Mitglied | ![](b5-s10-mobil-hell.png) | ![](b5-s10-mobil-dunkel.png) |
+| S11 | **Mitglied werden**: Zahlweise mit Online-Mandat (Kontoinhaber, IBAN, Mandatstext, Bestätigung) | ![](b5-s11-beitreten-hell.png) | ![](b5-s11-beitreten-dunkel.png) |
+| S12 | **Mobil**: Zahlweise Lastschrift mit Fehlern (Prüfziffer, Mandat nicht bestätigt) | ![](b5-s12-beitreten-mobil-hell.png) | ![](b5-s12-beitreten-mobil-dunkel.png) |
+| S13 | **Aufnahme**: Online-Antrag mit Lastschriftmandat (gültig ab der Aufnahme) | ![](b5-s13-antrag-hell.png) | ![](b5-s13-antrag-dunkel.png) |
+| S14 | **Aufnahmebestätigung** mit Mandatsreferenz und Vorabinformation (DIN A4) | ![](b5-s14-aufnahmebestaetigung-hell.png) | – |
 
 ### Entscheidungen zur Freigabe
 
@@ -430,9 +434,13 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
    **Gläubiger-ID** mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator.
 2. **SEPA-Basislastschrift, wiederkehrend**; je Monatslauf **eine Sammellastschrift** (eine Buchung auf dem Konto,
    Buchungsbudget Konzept 2.2) zum Einzugstag.
-3. **Mandat nur mit Unterschrift:** Die App druckt ein vorausgefülltes Formular mit Mandatsreferenz; der Kassenwart
-   erfasst das Mandat nach Eingang (Original oder unterschriebener Scan). Kein Online-Mandat im Beitrittsformular
-   (später, Backlog).
+3. **Mandat online oder auf Papier:** Im Formular „Mitglied werden“ wählt man die Zahlweise und erteilt das Mandat
+   **online** (Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert
+   werden Zeitpunkt und Fassung des Textes). Es gilt ab der Aufnahme; Mandatsreferenz, Betrag und erster Einzug stehen
+   in der Aufnahmebestätigung (zugleich Vorabinformation). Liegt der Einzug im Beitrittsmonat weniger als 14 Tage nach
+   der Bestätigung, zieht die App im Folgemonat ein. Bei Ablehnung oder Rückzug wird die Bankverbindung mit dem Antrag
+   gelöscht. Bestehende Mitglieder und abweichende Kontoinhaber: vorausgefülltes **Papierformular**, das der
+   Kassenwart nach Eingang erfasst (Original oder unterschriebener Scan).
 4. **Mandatsreferenz** vergibt die App fortlaufend (`FVS-JJJJ-NNNN`), nie doppelt.
 5. **Vorabinformation** einmal mit dem Mandat (Betrag und Termin, jährlich gleich). Ändern sich Betrag oder
    Einzugsmonat, verlangt die App eine neue Vorabinformation mindestens **14 Tage** vor dem Einzug (E-Mail-Text oder
@@ -447,8 +455,12 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
    Vereins (Kasse, K1).
 10. **Mandat endet** mit Widerruf, Ende der Mitgliedschaft (nach dem letzten Einzug), Rücklastschrift „Konto
     erloschen“ bzw. „kein Mandat“ oder nach **36 Monaten ohne Einzug**.
-11. **Umsetzung geteilt:** B5a Datenbank (ADR), B5b Einstellungen, Mandate und Formular, B5c SEPA-Datei, Einzug,
-    Rücklastschrift und Vorabinformation.
+11. **Umsetzung geteilt:** B5a Datenbank (ADR), B5b Einstellungen, Mandate und Formular, B5c Online-Mandat im
+    Beitrittsformular (Edge Function `beitreten`) und Aufnahmebestätigung, B5d SEPA-Datei, Einzug, Rücklastschrift und
+    Vorabinformation.
+
+**Mit der Bank zu klären:** Lässt die Lastschriftvereinbarung Online-Mandate (ohne Unterschrift) zu? Risiko: Bei
+einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben werden, mit Papier-Mandat nur 8 Wochen.
 
 **Entschieden:** Lastschriften (SEPA-Datei) erstellt **nur der Kassenwart** – auch bei längerer Abwesenheit keine
 Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kassenwart (`docs/dev/UEBERGABE.md`).

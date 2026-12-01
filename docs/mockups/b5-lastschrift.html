@@ -356,6 +356,63 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
 .mobil .iban { white-space: normal; letter-spacing: 0; }
 .mobil .box dl { grid-template-columns: 7.5rem 1fr; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-6); align-items: start; }
+.mobil .anmeldung { min-height: 760px; align-items: start; padding-top: 4rem; }
+.karte { width: 100%; max-width: 26rem; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: calc(var(--radius) + 4px); box-shadow: var(--schatten); padding: var(--abstand-8); display: grid; gap: var(--abstand-4); }
+.karte .logo { color: var(--farbe-text); }
+.karte h1 { margin: var(--abstand-2) 0 0; font-size: var(--text-xl); }
+.karte p { margin: 0; color: var(--farbe-text-leise); }
+.karte .fuss { font-size: var(--text-s); color: var(--farbe-text-leise); display: flex; gap: var(--abstand-4); justify-content: center; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.karten { display: grid; gap: var(--abstand-3); }
+.amtkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: var(--abstand-2); }
+.amtkarte .kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-2); }
+.amtkarte .amt { font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; }
+.amtkarte .name { font-weight: 700; }
+.amtkarte .unten { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-2); flex-wrap: wrap; }
+.karten .box + .box { margin-top: 0; }
+.formular { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-6); margin-top: var(--abstand-6); display: grid; gap: var(--abstand-6); max-width: 52rem; }
+.formular fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--abstand-4); }
+.formular legend { font-weight: 700; margin-bottom: var(--abstand-3); }
+.formular .feld { align-content: start; min-width: 0; }
+.formular .feld input { width: 100%; min-width: 0; }
+.formular .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.mkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-3) var(--abstand-4); display: grid; gap: .25rem; text-decoration: none; color: inherit; }
+.mkarte .oben { display: flex; justify-content: space-between; gap: var(--abstand-2); align-items: center; }
+.mkarte .name { font-weight: 700; }
+.mkarte .unter { display: flex; gap: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); flex-wrap: wrap; }
+.status.neu { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.schritte li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--abstand-3); padding-bottom: var(--abstand-4); position: relative; }
+.schritte li::before { content: ""; position: absolute; left: .95rem; top: 2rem; bottom: 0; width: 2px; background: var(--farbe-rand); }
+.schritte li:last-child::before { display: none; }
+.schritte .nr { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: var(--text-s); border: 2px solid var(--farbe-rand); background: var(--farbe-flaeche); color: var(--farbe-text-leise); }
+.schritte .fertig .nr { background: var(--farbe-ok); border-color: var(--farbe-ok); color: var(--farbe-flaeche); }
+.schritte .jetzt .nr { border-color: var(--farbe-akzent); color: var(--farbe-akzent); }
+.schritte b { display: block; }
+.schritte small { color: var(--farbe-text-leise); font-size: var(--text-s); }
+.schritte .knoepfe { display: flex; gap: var(--abstand-2); margin-top: var(--abstand-2); flex-wrap: wrap; }
+.anmeldung.oben { align-items: start; padding-top: 2.5rem; }
+.karte.breit { max-width: 44rem; }
+.karte .formular { background: none; border: 0; padding: 0; margin: 0; max-width: none; gap: var(--abstand-6); }
+.karte .einleitung { color: var(--farbe-text-leise); margin: 0; }
+.karte .kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-3); }
+.karte .kopfzeile a { font-size: var(--text-s); }
+.bestaetigen { display: grid; grid-template-columns: auto 1fr; gap: var(--abstand-2) var(--abstand-3); align-items: start; font-size: var(--text-s); }
+.bestaetigen .haken { margin-top: .15rem; }
+.schritte-klein { margin: 0; padding-left: 1.25rem; font-size: var(--text-s); color: var(--farbe-text-leise); display: grid; gap: .25rem; }
+.status.online { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.karte .zeile2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); }
+.karte .zeile3 { display: grid; grid-template-columns: 2fr 6rem 1fr; gap: var(--abstand-4); }
+.mobil .karte { padding: var(--abstand-6) var(--abstand-4); }
+.mobil .karte .zeile2, .mobil .karte .zeile3 { grid-template-columns: 1fr; }
+.mobil .anmeldung { padding: var(--abstand-4) var(--abstand-3); }
+.mobil .karte.breit .knoepfe { flex-direction: column-reverse; }
+.mobil .karte.breit .knoepfe .knopf { width: 100%; }
+.betrag { display: flex; align-items: center; gap: var(--abstand-2); max-width: 14rem; }
+.betrag input { text-align: right; font-variant-numeric: tabular-nums; }
+.betrag .einheit { color: var(--farbe-text-leise); font-weight: 600; }
+.mandat-text { border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche-2); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); display: grid; gap: var(--abstand-2); }
+.mandat-text p { margin: 0; }
+.a4 .lastschrift { border: 1px solid #999; border-radius: 6px; padding: 8px 12px; display: grid; grid-template-columns: 11rem 1fr; gap: 4px 12px; font-size: 13px; margin: 8px 0 12px; }
 </style>
 </head>
 <body>
@@ -401,7 +458,8 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
 <div class="erlaeuterung">
   <h1>Mockup B5 – SEPA-Lastschrift</h1>
   <p>Statischer Entwurf ohne Funktion, Rahmen und Farben aus G2, Beiträge aus B2–B4, Brief wie M3/B4. Alle Namen fiktiv, Stichtag 10.02.2027; IBANs sind offizielle Test-IBANs, die Gläubiger-ID ist die Test-ID der Bundesbank. Neu ist <b>gestrichelt umrandet</b>. Satzung § 5 Abs. 3 (Beitrag im Voraus), § 4 Abs. 5 (keine Erstattung), § 7 Abs. 8 (Kassenwart); Konzept 2.2 (F3). Technik (Tabellen, Datei-Format) entscheidet eine ADR.</p>
-  <p><b>Vorschläge zur Freigabe:</b> (1) <b>Einstellungen → Verein</b>: Bankverbindung (Eingabemaske, bisher SQL Editor) und <b>Gläubiger-ID</b> mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator. (2) <b>SEPA-Basislastschrift, wiederkehrend</b>, je Monatslauf <b>eine Sammellastschrift</b> (eine Buchung, Buchungsbudget) am Einzugstag. (3) <b>Mandat nur mit Unterschrift</b>: Die App druckt ein vorausgefülltes Formular mit Mandatsreferenz; der Kassenwart erfasst es nach Eingang (Original bzw. unterschriebener Scan). Kein Online-Mandat im Beitrittsformular (später, Backlog). (4) <b>Mandatsreferenz</b> vergibt die App fortlaufend (<code>FVS-JJJJ-NNNN</code>), nie doppelt. (5) <b>Vorabinformation</b> einmal mit dem Mandat (Betrag und Termin, jährlich gleich); ändern sich Betrag oder Einzugsmonat, verlangt die App eine neue Vorabinformation mindestens <b>14 Tage</b> vorher (E-Mail-Text oder Brief wie B4) – sonst bleibt der Beitrag aus der Datei. (6) <b>IBAN der Mitglieder</b> vollständig nur für den <b>Kassenwart</b>; andere Vorstandsmitglieder sehen sie gekürzt; nie im Verlauf. Mandate erfassen, ändern, beenden und die SEPA-Datei erstellen: nur Kassenwart. (7) <b>SEPA-Datei</b> (pain.008) im Beitragslauf mit Prüfliste (Sollstellung, Gläubiger-ID, gültige Mandate, Vorabinformation, Einreichfrist); die App reicht nichts ein. (8) <b>„Einzug gutgeschrieben“</b> trägt die Zahlungen (Art „Lastschrift“) zum Fälligkeitstag ein; <b>Rücklastschrift</b> storniert die Zahlung mit Rückgabegrund, der Beitrag ist wieder offen (Mahnung B4). (9) <b>Keine Rücklastschriftgebühren</b> an Mitglieder (Satzung sieht keine vor). (10) Mandat endet mit Widerruf, Ende der Mitgliedschaft (nach dem letzten Einzug), Rücklastschrift „Konto erloschen“/„kein Mandat“ oder <b>36 Monaten ohne Einzug</b>. (11) Umsetzung geteilt: <b>B5a</b> Datenbank (ADR), <b>B5b</b> Einstellungen, Mandate und Formular, <b>B5c</b> SEPA-Datei, Einzug, Rücklastschrift, Vorabinformation.</p>
+  <p><b>Vorschläge zur Freigabe:</b> (1) <b>Einstellungen → Verein</b>: Bankverbindung (Eingabemaske, bisher SQL Editor) und <b>Gläubiger-ID</b> mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator. (2) <b>SEPA-Basislastschrift, wiederkehrend</b>, je Monatslauf <b>eine Sammellastschrift</b> (eine Buchung, Buchungsbudget) am Einzugstag. (3) <b>Mandat online oder auf Papier</b>: Im Formular „Mitglied werden“ wählt man die Zahlweise und erteilt das Mandat <b>online</b> (Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert werden Zeitpunkt und Fassung des Textes). Es gilt ab der Aufnahme; Mandatsreferenz, Betrag und erster Einzug stehen in der Aufnahmebestätigung (zugleich Vorabinformation). Liegt der Einzug im Beitrittsmonat weniger als 14 Tage nach der Bestätigung, zieht die App im Folgemonat ein. Bestehende Mitglieder und abweichende Kontoinhaber: vorausgefülltes <b>Papierformular</b>, das der Kassenwart nach Eingang erfasst. (4) <b>Mandatsreferenz</b> vergibt die App fortlaufend (<code>FVS-JJJJ-NNNN</code>), nie doppelt. (5) <b>Vorabinformation</b> einmal mit dem Mandat (Betrag und Termin, jährlich gleich); ändern sich Betrag oder Einzugsmonat, verlangt die App eine neue Vorabinformation mindestens <b>14 Tage</b> vorher (E-Mail-Text oder Brief wie B4) – sonst bleibt der Beitrag aus der Datei. (6) <b>IBAN der Mitglieder</b> vollständig nur für den <b>Kassenwart</b>; andere Vorstandsmitglieder sehen sie gekürzt; nie im Verlauf. Mandate erfassen, ändern, beenden und die SEPA-Datei erstellen: nur Kassenwart. (7) <b>SEPA-Datei</b> (pain.008) im Beitragslauf mit Prüfliste (Sollstellung, Gläubiger-ID, gültige Mandate, Vorabinformation, Einreichfrist); die App reicht nichts ein. (8) <b>„Einzug gutgeschrieben“</b> trägt die Zahlungen (Art „Lastschrift“) zum Fälligkeitstag ein; <b>Rücklastschrift</b> storniert die Zahlung mit Rückgabegrund, der Beitrag ist wieder offen (Mahnung B4). (9) <b>Keine Rücklastschriftgebühren</b> an Mitglieder (Satzung sieht keine vor). (10) Mandat endet mit Widerruf, Ende der Mitgliedschaft (nach dem letzten Einzug), Rücklastschrift „Konto erloschen“/„kein Mandat“ oder <b>36 Monaten ohne Einzug</b>. (11) Umsetzung geteilt: <b>B5a</b> Datenbank (ADR), <b>B5b</b> Einstellungen, Mandate und Formular, <b>B5c</b> Online-Mandat im Beitrittsformular (Edge Function <code>beitreten</code>) und Aufnahmebestätigung, <b>B5d</b> SEPA-Datei, Einzug, Rücklastschrift, Vorabinformation.</p>
+  <p><b>Zu klären mit der Bank:</b> Lässt die Lastschriftvereinbarung Online-Mandate (ohne Unterschrift) zu? Risiko: Bei einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben werden; mit Papier-Mandat nur 8 Wochen.</p>
   <p><b>Entschieden:</b> Lastschriften (SEPA-Datei) erstellt <b>nur der Kassenwart</b> – auch bei längerer Abwesenheit keine Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kassenwart (UEBERGABE.md).</p>
 </div>
 <section class="screen desktop" id="s1-verein">
@@ -811,6 +869,123 @@ Förderverein Sternschnuppe Wildeshausen</textarea></div>
       <a href="#"><svg class="i"><use href="#i-mehr"/></svg>Mehr</a>
     </nav>
   </div>
+</section>
+<section class="screen desktop" id="s11-beitreten">
+  <span class="titel-mockup">S11 · Mitglied werden: Zahlweise mit Online-Mandat (öffentliches Formular)</span>
+  <div class="anmeldung oben">
+    <div class="karte breit">
+      <div class="kopfzeile"><a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Wildeshausen</small></span></a><a href="#">Schon Mitglied? Anmelden</a></div>
+      <h1>Mitglied werden</h1>
+      <p class="einleitung">Mit diesem Formular beantragen Sie die Mitgliedschaft im Förderverein Sternschnuppe Wildeshausen. Über die Aufnahme entscheidet der Vorstand; wirksam wird sie mit der schriftlichen Aufnahmebestätigung (Satzung § 4 Abs. 1–2).</p>
+      <form class="formular">
+        <p class="leise" style="font-size:var(--text-s);margin:0">… Person, Anschrift und Kontakt wie bisher (M6) …</p>
+        <fieldset><legend>Mitgliedsbeitrag</legend>
+          <div class="feld"><label>Mein Beitrag je Beitragsjahr <span class="pflicht">*</span></label><span class="betrag"><input value="24,00" inputmode="decimal"><span class="einheit">€</span></span><span class="hilfe">Mindestens 12,00 € (Satzung § 5 Abs. 1–2), darüber hinaus frei wählbar.</span></div>
+        </fieldset>
+        <fieldset class="neu-markiert"><legend>Zahlweise <span class="pflicht">*</span></legend>
+          <div class="optionen"><span class="option an"><span class="punkt"></span>SEPA-Lastschrift</span><span class="option"><span class="punkt"></span>Überweisung</span></div>
+          <div class="zeile2"><div class="feld"><label>Kontoinhaber/in <span class="pflicht">*</span></label><input value="Sonja Sonnenschein"><span class="hilfe">vorbelegt mit Ihrem Namen</span></div>
+            <div class="feld"><label>IBAN <span class="pflicht">*</span></label><input value="DE12 5001 0517 0648 4898 90"><span class="hilfe">wird auf die Prüfziffer geprüft</span></div></div>
+          <div class="mandat-text">
+            <p><b>SEPA-Lastschriftmandat</b> · Zahlungsempfänger: Förderverein Sternschnuppe Wildeshausen · Gläubiger-ID DE98ZZZ09999999999 · Mandatsreferenz: teilen wir mit der Aufnahmebestätigung mit</p>
+            <p>Ich ermächtige den Förderverein Sternschnuppe Wildeshausen, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die vom Förderverein auf mein Konto gezogenen Lastschriften einzulösen.</p>
+            <p class="leise">Hinweis: Ich kann innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit meinem Kreditinstitut vereinbarten Bedingungen.</p>
+          </div>
+          <div class="bestaetigen"><span class="haken an"></span><span>Ich erteile dieses <b>SEPA-Lastschriftmandat</b> für meinen Mitgliedsbeitrag und bin Kontoinhaber/in bzw. berechtigt, über das Konto zu verfügen. <span class="pflicht">*</span></span></div>
+          <p class="leise" style="font-size:var(--text-s);margin:0">Das Mandat gilt erst, wenn Sie Mitglied werden. Mit der Aufnahmebestätigung erhalten Sie Mandatsreferenz, Betrag und Termin des ersten Einzugs (Vorabinformation). Bei Ablehnung löschen wir die Bankverbindung mit dem Antrag.</p>
+        </fieldset>
+        <fieldset><legend>Erklärungen</legend>
+          <div class="bestaetigen"><span class="haken an"></span><span>Ich möchte die Ziele des Vereins fördern und erkenne die <a href="#">Satzung</a> an. <span class="pflicht">*</span></span></div>
+          <div class="bestaetigen"><span class="haken an"></span><span>Ich habe die <a href="#">Datenschutzhinweise für Mitglieder</a> zur Kenntnis genommen. <span class="pflicht">*</span></span></div>
+        </fieldset>
+        <div class="knoepfe"><button class="knopf primaer"><svg class="i"><use href="#i-post"/></svg>Antrag absenden</button></div>
+      </form>
+      <div class="fuss"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Satzung</a></div>
+    </div>
+  </div>
+</section>
+<section class="screen mobil" id="s12-beitreten-mobil">
+  <span class="titel-mockup">S12 · Mobil: Zahlweise Lastschrift mit Fehlern</span>
+  <div class="anmeldung oben">
+    <div class="karte breit">
+      <div class="kopfzeile"><a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Wildeshausen</small></span></a><a href="#">Schon Mitglied? Anmelden</a></div>
+      <h1>Mitglied werden</h1>
+      <form class="formular">
+        <fieldset class="neu-markiert"><legend>Zahlweise <span class="pflicht">*</span></legend>
+          <div class="optionen"><span class="option an"><span class="punkt"></span>SEPA-Lastschrift</span><span class="option"><span class="punkt"></span>Überweisung</span></div>
+          <div class="feld"><label>Kontoinhaber/in <span class="pflicht">*</span></label><input value="Sonja Sonnenschein"></div>
+          <div class="feld"><label>IBAN <span class="pflicht">*</span></label><input class="fehler" value="DE12 5001 0517 0648 4898 09"><span class="fehlertext"><svg class="i"><use href="#i-warnung"/></svg>Die IBAN stimmt nicht (Prüfziffer) – bitte Zahlendreher prüfen.</span></div>
+          <div class="mandat-text"><p><b>SEPA-Lastschriftmandat</b> – <a href="#">Text anzeigen</a></p></div>
+          <div class="bestaetigen"><span class="haken"></span><span>Ich erteile dieses SEPA-Lastschriftmandat und bin Kontoinhaber/in bzw. verfügungsberechtigt. <span class="pflicht">*</span></span></div>
+          <div class="feld"><span class="fehlertext"><svg class="i"><use href="#i-warnung"/></svg>Bitte das Mandat bestätigen – oder „Überweisung“ wählen.</span></div>
+        </fieldset>
+        <div class="knoepfe"><button class="knopf primaer breit"><svg class="i"><use href="#i-post"/></svg>Antrag absenden</button></div>
+      </form>
+      <div class="fuss"><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Satzung</a></div>
+    </div>
+  </div>
+</section>
+<section class="screen desktop" id="s13-antrag">
+  <span class="titel-mockup">S13 · Aufnahme: Online-Antrag mit Lastschriftmandat (Sicht Kassenwart)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:600px">
+      <div class="pfad"><a href="#">Mitglieder</a> › <a href="#">Aufnahme</a> › Sonja Sonnenschein</div>
+      <div class="kopf-detail"><div><h1>Sonja Sonnenschein</h1><div class="unter"><span class="status neu"><svg class="i"><use href="#i-post"/></svg>beantragt</span><span class="status online"><svg class="i"><use href="#i-post"/></svg>Online</span><span class="leise" style="font-size:var(--text-s)">Antrag vom 01.12.2026</span></div></div></div>
+      <div class="raster">
+        <div class="box"><h2>Beitrag <span class="leise" style="font-weight:400;font-size:var(--text-s)">§ 5</span></h2><dl>
+          <dt>Beitrag laut Antrag</dt><dd>24,00 € je Beitragsjahr<span class="unterzeile">erklärt am 01.12.2026 (Online-Formular)</span></dd>
+          <dt>Zahlweise</dt><dd class="neu-markiert"><b>SEPA-Lastschrift</b> (online erteilt)</dd></dl></div>
+        <div class="box neu-markiert"><h2>Lastschriftmandat</h2><dl>
+          <dt>Kontoinhaber/in</dt><dd>Sonja Sonnenschein</dd>
+          <dt>IBAN</dt><dd><span class="iban">DE12 5001 0517 0648 4898 90</span><span class="unterzeile">andere Vorstandsmitglieder: DE12 •••• •••• •••• ••98 90</span></dd>
+          <dt>Erteilt</dt><dd>01.12.2026, 14:32 · Online-Formular<span class="unterzeile">Mandatstext Fassung 1, Bestätigung „Kontoinhaber/in bzw. verfügungsberechtigt“</span></dd>
+          <dt>Gültig</dt><dd>mit der Aushändigung der Aufnahmebestätigung; Mandatsreferenz dann <span class="iban">FVS-2026-0007</span></dd></dl>
+          <p class="hinweis-klein">Bei Ablehnung oder Rückzug wird die Bankverbindung mit dem Antrag gelöscht. Stimmt etwas nicht (z. B. Kontoinhaber ist eine andere Person), vor der Aufnahme klären oder auf Überweisung bzw. Papier-Mandat umstellen.</p>
+          <div class="aktionen-ende"><button class="knopf sekundaer klein">Auf Überweisung umstellen</button></div></div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen a4" id="s14-aufnahmebestaetigung">
+  <span class="vorlage">S14 · Aufnahmebestätigung mit Mandatsreferenz und Vorabinformation (DIN A4)</span>
+  <div class="briefkopf"><span class="logo"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe Wildeshausen<small style="color:#444">Förderverein des Kindergartens Sternschnuppe</small></span></span><div class="anschrift">Heidloge 16<br>27793 Wildeshausen<br>fv.sternschnuppe@web.de</div></div>
+  <div class="absender">Förderverein Sternschnuppe Wildeshausen · Heidloge 16 · 27793 Wildeshausen</div>
+  <div class="empfaenger">Sonja Sonnenschein<br>Sonnenallee 1<br>27793 Wildeshausen</div>
+  <div class="datum">Wildeshausen, 15.12.2026</div>
+  <h1>Bestätigung der Aufnahme</h1>
+  <p>Guten Tag Sonja Sonnenschein,</p>
+  <p>der Vorstand hat Ihren Antrag auf Mitgliedschaft vom 01.12.2026 am 10.12.2026 angenommen. Mit der Aushändigung dieser Bestätigung wird Ihre Mitgliedschaft wirksam (§ 4 Abs. 2 der Satzung).</p>
+  <p>Ihr Beitrag beträgt <b>24,00 €</b> je Beitragsjahr. Sie haben uns ein SEPA-Lastschriftmandat erteilt:</p>
+  <div class="lastschrift neu-markiert">
+    <span>Gläubiger-ID</span><span>DE98ZZZ09999999999</span>
+    <span>Mandatsreferenz</span><span><b>FVS-2026-0007</b></span>
+    <span>Konto</span><span>Sonja Sonnenschein · DE12 •••• •••• •••• ••98 90</span>
+    <span>Einzug</span><span><b>24,00 €</b> erstmals am <b>01.01.2027</b>, danach jährlich zum 1. Januar</span>
+  </div>
+  <p style="font-size:12px">Diese Mitteilung ist die Vorabinformation zur Lastschrift. Ändern sich Betrag oder Termin, informieren wir Sie mindestens 14 Tage vorher.</p>
+  <p>Die Datenschutzhinweise für Mitglieder haben Sie mit dem Antrag erhalten. Herzlich willkommen im Förderverein!</p>
+  <div class="unterschriften"><div>Für den Vorstand: Anna Beispiel (Vorsitz)</div><div>Ausgehändigt am ____________</div></div>
+  <div class="fusszeile"><div><b>Vorstand nach § 26 BGB</b><br>Anna Beispiel (Vorsitz)<br>Ben Muster (stellv. Vorsitz)</div><div><b>Kontakt</b><br>fv.sternschnuppe@web.de</div><div><b>Verein</b><br>Vereinsregister: nach Eintragung</div></div>
 </section>
 </div>
 </body>
