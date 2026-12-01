@@ -20,6 +20,12 @@ import { beitragErheben, beitragsjahr, einzugAm, mindestbeitragAm, sollbetrag } 
  * @typedef {true | { fehler: 'recht' | 'pruefung' | 'doppelt' | 'fehler' }} Ergebnis
  */
 
+/**
+ * Cent als Euro-Betrag zur Anzeige („12,00 €“).
+ * @param {number} cent
+ */
+export const euro = cent => `${(cent / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
+
 /** Fehlercode der Datenbank → Ergebnis (ohne Details) @param {{ code?: string } | null} error @returns {Ergebnis} */
 export function ergebnis(error) {
   if (!error) return true;
@@ -141,6 +147,25 @@ export async function ladeBeitragsdaten(client) {
   ]);
   if (!beschluesse || !beitraege || !nachlaesse || !sollstellungen) return null;
   return { beschluesse, beitraege, nachlaesse, sollstellungen };
+}
+
+/**
+ * Beitragsdaten eines Mitglieds (Detailansicht) und die Mindestbeiträge.
+ * @param {Abfrage} client
+ * @param {string} id
+ */
+export async function ladeBeitragVon(client, id) {
+  const [beschluesse, b, n, s] = await Promise.all([
+    lade(client, 'mindestbeitraege', 'id, betrag, gueltig_ab, beschluss_am, ja_stimmen, anwesende'),
+    client.from('beitraege').select('mitglied_id, betrag, einzugsmonat, erklaert_am').eq('mitglied_id', id),
+    client.from('nachlaesse').select('id, mitglied_id, beitragsjahr_beginn, art, betrag, antrag_am, beschluss_am, ja_stimmen, nein_stimmen, stichentscheid, taetigkeit').eq('mitglied_id', id),
+    client.from('sollstellungen').select('id, mitglied_id, beitragsjahr_beginn, faellig_am, einzug_am, betrag, angelegt_am, storniert_am, storno_grund').eq('mitglied_id', id),
+  ]);
+  if (!beschluesse || b.error || n.error || s.error) { console.warn('Beitrag nicht geladen'); return null; }
+  return {
+    beschluesse: /** @type {MindestbeitragZeile[]} */ (beschluesse), beitrag: /** @type {BeitragZeile | undefined} */ ((b.data ?? [])[0]) ?? null,
+    nachlaesse: /** @type {NachlassZeile[]} */ (n.data ?? []), sollstellungen: /** @type {SollstellungZeile[]} */ (s.data ?? []),
+  };
 }
 
 /**

@@ -5,8 +5,8 @@
 import { aktuellesAmt } from '../regeln/aemter.js';
 
 /**
- * @typedef {{ art: 'vorstand', name: string, vorname: string, amt: import('../regeln/aemter.js').Amt, admin: boolean }
- *   | { art: 'admin', name: string, vorname: string }
+ * @typedef {{ art: 'vorstand', name: string, vorname: string, amt: import('../regeln/aemter.js').Amt, admin: boolean, mitgliedId?: string }
+ *   | { art: 'admin', name: string, vorname: string, mitgliedId?: string }
  *   | { art: 'mitglied', name: string, vorname: string }
  *   | { art: 'ohne-mitglied' }
  *   | { art: 'fehler' }} Rolle
@@ -51,8 +51,9 @@ export async function ladeRolle(client, userId, heute) {
     if (aemter.error) throw new Error(aemter.error.code);
     const amt = aktuellesAmt(aemter.data ?? [], mitglied.ausgetreten_am, heute);
     const n = namen(mitglied);
-    if (amt) return { art: 'vorstand', ...n, amt, admin: !!admin.data };
-    return admin.data ? { art: 'admin', ...n } : { art: 'mitglied', ...n };
+    const mitgliedId = profil.data.mitglied_id;
+    if (amt) return { art: 'vorstand', ...n, amt, admin: !!admin.data, mitgliedId };
+    return admin.data ? { art: 'admin', ...n, mitgliedId } : { art: 'mitglied', ...n };
   } catch (e) {
     console.warn('Rolle konnte nicht geladen werden', e instanceof Error ? e.message : typeof e);
     return { art: 'fehler' };
@@ -65,6 +66,15 @@ export async function ladeRolle(client, userId, heute) {
  */
 export function verwaltet(r) {
   return r.art === 'vorstand' || r.art === 'admin';
+}
+
+/**
+ * Darf die Rolle Beiträge, Einzugsmonat und Ermäßigungen pflegen und Sollstellungen anlegen? Kassenwart, Vorsitz,
+ * stellv. Vorsitz, Administrator (ADR 0013) – nur Anzeige; die Datenbank erzwingt es (auch „nie für sich selbst“).
+ * @param {Rolle | null} r
+ */
+export function darfBeitraege(r) {
+  return !!r && (r.art === 'admin' || (r.art === 'vorstand' && (r.admin || r.amt !== 'schriftwart')));
 }
 
 /**

@@ -213,3 +213,32 @@
   .karten.nur-schmal-karten { display: grid; }
   .dialog-inhalt .zeile { grid-template-columns: 1fr; gap: 0; }
 }
+
+/* B2b: Beiträge (Mockup B2) */
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); margin: var(--abstand-4) 0 var(--abstand-6); }
+.kachel { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: .25rem; align-content: start; }
+.kachel .wert { font-size: var(--text-xl); font-weight: 700; }
+.kachel .bez { font-size: var(--text-s); color: var(--farbe-text-leise); }
+.kachel .knopf { justify-self: start; margin-top: var(--abstand-2); }
+.zwischentitel { font-size: var(--text-l); margin: var(--abstand-6) 0 var(--abstand-3); }
+.monate { display: grid; grid-template-columns: repeat(12, 1fr); gap: .375rem; align-items: end; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); margin-bottom: var(--abstand-2); }
+.monat { display: grid; gap: .25rem; justify-items: center; font-size: .75rem; color: var(--farbe-text-leise); text-decoration: none; }
+.monat .balken { width: 100%; background: var(--farbe-akzent-zart); border: 1px solid var(--farbe-akzent); border-radius: 4px 4px 0 0; }
+.monat.jetzt { color: var(--farbe-akzent); font-weight: 700; }
+.monat.jetzt .balken { background: var(--farbe-akzent); }
+.monat b { color: var(--farbe-text); font-size: var(--text-s); }
+.tabelle .betrag { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabelle .summe td { font-weight: 700; border-top: 2px solid var(--farbe-rand); }
+.marken { display: flex; flex-wrap: wrap; gap: .25rem; }
+.marke { display: inline-block; font-size: .75rem; font-weight: 600; padding: 0 .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.marke.info { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.marke.warn { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.wahl-monat { display: flex; align-items: center; gap: var(--abstand-3); margin-bottom: var(--abstand-4); }
+.knoepfe-leiste.ende { justify-content: flex-end; margin-top: var(--abstand-4); }
+.dialog-inhalt select, .dialog-inhalt textarea { font: var(--text-m) var(--schrift); padding: .625rem .75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); width: 100%; }
+.dialog-inhalt textarea { resize: vertical; }
+.kasten-warnung + .zwischentitel, .kacheln + .kasten-warnung { margin-top: 0; }
+@media (max-width: 48rem) {
+  .kacheln { grid-template-columns: 1fr; }
+  .monate { grid-template-columns: repeat(6, 1fr); }
+}

@@ -16,7 +16,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | M3 | [Aufnahme](m3-aufnahme.html) | freigegeben, umgesetzt (M3a/M3b) |
 | M4 | [Austritt & Ende](m4-austritt.html) | umgesetzt (M4a/M4b) |
 | M6 | [Online-Beitrittserklärung](m6-beitreten.html) | freigegeben, umgesetzt (M6a/M6b) |
-| B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben (Umsetzung B2a/B2b) |
+| B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben, umgesetzt (B2a/B2b) |
 
 ---
 
