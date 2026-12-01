@@ -19,6 +19,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0012](0012-online-beitritt.md) | Online-Beitrittserklärung über die Edge Function `beitreten` | Angenommen |
 | [0013](0013-beitraege.md) | Beiträge, Ermäßigungen und Sollstellungen | Angenommen |
 | [0014](0014-beitrag-im-antrag.md) | Beitrag im Aufnahmeantrag | Angenommen |
+| [0015](0015-zahlungen.md) | Zahlungen auf Beiträge | Vorgeschlagen |
 
 ## Vorlage
 
