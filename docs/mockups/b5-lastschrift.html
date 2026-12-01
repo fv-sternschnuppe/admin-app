@@ -458,7 +458,7 @@ h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstan
 <div class="erlaeuterung">
   <h1>Mockup B5 – SEPA-Lastschrift</h1>
   <p>Statischer Entwurf ohne Funktion, Rahmen und Farben aus G2, Beiträge aus B2–B4, Brief wie M3/B4. Alle Namen fiktiv, Stichtag 10.02.2027; IBANs sind offizielle Test-IBANs, die Gläubiger-ID ist die Test-ID der Bundesbank. Neu ist <b>gestrichelt umrandet</b>. Satzung § 5 Abs. 3 (Beitrag im Voraus), § 4 Abs. 5 (keine Erstattung), § 7 Abs. 8 (Kassenwart); Konzept 2.2 (F3). Technik (Tabellen, Datei-Format) entscheidet eine ADR.</p>
-  <p><b>Vorschläge zur Freigabe:</b> (1) <b>Einstellungen → Verein</b>: Bankverbindung (Eingabemaske, bisher SQL Editor) und <b>Gläubiger-ID</b> mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator. (2) <b>SEPA-Basislastschrift, wiederkehrend</b>, je Monatslauf <b>eine Sammellastschrift</b> (eine Buchung, Buchungsbudget) am Einzugstag. (3) <b>Mandat online oder auf Papier</b>: Im Formular „Mitglied werden“ wählt man die Zahlweise und erteilt das Mandat <b>online</b> (Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert werden Zeitpunkt und Fassung des Textes). Es gilt ab der Aufnahme; Mandatsreferenz, Betrag und erster Einzug stehen in der Aufnahmebestätigung (zugleich Vorabinformation). Liegt der Einzug im Beitrittsmonat weniger als 14 Tage nach der Bestätigung, zieht die App im Folgemonat ein. Bestehende Mitglieder und abweichende Kontoinhaber: vorausgefülltes <b>Papierformular</b>, das der Kassenwart nach Eingang erfasst. (4) <b>Mandatsreferenz</b> vergibt die App fortlaufend (<code>FVS-JJJJ-NNNN</code>), nie doppelt. (5) <b>Vorabinformation</b> einmal mit dem Mandat (Betrag und Termin, jährlich gleich); ändern sich Betrag oder Einzugsmonat, verlangt die App eine neue Vorabinformation mindestens <b>14 Tage</b> vorher (E-Mail-Text oder Brief wie B4) – sonst bleibt der Beitrag aus der Datei. (6) <b>IBAN der Mitglieder</b> vollständig nur für den <b>Kassenwart</b>; andere Vorstandsmitglieder sehen sie gekürzt; nie im Verlauf. Mandate erfassen, ändern, beenden und die SEPA-Datei erstellen: nur Kassenwart. (7) <b>SEPA-Datei</b> (pain.008) im Beitragslauf mit Prüfliste (Sollstellung, Gläubiger-ID, gültige Mandate, Vorabinformation, Einreichfrist); die App reicht nichts ein. (8) <b>„Einzug gutgeschrieben“</b> trägt die Zahlungen (Art „Lastschrift“) zum Fälligkeitstag ein; <b>Rücklastschrift</b> storniert die Zahlung mit Rückgabegrund, der Beitrag ist wieder offen (Mahnung B4). (9) <b>Keine Rücklastschriftgebühren</b> an Mitglieder (Satzung sieht keine vor). (10) Mandat endet mit Widerruf, Ende der Mitgliedschaft (nach dem letzten Einzug), Rücklastschrift „Konto erloschen“/„kein Mandat“ oder <b>36 Monaten ohne Einzug</b>. (11) Umsetzung geteilt: <b>B5a</b> Datenbank (ADR), <b>B5b</b> Einstellungen, Mandate und Formular, <b>B5c</b> Online-Mandat im Beitrittsformular (Edge Function <code>beitreten</code>) und Aufnahmebestätigung, <b>B5d</b> SEPA-Datei, Einzug, Rücklastschrift, Vorabinformation.</p>
+  <p><b>Vorschläge zur Freigabe:</b> (1) <b>Einstellungen → Verein</b>: Bankverbindung (Eingabemaske, bisher SQL Editor) und <b>Gläubiger-ID</b> mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator. (2) <b>SEPA-Basislastschrift, wiederkehrend</b>, je Monatslauf <b>eine Sammellastschrift</b> (eine Buchung, Buchungsbudget) am Einzugstag. (3) <b>Mandat online oder auf Papier</b>: Im Formular „Mitglied werden“ ist das <b>Online-Mandat Pflicht</b> – keine Überweisung bei Online-Anträgen (wer überweisen will, stellt den Antrag auf Papier); erteilt wird es (Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert werden Zeitpunkt und Fassung des Textes). Es gilt ab der Aufnahme; Mandatsreferenz, Betrag und erster Einzug stehen in der Aufnahmebestätigung (zugleich Vorabinformation). Liegt der Einzug im Beitrittsmonat weniger als 14 Tage nach der Bestätigung, zieht die App im Folgemonat ein. Bestehende Mitglieder, Papier-Anträge und abweichende Kontoinhaber: vorausgefülltes <b>Papierformular</b>, das der Kassenwart nach Eingang erfasst. (4) <b>Mandatsreferenz</b> vergibt die App fortlaufend (<code>FVS-JJJJ-NNNN</code>), nie doppelt. (5) <b>Vorabinformation</b> einmal mit dem Mandat (Betrag und Termin, jährlich gleich); ändern sich Betrag oder Einzugsmonat, verlangt die App eine neue Vorabinformation mindestens <b>14 Tage</b> vorher (E-Mail-Text oder Brief wie B4) – sonst bleibt der Beitrag aus der Datei. (6) <b>IBAN der Mitglieder</b> vollständig nur für den <b>Kassenwart</b>; andere Vorstandsmitglieder sehen sie gekürzt; nie im Verlauf. Mandate erfassen, ändern, beenden und die SEPA-Datei erstellen: nur Kassenwart. (7) <b>SEPA-Datei</b> (pain.008) im Beitragslauf mit Prüfliste (Sollstellung, Gläubiger-ID, gültige Mandate, Vorabinformation, Einreichfrist); die App reicht nichts ein. (8) <b>„Einzug gutgeschrieben“</b> trägt die Zahlungen (Art „Lastschrift“) zum Fälligkeitstag ein; <b>Rücklastschrift</b> storniert die Zahlung mit Rückgabegrund, der Beitrag ist wieder offen (Mahnung B4). (9) <b>Keine Rücklastschriftgebühren</b> an Mitglieder (Satzung sieht keine vor). (10) Mandat endet mit Widerruf, Ende der Mitgliedschaft (nach dem letzten Einzug), Rücklastschrift „Konto erloschen“/„kein Mandat“ oder <b>36 Monaten ohne Einzug</b>. (11) Umsetzung geteilt: <b>B5a</b> Datenbank (ADR), <b>B5b</b> Einstellungen, Mandate und Formular, <b>B5c</b> Online-Mandat im Beitrittsformular (Edge Function <code>beitreten</code>) und Aufnahmebestätigung, <b>B5d</b> SEPA-Datei, Einzug, Rücklastschrift, Vorabinformation.</p>
   <p><b>Zu klären mit der Bank:</b> Lässt die Lastschriftvereinbarung Online-Mandate (ohne Unterschrift) zu? Risiko: Bei einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben werden; mit Papier-Mandat nur 8 Wochen.</p>
   <p><b>Entschieden:</b> Lastschriften (SEPA-Datei) erstellt <b>nur der Kassenwart</b> – auch bei längerer Abwesenheit keine Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kassenwart (UEBERGABE.md).</p>
 </div>
@@ -871,7 +871,7 @@ Förderverein Sternschnuppe Wildeshausen</textarea></div>
   </div>
 </section>
 <section class="screen desktop" id="s11-beitreten">
-  <span class="titel-mockup">S11 · Mitglied werden: Zahlweise mit Online-Mandat (öffentliches Formular)</span>
+  <span class="titel-mockup">S11 · Mitglied werden: Online-Mandat ist Pflicht (öffentliches Formular)</span>
   <div class="anmeldung oben">
     <div class="karte breit">
       <div class="kopfzeile"><a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Wildeshausen</small></span></a><a href="#">Schon Mitglied? Anmelden</a></div>
@@ -882,8 +882,8 @@ Förderverein Sternschnuppe Wildeshausen</textarea></div>
         <fieldset><legend>Mitgliedsbeitrag</legend>
           <div class="feld"><label>Mein Beitrag je Beitragsjahr <span class="pflicht">*</span></label><span class="betrag"><input value="24,00" inputmode="decimal"><span class="einheit">€</span></span><span class="hilfe">Mindestens 12,00 € (Satzung § 5 Abs. 1–2), darüber hinaus frei wählbar.</span></div>
         </fieldset>
-        <fieldset class="neu-markiert"><legend>Zahlweise <span class="pflicht">*</span></legend>
-          <div class="optionen"><span class="option an"><span class="punkt"></span>SEPA-Lastschrift</span><span class="option"><span class="punkt"></span>Überweisung</span></div>
+        <fieldset class="neu-markiert"><legend>SEPA-Lastschrift <span class="pflicht">*</span></legend>
+          <p class="leise" style="font-size:var(--text-s);margin:0">Online beantragte Mitgliedschaften zahlen den Beitrag per Lastschrift. Lieber überweisen oder das Konto gehört einer anderen Person? Dann bitte den <a href="#">Antrag auf Papier</a> stellen.</p>
           <div class="zeile2"><div class="feld"><label>Kontoinhaber/in <span class="pflicht">*</span></label><input value="Sonja Sonnenschein"><span class="hilfe">vorbelegt mit Ihrem Namen</span></div>
             <div class="feld"><label>IBAN <span class="pflicht">*</span></label><input value="DE12 5001 0517 0648 4898 90"><span class="hilfe">wird auf die Prüfziffer geprüft</span></div></div>
           <div class="mandat-text">
@@ -905,19 +905,18 @@ Förderverein Sternschnuppe Wildeshausen</textarea></div>
   </div>
 </section>
 <section class="screen mobil" id="s12-beitreten-mobil">
-  <span class="titel-mockup">S12 · Mobil: Zahlweise Lastschrift mit Fehlern</span>
+  <span class="titel-mockup">S12 · Mobil: Lastschrift mit Fehlern</span>
   <div class="anmeldung oben">
     <div class="karte breit">
       <div class="kopfzeile"><a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Wildeshausen</small></span></a><a href="#">Schon Mitglied? Anmelden</a></div>
       <h1>Mitglied werden</h1>
       <form class="formular">
-        <fieldset class="neu-markiert"><legend>Zahlweise <span class="pflicht">*</span></legend>
-          <div class="optionen"><span class="option an"><span class="punkt"></span>SEPA-Lastschrift</span><span class="option"><span class="punkt"></span>Überweisung</span></div>
+        <fieldset class="neu-markiert"><legend>SEPA-Lastschrift <span class="pflicht">*</span></legend>
           <div class="feld"><label>Kontoinhaber/in <span class="pflicht">*</span></label><input value="Sonja Sonnenschein"></div>
           <div class="feld"><label>IBAN <span class="pflicht">*</span></label><input class="fehler" value="DE12 5001 0517 0648 4898 09"><span class="fehlertext"><svg class="i"><use href="#i-warnung"/></svg>Die IBAN stimmt nicht (Prüfziffer) – bitte Zahlendreher prüfen.</span></div>
           <div class="mandat-text"><p><b>SEPA-Lastschriftmandat</b> – <a href="#">Text anzeigen</a></p></div>
           <div class="bestaetigen"><span class="haken"></span><span>Ich erteile dieses SEPA-Lastschriftmandat und bin Kontoinhaber/in bzw. verfügungsberechtigt. <span class="pflicht">*</span></span></div>
-          <div class="feld"><span class="fehlertext"><svg class="i"><use href="#i-warnung"/></svg>Bitte das Mandat bestätigen – oder „Überweisung“ wählen.</span></div>
+          <div class="feld"><span class="fehlertext"><svg class="i"><use href="#i-warnung"/></svg>Bitte das Mandat bestätigen – ohne Lastschrift bitte den Antrag auf Papier stellen.</span></div>
         </fieldset>
         <div class="knoepfe"><button class="knopf primaer breit"><svg class="i"><use href="#i-post"/></svg>Antrag absenden</button></div>
       </form>
@@ -960,8 +959,7 @@ Förderverein Sternschnuppe Wildeshausen</textarea></div>
           <dt>IBAN</dt><dd><span class="iban">DE12 5001 0517 0648 4898 90</span><span class="unterzeile">andere Vorstandsmitglieder: DE12 •••• •••• •••• ••98 90</span></dd>
           <dt>Erteilt</dt><dd>01.12.2026, 14:32 · Online-Formular<span class="unterzeile">Mandatstext Fassung 1, Bestätigung „Kontoinhaber/in bzw. verfügungsberechtigt“</span></dd>
           <dt>Gültig</dt><dd>mit der Aushändigung der Aufnahmebestätigung; Mandatsreferenz dann <span class="iban">FVS-2026-0007</span></dd></dl>
-          <p class="hinweis-klein">Bei Ablehnung oder Rückzug wird die Bankverbindung mit dem Antrag gelöscht. Stimmt etwas nicht (z. B. Kontoinhaber ist eine andere Person), vor der Aufnahme klären oder auf Überweisung bzw. Papier-Mandat umstellen.</p>
-          <div class="aktionen-ende"><button class="knopf sekundaer klein">Auf Überweisung umstellen</button></div></div>
+          <p class="hinweis-klein">Bei Ablehnung oder Rückzug wird die Bankverbindung mit dem Antrag gelöscht. Stimmt etwas nicht (z. B. Kontoinhaber ist eine andere Person), vor der Aufnahme klären – ggf. mit einem Papier-Mandat.</p></div>
       </div>
     </main>
   </div>

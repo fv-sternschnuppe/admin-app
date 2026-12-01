@@ -423,8 +423,8 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
 | S8 | **Rücklastschrift erfassen** mit Rückgabegrund | ![](b5-s8-ruecklastschrift-hell.png) | ![](b5-s8-ruecklastschrift-dunkel.png) |
 | S9 | **Vorabinformation** nach Änderung von Betrag oder Termin (E-Mail-Text oder Brief wie B4) | ![](b5-s9-vorabinformation-hell.png) | ![](b5-s9-vorabinformation-dunkel.png) |
 | S10 | **Mobil**: Lastschriftmandat am Mitglied | ![](b5-s10-mobil-hell.png) | ![](b5-s10-mobil-dunkel.png) |
-| S11 | **Mitglied werden**: Zahlweise mit Online-Mandat (Kontoinhaber, IBAN, Mandatstext, Bestätigung) | ![](b5-s11-beitreten-hell.png) | ![](b5-s11-beitreten-dunkel.png) |
-| S12 | **Mobil**: Zahlweise Lastschrift mit Fehlern (Prüfziffer, Mandat nicht bestätigt) | ![](b5-s12-beitreten-mobil-hell.png) | ![](b5-s12-beitreten-mobil-dunkel.png) |
+| S11 | **Mitglied werden**: Online-Mandat ist Pflicht (Kontoinhaber, IBAN, Mandatstext, Bestätigung) | ![](b5-s11-beitreten-hell.png) | ![](b5-s11-beitreten-dunkel.png) |
+| S12 | **Mobil**: Lastschrift mit Fehlern (Prüfziffer, Mandat nicht bestätigt) | ![](b5-s12-beitreten-mobil-hell.png) | ![](b5-s12-beitreten-mobil-dunkel.png) |
 | S13 | **Aufnahme**: Online-Antrag mit Lastschriftmandat (gültig ab der Aufnahme) | ![](b5-s13-antrag-hell.png) | ![](b5-s13-antrag-dunkel.png) |
 | S14 | **Aufnahmebestätigung** mit Mandatsreferenz und Vorabinformation (DIN A4) | ![](b5-s14-aufnahmebestaetigung-hell.png) | – |
 
@@ -434,12 +434,13 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
    **Gläubiger-ID** mit Prüfziffer; ändern wie bisher Kassenwart, Vorsitz, Stellvertretung, Administrator.
 2. **SEPA-Basislastschrift, wiederkehrend**; je Monatslauf **eine Sammellastschrift** (eine Buchung auf dem Konto,
    Buchungsbudget Konzept 2.2) zum Einzugstag.
-3. **Mandat online oder auf Papier:** Im Formular „Mitglied werden“ wählt man die Zahlweise und erteilt das Mandat
-   **online** (Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert
+3. **Mandat online oder auf Papier:** Im Formular „Mitglied werden“ ist das **Online-Mandat Pflicht** – bei
+   Online-Anträgen keine Überweisung (wer überweisen will, stellt den Antrag auf Papier). Erteilt wird es mit
+   Kontoinhaber, IBAN, Mandatstext, Bestätigung „Kontoinhaber bzw. verfügungsberechtigt“; gespeichert
    werden Zeitpunkt und Fassung des Textes). Es gilt ab der Aufnahme; Mandatsreferenz, Betrag und erster Einzug stehen
    in der Aufnahmebestätigung (zugleich Vorabinformation). Liegt der Einzug im Beitrittsmonat weniger als 14 Tage nach
    der Bestätigung, zieht die App im Folgemonat ein. Bei Ablehnung oder Rückzug wird die Bankverbindung mit dem Antrag
-   gelöscht. Bestehende Mitglieder und abweichende Kontoinhaber: vorausgefülltes **Papierformular**, das der
+   gelöscht. Bestehende Mitglieder, Papier-Anträge und abweichende Kontoinhaber: vorausgefülltes **Papierformular**, das der
    Kassenwart nach Eingang erfasst (Original oder unterschriebener Scan).
 4. **Mandatsreferenz** vergibt die App fortlaufend (`FVS-JJJJ-NNNN`), nie doppelt.
 5. **Vorabinformation** einmal mit dem Mandat (Betrag und Termin, jährlich gleich). Ändern sich Betrag oder
