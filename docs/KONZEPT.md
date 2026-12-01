@@ -116,6 +116,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   keine Automatik.
 - **Einzug:** wahlweise Überweisung, bar oder SEPA-Lastschrift (Mandat, Mandatsreferenz, Gläubiger-ID; Export als
   `pain.008`-Datei für das Online-Banking). *Entschieden (F3): Lastschrift ja, sobald Konto und Gläubiger-ID vorhanden sind (Roadmap B5).*
+  Online-Anträge zahlen per Lastschrift (Mandat im Formular „Mitglied werden“ Pflicht); Papier-Mandat für bestehende
+  Mitglieder und Papier-Anträge; Mandate und SEPA-Läufe nur durch den Kassenwart (Mockup B5, ADR 0017).
 - **Austritt:** Die Kündigung wirkt weiterhin zum 31.12. (§ 4 Abs. 3). Fällt in die Zeit bis dahin noch eine
   Fälligkeit, wird der Beitrag erhoben – die Mitgliedschaft besteht ja noch (entschieden F25: kein Verzicht);
   bereits gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5).
@@ -293,7 +295,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 |---|---|---|---|---|---|
 | Mitglieder: lesen | ✅ | ✅ | ✅ | nur sich | – |
 | Mitglieder: bearbeiten, aufnehmen | ✅ | ✅ | ✅ | Kontaktdaten | – |
-| Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno) | ✅ (nicht für sich selbst: Ermäßigung, Storno; Zahlungen auch die eigene; eigene Mahnung nur der Kassenwart) | lesen; Beitrag laut Antrag wird mit der Aushändigung übernommen (B2c) | nur eigene (D4) | – |
+| Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno; Mandate nur mit gekürzter IBAN, keine Lastschriftläufe) | ✅ (nicht für sich selbst: Ermäßigung, Storno; Zahlungen auch die eigene; eigene Mahnung nur der Kassenwart); Lastschrift-Mandate, IBAN der Mitglieder und SEPA-Läufe **nur der Kassenwart** (ADR 0017) | lesen; Beitrag laut Antrag wird mit der Aushändigung übernommen (B2c) | nur eigene (D4) | – |
 | Mindestbeitrag (Betrag, gültig ab) lesen | ✅ | ✅ | ✅ | ✅ (auch ohne Anmeldung, Formular „Mitglied werden“) | ✅ |
 | Buchungen, Belege | lesen | ✅ | lesen + Prüfvermerk | – | – |
 | Auslagen freigeben | ✅ (nicht eigene) | ✅ (nicht eigene) | ✅ (nicht eigene) | einreichen | – |

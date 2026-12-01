@@ -458,7 +458,8 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
     erloschen“ bzw. „kein Mandat“ oder nach **36 Monaten ohne Einzug**.
 11. **Umsetzung geteilt:** B5a Datenbank (ADR), B5b Einstellungen, Mandate und Formular, B5c Online-Mandat im
     Beitrittsformular (Edge Function `beitreten`) und Aufnahmebestätigung, B5d SEPA-Datei, Einzug, Rücklastschrift und
-    Vorabinformation.
+    Vorabinformation. *Technik:* [ADR 0017](../adr/0017-lastschrift.md) (IBAN in eigener Tabelle nur für den
+    Kassenwart, Datei `pain.008.001.08` im Browser).
 
 **Mit der Bank zu klären:** Lässt die Lastschriftvereinbarung Online-Mandate (ohne Unterschrift) zu? Risiko: Bei
 einem bestrittenen Mandat kann die Belastung bis zu 13 Monate zurückgegeben werden, mit Papier-Mandat nur 8 Wochen.
