@@ -3,12 +3,14 @@
  * buchen, umbuchen, stornieren (nur Kassenwart, über Funktionen der Datenbank); Konten und Kategorien pflegen. Ohne
  * DOM, getestet. Die Datenbank prüft dasselbe und die Rechte.
  */
+import { kategoriePasst } from '../regeln/kasse.js';
 import { centAus, ergebnis } from './beitraege.js';
 
 /**
  * @typedef {import('./beitraege.js').Ergebnis} Ergebnis
  * @typedef {import('../regeln/kasse.js').Bereich} Bereich
- * @typedef {{ id: string, art: 'giro' | 'bar', bezeichnung: string, anfangsbestand: number, stichtag: string, hinweis: string | null }} Konto
+ * @typedef {{ id: string, art: 'giro' | 'bar', bezeichnung: string, anfangsbestand: number, stichtag: string, hinweis: string | null,
+ *   eingerichtet_am: string | null }} Konto
  * @typedef {{ id: string, name: string, bereich: Bereich, richtung: 'einnahme' | 'ausgabe' | 'beide', schluessel: string | null, aktiv: boolean }} Kategorie
  * @typedef {{ id: string, nummer: string, jahr: number, datum: string, konto_id: string, betrag: number,
  *   art: 'einnahme' | 'ausgabe' | 'umbuchung' | 'storno', kategorie_id: string | null, gegenpartei: string | null, text: string,
@@ -33,7 +35,7 @@ const STEUERZEICHEN = /[\u0000-\u001f\u007f]/;
  */
 export async function ladeKasse(client, jahr) {
   const [k, kat, st, b, sp] = await Promise.all([
-    client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis').order('art', { ascending: false }),
+    client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis, eingerichtet_am').order('art', { ascending: false }),
     client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv').order('name'),
     client.from('kontostaende').select('konto_id, stand'),
     client.from('buchungen').select(SPALTEN, { count: 'exact' }).eq('jahr', jahr).order('datum', { ascending: false }).order('nummer', { ascending: false }),
@@ -79,7 +81,7 @@ export function pruefeBuchung(f, k) {
   else if (cent === null || cent <= 0) fehler.betrag = 'format';
   const kat = k.kategorien.find(x => x.id === f.kategorie);
   if (!kat) fehler.kategorie = 'fehlt';
-  else if (!kat.aktiv || (kat.richtung !== 'beide' && (kat.richtung === 'einnahme') !== f.einnahme)) fehler.kategorie = 'richtung';
+  else if (!kategoriePasst(kat, f.einnahme)) fehler.kategorie = 'richtung';
   const g = freitext(f.gegenpartei, 70);
   if (g) fehler.gegenpartei = g;
   const t = freitext(f.text, 140);
@@ -94,8 +96,7 @@ export function pruefeBuchung(f, k) {
  * @param {Kategorie[]} liste
  * @param {boolean} einnahme
  */
-export const passendeKategorien = (liste, einnahme) =>
-  liste.filter(k => k.aktiv && (k.richtung === 'beide' || (k.richtung === 'einnahme') === einnahme) && (einnahme || k.schluessel !== 'mitgliedsbeitraege'));
+export const passendeKategorien = (liste, einnahme) => liste.filter(k => kategoriePasst(k, einnahme));
 
 /**
  * Aufruf einer Funktion mit uuid als Ergebnis.
@@ -148,6 +149,20 @@ export async function kontoSpeichern(client, id, werte) {
 }
 
 /**
+ * Konto einrichten (nur einmal): Anfangsbestand und Stichtag; danach bucht die Datenbank Zahlungen, Läufe und
+ * Rücklastschriften ab dem Stichtag nach, und Zahlungen buchen automatisch (K1c).
+ * @param {Abfrage} client
+ * @param {string} konto
+ * @param {{ anfangsbestand: number, stichtag: string }} werte
+ * @returns {Promise<Ergebnis>}
+ */
+export async function kontoEinrichten(client, konto, werte) {
+  if (!client.rpc) return { fehler: 'fehler' };
+  const { error } = await client.rpc('konto_einrichten', { konto, anfangsbestand: werte.anfangsbestand, stichtag: werte.stichtag });
+  return ergebnis(error);
+}
+
+/**
  * Kategorie anlegen.
  * @param {Abfrage} client
  * @param {Pick<Kategorie, 'name' | 'bereich' | 'richtung'>} k
@@ -194,7 +209,7 @@ export async function kategorieLoeschen(client, id) {
 export async function ladeBuchung(client, id) {
   const [b, k, kat] = await Promise.all([
     client.from('buchungen').select(SPALTEN).eq('id', id).maybeSingle(),
-    client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis'),
+    client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis, eingerichtet_am'),
     client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv'),
   ]);
   const fehler = b.error ?? k.error ?? kat.error;

@@ -10,7 +10,8 @@ export const BEREICHE = /** @type {const} */ (['ideell', 'vermoegen', 'zweckbetr
 /**
  * @typedef {typeof BEREICHE[number]} Bereich
  * @typedef {{ id: string, datum: string, konto_id: string, betrag: number, art: 'einnahme' | 'ausgabe' | 'umbuchung' | 'storno',
- *   kategorie_id: string | null, umbuchung_id: string | null, storno_von: string | null, zahlung_id: string | null }} BuchungKurz
+ *   kategorie_id: string | null, umbuchung_id: string | null, storno_von: string | null, zahlung_id: string | null,
+ *   lastschrift_id?: string | null }} BuchungKurz
  */
 
 /**
@@ -43,13 +44,14 @@ export function kontostand(konto, buchungen, tag) {
 /**
  * Seite einer Buchung für die Jahresrechnung: Einnahme bzw. Ausgabe nach ihrer Art; ein Storno zählt zur Seite der
  * stornierten Buchung (am Vorzeichen erkennbar: negativ beim Storno einer Einnahme); Umbuchungen und deren Storno zu
- * keiner.
+ * keiner. Eine Rücklastschrift mindert die Beitragseinnahmen (wie das Storno einer Zahlung) – netto.
  * Satzung: § 7 Abs. 2
- * @param {Pick<BuchungKurz, 'art' | 'betrag' | 'umbuchung_id'>} b
+ * @param {Pick<BuchungKurz, 'art' | 'betrag' | 'umbuchung_id' | 'lastschrift_id'>} b
  * @returns {'einnahme' | 'ausgabe' | null}
  */
 export function seite(b) {
   if (b.umbuchung_id !== null || b.art === 'umbuchung') return null;
+  if (b.lastschrift_id) return 'einnahme';
   if (b.art === 'einnahme' || b.art === 'ausgabe') return b.art;
   return b.betrag < 0 ? 'einnahme' : 'ausgabe';
 }
@@ -60,7 +62,7 @@ export function seite(b) {
  * „ohneBereich“, damit die Summe der Bereiche immer die Gesamtsumme ergibt. Ein Storno aus einem späteren Jahr steht
  * in dessen Summen (negativ möglich).
  * Satzung: § 3 Abs. 2, § 7 Abs. 2
- * @param {Pick<BuchungKurz, 'art' | 'betrag' | 'umbuchung_id' | 'kategorie_id'>[]} buchungen
+ * @param {Pick<BuchungKurz, 'art' | 'betrag' | 'umbuchung_id' | 'kategorie_id' | 'lastschrift_id'>[]} buchungen
  * @param {Map<string, Bereich>} bereichJeKategorie
  */
 export function summen(buchungen, bereichJeKategorie) {
@@ -88,15 +90,17 @@ export function summen(buchungen, bereichJeKategorie) {
 
 /**
  * Lässt sich eine Buchung stornieren? Nicht die Gegenbuchung selbst, nicht doppelt (bei einer Umbuchung keine Hälfte),
- * nicht eine Buchung aus einer Zahlung (die bucht das Storno der Zahlung zurück). Unveränderlichkeit nach ADR 0018.
+ * nicht eine Buchung aus einer Zahlung (die bucht das Storno der Zahlung zurück) oder einer Rücklastschrift (folgt der
+ * Rückgabe). Unveränderlichkeit nach ADR 0018.
  * Satzung: § 7 Abs. 2
  * @param {BuchungKurz} b
  * @param {BuchungKurz[]} alle Buchungen des Jahres und spätere Stornos
- * @returns {null | 'gegenbuchung' | 'storniert' | 'zahlung'} null = ja
+ * @returns {null | 'gegenbuchung' | 'storniert' | 'zahlung' | 'ruecklastschrift'} null = ja
  */
 export function stornoHindernis(b, alle) {
   if (b.art === 'storno') return 'gegenbuchung';
   if (b.zahlung_id !== null) return 'zahlung';
+  if (b.lastschrift_id) return 'ruecklastschrift';
   const teile = b.umbuchung_id !== null && b.art === 'umbuchung' ? alle.filter(x => x.umbuchung_id === b.umbuchung_id && x.art === 'umbuchung') : [b];
   return alle.some(x => x.storno_von !== null && teile.some(t => t.id === x.storno_von)) ? 'storniert' : null;
 }
@@ -121,3 +125,13 @@ export function barkasseGedeckt(konto, buchungen, neu) {
   const tage = [neu.datum, ...buchungen.filter(b => b.konto_id === konto.id && b.datum > neu.datum).map(b => b.datum)];
   return tage.every(t => kontostand(konto, buchungen, t) + neu.betrag >= 0);
 }
+
+/**
+ * Passt eine Kategorie zu Einnahme bzw. Ausgabe? Aktiv, Richtung passend; „Mitgliedsbeiträge“ nur bei Einnahmen –
+ * Ausgaben dort entstehen nur als Rücklastschrift (keine Rückzahlung von Beiträgen; wie intern.buchen).
+ * Satzung: § 4 Abs. 5
+ * @param {{ aktiv: boolean, richtung: 'einnahme' | 'ausgabe' | 'beide', schluessel: string | null }} k
+ * @param {boolean} einnahme
+ */
+export const kategoriePasst = (k, einnahme) =>
+  k.aktiv && (k.richtung === 'beide' || (k.richtung === 'einnahme') === einnahme) && (einnahme || k.schluessel !== 'mitgliedsbeitraege');

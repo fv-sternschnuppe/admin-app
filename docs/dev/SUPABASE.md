@@ -228,12 +228,16 @@ Die SEPA-Datei entsteht im Browser und wird nicht gespeichert. Zahlungen mit Art
 `buchen`, `umbuchen` und `buchung_stornieren`. Buchungen sind **auch im SQL Editor unveränderlich** (Trigger, auch gegen `truncate`) – Fehler
 stornieren. Trigger nie abschalten (`disable trigger`, `session_replication_role`); das Änderungsprotokoll und die
 Kassenprüfung würden es zeigen. Auskunft an Dritte (Spender, Händler): Suche in `buchungen.gegenpartei` (D4).
-Zahlungen zum Beitrag, „Einzug gutgeschrieben“ und Rücklastschriften buchen automatisch (K1c) – ab dem Stichtag des
-jeweiligen Kontos. Anfangsbestand und Stichtag der beiden Konten trägt der Kassenwart vor der ersten Buchung ein (danach fest):
+Zahlungen zum Beitrag, „Einzug gutgeschrieben“ und Rücklastschriften buchen automatisch (K1c) – sobald das Konto
+eingerichtet ist, ab dessen Stichtag. Anfangsbestand und Stichtag trägt der Kassenwart in der App ein (Kasse → Konten &
+Kategorien → „Einrichten“, einmalig; die Einrichtung bucht ab dem Stichtag nach, danach fest). Im SQL Editor
+gleichwertig (nur mit dem Konto des Kassenwarts sinnvoll, da die Funktion das Amt prüft):
 
 ```sql
-update public.konten set anfangsbestand = 102000, stichtag = '2027-01-01' where art = 'giro';  -- Cent
+select public.konto_einrichten((select id from public.konten where art = 'giro'), 102000, '2027-01-01');  -- Cent
 ```
+
+Die Migration K1c hat `zahlungen` für `service_role` schreibgeschützt (sonst buchten Edge Functions über den Trigger).
 
 ## Änderungsprotokoll (G6)
 

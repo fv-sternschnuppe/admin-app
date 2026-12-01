@@ -134,7 +134,10 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 ### 2.3 Kasse & Buchungen (§ 3, § 7 Abs. 2 und 8)
 
 - **Konten:** Girokonto und Barkasse (z. B. für Kuchenverkauf); keine weiteren (F31). Buchen nur der Kassenwart (F29),
-  Zahlungen zum Beitrag buchen automatisch (F30); Buchungen unveränderlich, Fehler als Storno (ADR 0018).
+  Zahlungen zum Beitrag buchen automatisch (F30) – erst wenn der Kassenwart das Konto eingerichtet hat (Anfangsbestand,
+  Stichtag; die Einrichtung bucht ab dem Stichtag nach); ein Lastschriftlauf als eine Sammelbuchung, eine Rücklastschrift
+  als Ausgabe in „Mitgliedsbeiträge“, die die Beitragseinnahmen mindert; das Storno einer Zahlung bucht zum Datum der
+  ursprünglichen Buchung zurück. Buchungen unveränderlich, Fehler als Storno (ADR 0018).
 - **Buchung:** Datum, Betrag (Cent, ganzzahlig), Konto, Gegenpartei, Text, **Kategorie** und **steuerlicher Bereich**:
 
 | Bereich | Beispiele |

@@ -1176,6 +1176,7 @@ export const Texte = {
       stornieren: 'Stornieren …',
       hinweis: 'Gebuchtes lässt sich nicht ändern oder löschen. Ein Fehler wird storniert: Die App legt eine Gegenbuchung mit Grund an (beide bleiben sichtbar), danach wird richtig neu gebucht.',
       zahlungHinweis: 'Buchung aus einer Zahlung zum Beitrag: Storno über Beiträge → Zahlungen (bucht automatisch zurück).',
+      rueckHinweis: 'Buchung aus einer Rücklastschrift: entsteht mit der Rücklastschrift im Beitragslauf und mindert die Beitragseinnahmen; nicht einzeln stornieren.',
       laufHinweis: 'Sammelbuchung aus dem Beitragslauf („Einzug gutgeschrieben“). Bei einem Fehler (z. B. falsches Datum) stornieren und richtig neu buchen – die Zahlungen bleiben.',
     },
     storno: {
@@ -1198,6 +1199,16 @@ export const Texte = {
     anfangAm: (betrag, d) => `${betrag} zu Beginn des ${d}`,
     kontenHinweis: 'Genau zwei Konten: Girokonto und Barkasse. Anfangsbestand = Stand zu Beginn des Stichtags (Endstand des Vortags laut Kontoauszug bzw. Kassenzählung); ändern nur, solange das Konto keine Buchungen hat. Empfohlen: 01.01. bzw. Tag der Kontoeröffnung.',
     bearbeiten: 'Bearbeiten',
+    nichtEingerichtet: 'Noch nicht eingerichtet:',
+    /** @param {string} konten */
+    einrichtenHinweis: konten => `${konten} – Zahlungen zum Beitrag buchen erst nach der Einrichtung in die Kasse (Anfangsbestand und Stichtag unter „Konten & Kategorien“); dann bucht die App alles ab dem Stichtag nach.`,
+    einrichten: 'Einrichten',
+    eingerichtet: 'eingerichtet',
+    einrichtenDialog: {
+      titel: 'Konto einrichten',
+      hinweis: 'Einmalig: Anfangsbestand zu Beginn des Stichtags (Endstand des Vortags laut Kontoauszug bzw. Kassenzählung). Danach bucht die App erfasste Zahlungen, Beitragsläufe und Rücklastschriften ab dem Stichtag nach; Anfangsbestand und Stichtag sind dann fest.',
+      speichern: 'Einrichten',
+    },
     kontoDialog: {
       titel: 'Konto bearbeiten',
       bezeichnung: 'Bezeichnung',

@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { centAus, euro } from '../daten/beitraege.js';
 import {
-  buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoSpeichern, ladeBuchung, ladeKasse, passendeKategorien, pruefeBuchung, stornieren,
+  buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoEinrichten, kontoSpeichern, ladeBuchung, ladeKasse, passendeKategorien, pruefeBuchung, stornieren,
   umbuchen,
 } from '../daten/kasse.js';
 import { ladeNamen } from '../daten/mitglieder.js';
@@ -89,6 +89,18 @@ function Kacheln({ d, jahr }) {
   );
 }
 
+/** Hinweis, solange ein Konto nicht eingerichtet ist (Zahlungen buchen dann noch nicht) @param {{ konten: Konto[] }} props */
+function Einrichten({ konten }) {
+  const offen = konten.filter(k => !k.eingerichtet_am);
+  if (offen.length === 0) return null;
+  return (
+    <div class="kasten-warnung" role="status"><Icon name="warnung" />
+      <span><b>{K.nichtEingerichtet}</b> {K.einrichtenHinweis(offen.map(k => k.bezeichnung).join(', '))}
+        {darfBuchen(rolle.value) && <> <a href={adresse('kasse/konten')}>{K.einrichten}</a></>}</span>
+    </div>
+  );
+}
+
 /** Hinweis zur Herkunft bzw. zum Storno einer Buchung @param {{ b: Buchung, alle: Buchung[] }} props */
 function Herkunft({ b, alle }) {
   if (b.art === 'storno') {
@@ -151,6 +163,7 @@ function BuchungenSeite() {
     <>
       {kopf}
       <Meldung m={meldung} />
+      <Einrichten konten={d.konten} />
       <Kacheln d={d} jahr={jahr} />
       {darf && <button type="button" class="knopf primaer breit nur-schmal" onClick={() => setDialog('buchung')}><Icon name="plus" />{K.erfassen}</button>}
       <div class="werkzeugleiste nicht-drucken">
@@ -419,7 +432,8 @@ function BuchungSeite({ id }) {
         <section class="box">
           <p class="hinweis-klein">{D.hinweis}</p>
           {hindernis === 'zahlung' && <p class="hinweis-klein">{D.zahlungHinweis}</p>}
-          {(b.lauf_id || b.lastschrift_id) && <p class="hinweis-klein">{D.laufHinweis}</p>}
+          {b.lauf_id && <p class="hinweis-klein">{D.laufHinweis}</p>}
+          {b.lastschrift_id && <p class="hinweis-klein">{D.rueckHinweis}</p>}
           {b.zahlung_id && <p><a href={adresse('beitraege/zahlungen')}>{Texte.zahlungen.titel} → {Texte.zahlungen.reiter.zahlungen}</a></p>}
         </section>
       </div>
@@ -481,6 +495,7 @@ function KontenSeite() {
     <>
       {kopf}
       <Meldung m={meldung} />
+      <Einrichten konten={d.konten} />
       <section class="box" aria-labelledby="konten-titel">
         <h2 id="konten-titel">{K.kontenTitel}</h2>
         <table class="tabelle">
@@ -489,9 +504,10 @@ function KontenSeite() {
             {d.konten.map(k => (
               <tr key={k.id}>
                 <th scope="row"><b>{k.bezeichnung}</b>{k.hinweis && <small>{k.hinweis}</small>}</th>
-                <td>{K.anfangAm(euro(k.anfangsbestand), datumKurz(k.stichtag))}</td>
+                <td>{k.eingerichtet_am ? K.anfangAm(euro(k.anfangsbestand), datumKurz(k.stichtag)) : <span class="marke warn">{K.nichtEingerichtet.replace(':', '')}</span>}</td>
                 <td class="betrag">{euro(d.staende.get(k.id) ?? k.anfangsbestand)}</td>
-                {darf && <td class="rechts"><button type="button" class="knopf sekundaer klein" aria-label={`${K.bearbeiten}: ${k.bezeichnung}`} onClick={() => setKonto(k)}><Icon name="stift" />{K.bearbeiten}</button></td>}
+                {darf && <td class="rechts"><button type="button" class={k.eingerichtet_am ? 'knopf sekundaer klein' : 'knopf primaer klein'} aria-label={`${k.eingerichtet_am ? K.bearbeiten : K.einrichten}: ${k.bezeichnung}`} onClick={() => setKonto(k)}>
+                  <Icon name="stift" />{k.eingerichtet_am ? K.bearbeiten : K.einrichten}</button></td>}
               </tr>
             ))}
           </tbody>
@@ -531,9 +547,10 @@ function KontenSeite() {
   );
 }
 
-/** Konto bearbeiten @param {{ k: Konto, fertig: (ok: boolean) => void }} props */
+/** Konto bearbeiten bzw. einrichten @param {{ k: Konto, fertig: (ok: boolean) => void }} props */
 function KontoDialog({ k, fertig }) {
   const D = K.kontoDialog;
+  const einrichten = !k.eingerichtet_am;
   const h = heute();
   const [bezeichnung, setBezeichnung] = useState(k.bezeichnung);
   const [anfang, setAnfang] = useState((k.anfangsbestand / 100).toFixed(2).replace('.', ','));
@@ -547,11 +564,19 @@ function KontoDialog({ k, fertig }) {
   const fAnfang = cent === null || (k.art === 'bar' && cent < 0);
   const fStichtag = !/^\d{4}-\d{2}-\d{2}$/.test(stichtag) || stichtag > h;
   return (
-    <Dialog titel={D.titel} id="konto-titel" knopf={D.speichern} fehler={fehler} sendet={sendet} gesperrt={fBez || fAnfang || fStichtag} fertig={fertig}
+    <Dialog titel={einrichten ? K.einrichtenDialog.titel : D.titel} id="konto-titel" knopf={einrichten ? K.einrichtenDialog.speichern : D.speichern} fehler={fehler} sendet={sendet}
+      gesperrt={fBez || fAnfang || fStichtag} fertig={fertig}
       absenden={async () => {
         const client = supabase();
         if (!client || cent === null) return;
         setSendet(true);
+        if (einrichten) {
+          if (bezeichnung.trim() !== k.bezeichnung) await kontoSpeichern(client, k.id, { bezeichnung: bezeichnung.trim() });
+          const e = await kontoEinrichten(client, k.id, { anfangsbestand: cent, stichtag });
+          setSendet(false);
+          if (e === true) fertig(true); else setFehler(K.fehler[e.fehler]);
+          return;
+        }
         /** @type {Partial<Konto>} */
         const werte = { bezeichnung: bezeichnung.trim() };
         if (cent !== k.anfangsbestand) werte.anfangsbestand = cent;
@@ -560,6 +585,7 @@ function KontoDialog({ k, fertig }) {
         setSendet(false);
         if (e === true) fertig(true); else setFehler(K.fehler[e.fehler]);
       }}>
+      {einrichten && <p class="kasten-info klein-text"><Icon name="info" />{K.einrichtenDialog.hinweis}</p>}
       <DFeld id="konto-bezeichnung" label={D.bezeichnung} pflicht hilfe={fBez ? D.fehler.bezeichnung : undefined}>
         <input id="konto-bezeichnung" maxLength={40} value={bezeichnung} onInput={e => setBezeichnung(e.currentTarget.value)} />
       </DFeld>

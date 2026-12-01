@@ -117,7 +117,7 @@ select lives_ok($$ update public.konten set bezeichnung = 'Girokonto Beispielban
 
 -- Kategorien
 select throws_ok($$ update public.kategorien set bereich = 'wirtschaftlich' where name = 'Anschaffungen für die Kita' $$, '23514', null, 'Bereich einer benutzten Kategorie fest');
-select throws_ok($$ update public.kategorien set richtung = 'beide' where name = 'Anschaffungen für die Kita' $$, '23514', null, 'Richtung einer benutzten Kategorie fest');
+select throws_ok($$ update public.kategorien set richtung = 'einnahme' where name = 'Anschaffungen für die Kita' $$, '23514', null, 'Richtung einer benutzten Kategorie fest');
 select throws_ok($$ delete from public.kategorien where name = 'Anschaffungen für die Kita' $$, '23503', null, 'benutzte Kategorie nicht löschen (nur ausblenden)');
 select lives_ok($$ update public.kategorien set name = 'Anschaffungen Kita' where name = 'Anschaffungen für die Kita' $$, 'umbenennen');
 select throws_ok($$ update public.kategorien set aktiv = false where schluessel = 'mitgliedsbeitraege' $$, '23514', null, 'Mitgliedsbeiträge bleiben aktiv');
