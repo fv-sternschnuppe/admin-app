@@ -15,6 +15,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | M2 | [Mitgliederliste & Detail](m2-mitglieder.html) | freigegeben, umgesetzt (M2a/M2b) |
 | M3 | [Aufnahme](m3-aufnahme.html) | freigegeben, umgesetzt (M3a/M3b) |
 | M4 | [Austritt & Ende](m4-austritt.html) | umgesetzt (M4a/M4b) |
+| M6 | [Online-Beitrittserklärung](m6-beitreten.html) | zur Freigabe |
 
 ---
 
@@ -223,3 +224,38 @@ Quelle: [`m4-austritt.html`](m4-austritt.html) (Rahmen und Farben aus G2, Briefv
 **Technik (folgt mit der Umsetzung):** Kündigung (Eingang, Form), Ausschluss (Stimmen) als Angaben an `mitglieder`;
 der Trigger setzt `ausgetreten_am` aus dem Status und gibt die Endzustände frei (Vorsitz/Stellv./Admin);
 Mehrheitsregel als reine Funktion in `js/regeln/`; pgTAP-Tests.
+
+## M6 – Online-Beitrittserklärung
+
+Quelle: [`m6-beitreten.html`](m6-beitreten.html) (Anmeldeseite aus G2, Aufnahme aus M3). Alle Namen fiktiv.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Öffentliches Formular** „Mitglied werden“ (`#/beitreten`, ohne Anmeldung) | ![](m6-s1-formular-hell.png) | ![](m6-s1-formular-dunkel.png) |
+| S2 | **Mobil mit Prüfungen**: Fehlerliste, Feldfehler, fehlende Bestätigung | ![](m6-s2-fehler-mobil-hell.png) | ![](m6-s2-fehler-mobil-dunkel.png) |
+| S3 | **Gesendet**: was als Nächstes passiert | ![](m6-s3-gesendet-hell.png) | ![](m6-s3-gesendet-dunkel.png) |
+| S4 | **Begrenzung und Fehler**: zu viele Anträge, sonstiger Fehler ohne technische Details | ![](m6-s4-zu-viele-mobil-hell.png) | ![](m6-s4-zu-viele-mobil-dunkel.png) |
+| S5 | **Anmeldeseite** mit Verweis „Mitglied werden“ | ![](m6-s5-anmelden-mobil-hell.png) | ![](m6-s5-anmelden-mobil-dunkel.png) |
+| S6 | **Vorstand**: Online-Antrag in der Aufnahme (Form „Online“, Zahl am Reiter) | ![](m6-s6-aufnahme-hell.png) | ![](m6-s6-aufnahme-dunkel.png) |
+| S7 | **Vorstand**: Online-Antrag prüfen, Hinweis „ungeprüft“ | ![](m6-s7-antrag-hell.png) | ![](m6-s7-antrag-dunkel.png) |
+| S8 | **Spam verwerfen**: sofort löschen, nur unentschiedene Online-Anträge | ![](m6-s8-verwerfen-hell.png) | ![](m6-s8-verwerfen-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Wo:** öffentliche Seite `#/beitreten` ohne Anmeldung, verlinkt von der Anmeldeseite und von der Vereinswebsite;
+   Fuß mit Impressum, Datenschutz und Satzung.
+2. **Wer online:** volljährige Personen und Organisationen. Minderjährige stellen den Antrag auf Papier mit
+   Unterschrift der Eltern (keine Daten über Kinder über ein öffentliches Formular; § 4 Abs. 7, Konzept 3.5).
+3. **Felder:** wie beim erfassten Antrag (M3) – Art, Name bzw. Organisation und Ansprechperson, Anschrift, E-Mail
+   (online Pflicht), Telefon freiwillig, „volljährig“; dazu Pflicht-Häkchen „Satzung anerkannt“ und
+   „Datenschutzhinweise zur Kenntnis genommen“. Kein Beitrag, keine Bankverbindung (folgen mit B2/B5).
+4. **Missbrauchsschutz ohne externes Captcha** (keine externen Laufzeit-Ressourcen): verstecktes Feld,
+   Mindest-Ausfüllzeit, Begrenzung je Absender und insgesamt in der Edge Function, Größen- und Formatprüfung.
+   Ein Captcha-Dienst nur, falls das nicht reicht (dann neue ADR).
+5. **Keine Bestätigungs-Mail an Antragstellende** (kein Double-Opt-in): die Seite „Gesendet“ genügt; der Vorstand
+   prüft die Angaben spätestens mit der Aufnahmebestätigung.
+6. **Benachrichtigung:** vorerst keine E-Mail; neue Anträge zeigt die Zahl an „Aufnahme“ (wie M3). Eine E-Mail an das
+   Vereinspostfach ist für später vorgemerkt (Backlog).
+7. **Spam verwerfen:** unentschiedene Online-Anträge kann jedes Vorstandsmitglied sofort löschen (im Änderungsprotokoll nur
+   „gelöscht“); echte Anträge werden abgelehnt (Löschfrist 6 Monate).
+8. **Technik** (Edge Function, Rechte) entscheidet eine eigene ADR vor der Umsetzung (M6a/M6b).
