@@ -109,3 +109,12 @@ export function darfMahnungStornieren(r, mitgliedId) {
   if (r.art === 'vorstand' && r.amt === 'kassenwart') return true;
   return 'mitgliedId' in r && !!r.mitgliedId && r.mitgliedId !== mitgliedId;
 }
+
+/**
+ * Darf die Rolle Lastschrift-Mandate erfassen und beenden, Mandatsformulare drucken und die vollständige IBAN sehen?
+ * Nur der Kassenwart (ADR 0017, Entscheidung zum Mockup B5) – nur Anzeige; die Datenbank erzwingt es.
+ * @param {Rolle | null} r
+ */
+export function darfMandate(r) {
+  return !!r && r.art === 'vorstand' && r.amt === 'kassenwart';
+}

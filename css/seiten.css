@@ -295,3 +295,24 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
   .zweispaltig { grid-template-columns: 1fr; }
   .vorschau-brief { padding: 16px; }
 }
+
+/* B5b: Lastschrift (Mockup B5) */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-6); align-items: start; }
+.iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; }
+.mandat-am-mitglied { display: grid; gap: var(--abstand-3); }
+.mandat-am-mitglied h3 { font-size: var(--text-m); margin: var(--abstand-2) 0 0; }
+.mandat-am-mitglied .tabelle td small { display: block; color: var(--farbe-text-leise); }
+.mandatsformular h1 { margin-top: 24px; }
+.mandatsformular .mandat-kasten { border: 1px solid #999; border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: 13rem 1fr; gap: 6px 12px; font-size: 13px; }
+.mandatsformular .mandat-kasten .linie { border-bottom: 1px solid #666; min-height: 20px; color: #444; }
+.mandatsformular .kaestchen { display: inline-flex; gap: 2px; }
+.mandatsformular .kaestchen span { width: 15px; height: 20px; border: 1px solid #666; display: inline-block; font-size: 12px; text-align: center; line-height: 19px; }
+.mandatsformular .klein { font-size: 11px; color: #333; }
+@media (max-width: 48rem) {
+  .grid2 { grid-template-columns: 1fr; }
+  .iban { white-space: normal; }
+  .mandatsformular .mandat-kasten { grid-template-columns: 1fr; }
+  .mandat-am-mitglied .tabelle thead { display: none; }
+  .mandat-am-mitglied .tabelle tr { display: grid; gap: .125rem; padding: var(--abstand-2) 0; border-bottom: 1px solid var(--farbe-rand); }
+  .mandat-am-mitglied .tabelle td { border: 0; padding: 0; }
+}

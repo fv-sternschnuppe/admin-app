@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ersterEinzug, mandatErloschen, vorabinformiert } from '../../js/regeln/lastschrift.js';
+import { ersterEinzug, mandatErloschen, naechsterEinzug, vorabinformiert } from '../../js/regeln/lastschrift.js';
 
 describe('ersterEinzug (Satzung § 5 Abs. 3, F23)', () => {
   it('zu Beginn des Beitragsjahres, wenn die Aushändigung mindestens 14 Tage vorher war', () => {
@@ -55,5 +55,19 @@ describe('mandatErloschen (36 Monate ohne Einzug)', () => {
     expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2025-08-31' }, '2028-09-01')).toBe(true);
     expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2024-02-29' }, '2027-02-28')).toBe(false);
     expect(mandatErloschen({ gueltigAb: null, letzterEinzug: '2024-02-29' }, '2027-03-01')).toBe(true);
+  });
+});
+
+describe('naechsterEinzug (Satzung § 5 Abs. 3, F23)', () => {
+  it('im laufenden Beitragsjahr, wenn der Einzug noch kommt', () => {
+    expect(naechsterEinzug('2026-03-01', 3, '2026-12-01')).toEqual({ beginn: '2027-03-01', einzugAm: '2027-03-01' });
+    expect(naechsterEinzug('2025-11-01', 3, '2026-12-01')).toEqual({ beginn: '2026-11-01', einzugAm: '2027-03-01' });
+  });
+  it('heute ist Einzug: dieser; vor dem Eintritt: erstes Beitragsjahr', () => {
+    expect(naechsterEinzug('2026-12-01', 12, '2026-12-01')).toEqual({ beginn: '2026-12-01', einzugAm: '2026-12-01' });
+    expect(naechsterEinzug('2027-01-01', 1, '2026-12-01')).toEqual({ beginn: '2027-01-01', einzugAm: '2027-01-01' });
+  });
+  it('sonst im folgenden Beitragsjahr', () => {
+    expect(naechsterEinzug('2025-11-01', 11, '2026-12-01')).toEqual({ beginn: '2027-11-01', einzugAm: '2027-11-01' });
   });
 });

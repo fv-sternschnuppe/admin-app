@@ -21,6 +21,7 @@ import { Dialog, DFeld } from './dialog.jsx';
 import { BeitraegeReiter, Zahlungen, ZahlungenAmMitglied } from './zahlungen.jsx';
 import { Icon } from './icons.jsx';
 import { Mahnliste, MahnungenAmMitglied, MahnungErstellen } from './mahnungen.jsx';
+import { MandatAmMitglied } from './mandate.jsx';
 
 const T = Texte.beitraege;
 const D = T.dialog;
@@ -261,6 +262,8 @@ export function BeitragBox({ m }) {
       {jahr && <><dt>{T.beitragsjahr}</dt><dd>{jahrText(jahr)} {T.nr(jahr.nr)}</dd></>}
       {naechstes && !endet && <><dt>{T.naechste}</dt><dd>{einzugAm(naechstes, einzugsmonat) === naechstes.beginn ? datumKurz(naechstes.beginn) : T.gestundetBis(datumKurz(naechstes.beginn), datumKurz(einzugAm(naechstes, einzugsmonat)))} · {euro(naechsterBetrag)}</dd></>}
     </dl>
+      {/* Zahlweise und Lastschriftmandat (Mockup B5, S3) */}
+      <MandatAmMitglied m={m} />
       {/* Stand und Zahlungen je Beitragsjahr (Mockup B3, S4) */}
       <ZahlungenAmMitglied mitgliedId={m.id} />
       {/* Mahnungen (Mockup B4, S6) */}
