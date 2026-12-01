@@ -59,7 +59,7 @@ Gesamtbild: [Konzept, Kap. 6](docs/KONZEPT.md#6-repository-struktur). Neue Ordne
 | `tests/unit/`, `tests/e2e/` | Vitest (Logik, Mindestabdeckung) und Playwright (gegen den Build) |
 | `vite.config.js` | Build, Content-Security-Policy (nur Build), Unit-Test-Konfiguration |
 | `jsconfig.json`, `tsconfig.logic.json`, `types.d.ts` | Typprüfung; streng (ohne implizites `any`) für `js/*.js`, `js/regeln/`, `js/daten/` |
-| `supabase/` | `config.toml`, `migrations/` (Schema, RLS), `tests/` (pgTAP), `templates/` (deutsche Auth-Mails), `functions/` (Edge Functions in Deno-JS ohne Bibliotheken; Regeln in `regeln.js`, mit Vitest getestet) – siehe docs/dev/SUPABASE.md. Hilfsfunktionen für Policies im Schema `intern` (`hat_amt`, `ist_vorstand`, `ist_admin`, `eigenes_mitglied`), nie `security definer` in `public` |
+| `supabase/` | `config.toml`, `migrations/` (Schema, RLS), `tests/` (pgTAP), `templates/` (deutsche Auth-Mails), `functions/` (Edge Functions `einladen`, `beitreten` in Deno-JS ohne Bibliotheken; Regeln in `regeln.js`, mit Vitest getestet) – siehe docs/dev/SUPABASE.md. Hilfsfunktionen für Policies im Schema `intern` (`hat_amt`, `ist_vorstand`, `ist_admin`, `eigenes_mitglied`), nie `security definer` in `public` |
 | `scripts/db-env.js` | `.env.local` aus dem lokalen Supabase |
 | `scripts/supabase-pruefen.sh` | CI: prüft vor dem Build, ob das Supabase-Projekt aus den Repository-Variablen antwortet |
 | `docs/datenschutz/` | Verarbeitungsverzeichnis, Dienstleister/AVV, Datenschutzhinweise für Mitglieder, Verpflichtung auf Vertraulichkeit – bei neuen Verarbeitungen mitpflegen |

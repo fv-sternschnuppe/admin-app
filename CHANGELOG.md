@@ -25,6 +25,7 @@
 - Entscheidung F15: bestehende Mitglieder legt jedes Vorstandsmitglied direkt als „aktiv“ an.
 - Ende der Mitgliedschaft in der Datenbank: Kündigung mit berechnetem Austritt (31.12., ab 4.12. Folgejahr), Ausschluss mit Zweidrittelmehrheit, Tod bzw. Erlöschen; Ämter enden mit; nur Vorsitz, stellv. Vorsitz, Administrator (M4a).
 - Mitglied → „Mitgliedschaft beenden“ nach Mockup M4: Kündigung erfassen mit Termin (zu spät → Folgejahr), Kündigungsbestätigung als Brief, Ausschluss mit Ja-/Nein-Stimmen und Zweidrittelmehrheit, Tod bzw. Erlöschen; Hinweis, wenn ein Amt endet; Stand und „stimmberechtigt bis“ in Liste und Detail, Hinweis zum Jahreswechsel. Entscheidungen F16–F19 (M4b).
+- Online-Beitritt in der Datenbank: Edge Function `beitreten` (öffentlich, Prüfungen, verstecktes Feld, Mindest-Ausfüllzeit, Begrenzung per gesalzenem Hash, Dubletten ohne Auskunft) und `beitritt_anlegen`; „Online“ nur über das Formular; Spam verwerfen durch jedes Vorstandsmitglied mit Protokoll ohne Angaben (M6a, ADR 0012).
 
 ### Behoben
 

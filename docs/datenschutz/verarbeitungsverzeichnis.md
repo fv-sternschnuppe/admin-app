@@ -60,6 +60,18 @@ Abs. 4).
 | Löschfrist | 2 Jahre, mit dem Mitglied (Konzept 3.3); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `einladungen` |
 
+### 4a. Online-Aufnahmeantrag (M6, ADR 0012)
+
+| | |
+|---|---|
+| Zweck | Aufnahmeantrag über das öffentliche Formular „Mitglied werden“; Schutz des Formulars vor Missbrauch |
+| Rechtsgrundlage | Antrag: Art. 6 Abs. 1 lit. b DSGVO (vorvertraglich); Begrenzung: Art. 6 Abs. 1 lit. f (Schutz vor Missbrauch) |
+| Betroffene | volljährige Antragsteller, Ansprechpersonen von Organisationen; Absender des Formulars |
+| Daten | wie beim Aufnahmeantrag (Nr. 1), dazu „Satzung anerkannt“; Begrenzung: Hash aus IP-Adresse, Datum und Secret (nicht die Adresse selbst), Zeitpunkt; Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
+| Empfänger | Vorstand, Administrator; Auftragsverarbeiter Supabase |
+| Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten); als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden (beim nächsten Aufruf), wegen des täglichen Salzes nach einem Tag nicht mehr zuordenbar; Logs nach den Fristen des Free-Plans |
+| Tabellen | `mitglieder`, `intern.beitritt_versuche` |
+
 ### 5. Änderungsprotokoll
 
 | | |
