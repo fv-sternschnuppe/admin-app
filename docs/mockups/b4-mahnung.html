@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Mockup B4 – Mahnung</title>
+<link rel="stylesheet" href="../../css/tokens.css">
+<style>
+/* ---------- Grundlagen ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: #888; font-family: var(--schrift); color: var(--farbe-text); line-height: 1.5; }
+.leinwand { padding: 24px; display: grid; gap: 32px; justify-items: start; }
+.erlaeuterung { background: #fff; color: #222; max-width: 1280px; padding: 16px 24px; border-radius: 8px; font-size: 14px; }
+.erlaeuterung h1 { font-size: 20px; margin: 0 0 8px; }
+.screen { background: var(--farbe-hintergrund); color: var(--farbe-text); overflow: hidden; position: relative; }
+.screen > .titel-mockup { position: absolute; bottom: 0; right: 0; background: #000a; color: #fff; font: 12px/1 var(--schrift); padding: 4px 8px; border-top-left-radius: 6px; z-index: 5; }
+.desktop { width: 1280px; }
+.mobil { width: 390px; }
+svg.i { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+a { color: var(--farbe-akzent); }
+h1, h2, h3 { line-height: 1.25; }
+
+/* ---------- Schaltflächen und Felder ---------- */
+.knopf { display: inline-flex; align-items: center; justify-content: center; gap: var(--abstand-2); border: 1px solid transparent; border-radius: var(--radius-klein); padding: 0.625rem 1rem; font: 600 var(--text-m)/1.2 var(--schrift); cursor: pointer; min-height: 2.75rem; }
+.knopf.primaer { background: var(--farbe-akzent); color: var(--farbe-akzent-text); }
+.knopf.sekundaer { background: transparent; color: var(--farbe-akzent); border-color: var(--farbe-rand); }
+.knopf.breit { width: 100%; }
+.knopf.fokus { box-shadow: var(--fokus); }
+.feld { display: grid; gap: var(--abstand-1); }
+.feld label { font-weight: 600; font-size: var(--text-s); }
+.feld input { font: var(--text-m) var(--schrift); padding: 0.625rem 0.75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); min-height: 2.75rem; }
+.feld .hilfe { font-size: var(--text-s); color: var(--farbe-text-leise); }
+
+/* ---------- Logo ---------- */
+.logo { display: flex; align-items: center; gap: var(--abstand-3); color: inherit; text-decoration: none; }
+.logo .marke { width: 2rem; height: 2rem; flex: none; }
+.logo .name { font-weight: 700; line-height: 1.1; }
+.logo .name small { display: block; font-weight: 400; font-size: var(--text-s); opacity: .8; }
+
+/* ---------- App-Rahmen Desktop ---------- */
+.rahmen { display: grid; grid-template-columns: var(--navi-breite) 1fr; grid-template-rows: var(--kopf-hoehe) 1fr; min-height: 100%; }
+.kopf { grid-column: 1 / -1; background: var(--farbe-kopf); color: var(--farbe-kopf-text); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--abstand-6); }
+.kopf .person { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--text-s); }
+.kopf .person b { display: block; font-size: var(--text-m); }
+.kopf .person .amt { opacity: .8; }
+.kopf .abmelden { color: var(--farbe-kopf-text); background: transparent; border: 1px solid rgb(255 255 255 / .35); border-radius: var(--radius-klein); padding: .375rem .75rem; font: inherit; display: inline-flex; gap: .375rem; align-items: center; }
+.navi { background: var(--farbe-flaeche); border-right: 1px solid var(--farbe-rand); padding: var(--abstand-4) var(--abstand-3); display: flex; flex-direction: column; gap: var(--abstand-1); }
+.navi .gruppe { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--farbe-text-leise); padding: var(--abstand-4) var(--abstand-3) var(--abstand-1); }
+.navi a { display: flex; align-items: center; gap: var(--abstand-3); padding: .5rem .75rem; border-radius: var(--radius-klein); color: var(--farbe-text); text-decoration: none; font-weight: 500; }
+.navi a[aria-current="page"] { background: var(--farbe-akzent-zart); color: var(--farbe-akzent); font-weight: 700; box-shadow: inset 3px 0 0 var(--farbe-stern); }
+.navi a .zahl { margin-left: auto; font-size: .75rem; font-weight: 700; background: var(--farbe-warnung-zart); color: var(--farbe-warnung); border-radius: 999px; padding: 0 .5rem; }
+.navi .unten { margin-top: auto; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-3); }
+.inhalt { padding: var(--abstand-8); max-width: calc(var(--breite-inhalt) + 4rem); }
+
+/* ---------- Startseite ---------- */
+.gruss h1 { font-size: var(--text-xl); margin: 0; }
+.gruss p { margin: var(--abstand-1) 0 var(--abstand-6); color: var(--farbe-text-leise); }
+h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstand-3); }
+.hinweise { display: grid; gap: var(--abstand-3); }
+.hinweis { display: grid; grid-template-columns: auto 1fr auto; gap: var(--abstand-3); align-items: start; padding: var(--abstand-4); border-radius: var(--radius); border: 1px solid var(--farbe-rand); background: var(--farbe-flaeche); border-left-width: 4px; }
+.hinweis .art { display: inline-flex; align-items: center; gap: .375rem; font-weight: 700; font-size: var(--text-s); }
+.hinweis.warnung { border-left-color: var(--farbe-warnung); } .hinweis.warnung .art { color: var(--farbe-warnung); }
+.hinweis.info { border-left-color: var(--farbe-info); } .hinweis.info .art { color: var(--farbe-info); }
+.hinweis.ok { border-left-color: var(--farbe-ok); } .hinweis.ok .art { color: var(--farbe-ok); }
+.hinweis h3 { margin: 0; font-size: var(--text-m); }
+.hinweis p { margin: .25rem 0 0; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.hinweis .satzung { font-size: .75rem; color: var(--farbe-text-leise); white-space: nowrap; }
+.hinweis .aktion { align-self: center; }
+.kacheln { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--abstand-4); }
+.kachel { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); box-shadow: var(--schatten); display: grid; gap: var(--abstand-1); text-decoration: none; color: inherit; }
+.kachel .bez { display: flex; align-items: center; gap: var(--abstand-2); color: var(--farbe-text-leise); font-size: var(--text-s); font-weight: 600; }
+.kachel .wert { font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.kachel .unter { font-size: var(--text-s); color: var(--farbe-text-leise); }
+.balken { height: .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); overflow: hidden; margin-top: var(--abstand-1); }
+.balken span { display: block; height: 100%; background: var(--farbe-stern); border-radius: inherit; }
+.beispiel { display: inline-block; font-size: .75rem; font-weight: 600; color: var(--farbe-text-leise); border: 1px dashed var(--farbe-rand); border-radius: 999px; padding: 0 .5rem; margin-left: var(--abstand-2); vertical-align: middle; }
+
+/* ---------- Leerer Bereich ---------- */
+.leer { text-align: center; padding: var(--abstand-8) var(--abstand-4); border: 2px dashed var(--farbe-rand); border-radius: var(--radius); background: var(--farbe-flaeche); max-width: 40rem; margin: var(--abstand-6) auto; }
+.leer svg { width: 3rem; height: 3rem; color: var(--farbe-text-leise); }
+.leer h2 { margin: var(--abstand-3) 0 var(--abstand-2); }
+.leer p { color: var(--farbe-text-leise); margin: 0 0 var(--abstand-4); }
+.pfad { font-size: var(--text-s); color: var(--farbe-text-leise); margin-bottom: var(--abstand-2); }
+.seitentitel { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); }
+.seitentitel h1 { margin: 0; font-size: var(--text-xl); }
+
+/* ---------- Anmeldung ---------- */
+.anmeldung { min-height: 720px; display: grid; place-items: center; padding: var(--abstand-6); background:
+  radial-gradient(circle at 80% 10%, var(--farbe-akzent-zart), transparent 45%), var(--farbe-hintergrund); }
+.mobil .anmeldung { min-height: 760px; align-items: start; padding-top: 4rem; }
+.karte { width: 100%; max-width: 26rem; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: calc(var(--radius) + 4px); box-shadow: var(--schatten); padding: var(--abstand-8); display: grid; gap: var(--abstand-4); }
+.karte .logo { color: var(--farbe-text); }
+.karte h1 { margin: var(--abstand-2) 0 0; font-size: var(--text-xl); }
+.karte p { margin: 0; color: var(--farbe-text-leise); }
+.karte .fuss { font-size: var(--text-s); color: var(--farbe-text-leise); display: flex; gap: var(--abstand-4); justify-content: center; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.erfolg-symbol { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.erfolg-symbol svg { width: 1.5rem; height: 1.5rem; }
+.kasten { background: var(--farbe-flaeche-2); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+
+/* ---------- Mobil ---------- */
+.mobil .rahmen-mobil { min-height: 844px; display: grid; grid-template-rows: auto 1fr auto; }
+.mobil .kopf { padding: 0 var(--abstand-4); height: var(--kopf-hoehe); }
+.mobil .kopf .person-kurz { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgb(255 255 255 / .15); display: grid; place-items: center; font-weight: 700; font-size: var(--text-s); }
+.mobil .inhalt { padding: var(--abstand-4); }
+.mobil .kacheln { grid-template-columns: 1fr 1fr; gap: var(--abstand-3); }
+.mobil .kachel .wert { font-size: var(--text-l); }
+.mobil .hinweis { grid-template-columns: 1fr; gap: var(--abstand-2); }
+.mobil .hinweis .aktion { justify-self: start; }
+.mobil .gruss h1 { font-size: var(--text-l); }
+.unten-navi { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--farbe-flaeche); border-top: 1px solid var(--farbe-rand); padding-bottom: 1rem; }
+.unten-navi a { display: grid; justify-items: center; gap: 2px; padding: .5rem 0 .25rem; font-size: .75rem; color: var(--farbe-text-leise); text-decoration: none; font-weight: 500; position: relative; }
+.unten-navi a[aria-current="page"] { color: var(--farbe-akzent); font-weight: 700; }
+.unten-navi a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--farbe-stern); }
+.unten-navi a .punkt { position: absolute; top: .3rem; right: 28%; min-width: 1rem; height: 1rem; border-radius: 999px; background: var(--farbe-warnung); color: var(--farbe-flaeche); font-size: .625rem; font-weight: 700; display: grid; place-items: center; }
+
+/* Blatt „Mehr“ */
+.abdunkeln { position: absolute; inset: 0; background: rgb(5 8 20 / .5); }
+.blatt { position: absolute; left: 0; right: 0; bottom: 0; background: var(--farbe-flaeche); border-radius: 16px 16px 0 0; padding: var(--abstand-3) var(--abstand-4) 2rem; box-shadow: 0 -4px 20px rgb(0 0 0 / .2); }
+.blatt .griff { width: 2.5rem; height: .25rem; border-radius: 999px; background: var(--farbe-rand); margin: 0 auto var(--abstand-3); }
+.blatt h2 { font-size: var(--text-m); margin: 0 0 var(--abstand-2); }
+.blatt a { display: flex; align-items: center; gap: var(--abstand-3); padding: .75rem .25rem; border-bottom: 1px solid var(--farbe-rand); color: var(--farbe-text); text-decoration: none; }
+.blatt a small { margin-left: auto; color: var(--farbe-text-leise); }
+.blatt .ende { display: flex; justify-content: space-between; margin-top: var(--abstand-4); font-size: var(--text-s); }
+
+/* ---------- Druck ---------- */
+.a4 { width: 794px; height: 1123px; background: #fff; color: #111; padding: 64px 72px; font-family: var(--schrift); position: relative; }
+.a4 .briefkopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #26326f; padding-bottom: 16px; }
+.a4 .briefkopf .logo .name { color: #26326f; font-size: 18px; }
+.a4 .briefkopf .anschrift { text-align: right; font-size: 12px; color: #444; }
+.a4 .absender { font-size: 9px; color: #555; text-decoration: underline; margin-top: 40px; }
+.a4 .empfaenger { margin-top: 6px; font-size: 14px; min-height: 100px; }
+.a4 .datum { text-align: right; font-size: 14px; }
+.a4 h1 { font-size: 20px; margin: 32px 0 16px; }
+.a4 p { font-size: 14px; }
+.a4 .unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 64px; font-size: 12px; }
+.a4 .unterschriften div { border-top: 1px solid #333; padding-top: 6px; }
+.a4 .fusszeile { position: absolute; left: 72px; right: 72px; bottom: 40px; border-top: 1px solid #ccc; padding-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 10px; color: #555; }
+.a4 .fusszeile b { color: #222; }
+.a4 .vorlage { position: absolute; top: 20px; right: 24px; font-size: 10px; color: #999; }
+
+/* ---------- G5c: Vorstand & Konten ---------- */
+.reiter { display: flex; gap: var(--abstand-1); border-bottom: 1px solid var(--farbe-rand); margin: var(--abstand-4) 0 var(--abstand-6); }
+.reiter a { padding: .5rem .75rem; text-decoration: none; color: var(--farbe-text-leise); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.reiter a[aria-current="page"] { color: var(--farbe-akzent); border-bottom-color: var(--farbe-stern); }
+.reiter a.spaeter { opacity: .6; }
+.tabelle { width: 100%; border-collapse: collapse; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); overflow: hidden; }
+.tabelle th { text-align: left; font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; padding: .625rem 1rem; background: var(--farbe-flaeche-2); }
+.tabelle td { padding: .75rem 1rem; border-top: 1px solid var(--farbe-rand); vertical-align: middle; }
+.tabelle td small { display: block; color: var(--farbe-text-leise); }
+.tabelle .rechts { text-align: right; }
+.status { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--text-s); font-weight: 600; padding: .125rem .625rem .125rem .375rem; border-radius: 999px; white-space: nowrap; }
+.status svg { width: 1rem; height: 1rem; }
+.status.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.status.warten { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.status.keins { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.knopf.klein { white-space: nowrap; min-height: 2.25rem; padding: .375rem .75rem; font-size: var(--text-s); }
+.leise { color: var(--farbe-text-leise); }
+.kasten-info { display: flex; gap: var(--abstand-3); align-items: flex-start; background: var(--farbe-info-zart); color: var(--farbe-text); border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-6); font-size: var(--text-s); }
+.kasten-info svg { color: var(--farbe-info); }
+.meldung { display: flex; gap: var(--abstand-3); align-items: center; border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-4); font-size: var(--text-s); border-left: 4px solid; background: var(--farbe-flaeche); }
+.meldung.ok { border-color: var(--farbe-ok); } .meldung.ok svg { color: var(--farbe-ok); }
+.meldung.fehler { border-color: var(--farbe-fehler); } .meldung.fehler svg { color: var(--farbe-fehler); }
+.meldung .schliessen { margin-left: auto; background: none; border: 0; color: var(--farbe-text-leise); }
+.abdunkeln-voll { position: absolute; inset: 0; background: rgb(5 8 20 / .5); }
+.dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30rem; background: var(--farbe-flaeche); border-radius: calc(var(--radius) + 4px); box-shadow: 0 10px 40px rgb(0 0 0 / .3); padding: var(--abstand-6); display: grid; gap: var(--abstand-4); }
+.dialog h2 { margin: 0; font-size: var(--text-l); }
+.dialog .zeile { display: grid; grid-template-columns: 7rem 1fr; gap: var(--abstand-2); font-size: var(--text-s); }
+.dialog .zeile span:first-child { color: var(--farbe-text-leise); }
+.dialog .vorschau { border: 1px dashed var(--farbe-rand); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); }
+.dialog .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); }
+.karten { display: grid; gap: var(--abstand-3); }
+.amtkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: var(--abstand-2); }
+.amtkarte .kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-2); }
+.amtkarte .amt { font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; }
+.amtkarte .name { font-weight: 700; }
+.amtkarte .unten { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-2); flex-wrap: wrap; }
+
+/* ---------- M2: Mitglieder ---------- */
+.werkzeug { display: flex; gap: var(--abstand-3); align-items: center; flex-wrap: wrap; margin: var(--abstand-4) 0; }
+.suche { display: flex; align-items: center; gap: var(--abstand-2); border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); padding: 0 .75rem; min-height: 2.75rem; flex: 1 1 18rem; color: var(--farbe-text-leise); }
+.suche span { color: var(--farbe-text); }
+.wahl { display: inline-flex; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); overflow: hidden; background: var(--farbe-flaeche); }
+.wahl button { border: 0; background: none; padding: .5rem .75rem; font: 600 var(--text-s) var(--schrift); color: var(--farbe-text-leise); min-height: 2.75rem; }
+.wahl button[aria-pressed="true"] { background: var(--farbe-akzent-zart); color: var(--farbe-akzent); }
+.wahl .bez { padding: .5rem .5rem .5rem .75rem; font-size: var(--text-s); color: var(--farbe-text-leise); align-self: center; }
+.zusammenfassung { font-size: var(--text-s); color: var(--farbe-text-leise); margin-bottom: var(--abstand-2); }
+.tabelle a.name { font-weight: 700; color: var(--farbe-text); text-decoration: none; }
+.art { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; color: var(--farbe-text-leise); }
+.art svg { width: .875rem; height: .875rem; }
+.status.ende { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.stimme { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--text-s); }
+.stimme svg { width: 1rem; height: 1rem; color: var(--farbe-ok); }
+.stimme.nein { color: var(--farbe-text-leise); }
+.raster { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--abstand-6); margin-top: var(--abstand-6); align-items: start; }
+.box { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4) var(--abstand-6); }
+.box h2 { font-size: var(--text-m); margin: 0 0 var(--abstand-3); display: flex; align-items: center; gap: var(--abstand-2); }
+.box dl { display: grid; grid-template-columns: 10rem 1fr; gap: var(--abstand-2) var(--abstand-4); margin: 0; font-size: var(--text-s); }
+.box dt { color: var(--farbe-text-leise); }
+.box dd { margin: 0; }
+.box + .box { margin-top: var(--abstand-6); }
+.karten .box + .box { margin-top: 0; }
+.verlauf { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--abstand-3); font-size: var(--text-s); }
+.verlauf li { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--abstand-3); padding-bottom: var(--abstand-3); border-bottom: 1px solid var(--farbe-rand); }
+.verlauf li:last-child { border-bottom: 0; padding-bottom: 0; }
+.verlauf .wann { color: var(--farbe-text-leise); }
+.verlauf .alt { text-decoration: line-through; color: var(--farbe-text-leise); }
+.verlauf .wer { display: block; color: var(--farbe-text-leise); font-size: .75rem; }
+.kopf-detail { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--abstand-4); }
+.kopf-detail h1 { margin: 0; font-size: var(--text-xl); }
+.kopf-detail .unter { display: flex; gap: var(--abstand-3); align-items: center; margin-top: var(--abstand-2); flex-wrap: wrap; }
+.formular { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-6); margin-top: var(--abstand-6); display: grid; gap: var(--abstand-6); max-width: 52rem; }
+.formular fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--abstand-4); }
+.formular legend { font-weight: 700; margin-bottom: var(--abstand-3); }
+.zeile2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); }
+.zeile3 { display: grid; grid-template-columns: 2fr 7rem 1fr; gap: var(--abstand-4); }
+.formular .feld { align-content: start; min-width: 0; }
+.formular .feld input { width: 100%; min-width: 0; }
+.feld input.fehler { border-color: var(--farbe-fehler); box-shadow: 0 0 0 1px var(--farbe-fehler); }
+.feld .fehlertext { font-size: var(--text-s); color: var(--farbe-fehler); display: flex; gap: .25rem; align-items: center; }
+.feld .fehlertext svg { width: 1rem; height: 1rem; }
+.feld input:disabled { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.pflicht { color: var(--farbe-fehler); }
+.optionen { display: flex; gap: var(--abstand-4); flex-wrap: wrap; }
+.option { display: flex; gap: var(--abstand-2); align-items: center; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); padding: .625rem .875rem; min-height: 2.75rem; }
+.option.an { border-color: var(--farbe-akzent); background: var(--farbe-akzent-zart); }
+.punkt { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--farbe-rand); display: inline-block; }
+.option.an .punkt { border-color: var(--farbe-akzent); background: radial-gradient(var(--farbe-akzent) 45%, transparent 50%); }
+.haken { width: 1.1rem; height: 1.1rem; border-radius: 4px; border: 2px solid var(--farbe-rand); display: inline-block; }
+.haken.an { border-color: var(--farbe-akzent); background: var(--farbe-akzent); box-shadow: inset 0 0 0 2px var(--farbe-flaeche); }
+.formular .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.zusammen-fehler { display: flex; gap: var(--abstand-3); align-items: flex-start; border-left: 4px solid var(--farbe-fehler); background: var(--farbe-flaeche); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); border-radius: var(--radius-klein); }
+.zusammen-fehler svg { color: var(--farbe-fehler); }
+.zusammen-fehler ul { margin: .25rem 0 0; padding-left: 1.25rem; }
+.mkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-3) var(--abstand-4); display: grid; gap: .25rem; text-decoration: none; color: inherit; }
+.mkarte .oben { display: flex; justify-content: space-between; gap: var(--abstand-2); align-items: center; }
+.mkarte .name { font-weight: 700; }
+.mkarte .unter { display: flex; gap: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); flex-wrap: wrap; }
+.mobil .werkzeug { margin: var(--abstand-3) 0; }
+.mobil .wahl button { padding: .5rem .625rem; }
+.mobil .box { padding: var(--abstand-4); }
+.mobil .box dl { grid-template-columns: 7rem 1fr; }
+.mobil .verlauf li { grid-template-columns: 1fr; gap: .125rem; }
+.schwebend { position: absolute; right: 1rem; bottom: 6rem; border-radius: 999px; box-shadow: var(--schatten); }
+
+/* ---------- M4: Austritt & Ende ---------- */
+.status.warten { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.status.ende { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.berechnet { border: 1px solid var(--farbe-ok); background: var(--farbe-ok-zart); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+.berechnet b { font-size: var(--text-m); }
+.warnkasten { border-left: 4px solid var(--farbe-warnung); background: var(--farbe-warnung-zart); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+.mehrheit { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--abstand-3); }
+.dialog .feld { min-width: 0; align-content: start; }
+.dialog .feld input { width: 100%; min-width: 0; }
+.dialog .zeile2, .dialog .mehrheit { min-width: 0; }
+.dialog .optionen { flex-wrap: nowrap; gap: var(--abstand-2); }
+.aktionen-ende { display: flex; gap: var(--abstand-2); flex-wrap: wrap; }
+.knopf.gefahr { background: var(--farbe-fehler); color: #fff; }
+
+/* ---------- B2: Beiträge ---------- */
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); margin: var(--abstand-4) 0 var(--abstand-6); }
+.kachel { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: .25rem; }
+.kachel .wert { font-size: var(--text-xl); font-weight: 700; }
+.kachel .bez { font-size: var(--text-s); color: var(--farbe-text-leise); }
+.kachel .knopf { justify-self: start; margin-top: var(--abstand-2); }
+.monate { display: grid; grid-template-columns: repeat(12, 1fr); gap: .375rem; align-items: end; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); }
+.monat { display: grid; gap: .25rem; justify-items: center; font-size: .75rem; color: var(--farbe-text-leise); text-decoration: none; }
+.monat .balken { width: 100%; background: var(--farbe-akzent-zart); border: 1px solid var(--farbe-akzent); border-radius: 4px 4px 0 0; }
+.monat.jetzt .balken { background: var(--farbe-akzent); }
+.monat b { color: var(--farbe-text); font-size: var(--text-s); }
+.monat.jetzt { color: var(--farbe-akzent); font-weight: 700; }
+.betrag { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tabelle td.betrag, .tabelle th.betrag { text-align: right; }
+.summe td { font-weight: 700; border-top: 2px solid var(--farbe-rand); }
+.marke { display: inline-block; font-size: .75rem; font-weight: 600; padding: 0 .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.marke.info { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.marke.warn { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.wahl-monat { display: flex; align-items: center; gap: var(--abstand-2); }
+.dialog select, .dialog textarea { font: var(--text-m) var(--schrift); padding: .625rem .75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); width: 100%; }
+.dialog textarea { min-height: 4rem; resize: none; }
+.hinweis-klein { font-size: var(--text-s); color: var(--farbe-text-leise); margin: 0; }
+.mobil .kacheln { grid-template-columns: 1fr 1fr; }
+.mobil .monate { grid-template-columns: repeat(6, 1fr); }
+/* ---------- B3: Zahlungen ---------- */
+.marke.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.marke.fehler { background: var(--farbe-fehler-zart, var(--farbe-warnung-zart)); color: var(--farbe-fehler); }
+.filter { display: flex; gap: var(--abstand-2); flex-wrap: wrap; margin: 0 0 var(--abstand-4); }
+.filter a { border: 1px solid var(--farbe-rand); border-radius: 999px; padding: .25rem .875rem; text-decoration: none; color: var(--farbe-text); font-size: var(--text-s); font-weight: 600; background: var(--farbe-flaeche); }
+.filter a[aria-current="true"] { border-color: var(--farbe-akzent); background: var(--farbe-akzent-zart); color: var(--farbe-akzent); }
+.tabelle tr.storniert td { color: var(--farbe-text-leise); text-decoration: line-through; }
+.tabelle tr.storniert td.grund { text-decoration: none; }
+.unterzeile { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.mit-einheit { display: flex; align-items: center; gap: var(--abstand-2); }
+.mit-einheit input { text-align: right; }
+.mit-einheit span { color: var(--farbe-text-leise); font-weight: 600; }
+.box h3 { font-size: var(--text-m); margin: var(--abstand-4) 0 var(--abstand-2); }
+.liste-mobil { display: grid; gap: var(--abstand-3); }
+.karte-zeile { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-3) var(--abstand-4); display: grid; gap: .25rem; }
+.karte-zeile .oben { display: flex; justify-content: space-between; gap: var(--abstand-2); align-items: baseline; }
+.tabelle .marke { white-space: nowrap; }
+.tabelle td.nw { min-width: 11rem; }
+.inhalt { min-width: 0; }
+.neu-markiert { outline: 2px dashed var(--farbe-akzent); outline-offset: 4px; border-radius: var(--radius-klein); }
+/* ---------- B4: Mahnung (Brief wie M3) ---------- */
+.a4 { width: 794px; height: 1123px; background: #fff; color: #111; padding: 64px 72px; font-family: var(--schrift); position: relative; }
+.a4 .briefkopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #26326f; padding-bottom: 16px; }
+.a4 .briefkopf .logo .name { color: #26326f; font-size: 18px; }
+.a4 .briefkopf .anschrift { text-align: right; font-size: 12px; color: #444; }
+.a4 .absender { font-size: 9px; color: #555; text-decoration: underline; margin-top: 40px; }
+.a4 .empfaenger { margin-top: 6px; font-size: 14px; min-height: 100px; }
+.a4 .datum { text-align: right; font-size: 14px; }
+.a4 h1 { font-size: 20px; margin: 32px 0 16px; }
+.a4 p { font-size: 14px; }
+.a4 .unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 64px; font-size: 12px; }
+.a4 .unterschriften div { border-top: 1px solid #333; padding-top: 6px; }
+.a4 .fusszeile { position: absolute; left: 72px; right: 72px; bottom: 40px; border-top: 1px solid #ccc; padding-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 10px; color: #555; }
+.a4 .fusszeile b { color: #222; }
+.a4 .vorlage { position: absolute; top: 20px; right: 24px; font-size: 10px; color: #999; }
+.a4 .bank { font-size: 14px; border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; display: grid; grid-template-columns: 9rem 1fr; gap: 2px 12px; margin: 8px 0 12px; }
+.a4 .hinweis-satzung { font-size: 12px; color: #333; border-left: 3px solid #26326f; padding-left: 10px; }
+.a4 table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; }
+.a4 th, .a4 td { text-align: left; border-bottom: 1px solid #ddd; padding: 4px 6px; }
+.a4 td.betrag, .a4 th.betrag { text-align: right; }
+.vorschau-brief .bank { border: 1px solid #ccc; border-radius: 6px; padding: 6px 10px; display: grid; grid-template-columns: 8rem 1fr; gap: 2px 10px; margin: 6px 0; }
+.vorschau-brief table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.vorschau-brief th, .vorschau-brief td { text-align: left; border-bottom: 1px solid #ddd; padding: 3px 6px; }
+.vorschau-brief td.betrag, .vorschau-brief th.betrag { text-align: right; }
+.vorschau-brief .hinweis-satzung { border-left: 3px solid #26326f; padding-left: 8px; color: #333; }
+.kopf-detail + .warnkasten { margin-top: var(--abstand-4); }
+.zweispaltig { display: grid; grid-template-columns: 22rem 1fr; gap: var(--abstand-6); align-items: start; }
+.vorschau-brief { border: 1px solid var(--farbe-rand); border-radius: var(--radius); background: #fff; color: #111; padding: 24px 28px; font-size: 13px; line-height: 1.45; }
+.vorschau-brief h3 { margin: 0 0 8px; font-size: 15px; }
+.emailtext { width: 100%; min-height: 15rem; font: var(--text-s)/1.5 var(--schrift); padding: .75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); }
+.tabelle .marke { white-space: nowrap; }
+.warnkasten.ausschluss { border-left: 4px solid var(--farbe-fehler); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-stern" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1e2858"/><path d="M4 24 C10 20 14 18 17 16" stroke="#f2b705" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/><path d="M20 6l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L20 17l-4.4 2.4 1.1-4.9-3.8-3.4 5-.5z" fill="#f2b705"/></symbol>
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-mitglieder" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.3c2.6.2 4.4 2 5 4.7"/></symbol>
+  <symbol id="i-beitraege" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4"/></symbol>
+  <symbol id="i-kasse" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><circle cx="16.5" cy="14.5" r="1.5"/></symbol>
+  <symbol id="i-spenden" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-foerderung" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .6-4.5 4.1 1.3 6L12 16.3 6.6 19.3l1.3-6L3.4 9.2l6-.6z"/></symbol>
+  <symbol id="i-gremien" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2.5v3M16 2.5v3M7.5 13l2.5 2.5L16 12"/></symbol>
+  <symbol id="i-einstellungen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-satzung" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7M9 19h4"/></symbol>
+  <symbol id="i-mehr" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-abmelden" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-warnung" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-post" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-bau" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="i-drucken" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+  <symbol id="i-person-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-strich" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M9 11h.01M15 11h.01"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
+  <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-verlauf" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-stimme" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+</svg>
+
+<div class="leinwand">
+<div class="erlaeuterung">
+  <h1>Mockup B4 – Mahnung</h1>
+  <p>Statischer Entwurf ohne Funktion, Rahmen und Farben aus G2, Beiträge und Zahlungen aus B2/B3, Brief wie die Aufnahmebestätigung (M3). Alle Namen fiktiv, Stichtag 15.06.2027, IBAN ist die offizielle Test-IBAN. Neu ist <b>gestrichelt umrandet</b>. Satzung § 4 Abs. 3–4, 9; § 5 Abs. 3; F23, F25, F26. Technik entscheidet eine ADR.</p>
+  <p><b>Vorschläge zur Freigabe:</b> (1) Neuer Reiter <b>„Mahnungen“</b> unter Beiträge: alle Beiträge im Rückstand (ab Einzug, F23) je Mitglied mit offenem Betrag, Monaten, Stand der Mahnung und Hinweis zum Ausschluss. (2) <b>Ein Schreiben je Mitglied</b> über alle rückständigen Beitragsjahre; eingetragen wird die Mahnung je Beitragsjahr. (3) <b>Brief zum Drucken</b> (DIN A4 wie M3) oder <b>E-Mail-Text</b> zum Kopieren bzw. Öffnen im eigenen E-Mail-Programm – die App versendet nichts. (4) <b>Erst senden, dann eintragen:</b> Datum, Form, Zahlungsfrist (Vorschlag 14 Tage). (5) Mahnen frühestens <b>4 Wochen nach Einzug</b> (Überweisungen brauchen Zeit); eine Mahnung genügt für § 4 Abs. 3, erneutes Mahnen ist möglich. (6) <b>Keine Mahngebühren</b> (Satzung sieht keine vor). (7) Hinweis <b>„Ausschluss möglich“</b> nach der Regel aus B1 (trotz Mahnung, sechs Monate ab Fälligkeit bzw. Einzug, F26) in der Liste und am Mitglied mit Verweis auf „Mitgliedschaft beenden“ – die App schließt nie selbst aus; nach dem Austritt kein Hinweis mehr, die Forderung bleibt (F25). (8) Im Schreiben: Hinweis auf Ermäßigung auf Antrag (§ 4 Abs. 9) und auf § 4 Abs. 3. (9) <b>Bankverbindung des Vereins</b> im Schreiben: aus den Vereinsdaten (Einstellungen) – dafür wird das Feld IBAN des Vereins aus B5 vorgezogen (nur Vereinskonto, keine Daten von Mitgliedern). (10) Erfassen wie Zahlungen: Kassenwart, Vorsitz, Stellvertretung, Administrator; Schriftwart und Kassenprüfer lesen. (11) Umsetzung in B4a (Datenbank, ADR) und B4b (Oberfläche).</p>
+</div>
+<section class="screen desktop" id="s1-mahnliste">
+  <span class="titel-mockup">S1 · Beiträge → Mahnungen: Rückstände, Stand der Mahnung, Hinweis zum Ausschluss</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:640px">
+      <div class="pfad">Verein › Beiträge › Mahnungen</div>
+      <div class="seitentitel"><h1>Beiträge</h1></div>
+      <nav class="reiter neu-markiert" aria-label="Beiträge"><a href="#">Übersicht</a><a href="#">Zahlungen</a><a href="#" aria-current="page">Mahnungen</a></nav>
+      <div class="kacheln">
+        <div class="kachel"><span class="bez">Im Rückstand</span><span class="wert">108,00 €</span><span class="bez">4 Mitglieder · ab Einzug (F23)</span></div>
+        <div class="kachel"><span class="bez">Noch nicht gemahnt</span><span class="wert">2</span><span class="bez">Mahnung frühestens 4 Wochen nach Einzug</span></div>
+        <div class="kachel"><span class="bez">Ausschluss möglich</span><span class="wert">1</span><span class="bez">trotz Mahnung länger als ein halbes Jahr im Rückstand – entscheidet der Vorstand (§ 4 Abs. 3–4)</span></div>
+      </div>
+      <table class="tabelle"><thead><tr><th>Mitglied</th><th>Beitragsjahr</th><th class="betrag">Offen</th><th>Mahnung</th><th>Ausschluss (§ 4 Abs. 3)</th><th></th></tr></thead><tbody>
+<tr><td><a class="name" href="#">Sonja Sonnenschein</a></td><td>Dez 2026 – Nov 2027<small>im Rückstand seit 01.12.2026 · 6 Monate</small></td><td class="betrag"><b>24,00 €</b></td><td><span class="marke">gemahnt 20.03.2027</span><span class="unterzeile">Brief · Frist 03.04.2027</span></td><td><span class="marke fehler">Ausschluss möglich</span><span class="unterzeile">seit 02.06.2027</span></td><td><button class="knopf sekundaer klein">Erneut mahnen</button></td></tr>
+<tr><td><a class="name" href="#">Bäckerei Krümel GmbH</a></td><td>Nov 2026 – Okt 2027<small>im Rückstand seit 01.03.2027 · 3 Monate · teilweise bezahlt</small></td><td class="betrag"><b>60,00 €</b></td><td><span class="marke warn">noch nicht gemahnt</span></td><td><span class="unterzeile">frühestens ab 02.09.2027, nur nach Mahnung</span></td><td><button class="knopf sekundaer klein">Mahnen</button></td></tr>
+<tr><td><a class="name" href="#">Ben Muster</a></td><td>Mai 2027 – Apr 2028<small>im Rückstand seit 01.05.2027 · 1 Monat</small></td><td class="betrag"><b>12,00 €</b></td><td><span class="marke warn">noch nicht gemahnt</span></td><td></td><td><button class="knopf sekundaer klein">Mahnen</button></td></tr>
+<tr><td><a class="name" href="#">Emil Regenbogen</a></td><td>Nov 2026 – Okt 2027<small>im Rückstand seit 01.11.2026 · 7 Monate</small></td><td class="betrag"><b>12,00 €</b></td><td><span class="marke">gemahnt 15.03.2027</span><span class="unterzeile">E-Mail · Frist 29.03.2027</span></td><td><span class="marke">ausgetreten 31.12.2026</span><span class="unterzeile">kein Ausschluss mehr; Beitrag bleibt (F25)</span></td><td><button class="knopf sekundaer klein">Erneut mahnen</button></td></tr>
+<tr class="summe"><td colspan="2">4 Mitglieder im Rückstand</td><td class="betrag">108,00 €</td><td colspan="3"></td></tr></tbody></table>
+      <p class="hinweis-klein" style="margin-top:var(--abstand-2)">Stichtag heute (15.06.2027). Das halbe Jahr läuft ab Fälligkeit bzw. Einzug, gemahnt sein muss bis dahin (F26). Die App schließt nicht aus – sie weist nur darauf hin.</p>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s2-brief">
+  <span class="titel-mockup">S2 · Mahnung erstellen: Brief (Vorschau, drucken, eintragen)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:640px">
+      <div class="pfad"><a href="#">Beiträge</a> › <a href="#">Mahnungen</a> › Sonja Sonnenschein</div>
+      <div class="seitentitel"><h1>Mahnung erstellen</h1></div>
+      <div class="zweispaltig">
+        <div class="box"><h2>Mahnung</h2>
+          <div class="feld"><label>Mitglied</label><span><b>Sonja Sonnenschein</b> · Sonnenallee 1, 27793 Wildeshausen</span></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Beitragsjahre</label><label class="option an"><span class="haken an"></span>Dez 2026 – Nov 2027 · 24,00 €</label></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Zahlungsfrist <span class="pflicht">*</span></label><input value="03.04.2027"><span class="hilfe">Vorschlag: 14 Tage</span></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Form <span class="pflicht">*</span></label><div class="optionen"><span class="option an"><span class="punkt"></span>Brief</span><span class="option"><span class="punkt"></span>E-Mail</span></div></div>
+          <div class="aktionen-ende" style="margin-top:var(--abstand-4)"><button class="knopf sekundaer"><svg class="i"><use href="#i-drucken"/></svg>Brief drucken</button><button class="knopf primaer"><svg class="i"><use href="#i-ok"/></svg>Als gemahnt eintragen</button></div>
+          <p class="hinweis-klein" style="margin-top:var(--abstand-3)">Erst drucken bzw. senden, dann eintragen: Das Datum der Mahnung zählt für den Hinweis auf einen möglichen Ausschluss (§ 4 Abs. 3, F26).</p>
+        </div>
+        <div class="vorschau-brief"><h3>Vorschau</h3><b>Mahnung: Mitgliedsbeitrag</b><p style="margin:6px 0">Guten Tag Sonja Sonnenschein,</p>
+  <p style="margin:6px 0">Ihr Mitgliedsbeitrag ist nach § 5 Abs. 3 der Satzung jeweils im Voraus für das Beitragsjahr fällig. Bei uns ist bisher kein vollständiger Zahlungseingang verbucht:</p>
+  <table><thead><tr><th>Beitragsjahr</th><th>fällig seit</th><th class="betrag">offen</th></tr></thead><tbody><tr><td>Dezember 2026 – November 2027</td><td>01.12.2026</td><td class="betrag">24,00 €</td></tr></tbody></table>
+  <p style="margin:6px 0">Bitte überweisen Sie <b>24,00 €</b> bis zum <b>03.04.2027</b>:</p>
+  <div class="bank"><span>Empfänger</span><span>Förderverein Sternschnuppe Wildeshausen</span><span>IBAN</span><span>DE02 1203 0000 0000 2020 51</span><span>Verwendungszweck</span><span>Mitgliedsbeitrag Dez 2026 – Nov 2027, Sonja Sonnenschein</span></div>
+  <p style="margin:6px 0">Haben Sie inzwischen gezahlt, ist dieses Schreiben gegenstandslos. Wenn Ihnen die Zahlung schwerfällt, sprechen Sie uns bitte an: Fördern Sie den Verein durch gemeinnützige Arbeit, kann der Vorstand den Beitrag auf Antrag ermäßigen oder erlassen (§ 4 Abs. 9).</p>
+  <p style="margin:6px 0" class="hinweis-satzung">Hinweis nach § 4 Abs. 3 der Satzung: Ein Mitglied, das trotz Mahnung mit dem Beitrag länger als ein halbes Jahr im Rückstand ist, kann durch Beschluss des Vorstands ausgeschlossen werden.</p></div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen a4" id="s3-mahnschreiben">
+  <span class="vorlage">S3 · Mahnschreiben (Druck über den Browser, DIN A4)</span>
+  <div class="briefkopf">
+    <span class="logo"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe Wildeshausen<small style="color:#444">Förderverein des Kindergartens Sternschnuppe</small></span></span>
+    <div class="anschrift">Heidloge 16<br>27793 Wildeshausen<br>fv.sternschnuppe@web.de</div>
+  </div>
+  <div class="absender">Förderverein Sternschnuppe Wildeshausen · Heidloge 16 · 27793 Wildeshausen</div>
+  <div class="empfaenger">Sonja Sonnenschein<br>Sonnenallee 1<br>27793 Wildeshausen</div>
+  <div class="datum">Wildeshausen, 20.03.2027</div>
+  <h1>Mahnung: Mitgliedsbeitrag</h1>
+  <p>Guten Tag Sonja Sonnenschein,</p>
+  <p>Ihr Mitgliedsbeitrag ist nach § 5 Abs. 3 der Satzung jeweils im Voraus für das Beitragsjahr fällig. Bei uns ist bisher kein vollständiger Zahlungseingang verbucht:</p>
+  <table><thead><tr><th>Beitragsjahr</th><th>fällig seit</th><th class="betrag">offen</th></tr></thead><tbody><tr><td>Dezember 2026 – November 2027</td><td>01.12.2026</td><td class="betrag">24,00 €</td></tr></tbody></table>
+  <p>Bitte überweisen Sie <b>24,00 €</b> bis zum <b>03.04.2027</b>:</p>
+  <div class="bank"><span>Empfänger</span><span>Förderverein Sternschnuppe Wildeshausen</span><span>IBAN</span><span>DE02 1203 0000 0000 2020 51</span><span>Verwendungszweck</span><span>Mitgliedsbeitrag Dez 2026 – Nov 2027, Sonja Sonnenschein</span></div>
+  <p>Haben Sie inzwischen gezahlt, ist dieses Schreiben gegenstandslos. Wenn Ihnen die Zahlung schwerfällt, sprechen Sie uns bitte an: Fördern Sie den Verein durch gemeinnützige Arbeit, kann der Vorstand den Beitrag auf Antrag ermäßigen oder erlassen (§ 4 Abs. 9).</p>
+  <p class="hinweis-satzung">Hinweis nach § 4 Abs. 3 der Satzung: Ein Mitglied, das trotz Mahnung mit dem Beitrag länger als ein halbes Jahr im Rückstand ist, kann durch Beschluss des Vorstands ausgeschlossen werden.</p>
+  <p>Mit freundlichen Grüßen</p>
+  <div class="unterschriften"><div>Für den Vorstand: Carla Kasse (Kassenwart)</div><div></div></div>
+  <div class="fusszeile">
+    <div><b>Vorstand nach § 26 BGB</b><br>Anna Beispiel (Vorsitz)<br>Ben Muster (stellv. Vorsitz)</div>
+    <div><b>Kontakt</b><br>fv.sternschnuppe@web.de</div>
+    <div><b>Verein</b><br>Vereinsregister: nach Eintragung</div>
+  </div>
+</section>
+<section class="screen desktop" id="s4-email">
+  <span class="titel-mockup">S4 · Mahnung als E-Mail-Text (kopieren oder im E-Mail-Programm öffnen)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:640px">
+      <div class="pfad"><a href="#">Beiträge</a> › <a href="#">Mahnungen</a> › Sonja Sonnenschein</div>
+      <div class="seitentitel"><h1>Mahnung erstellen</h1></div>
+      <div class="zweispaltig">
+        <div class="box"><h2>Mahnung</h2>
+          <div class="feld"><label>Mitglied</label><span><b>Sonja Sonnenschein</b> · sonja.sonnenschein@example.org</span></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Zahlungsfrist <span class="pflicht">*</span></label><input value="03.04.2027"></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Form <span class="pflicht">*</span></label><div class="optionen"><span class="option"><span class="punkt"></span>Brief</span><span class="option an"><span class="punkt"></span>E-Mail</span></div></div>
+          <div class="aktionen-ende" style="margin-top:var(--abstand-4)"><button class="knopf sekundaer">Text kopieren</button><button class="knopf sekundaer"><svg class="i"><use href="#i-post"/></svg>Im E-Mail-Programm öffnen</button></div>
+          <div class="aktionen-ende" style="margin-top:var(--abstand-2)"><button class="knopf primaer"><svg class="i"><use href="#i-ok"/></svg>Als gemahnt eintragen</button></div>
+          <p class="hinweis-klein" style="margin-top:var(--abstand-3)">Die App versendet keine E-Mails: Den Text aus dem Vereinspostfach senden, dann eintragen.</p>
+        </div>
+        <div><label class="hinweis-klein" style="display:block;margin-bottom:4px">E-Mail-Text (bearbeitbar)</label><textarea class="emailtext">Betreff: Mahnung Mitgliedsbeitrag – Förderverein Sternschnuppe
+
+Guten Tag Sonja Sonnenschein,
+
+Ihr Mitgliedsbeitrag ist nach § 5 Abs. 3 der Satzung jeweils im Voraus für das Beitragsjahr fällig. Für das Beitragsjahr Dezember 2026 – November 2027 sind seit dem 01.12.2026 noch 24,00 € offen.
+
+Bitte überweisen Sie 24,00 € bis zum 03.04.2027 an
+Förderverein Sternschnuppe Wildeshausen
+IBAN DE02 1203 0000 0000 2020 51
+Verwendungszweck: Mitgliedsbeitrag Dez 2026 – Nov 2027, Sonja Sonnenschein
+
+Haben Sie inzwischen gezahlt, ist diese Nachricht gegenstandslos. …
+
+Hinweis nach § 4 Abs. 3 der Satzung: …</textarea></div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s5-eintragen">
+  <span class="titel-mockup">S5 · Als gemahnt eintragen (Datum, ab wann ein Ausschluss möglich wäre)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:640px">
+      <div class="pfad"><a href="#">Beiträge</a> › <a href="#">Mahnungen</a> › Sonja Sonnenschein</div>
+      <div class="seitentitel"><h1>Mahnung erstellen</h1></div>
+      <div class="zweispaltig">
+        <div class="box"><h2>Mahnung</h2>
+          <div class="feld"><label>Mitglied</label><span><b>Sonja Sonnenschein</b> · Sonnenallee 1, 27793 Wildeshausen</span></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Beitragsjahre</label><label class="option an"><span class="haken an"></span>Dez 2026 – Nov 2027 · 24,00 €</label></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Zahlungsfrist <span class="pflicht">*</span></label><input value="03.04.2027"><span class="hilfe">Vorschlag: 14 Tage</span></div>
+          <div class="feld" style="margin-top:var(--abstand-3)"><label>Form <span class="pflicht">*</span></label><div class="optionen"><span class="option an"><span class="punkt"></span>Brief</span><span class="option"><span class="punkt"></span>E-Mail</span></div></div>
+          <div class="aktionen-ende" style="margin-top:var(--abstand-4)"><button class="knopf sekundaer"><svg class="i"><use href="#i-drucken"/></svg>Brief drucken</button><button class="knopf primaer"><svg class="i"><use href="#i-ok"/></svg>Als gemahnt eintragen</button></div>
+          <p class="hinweis-klein" style="margin-top:var(--abstand-3)">Erst drucken bzw. senden, dann eintragen: Das Datum der Mahnung zählt für den Hinweis auf einen möglichen Ausschluss (§ 4 Abs. 3, F26).</p>
+        </div>
+        <div class="vorschau-brief"><h3>Vorschau</h3><b>Mahnung: Mitgliedsbeitrag</b><p style="margin:6px 0">Guten Tag Sonja Sonnenschein,</p>
+  <p style="margin:6px 0">Ihr Mitgliedsbeitrag ist nach § 5 Abs. 3 der Satzung jeweils im Voraus für das Beitragsjahr fällig. Bei uns ist bisher kein vollständiger Zahlungseingang verbucht:</p>
+  <table><thead><tr><th>Beitragsjahr</th><th>fällig seit</th><th class="betrag">offen</th></tr></thead><tbody><tr><td>Dezember 2026 – November 2027</td><td>01.12.2026</td><td class="betrag">24,00 €</td></tr></tbody></table>
+  <p style="margin:6px 0">Bitte überweisen Sie <b>24,00 €</b> bis zum <b>03.04.2027</b>:</p>
+  <div class="bank"><span>Empfänger</span><span>Förderverein Sternschnuppe Wildeshausen</span><span>IBAN</span><span>DE02 1203 0000 0000 2020 51</span><span>Verwendungszweck</span><span>Mitgliedsbeitrag Dez 2026 – Nov 2027, Sonja Sonnenschein</span></div>
+  <p style="margin:6px 0">Haben Sie inzwischen gezahlt, ist dieses Schreiben gegenstandslos. Wenn Ihnen die Zahlung schwerfällt, sprechen Sie uns bitte an: Fördern Sie den Verein durch gemeinnützige Arbeit, kann der Vorstand den Beitrag auf Antrag ermäßigen oder erlassen (§ 4 Abs. 9).</p>
+  <p style="margin:6px 0" class="hinweis-satzung">Hinweis nach § 4 Abs. 3 der Satzung: Ein Mitglied, das trotz Mahnung mit dem Beitrag länger als ein halbes Jahr im Rückstand ist, kann durch Beschluss des Vorstands ausgeschlossen werden.</p></div>
+      </div>
+    </main>
+  </div>
+  <div class="abdunkeln-voll"></div>
+  <div class="dialog" role="dialog" aria-label="Als gemahnt eintragen" style="width:32rem">
+    <h2>Als gemahnt eintragen</h2>
+    <div class="zeile"><span>Mitglied</span><span><b>Sonja Sonnenschein</b></span></div>
+    <div class="zeile"><span>Beitragsjahre</span><span>Dez 2026 – Nov 2027 · 24,00 € offen</span></div>
+    <div class="zeile2"><div class="feld"><label>Gemahnt am <span class="pflicht">*</span></label><input value="20.03.2027"><span class="hilfe">Datum des Briefs bzw. der E-Mail, nicht in der Zukunft</span></div>
+      <div class="feld"><label>Form</label><input value="Brief" disabled></div></div>
+    <div class="vorschau">Ausschluss wegen Rückstands möglich ab <b>02.06.2027</b>, wenn bis dahin nicht bezahlt (sechs Monate ab Einzug 01.12.2026, F26).</div>
+    <div class="knoepfe"><button class="knopf sekundaer">Abbrechen</button><button class="knopf primaer">Eintragen</button></div>
+  </div>
+</section>
+<section class="screen desktop" id="s6-mitglied">
+  <span class="titel-mockup">S6 · Mitglied: Mahnung und Hinweis „Ausschluss möglich“</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:640px">
+      <div class="pfad"><a href="#">Mitglieder</a> › Sonja Sonnenschein</div>
+      <div class="kopf-detail"><div><h1>Sonja Sonnenschein</h1><div class="unter"><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>aktiv</span><span class="leise" style="font-size:var(--text-s)">Mitglied seit 15.12.2026</span></div></div></div>
+      <div class="warnkasten ausschluss neu-markiert"><b>Ausschluss wegen Beitragsrückstands möglich (§ 4 Abs. 3).</b> Trotz Mahnung vom 20.03.2027 seit mehr als einem halben Jahr im Rückstand (24,00 €, fällig 01.12.2026). Ausschließen kann nur der Vorstand mit Zweidrittelmehrheit (§ 4 Abs. 4) – oder er wartet ab bzw. ermäßigt auf Antrag.
+        <div style="margin-top:var(--abstand-2)"><a class="knopf sekundaer klein" href="#">Mitgliedschaft beenden …</a></div></div>
+      <div class="raster">
+        <div class="box"><h2>Beitrag <span class="leise" style="font-weight:400;font-size:var(--text-s)">§ 4 Abs. 8–9, § 5</span></h2><dl>
+          <dt>Gewählter Beitrag</dt><dd>24,00 € je Beitragsjahr</dd>
+          <dt>Stand Dez 2026 – Nov 2027</dt><dd><span class="marke warn">im Rückstand</span><span class="unterzeile">seit 01.12.2026 (6 Monate) · offen 24,00 €</span></dd>
+          <dt>Mahnung</dt><dd class="neu-markiert">20.03.2027 · Brief · Frist 03.04.2027<span class="unterzeile">eingetragen von Carla Kasse</span></dd></dl>
+          <div class="aktionen-ende" style="margin-top:var(--abstand-3)"><button class="knopf primaer klein"><svg class="i"><use href="#i-plus"/></svg>Zahlung erfassen</button><button class="knopf sekundaer klein"><svg class="i"><use href="#i-post"/></svg>Erneut mahnen</button></div>
+        </div>
+        <div class="box"><h2><svg class="i"><use href="#i-verlauf"/></svg>Verlauf</h2><ol class="verlauf">
+          <li><span class="wann">20.03.2027<br>18:40</span><span><b>Mahnung eingetragen</b><br>Brief, Frist 03.04.2027<span class="wer">Carla Kasse</span></span></li>
+          <li><span class="wann">01.12.2026<br>09:10</span><span><b>Sollstellung</b><br>24,00 €, Einzug 01.12.2026<span class="wer">Carla Kasse</span></span></li></ol></div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen mobil" id="s7-mobil">
+  <span class="titel-mockup">S7 · Mobil: Mahnliste</span>
+  <div class="rahmen-mobil">
+    <header class="kopf"><a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Sternschnuppe<small>Verwaltung</small></span></a><span class="person-kurz">CK</span></header>
+    <main class="inhalt">
+      <div class="pfad">Beiträge › Mahnungen</div>
+      <h1 style="font-size:var(--text-l)">Mahnungen</h1>
+      <div class="kachel" style="margin-bottom:var(--abstand-4)"><span class="bez">Im Rückstand</span><span class="wert">108,00 €</span><span class="bez">4 Mitglieder · 1 Ausschluss möglich</span></div>
+      <div class="liste-mobil">
+        <div class="karte-zeile"><div class="oben"><a class="name" href="#"><b>Sonja Sonnenschein</b></a><b>24,00 €</b></div><span class="marke fehler" style="justify-self:start">Ausschluss möglich</span><span class="unterzeile">im Rückstand seit 01.12.2026 · gemahnt 20.03.2027</span><button class="knopf sekundaer klein" style="justify-self:start">Erneut mahnen</button></div>
+        <div class="karte-zeile"><div class="oben"><a class="name" href="#"><b>Bäckerei Krümel GmbH</b></a><b>60,00 €</b></div><span class="marke warn" style="justify-self:start">noch nicht gemahnt</span><span class="unterzeile">im Rückstand seit 01.03.2027</span><button class="knopf sekundaer klein" style="justify-self:start">Mahnung erstellen</button></div>
+        <div class="karte-zeile"><div class="oben"><a class="name" href="#"><b>Ben Muster</b></a><b>12,00 €</b></div><span class="marke warn" style="justify-self:start">noch nicht gemahnt</span><span class="unterzeile">im Rückstand seit 01.05.2027</span><button class="knopf sekundaer klein" style="justify-self:start">Mahnung erstellen</button></div>
+      </div>
+    </main>
+    <nav class="unten-navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Gremien</a>
+      <a href="#"><svg class="i"><use href="#i-mehr"/></svg>Mehr</a>
+    </nav>
+  </div>
+</section>
+</div>
+</body>
+</html>
