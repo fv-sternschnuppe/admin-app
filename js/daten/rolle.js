@@ -111,6 +111,15 @@ export function darfMahnungStornieren(r, mitgliedId) {
 }
 
 /**
+ * Darf die Rolle buchen, umbuchen, stornieren und Konten und Kategorien pflegen? Nur der Kassenwart, keine Vertretung
+ * (F29, ADR 0018) – nur Anzeige; die Datenbank erzwingt es.
+ * @param {Rolle | null} r
+ */
+export function darfBuchen(r) {
+  return !!r && r.art === 'vorstand' && r.amt === 'kassenwart';
+}
+
+/**
  * Darf die Rolle Lastschrift-Mandate erfassen und beenden, Mandatsformulare drucken und die vollständige IBAN sehen?
  * Nur der Kassenwart (ADR 0017, Entscheidung zum Mockup B5) – nur Anzeige; die Datenbank erzwingt es.
  * @param {Rolle | null} r

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { darfBeitraege, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, darfBuchen, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -129,6 +129,14 @@ describe('ladeRolle', () => {
     expect(darfMandate({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz', admin: true })).toBe(false);
     expect(darfMandate({ art: 'admin', name: '', vorname: '' })).toBe(false);
     expect(darfMandate(null)).toBe(false);
+  });
+
+  it('darfBuchen: nur der Kassenwart, keine Vertretung (F29)', () => {
+    expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: false })).toBe(true);
+    expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz', admin: true })).toBe(false);
+    expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'stv_vorsitz', admin: false })).toBe(false);
+    expect(darfBuchen({ art: 'admin', name: '', vorname: '' })).toBe(false);
+    expect(darfBuchen(null)).toBe(false);
   });
 
   it('verwaltet: nur Vorstand und Administrator', () => {

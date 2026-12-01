@@ -338,3 +338,33 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
   .datei-zeile { grid-template-columns: auto 1fr; }
   .datei-zeile .knopf { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* K1b: Kasse (Mockup K1) */
+.konten-kacheln .bez { display: flex; align-items: center; gap: var(--abstand-2); }
+.minus { color: var(--farbe-fehler); }
+.plus { color: var(--farbe-ok); }
+.werkzeugleiste { display: flex; flex-wrap: wrap; gap: var(--abstand-3); align-items: end; margin: var(--abstand-4) 0; }
+.werkzeugleiste .feld { min-width: 9rem; margin: 0; }
+.werkzeugleiste select { font: var(--text-m) var(--schrift); padding: 0.5rem 0.75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); min-height: 2.75rem; }
+.werkzeugleiste .feld:has(input[type="search"]) { flex: 1 1 14rem; }
+.tabelle th small { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); font-weight: 400; }
+.werkzeugleiste .filter { margin: 0; }
+.tabelle.buchungen td small, .tabelle td small { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.tabelle td.nr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.herkunft { display: inline-block; font-size: .75rem; font-weight: 600; border: 1px solid var(--farbe-rand); border-radius: 999px; padding: 0 .5rem; color: var(--farbe-text-leise); white-space: nowrap; }
+.art-wahl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); }
+.katliste { columns: 2; column-gap: var(--abstand-8); }
+.katliste > section { break-inside: avoid; margin-bottom: var(--abstand-3); }
+.katliste h3 { font-size: var(--text-s); margin: var(--abstand-3) 0 var(--abstand-1); color: var(--farbe-text-leise); text-transform: uppercase; letter-spacing: .04em; }
+.katliste ul { margin: 0; padding: 0; list-style: none; }
+.katliste li { display: grid; grid-template-columns: 1fr auto; gap: .25rem var(--abstand-3); padding: .375rem 0; border-bottom: 1px solid var(--farbe-rand); font-size: var(--text-s); align-items: center; }
+.katliste li small { display: block; color: var(--farbe-text-leise); }
+.katliste li.aus > span:first-child { color: var(--farbe-text-leise); }
+.katliste li .aktionen { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+@media (max-width: 48rem) {
+  .katliste { columns: 1; }
+  .art-wahl { grid-template-columns: 1fr; }
+  .werkzeugleiste { display: none; }
+  .konten-kacheln { grid-template-columns: 1fr 1fr; }
+  .konten-kacheln .nur-breit, .seitentitel .knoepfe-leiste.nur-breit { display: none; }
+}
