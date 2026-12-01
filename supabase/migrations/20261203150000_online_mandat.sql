@@ -14,7 +14,7 @@ create function intern.mandat_fassung() returns integer
   language sql immutable set search_path = '' as $$ select 1 $$;
 revoke all on function intern.mandat_fassung() from public, anon, authenticated;
 grant execute on function intern.mandat_fassung() to service_role;
-grant execute on function intern.naechste_mandatsreferenz(), intern.iban_gueltig(text) to service_role;
+grant execute on function intern.iban_gueltig(text) to service_role;
 -- Trigger an mandate/mandat_konten setzen den Erfasser (für service_role leer)
 grant execute on function intern.eigenes_mitglied() to service_role;
 
@@ -146,3 +146,64 @@ end $$;
 revoke all on function intern.online_mandat_aufnahme() from public, anon, authenticated;
 create trigger mitglieder_online_mandat_aufnahme after update of status on public.mitglieder
   for each row execute function intern.online_mandat_aufnahme();
+
+-- Spam verwerfen (ADR 0012): Auch die mit dem Antrag gelöschten Zeilen (Online-Mandat, Konto) bleiben nicht im
+-- Protokoll – die Kaskade läuft nach dem Trigger an mitglieder, der sich den verworfenen Antrag für die Transaktion merkt.
+create or replace function intern.protokollieren() returns trigger
+  language plpgsql security definer set search_path = '' as $$
+declare
+  vorher jsonb := case when tg_op in ('UPDATE', 'DELETE') then to_jsonb(old) end;
+  nachher jsonb := case when tg_op in ('INSERT', 'UPDATE') then to_jsonb(new) end;
+  alt_teil jsonb;
+  neu_teil jsonb;
+  rolle text := coalesce(nullif(current_setting('role', true), 'none'), session_user);
+  schluessel text := tg_argv[0];
+  mitglied_spalte text := tg_argv[1];  -- Spalte mit dem betroffenen Mitglied, falls vorhanden
+begin
+  if tg_op = 'DELETE' and tg_table_name = 'mitglieder' and rolle = 'authenticated'
+     and vorher ->> 'status' = 'beantragt' and vorher ->> 'antrag_form' = 'online' and vorher ->> 'beschluss_am' is null then
+    delete from public.audit_log l
+     where (l.tabelle = 'mitglieder' and l.datensatz_id = vorher ->> 'id') or l.mitglied_id = (vorher ->> 'id')::uuid;
+    insert into public.audit_log (tabelle, datensatz_id, mitglied_id, aktion, alt, neu, geaendert_von, geaendert_von_mitglied, rolle)
+    values ('mitglieder', vorher ->> 'id', null, 'geloescht', null, '{"verworfen": true}'::jsonb, auth.uid(), intern.eigenes_mitglied(), rolle);
+    -- Zeilen, die mit dem Antrag gelöscht werden (z. B. Online-Mandat), laufen danach durch diesen Trigger: merken
+    perform set_config('intern.verworfen', vorher ->> 'id', true);
+    return null;
+  end if;
+  -- mit einem verworfenen Online-Antrag gelöschte Zeilen (Kaskade) nicht protokollieren (B5c, ADR 0012/0017)
+  if tg_op = 'DELETE' and mitglied_spalte is not null
+     and vorher ->> mitglied_spalte = nullif(current_setting('intern.verworfen', true), '') then
+    return null;
+  end if;
+
+  -- IBAN eines Mandats nur gekürzt
+  if tg_table_name = 'mandat_konten' then
+    vorher := case when vorher is not null then jsonb_set(vorher, '{iban}', to_jsonb(intern.iban_kurz(vorher ->> 'iban'))) end;
+    nachher := case when nachher is not null then jsonb_set(nachher, '{iban}', to_jsonb(intern.iban_kurz(nachher ->> 'iban'))) end;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    select jsonb_object_agg(k, vorher -> k), jsonb_object_agg(k, nachher -> k)
+      into alt_teil, neu_teil
+      from jsonb_object_keys(nachher) k
+     where vorher -> k is distinct from nachher -> k;
+    if neu_teil is null then
+      return null;  -- nichts geändert
+    end if;
+  elsif tg_op = 'INSERT' then
+    neu_teil := nachher;
+  else
+    alt_teil := vorher;
+  end if;
+
+  insert into public.audit_log (tabelle, datensatz_id, mitglied_id, aktion, alt, neu, geaendert_von, geaendert_von_mitglied, rolle)
+  values (
+    tg_table_name,
+    coalesce(nachher, vorher) ->> schluessel,
+    (coalesce(nachher, vorher) ->> mitglied_spalte)::uuid,
+    case tg_op when 'INSERT' then 'angelegt' when 'UPDATE' then 'geaendert' else 'geloescht' end,
+    alt_teil, neu_teil, auth.uid(), intern.eigenes_mitglied(), rolle
+  );
+  return null;
+end $$;
+revoke all on function intern.protokollieren() from public, anon, authenticated;

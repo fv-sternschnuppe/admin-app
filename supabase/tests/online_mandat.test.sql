@@ -94,6 +94,20 @@ delete from public.mitglieder where email = 'emil.regenbogen@example.org';
 select is((select count(*)::int from public.mandat_konten k where not exists (select 1 from public.mitglieder x where x.id = k.mitglied_id)), 0, 'IBAN mit dem Antrag gelöscht');
 select is((select count(*)::int from public.mandate), 1, 'nur das Mandat des aufgenommenen Mitglieds bleibt');
 
+-- Spam verwerfen (Vorstand): auch Mandat und Konto ohne Spur im Protokoll (ADR 0012)
+set local role service_role;
+select is(public.beitritt_anlegen(pg_temp.h(11), pg_temp.antrag('spam@example.org', '{"kontoinhaber": "Spam Konto"}')), 'eingegangen', 'Spam-Antrag');
+reset role;
+create temp table spam as select id from public.mitglieder where email = 'spam@example.org';
+grant select on spam to authenticated;
+select pg_temp.als('00000000-0000-4000-8000-000000000001');
+select lives_ok($$ delete from public.mitglieder where id = (select id from spam) $$, 'Vorsitz verwirft den Online-Antrag');
+reset role;
+select is((select count(*)::int from public.audit_log where mitglied_id = (select id from spam) or alt ->> 'mitglied_id' = (select id::text from spam)
+             or neu ->> 'mitglied_id' = (select id::text from spam)), 0, 'keine Einträge zum verworfenen Antrag, auch nicht zu Mandat und Konto');
+select is((select count(*)::int from public.audit_log where coalesce(alt::text, '') || coalesce(neu::text, '') ~ 'Spam Konto'), 0, 'Kontoinhaber nicht im Protokoll');
+select is((select count(*)::int from public.audit_log where tabelle = 'mitglieder' and aktion = 'geloescht' and datensatz_id = (select id::text from spam)), 1, 'nur „gelöscht“ mit Person bleibt');
+
 -- Rechte: angemeldete Personen legen kein Online-Mandat an
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
 select throws_ok($$ insert into public.mandate (mitglied_id, form, kontoinhaber, iban_kurz, erteilt_am, online_nachweis)
