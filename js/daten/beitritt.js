@@ -4,12 +4,13 @@
  * Die Edge Function und die Datenbank prüfen dasselbe noch einmal (supabase/functions/beitreten/regeln.js).
  * Satzung: § 4 Abs. 1
  */
+import { centAus } from './beitraege.js';
 import { formular, ladeNamen, pruefe } from './mitglieder.js';
 
 /**
  * @typedef {import('./mitglieder.js').Formular & { satzung: boolean, website: string }} Beitritt
- * @typedef {'fehlt' | 'format' | 'bestaetigen'} Fehlerart
- * @typedef {{ ergebnis: 'eingegangen' } | { fehler: 'zu-viele' | 'pruefung' | 'fehler', felder?: string[] }} SendeErgebnis
+ * @typedef {'fehlt' | 'format' | 'zuNiedrig' | 'bestaetigen'} Fehlerart
+ * @typedef {{ ergebnis: 'eingegangen' } | { fehler: 'zu-viele' | 'pruefung' | 'beitrag-zu-niedrig' | 'fehler', felder?: string[] }} SendeErgebnis
  */
 
 /** Leeres Formular (heute als Platzhalter für das Antragsdatum, das die Datenbank selbst setzt) */
@@ -18,15 +19,16 @@ export function leererBeitritt() {
 }
 
 /**
- * Prüfen wie beim erfassten Antrag, dazu: E-Mail Pflicht, natürliche Person nur volljährig (Minderjährige auf
- * Papier, Mockup M6), Satzung anerkannt und Datenschutzhinweise bestätigt.
- * Satzung: § 4 Abs. 1, 7
+ * Prüfen wie beim erfassten Antrag (mit Beitrag je Beitragsjahr, Mockup B2c), dazu: E-Mail Pflicht, natürliche Person
+ * nur volljährig (Minderjährige auf Papier, Mockup M6), Satzung anerkannt und Datenschutzhinweise bestätigt.
+ * Satzung: § 4 Abs. 1, 7, § 5 Abs. 1–2
  * @param {Beitritt} f
+ * @param {number | null} [mindest] Mindestbeitrag in Cent (null = unbekannt, prüft dann die Datenbank)
  * @returns {Partial<Record<string, Fehlerart>>} leer = in Ordnung
  */
-export function pruefeBeitritt(f) {
+export function pruefeBeitritt(f, mindest = null) {
   /** @type {Partial<Record<string, Fehlerart>>} */
-  const fehler = { ...pruefe({ ...f, antrag_am: '2000-01-01' }, 'antrag') };
+  const fehler = { ...pruefe({ ...f, antrag_am: '2000-01-01' }, 'antrag', mindest) };
   if (!f.email.trim()) fehler.email = 'fehlt';
   if (f.art === 'natuerlich' && f.volljaehrig !== true) fehler.volljaehrig = 'bestaetigen';
   if (!f.satzung) fehler.satzung = 'bestaetigen';
@@ -46,7 +48,7 @@ export function anfrage(f, dauer) {
     ...(nat ? { vorname: f.vorname.trim(), nachname: f.nachname.trim(), volljaehrig: f.volljaehrig === true }
       : { organisation: f.organisation.trim(), ansprechperson: f.ansprechperson.trim() }),
     strasse: f.strasse.trim(), plz: f.plz.trim(), ort: f.ort.trim(), email: f.email.trim(), telefon: f.telefon.trim(),
-    satzung: f.satzung, datenschutz: f.datenschutzhinweis, website: f.website, dauer: Math.min(86400, Math.max(0, Math.round(dauer))),
+    satzung: f.satzung, datenschutz: f.datenschutzhinweis, beitrag: centAus(f.antrag_beitrag) ?? 0, website: f.website, dauer: Math.min(86400, Math.max(0, Math.round(dauer))),
   };
 }
 
@@ -63,6 +65,7 @@ export async function beitrittSenden(client, f, dauer) {
     if (!error) return { ergebnis: 'eingegangen' };
     const inhalt = await error.context?.json?.().catch(() => null);
     if (inhalt?.fehler === 'zu-viele') return { fehler: 'zu-viele' };
+    if (inhalt?.fehler === 'beitrag-zu-niedrig') return { fehler: 'beitrag-zu-niedrig' };
     if (inhalt?.fehler === 'pruefung') return { fehler: 'pruefung', felder: Array.isArray(inhalt.felder) ? inhalt.felder : [] };
     return { fehler: 'fehler' };
   } catch {
@@ -120,7 +123,7 @@ export async function ladeEingang(client, id) {
 /**
  * Formular im Arbeitsspeicher, solange die Seite offen ist (Hinweise lesen ohne Datenverlust; kein Speichern im
  * Browser, nichts in der Adresse).
- * @type {{ formular: Beitritt | null, start: number }}
+ * @type {{ formular: Beitritt | null, start: number, gesendetBeitrag?: number | null }}  gesendetBeitrag: für „Gesendet“
  */
 export const entwurf = { formular: null, start: 0 };
 
@@ -128,4 +131,4 @@ export const entwurf = { formular: null, start: 0 };
  * Feldname der Edge Function auf das Formularfeld abbilden (Prüfung auf dem Server).
  * @param {string} feld
  */
-export const formularFeld = feld => feld === 'datenschutz' ? 'datenschutzhinweis' : feld;
+export const formularFeld = feld => feld === 'datenschutz' ? 'datenschutzhinweis' : feld === 'beitrag' ? 'antrag_beitrag' : feld;

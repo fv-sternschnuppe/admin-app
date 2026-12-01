@@ -5,7 +5,7 @@ import { eingabe, pruefen } from '../../supabase/functions/beitreten/regeln.js';
 /** Gültiges Formular (fiktiv, AGENTS.md) */
 const sonja = () => ({
   ...leererBeitritt(), vorname: 'Sonja', nachname: 'Sonnenschein', strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen',
-  email: 'sonja.sonnenschein@example.org', volljaehrig: true, satzung: true, datenschutzhinweis: true,
+  email: 'sonja.sonnenschein@example.org', volljaehrig: true, satzung: true, datenschutzhinweis: true, antrag_beitrag: '24,00',
 });
 
 /**
@@ -33,8 +33,13 @@ describe('pruefeBeitritt', () => {
   it('leer: Pflichtfelder und Erklärungen', () => {
     expect(pruefeBeitritt(leererBeitritt())).toEqual({
       vorname: 'fehlt', nachname: 'fehlt', strasse: 'fehlt', plz: 'fehlt', ort: 'fehlt', email: 'fehlt',
-      volljaehrig: 'bestaetigen', satzung: 'bestaetigen', datenschutzhinweis: 'bestaetigen',
+      volljaehrig: 'bestaetigen', satzung: 'bestaetigen', datenschutzhinweis: 'bestaetigen', antrag_beitrag: 'fehlt',
     });
+  });
+  it('Beitrag: unter dem Mindestbeitrag, wenn bekannt (sonst prüft der Server)', () => {
+    expect(pruefeBeitritt({ ...sonja(), antrag_beitrag: '10' }, 1200)).toEqual({ antrag_beitrag: 'zuNiedrig' });
+    expect(pruefeBeitritt({ ...sonja(), antrag_beitrag: '10' })).toEqual({});
+    expect(pruefeBeitritt({ ...sonja(), antrag_beitrag: '10.000' })).toEqual({ antrag_beitrag: 'format' });
   });
   it('Formate wie beim erfassten Antrag', () => {
     expect(pruefeBeitritt({ ...sonja(), plz: '2779', email: 'sonja@', telefon: 'abc' })).toEqual({ plz: 'format', email: 'format', telefon: 'format' });
@@ -49,7 +54,7 @@ describe('anfrage', () => {
     const a = anfrage({ ...sonja(), vorname: ' Sonja ', organisation: 'soll weg' }, 12.4);
     expect(a).toEqual({
       art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', volljaehrig: true, strasse: 'Sonnenallee 1', plz: '27793',
-      ort: 'Wildeshausen', email: 'sonja.sonnenschein@example.org', telefon: '', satzung: true, datenschutz: true, website: '', dauer: 12,
+      ort: 'Wildeshausen', email: 'sonja.sonnenschein@example.org', telefon: '', satzung: true, datenschutz: true, beitrag: 2400, website: '', dauer: 12,
     });
     const e = eingabe(JSON.stringify(a));
     expect('daten' in e && pruefen(e.daten)).toEqual([]);
@@ -76,6 +81,7 @@ describe('beitrittSenden', () => {
     expect(await beitrittSenden(client({}, fehler(400, { fehler: 'pruefung', felder: ['plz'] })), sonja(), 30)).toEqual({ fehler: 'pruefung', felder: ['plz'] });
     expect(await beitrittSenden(client({}, fehler(400, { fehler: 'pruefung' })), sonja(), 30)).toEqual({ fehler: 'pruefung', felder: [] });
     expect(await beitrittSenden(client({}, fehler(500, { fehler: 'fehler' })), sonja(), 30)).toEqual({ fehler: 'fehler' });
+    expect(await beitrittSenden(client({}, fehler(400, { fehler: 'beitrag-zu-niedrig' })), sonja(), 30)).toEqual({ fehler: 'beitrag-zu-niedrig' });
     expect(await beitrittSenden(client({}, { error: { context: { json: async () => { throw new Error('x'); } } } }), sonja(), 30)).toEqual({ fehler: 'fehler' });
     expect(await beitrittSenden({ functions: { invoke: async () => { throw new Error('Netz'); } } }, sonja(), 30)).toEqual({ fehler: 'fehler' });
   });
@@ -116,5 +122,6 @@ describe('Spam verwerfen', () => {
   it('Feldnamen der Edge Function', () => {
     expect(formularFeld('datenschutz')).toBe('datenschutzhinweis');
     expect(formularFeld('plz')).toBe('plz');
+    expect(formularFeld('beitrag')).toBe('antrag_beitrag');
   });
 });

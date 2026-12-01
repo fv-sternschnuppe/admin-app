@@ -11,13 +11,13 @@ export const ANTRAG_STATUS = /** @type {const} */ (['beantragt', 'aufgenommen', 
 
 /** Für die Liste nur, was sie anzeigt (Datensparsamkeit) */
 const LISTEN_SPALTEN = 'id, art, vorname, nachname, organisation, ansprechperson, eingetreten_am, ausgetreten_am, status, antrag_am, antrag_form, beschluss_am';
-const AUFNAHME_SPALTEN = `${SPALTEN}, antrag_am, antrag_form, datenschutzhinweis, satzung_anerkannt, beschluss_am, beschluss_form, ausgehaendigt_am, aushaendigung_art`;
+const AUFNAHME_SPALTEN = `${SPALTEN}, antrag_am, antrag_form, datenschutzhinweis, satzung_anerkannt, beschluss_am, beschluss_form, ausgehaendigt_am, aushaendigung_art, antrag_beitrag`;
 
 /**
  * @typedef {import('./mitglieder.js').Mitglied & {
  *   antrag_am: string | null, antrag_form: 'papier' | 'email' | 'online' | null,
  *   datenschutzhinweis: boolean, satzung_anerkannt?: boolean, beschluss_am: string | null, beschluss_form: 'sitzung' | 'umlauf' | null,
- *   ausgehaendigt_am: string | null, aushaendigung_art: 'persoenlich' | 'zugang' | null }} Antrag
+ *   ausgehaendigt_am: string | null, aushaendigung_art: 'persoenlich' | 'zugang' | null, antrag_beitrag?: number | null }} Antrag
  * @typedef {{ from: (tabelle: string) => any }} Abfrage
  */
 

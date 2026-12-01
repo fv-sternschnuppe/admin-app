@@ -19,7 +19,7 @@ Abs. 4).
 | Zweck | Führen der Mitgliedschaft (Satzung § 4), Kommunikation mit Mitgliedern |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft nach Satzung); Telefon freiwillig zur Kommunikation, jederzeit löschbar |
 | Betroffene | Mitglieder und Antragsteller (natürliche Personen; Ansprechpartner juristischer Personen) |
-| Daten | Art, Name bzw. Organisation und Ansprechperson, Anschrift, E-Mail-Adresse, Telefon (freiwillig), volljährig ja/nein (kein Geburtsdatum), Ein- und Austrittsdatum; Aufnahme: Eingang und Form des Antrags, Datenschutzhinweise erhalten, Datum des Vorstandsbeschlusses (ohne Begründung), Aushändigung der Bestätigung; Ende: Eingang und Form der Kündigung, Beschluss über einen Ausschluss mit Stimmen (ohne Gründe), Todes- bzw. Erlöschensdatum; Bankverbindung folgt mit B5. Aufnahme- und Kündigungsbestätigung werden nur gedruckt, nicht gespeichert |
+| Daten | Art, Name bzw. Organisation und Ansprechperson, Anschrift, E-Mail-Adresse, Telefon (freiwillig), volljährig ja/nein (kein Geburtsdatum), Ein- und Austrittsdatum; Aufnahme: Eingang und Form des Antrags, Beitrag je Beitragsjahr laut Antrag (B2c, mit der Aufnahme in „Beiträge“ übernommen), Datenschutzhinweise erhalten, Datum des Vorstandsbeschlusses (ohne Begründung), Aushändigung der Bestätigung; Ende: Eingang und Form der Kündigung, Beschluss über einen Ausschluss mit Stimmen (ohne Gründe), Todes- bzw. Erlöschensdatum; Bankverbindung folgt mit B5. Aufnahme- und Kündigungsbestätigung werden nur gedruckt, nicht gespeichert |
 | Empfänger | Vorstand (je Amt, Konzept Kap. 4), Administrator; später Mitglieder mit Konto die eigenen Daten (D4); Auftragsverarbeiter Supabase |
 | Drittland | kein Speicherort außerhalb der EU; Zugriff von Supabase aus den USA nur über Standardvertragsklauseln (siehe [Dienstleister](dienstleister.md)) |
 | Löschfrist | Konzept 3.3: nach Austritt Reduktion auf das steuerlich Nötige, dann Anonymisierung (D2); abgelehnte und zurückgezogene Aufnahmeanträge nach 6 Monaten |
@@ -67,7 +67,7 @@ Abs. 4).
 | Zweck | Aufnahmeantrag über das öffentliche Formular „Mitglied werden“; Schutz des Formulars vor Missbrauch |
 | Rechtsgrundlage | Antrag: Art. 6 Abs. 1 lit. b DSGVO (vorvertraglich); Begrenzung: Art. 6 Abs. 1 lit. f (Schutz vor Missbrauch) |
 | Betroffene | volljährige Antragsteller, Ansprechpersonen von Organisationen; Absender des Formulars |
-| Daten | wie beim Aufnahmeantrag (Nr. 1), dazu „Satzung anerkannt“; Begrenzung: Hash aus IP-Adresse, Datum und Secret (nicht die Adresse selbst), Zeitpunkt; Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
+| Daten | wie beim Aufnahmeantrag (Nr. 1, einschließlich Beitrag je Beitragsjahr), dazu „Satzung anerkannt“; Begrenzung: Hash aus IP-Adresse, Datum und Secret (nicht die Adresse selbst), Zeitpunkt; Logs der Edge Function (Zeitpunkt, Status, Fehlercode) |
 | Empfänger | Vorstand, Administrator; Auftragsverarbeiter Supabase |
 | Löschfrist | Antrag wie Nr. 1 (abgelehnt/zurückgezogen nach 6 Monaten); als Spam verworfen sofort samt Änderungsprotokoll; Hash nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (kein zeitgesteuerter Job; mit dem Secret ließe sich ein Hash zu einer vermuteten Adresse nachrechnen – deshalb zählt die Löschung); Logs nach den Fristen des Free-Plans |
 | Tabellen | `mitglieder`, `intern.beitritt_versuche` |

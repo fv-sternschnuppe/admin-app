@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { angemeldet, ANTRAEGE, aufnahmeNachbilden, authNachbilden, mitgliederNachbilden, SUPABASE, vereinNachbilden } from './supabase.js';
+import { angemeldet, ANTRAEGE, aufnahmeNachbilden, authNachbilden, mindestbeitragNachbilden, mitgliederNachbilden, SUPABASE, vereinNachbilden } from './supabase.js';
 
 /**
  * Edge Function `beitreten` nachbilden; liefert die gesendeten Inhalte.
@@ -34,6 +34,7 @@ test.describe('öffentlich', () => {
   test.beforeEach(async ({ page }) => {
     await vereinNachbilden(page);
     await authNachbilden(page);
+    await mindestbeitragNachbilden(page);
   });
 
   test('von der Anmeldeseite zum Formular; Prüfungen; Antrag senden → Gesendet', async ({ page }) => {
@@ -56,13 +57,23 @@ test.describe('öffentlich', () => {
     await page.getByRole('button', { name: 'Antrag absenden' }).click();
     await expect(page.getByRole('alert')).toContainText('PLZ hat fünf Ziffern.');
     await page.getByLabel('PLZ').fill('27793');
+    // Beitrag (Mockup B2c): Pflicht, vorbelegt mit dem Mindestbeitrag, nicht darunter
+    const beitrag = page.getByLabel('Mein Beitrag je Beitragsjahr');
+    await expect(beitrag).toHaveValue('12,00');
+    await expect(page.getByText('Mindestens 12,00 € (Satzung § 5 Abs. 1–2), darüber hinaus frei wählbar.')).toBeVisible();
+    await beitrag.fill('10');
+    await page.getByRole('button', { name: 'Antrag absenden' }).click();
+    await expect(page.getByRole('alert')).toContainText('Mindestens 12,00 € je Beitragsjahr (§ 5 Abs. 1–2).');
+    expect(gesendet).toHaveLength(0);
+    await beitrag.fill('24');
     await page.getByRole('button', { name: 'Antrag absenden' }).click();
     await expect(page).toHaveURL(/#\/beitreten\/gesendet$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Vielen Dank – Ihr Antrag ist eingegangen');
+    await expect(page.getByText('Ihr Beitrag (24,00 € je Beitragsjahr) ist ab dem Monat der Aufnahme jährlich im Voraus fällig')).toBeVisible();
     expect(gesendet).toHaveLength(1);
     expect(gesendet[0]).toMatchObject({
       art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', volljaehrig: true, plz: '27793',
-      email: 'sonja.sonnenschein@example.org', satzung: true, datenschutz: true, website: '',
+      email: 'sonja.sonnenschein@example.org', satzung: true, datenschutz: true, beitrag: 2400, website: '',
     });
     expect(Object.keys(gesendet[0])).not.toContain('organisation');
     expect(typeof gesendet[0].dauer).toBe('number');
@@ -93,6 +104,28 @@ test.describe('öffentlich', () => {
     await expect(page).toHaveURL(/#\/beitreten\/gesendet$/);
     expect(gesendet[0]).toMatchObject({ art: 'juristisch', organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel' });
     expect(gesendet[0]).not.toHaveProperty('volljaehrig');
+  });
+
+  test('Mindestbeitrag inzwischen erhöht: Server lehnt ab, Hinweis mit neuem Betrag', async ({ page }) => {
+    await mindestbeitragNachbilden(page, [1200, 1500]);
+    const gesendet = await beitretenNachbilden(page, { status: 400, json: { fehler: 'beitrag-zu-niedrig' } });
+    await page.goto('./#/beitreten');
+    await ausfuellen(page);
+    await expect(page.getByLabel('Mein Beitrag je Beitragsjahr')).toHaveValue('12,00');
+    await page.getByRole('button', { name: 'Antrag absenden' }).click();
+    await expect(page.getByRole('alert')).toContainText('Mindestens 15,00 € je Beitragsjahr (§ 5 Abs. 1–2).');
+    expect(gesendet).toHaveLength(1);
+    await expect(page).toHaveURL(/#\/beitreten$/);
+  });
+
+  test('Mindestbeitrag nicht ladbar: Feld leer, allgemeiner Hinweis, Pflicht', async ({ page }) => {
+    await mindestbeitragNachbilden(page, 'fehler');
+    await page.goto('./#/beitreten');
+    await ausfuellen(page);
+    await expect(page.getByLabel('Mein Beitrag je Beitragsjahr')).toHaveValue('');
+    await expect(page.getByText('Mindestens der Mindestbeitrag laut Satzung (§ 5 Abs. 1–2), darüber hinaus frei wählbar.')).toBeVisible();
+    await page.getByRole('button', { name: 'Antrag absenden' }).click();
+    await expect(page.getByRole('alert')).toContainText('Bitte den Beitrag in Euro angeben');
   });
 
   test('zu viele Anträge: Hinweis, Eingaben bleiben', async ({ page }) => {

@@ -3,7 +3,9 @@
  * Ohne DOM, getestet. Über Rechte entscheidet die Datenbank (RLS, Trigger); die Oberfläche spiegelt sie nur.
  */
 import { aktuellesAmt } from '../regeln/aemter.js';
+import { mindestbeitragAm } from '../regeln/beitrag.js';
 import { istMitglied, stimmberechtigt } from '../regeln/mitgliedschaft.js';
+import { betragEingabe, centAus } from './beitraege.js';
 import { namen } from './rolle.js';
 
 /**
@@ -68,8 +70,8 @@ const sortiername = m => (m.art === 'juristisch' ? m.organisation : m.nachname ?
  * @typedef {{ art: 'natuerlich' | 'juristisch', vorname: string, nachname: string, organisation: string,
  *   ansprechperson: string, strasse: string, plz: string, ort: string, email: string, telefon: string,
  *   volljaehrig: boolean | null, eingetreten_am: string, antrag_am: string, antrag_form: 'papier' | 'email' | 'online',
- *   datenschutzhinweis: boolean }} Formular  volljaehrig null = nicht angegeben (bleibt so,
- *   bis jemand das Häkchen setzt oder entfernt)
+ *   datenschutzhinweis: boolean, antrag_beitrag: string }} Formular  volljaehrig null = nicht angegeben (bleibt so,
+ *   bis jemand das Häkchen setzt oder entfernt); antrag_beitrag: Beitrag je Beitragsjahr laut Antrag in Euro (B2c)
  */
 
 /**
@@ -86,6 +88,7 @@ export function formular(z, heute) {
     volljaehrig: z ? z.volljaehrig : null, eingetreten_am: z?.eingetreten_am ?? heute,
     antrag_am: /** @type {any} */ (z)?.antrag_am ?? heute, antrag_form: /** @type {any} */ (z)?.antrag_form ?? 'papier',
     datenschutzhinweis: /** @type {any} */ (z)?.datenschutzhinweis ?? false,
+    antrag_beitrag: typeof (/** @type {any} */ (z)?.antrag_beitrag) === 'number' ? betragEingabe(/** @type {any} */ (z).antrag_beitrag) : '',
   };
 }
 
@@ -96,13 +99,16 @@ const PFLICHT = /** @type {const} */ ({
 });
 
 /**
- * Formular prüfen – für ein Mitglied (mit Eintritt) oder einen Aufnahmeantrag (mit Eingang, ohne Eintritt, M3).
+ * Formular prüfen – für ein Mitglied (mit Eintritt) oder einen Aufnahmeantrag (mit Eingang, ohne Eintritt, M3; mit
+ * Beitrag je Beitragsjahr, B2c – nicht unter dem Mindestbeitrag, soweit bekannt).
+ * Satzung: § 4 Abs. 1, § 5 Abs. 1–2
  * @param {Formular} f
  * @param {'mitglied' | 'antrag'} [als]
- * @returns {Partial<Record<keyof Formular, 'fehlt' | 'format'>>} leer = in Ordnung
+ * @param {number | null} [mindest] Mindestbeitrag in Cent (null = unbekannt, prüft dann die Datenbank)
+ * @returns {Partial<Record<keyof Formular, 'fehlt' | 'format' | 'zuNiedrig'>>} leer = in Ordnung
  */
-export function pruefe(f, als = 'mitglied') {
-  /** @type {Partial<Record<keyof Formular, 'fehlt' | 'format'>>} */
+export function pruefe(f, als = 'mitglied', mindest = null) {
+  /** @type {Partial<Record<keyof Formular, 'fehlt' | 'format' | 'zuNiedrig'>>} */
   const fehler = {};
   const pflicht = [...PFLICHT[f.art], als === 'antrag' ? 'antrag_am' : 'eingetreten_am'];
   for (const feld of /** @type {(keyof Formular)[]} */ (pflicht)) if (!String(f[feld]).trim()) fehler[feld] = 'fehlt';
@@ -111,7 +117,29 @@ export function pruefe(f, als = 'mitglied') {
   if (f.telefon.trim() && !/^\+?[0-9(][0-9 /()-]{2,29}$/.test(f.telefon.trim())) fehler.telefon = 'format';
   if (als === 'mitglied' && f.eingetreten_am && !/^\d{4}-\d{2}-\d{2}$/.test(f.eingetreten_am)) fehler.eingetreten_am = 'format';
   if (als === 'antrag' && f.antrag_am && !/^\d{4}-\d{2}-\d{2}$/.test(f.antrag_am)) fehler.antrag_am = 'format';
+  if (als === 'antrag') {
+    const cent = centAus(f.antrag_beitrag);
+    if (!f.antrag_beitrag.trim()) fehler.antrag_beitrag = 'fehlt';
+    else if (cent === null || cent < 1) fehler.antrag_beitrag = 'format';
+    else if (mindest !== null && cent < mindest) fehler.antrag_beitrag = 'zuNiedrig';
+  }
   return fehler;
+}
+
+/**
+ * Mindestbeitrag für die Prüfung des Beitrags laut Antrag – wie die Datenbank: am Tag des Antrags, und nur wenn Betrag
+ * oder Antragstag neu sind (ein damals zulässiger Betrag bleibt zulässig, ADR 0014).
+ * Satzung: § 5 Abs. 1–2
+ * @param {Formular} f
+ * @param {Formular | null} ursprung gespeicherter Antrag (null = neu)
+ * @param {import('../regeln/beitrag.js').Mindestbeitrag[] | null} beschluesse null = unbekannt
+ * @param {string} heute
+ * @returns {number | null} Cent; null = nicht prüfen (unbekannt oder unverändert)
+ */
+export function antragMindest(f, ursprung, beschluesse, heute) {
+  if (!beschluesse) return null;
+  if (ursprung && f.antrag_beitrag === ursprung.antrag_beitrag && f.antrag_am === ursprung.antrag_am) return null;
+  return mindestbeitragAm(beschluesse, /^\d{4}-\d{2}-\d{2}$/.test(f.antrag_am) ? f.antrag_am : heute);
 }
 
 /**
@@ -132,6 +160,7 @@ export function zeileAus(f, als = 'mitglied') {
     ...(als === 'mitglied'
       ? { eingetreten_am: f.eingetreten_am }
       : { antrag_am: f.antrag_am, antrag_form: f.antrag_form, datenschutzhinweis: f.datenschutzhinweis,
+        antrag_beitrag: centAus(f.antrag_beitrag),
         ...(als === 'neuer-antrag' ? { status: 'beantragt' } : {}) }),
   };
 }

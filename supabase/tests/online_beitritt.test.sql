@@ -17,7 +17,7 @@ grant execute on function pg_temp.zeilen(text) to authenticated;
 
 create function pg_temp.antrag(email text, nachname text default 'Sonnenschein') returns jsonb language sql as $$
   select jsonb_build_object('art', 'natuerlich', 'vorname', 'Sonja', 'nachname', nachname, 'strasse', 'Sonnenallee 1',
-    'plz', '27793', 'ort', 'Wildeshausen', 'email', email, 'volljaehrig', true, 'satzung', true, 'datenschutz', true)
+    'plz', '27793', 'ort', 'Wildeshausen', 'email', email, 'volljaehrig', true, 'satzung', true, 'datenschutz', true, 'beitrag', 2400)
 $$;
 grant execute on function pg_temp.antrag(text, text) to service_role;
 -- Hashes (64 Hex-Zeichen) für Absender
@@ -82,7 +82,7 @@ select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(15), pg_temp.antrag
 -- Organisation: Felder der Person werden nicht übernommen
 select is(public.beitritt_anlegen(pg_temp.h(4), jsonb_build_object('art', 'juristisch', 'vorname', 'X', 'organisation', 'Bäckerei Krümel GmbH',
   'ansprechperson', 'Klara Krümel', 'strasse', 'Backstube 1', 'plz', '27793', 'ort', 'Wildeshausen', 'email', 'kruemel@example.org',
-  'volljaehrig', false, 'satzung', true, 'datenschutz', true)), 'eingegangen', 'Organisation angenommen');
+  'volljaehrig', false, 'satzung', true, 'datenschutz', true, 'beitrag', 12000)), 'eingegangen', 'Organisation angenommen');
 -- unvollständig: Minderjährige, ohne Erklärungen, ohne E-Mail
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(5), pg_temp.antrag('minder@example.org') || '{"volljaehrig": false}') $$, '23514', null, 'Minderjährige nicht online');
 select throws_ok($$ select public.beitritt_anlegen(pg_temp.h(6), pg_temp.antrag('ohne@example.org') || '{"satzung": false}') $$, '23514', null, 'Satzung muss anerkannt sein');
@@ -130,9 +130,9 @@ delete from public.mitglieder where email like 'a%@example.org' and antrag_form 
 
 -- „Online“ nur über das Formular
 select pg_temp.als('00000000-0000-4000-8000-000000000001');
-select throws_ok($$ insert into public.mitglieder (art, vorname, nachname, status, antrag_am, antrag_form) values ('natuerlich', 'Fritz', 'Falsch', 'beantragt', intern.heute(), 'online') $$,
+select throws_ok($$ insert into public.mitglieder (art, vorname, nachname, status, antrag_am, antrag_form, antrag_beitrag) values ('natuerlich', 'Fritz', 'Falsch', 'beantragt', intern.heute(), 'online', 1200) $$,
   '42501', null, 'Vorstand legt keinen Online-Antrag an');
-select lives_ok($$ insert into public.mitglieder (art, vorname, nachname, status, antrag_am, antrag_form) values ('natuerlich', 'Paula', 'Papier', 'beantragt', intern.heute(), 'papier') $$,
+select lives_ok($$ insert into public.mitglieder (art, vorname, nachname, status, antrag_am, antrag_form, antrag_beitrag) values ('natuerlich', 'Paula', 'Papier', 'beantragt', intern.heute(), 'papier', 1200) $$,
   'Papier-Antrag erfassen geht weiter');
 select throws_ok($$ update public.mitglieder set antrag_form = 'online' where nachname = 'Papier' $$, '42501', null, 'Papier-Antrag nicht zu „online“ umstellen');
 select throws_ok($$ update public.mitglieder set antrag_form = 'papier' where email = 'sonja.sonnenschein@example.org' $$, '42501', null, 'Online-Antrag nicht auf Papier umstellen');

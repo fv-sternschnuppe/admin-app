@@ -22,6 +22,20 @@ export async function vereinNachbilden(page, art = 'ok', zusatz = {}) {
   });
 }
 
+/**
+ * Mindestbeitrag nachbilden (ohne Anmeldung lesbar, ADR 0014). Mehrere Beträge: je Abruf der nächste (der letzte bleibt).
+ * @param {import('@playwright/test').Page} page
+ * @param {number[] | 'fehler'} [betraege] Cent
+ */
+export async function mindestbeitragNachbilden(page, betraege = [1200]) {
+  let n = 0;
+  await page.route(`${SUPABASE}/rest/v1/mindestbeitraege*`, route => {
+    if (betraege === 'fehler') return route.fulfill({ status: 500, json: { message: 'Fehler' } });
+    const betrag = betraege[Math.min(n++, betraege.length - 1)];
+    return route.fulfill({ json: [{ betrag, gueltig_ab: '2026-01-01' }] });
+  });
+}
+
 /** Test-Person (fiktive Beispieldaten, AGENTS.md) */
 export const CARLA = 'carla.kasse@example.org';
 
@@ -205,7 +219,7 @@ export async function mitgliederNachbilden(page, o = {}) {
 
 /** Aufnahmeanträge (fiktiv) */
 export const ANTRAEGE = [
-  { id: 'a-sonja', art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', organisation: null, ansprechperson: null, strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen', email: 'sonja.sonnenschein@example.org', telefon: null, volljaehrig: true, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'beantragt', antrag_am: '2026-11-28', antrag_form: 'papier', datenschutzhinweis: true, beschluss_am: null, beschluss_form: null, ausgehaendigt_am: null, aushaendigung_art: null },
+  { id: 'a-sonja', art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', organisation: null, ansprechperson: null, strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen', email: 'sonja.sonnenschein@example.org', telefon: null, volljaehrig: true, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'beantragt', antrag_am: '2026-11-28', antrag_form: 'papier', datenschutzhinweis: true, beschluss_am: null, beschluss_form: null, ausgehaendigt_am: null, aushaendigung_art: null, antrag_beitrag: 2400 },
   { id: 'a-emil', art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ansprechperson: null, strasse: 'Regenbogenweg 7', plz: '27793', ort: 'Wildeshausen', email: 'emil.regenbogen@example.org', telefon: null, volljaehrig: true, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'aufgenommen', antrag_am: '2026-11-20', antrag_form: 'email', datenschutzhinweis: true, beschluss_am: '2026-11-25', beschluss_form: 'sitzung', ausgehaendigt_am: null, aushaendigung_art: null },
   { id: 'a-rita', art: 'natuerlich', vorname: 'Rita', nachname: 'Regenschirm', organisation: null, ansprechperson: null, strasse: null, plz: null, ort: null, email: null, telefon: null, volljaehrig: null, eingetreten_am: null, ausgetreten_am: null, aemter: [], status: 'abgelehnt', antrag_am: '2026-11-10', antrag_form: 'papier', datenschutzhinweis: false, beschluss_am: '2026-11-22', beschluss_form: 'sitzung', ausgehaendigt_am: null, aushaendigung_art: null },
 ];
@@ -219,6 +233,7 @@ export const ANTRAEGE = [
 export async function aufnahmeNachbilden(page, o = {}) {
   /** @type {{ methode: string, id: string | undefined, inhalt: any }[]} */
   const geschrieben = [];
+  await mindestbeitragNachbilden(page);
   await page.route(`${SUPABASE}/rest/v1/mitglieder*`, route => {
     const req = route.request();
     const url = new URL(req.url());

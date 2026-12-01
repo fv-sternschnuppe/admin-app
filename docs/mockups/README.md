@@ -17,7 +17,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | M4 | [Austritt & Ende](m4-austritt.html) | umgesetzt (M4a/M4b) |
 | M6 | [Online-Beitrittserklärung](m6-beitreten.html) | freigegeben, umgesetzt (M6a/M6b) |
 | B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben, umgesetzt (B2a/B2b) |
-| B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | freigegeben (Umsetzung B2c) |
+| B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | freigegeben, umgesetzt (B2c) |
 
 ---
 

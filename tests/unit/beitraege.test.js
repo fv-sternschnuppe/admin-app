@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  beitragslauf, nachzuholen, centAus, euro, ladeBeitragVon, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
+  beitragslauf, nachzuholen, betragEingabe, centAus, euro, ladeBeitragVon, ladeMindestbeitrag, ladeMindestbeitraege, einzuegeJeMonat, ergebnis, ladeBeitragsdaten, mindestbeitragEintragen, nachlassEintragen,
   sollstellungenAnlegen, speichereBeitrag, stornieren,
 } from '../../js/daten/beitraege.js';
 
@@ -162,6 +162,23 @@ describe('Laden und Speichern', () => {
     expect((await ladeBeitragVon(ohne, 'm'))?.beitrag).toBeNull();
     const f = client({ mindestbeitraege: { data: [] }, beitraege: { data: [] }, nachlaesse: { error: { code: 'x' } }, sollstellungen: { data: [] } }, true);
     expect(await ladeBeitragVon(f, 'm')).toBeNull();
+  });
+  it('Mindestbeitrag heute (auch ohne Anmeldung: nur Betrag und Gültigkeit)', async () => {
+    const c = client({ mindestbeitraege: { data: [{ betrag: 1500, gueltig_ab: '2026-11-01' }] } }, true);
+    expect(await ladeMindestbeitrag(c, '2026-12-01')).toBe(1500);
+    expect(c.aufrufe).toContainEqual(['select', 'betrag, gueltig_ab']);
+    expect(await ladeMindestbeitrag(client({ mindestbeitraege: { data: [] } }, true), '2026-12-01')).toBe(1200);
+    expect(await ladeMindestbeitrag(client({ mindestbeitraege: { error: { code: '42501' } } }, true), '2026-12-01')).toBeNull();
+  });
+  it('alle Mindestbeiträge (Betrag und Gültigkeit)', async () => {
+    expect(await ladeMindestbeitraege(client({ mindestbeitraege: { data: [{ betrag: 1500, gueltig_ab: '2027-01-01' }] } }, true))).toEqual([{ betrag: 1500, gueltigAb: '2027-01-01' }]);
+    expect(await ladeMindestbeitraege(client({ mindestbeitraege: { data: null } }, true))).toEqual([]);
+    expect(await ladeMindestbeitraege(client({ mindestbeitraege: { error: { code: 'x' } } }, true))).toBeNull();
+  });
+  it('Betrag als Eingabe ohne Tausenderpunkt', () => {
+    expect(betragEingabe(1200)).toBe('12,00');
+    expect(betragEingabe(120050)).toBe('1200,50');
+    expect(centAus(betragEingabe(999999))).toBe(999999);
   });
   it('Sollstellungen in einem Aufruf anlegen', async () => {
     const c = client({});

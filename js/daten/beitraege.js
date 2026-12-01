@@ -26,6 +26,35 @@ import { beitragErheben, beitragsjahr, einzugAm, mindestbeitragAm, sollbetrag } 
  */
 export const euro = cent => `${(cent / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
+/** Cent als Eingabe für ein Betragsfeld (ohne Tausenderpunkt und €, z. B. „1200,00“) @param {number} cent */
+export const betragEingabe = cent => (cent / 100).toFixed(2).replace('.', ',');
+
+/**
+ * Heute geltender Mindestbeitrag – auch ohne Anmeldung (Formular „Mitglied werden“, ADR 0014: nur Betrag und
+ * Gültigkeit lesbar). Ohne Beschluss 12,00 € laut Satzung.
+ * Satzung: § 5 Abs. 1–2
+ * @param {{ from: (tabelle: string) => any }} client
+ * @param {string} heute YYYY-MM-DD
+ * @returns {Promise<number | null>} Cent; null bei Fehler
+ */
+export async function ladeMindestbeitrag(client, heute) {
+  const { data, error } = await client.from('mindestbeitraege').select('betrag, gueltig_ab')
+    .lte('gueltig_ab', heute).order('gueltig_ab', { ascending: false }).limit(1);
+  if (error) { console.warn('Mindestbeitrag nicht geladen', error.code); return null; }
+  return mindestbeitragAm((data ?? []).map((/** @type {{ betrag: number, gueltig_ab: string }} */ z) => ({ betrag: z.betrag, gueltigAb: z.gueltig_ab })), heute);
+}
+
+/**
+ * Alle Beschlüsse zum Mindestbeitrag (nur Betrag und Gültigkeit) – z. B. für den Mindestbeitrag am Tag eines Antrags.
+ * @param {{ from: (tabelle: string) => any }} client
+ * @returns {Promise<import('../regeln/beitrag.js').Mindestbeitrag[] | null>} null bei Fehler
+ */
+export async function ladeMindestbeitraege(client) {
+  const { data, error } = await client.from('mindestbeitraege').select('betrag, gueltig_ab').order('gueltig_ab');
+  if (error) { console.warn('Mindestbeiträge nicht geladen', error.code); return null; }
+  return (data ?? []).map((/** @type {{ betrag: number, gueltig_ab: string }} */ z) => ({ betrag: z.betrag, gueltigAb: z.gueltig_ab }));
+}
+
 /** Fehlercode der Datenbank → Ergebnis (ohne Details) @param {{ code?: string } | null} error @returns {Ergebnis} */
 export function ergebnis(error) {
   if (!error) return true;

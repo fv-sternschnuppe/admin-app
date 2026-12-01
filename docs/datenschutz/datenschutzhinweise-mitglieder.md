@@ -50,8 +50,8 @@ Missbrauch werden sofort gelöscht. Online ist der Antrag nur für Volljährige 
 **Organisationen:** Bitte informieren Sie Ihre Ansprechperson darüber, dass wir ihren Namen für die Mitgliedschaft
 speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.
 
-**Pflichtangaben:** Name und Anschrift sind für die Mitgliedschaft erforderlich; ohne sie ist eine
-Aufnahme nicht möglich. Ohne Angabe zur Volljährigkeit besteht kein Stimmrecht in der Mitgliederversammlung.
+**Pflichtangaben:** Name und Anschrift sowie die Höhe Ihres Beitrags je Beitragsjahr (§ 5 Abs. 1) sind für die
+Mitgliedschaft erforderlich; ohne sie ist eine Aufnahme nicht möglich. Ohne Angabe zur Volljährigkeit besteht kein Stimmrecht in der Mitgliederversammlung.
 Telefon, E-Mail-Adresse und Bankverbindung sind freiwillig (ohne E-Mail erhalten Sie
 Einladungen per Post, ohne Lastschrift überweisen Sie den Beitrag selbst); nur für den Online-Antrag ist die
 E-Mail-Adresse erforderlich.
