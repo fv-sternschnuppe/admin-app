@@ -116,7 +116,8 @@ export function vorigerBankarbeitstag(datum) {
 
 /**
  * Fälligkeit eines Lastschriftlaufs: erster Bankarbeitstag im Monat, aber so, dass die Datei noch einen Bankarbeitstag
- * vor dem Einzug eingereicht werden kann (frühestens der zweite Bankarbeitstag nach heute).
+ * vor dem Einzug eingereicht werden kann (frühestens der zweite Bankarbeitstag nach heute). Liegt das nach dem Monat,
+ * ist für diesen Monat kein Lauf mehr möglich (laufMoeglich).
  * Satzung: § 5 Abs. 3
  * @param {string} monat YYYY-MM
  * @param {string} heute
@@ -132,7 +133,7 @@ export function laufTermin(monat, heute) {
 /**
  * Darf ein Beitrag in den Lastschriftlauf (wie intern.lastschriftlauf_anlegen)? Gründe, warum nicht – leer = ja.
  * Vorabinformation: gleicher Betrag wie die Sollstellung, Einzugsmonat der Sollstellung, mindestens 14 Tage vor dem
- * Einzugstag des Laufs mitgeteilt.
+ * Einzugstag des Laufs mitgeteilt. Verfall des Mandats zum Einzugstag (36 Monate ohne Einzug).
  * Satzung: § 5 Abs. 3
  * @param {{ betrag: number, offen: number, einzugAm: string }} soll
  * @param {{ gueltigAb: string | null, letzterEinzug: string | null, iban: boolean } | null} mandat offenes Mandat
@@ -145,12 +146,22 @@ export function lastschriftHindernisse(soll, mandat, vorab, faelligAm, heute) {
   if (soll.offen <= 0) return ['bezahlt'];
   if (!mandat) return ['kein-mandat'];
   if (mandat.gueltigAb === null || mandat.gueltigAb > heute) return ['nicht-gueltig'];
-  if (mandatErloschen(mandat, heute)) return ['verfallen'];
+  if (mandatErloschen(mandat, faelligAm)) return ['verfallen'];
   if (!mandat.iban) return ['keine-iban'];
   const passt = vorab !== null && vorab.betrag === soll.betrag && vorab.einzugsmonat === Number(soll.einzugAm.slice(5, 7))
     && plusTage(vorab.mitgeteiltAm, VORABINFORMATION_TAGE) <= faelligAm;
   return passt ? [] : ['vorab'];
 }
+
+/**
+ * Lauf für den Monat noch möglich: Einzug an einem Bankarbeitstag im Monat (wie die Datenbank), frühestens am Termin.
+ * Satzung: § 5 Abs. 3
+ * @param {string} monat YYYY-MM
+ * @param {string} faelligAm
+ * @param {string} heute
+ */
+export const einzugMoeglich = (monat, faelligAm, heute) => /^\d{4}-\d{2}-\d{2}$/.test(faelligAm) && faelligAm.slice(0, 7) === monat
+  && faelligAm >= laufTermin(monat, heute).faelligAm && bankarbeitstag(faelligAm);
 
 /** Spätester Tag für eine neue Vorabinformation vor dem Einzug @param {string} faelligAm */
 export const vorabBis = faelligAm => plusTage(faelligAm, -VORABINFORMATION_TAGE);

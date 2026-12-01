@@ -776,7 +776,7 @@ export const Texte = {
       faellig: 'Fälligkeit (Einzug am)',
       /** @param {string} wochentag @param {string} bis */
       faelligHilfe: (wochentag, bis) => `${wochentag} · Datei bei der Bank einreichen bis ${bis} (ein Bankarbeitstag vorher; Frist der Bank prüfen)`,
-      faelligFehler: 'Bitte einen Bankarbeitstag nach dem übernächsten Bankarbeitstag wählen, nicht vor dem Monat.',
+      faelligFehler: 'Bitte einen Bankarbeitstag in diesem Monat wählen, frühestens am vorgeschlagenen Tag (die Datei braucht einen Bankarbeitstag Vorlauf). Ist der Monat vorbei, bleiben die Beiträge für Überweisung.',
       wochentage: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
       spalten: { mitglied: 'Mitglied', jahr: 'Beitragsjahr', betrag: 'Offen', zahlweise: 'Zahlweise' },
       lastschrift: 'Lastschrift',

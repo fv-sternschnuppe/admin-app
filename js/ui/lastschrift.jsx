@@ -15,7 +15,7 @@ import { ladeMitglied } from '../daten/mitglieder.js';
 import { darfMandate } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { plusMonate } from '../regeln/beitrag.js';
-import { bankarbeitstag, laufTermin, vorabBis, vorigerBankarbeitstag } from '../regeln/lastschrift.js';
+import { einzugMoeglich, laufTermin, vorabBis, vorigerBankarbeitstag } from '../regeln/lastschrift.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
@@ -156,7 +156,7 @@ function LastschriftBox({ monat, namen }) {
 
   // noch kein Lauf: Prüfliste, Zahlweise je Beitrag, Datei erstellen
   const termin = laufTermin(monat, h);
-  const faelligOk = /^\d{4}-\d{2}-\d{2}$/.test(faellig) && faellig >= termin.faelligAm && faellig >= `${monat}-01` && bankarbeitstag(faellig);
+  const faelligOk = einzugMoeglich(monat, faellig, h);
   const liste = faelligOk ? kandidaten(d, faellig, h) : [];
   const per = liste.filter(k => k.hindernisse.length === 0);
   const bereit = vereinBereit(d.bank);

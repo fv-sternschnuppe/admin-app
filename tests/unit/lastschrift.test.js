@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bankarbeitstag, ersterEinzug, lastschriftHindernisse, laufTermin, mandatErloschen, naechsterBankarbeitstag, naechsterEinzug, ostersonntag, vorabBis, vorabinformiert,
+  bankarbeitstag, einzugMoeglich, ersterEinzug, lastschriftHindernisse, laufTermin, mandatErloschen, naechsterBankarbeitstag, naechsterEinzug, ostersonntag, vorabBis, vorabinformiert,
   vorigerBankarbeitstag,
 } from '../../js/regeln/lastschrift.js';
 
@@ -130,4 +130,20 @@ describe('lastschriftHindernisse', () => {
     expect(lastschriftHindernisse({ ...soll, offen: 1000 }, mandat, vorab, '2027-03-01', '2027-02-09')).toEqual([]);
   });
   it('Frist der Vorabinformation', () => expect(vorabBis('2027-03-01')).toBe('2027-02-15'));
+  it('Mandat noch nicht gültig oder bis zum Einzug verfallen', () => {
+    expect(lastschriftHindernisse(soll, { ...mandat, gueltigAb: '2027-02-10' }, vorab, '2027-03-01', '2027-02-09')).toEqual(['nicht-gueltig']);
+    // gültig ab 20.12.2023, ohne Einzug: am 20.12.2026 noch gültig, zum Einzug am 04.01.2027 verfallen
+    const alt = { ...mandat, gueltigAb: '2023-12-20' };
+    const jan = { ...soll, einzugAm: '2027-01-01' };
+    expect(lastschriftHindernisse(jan, alt, { ...vorab, einzugsmonat: 1 }, '2027-01-04', '2026-12-15')).toEqual(['verfallen']);
+    expect(lastschriftHindernisse(jan, { ...alt, gueltigAb: '2024-01-04' }, { ...vorab, einzugsmonat: 1 }, '2027-01-04', '2026-12-15')).toEqual([]);
+  });
+  it('Einzug nur an einem Bankarbeitstag im Monat des Laufs, ab dem Termin', () => {
+    expect(einzugMoeglich('2027-03', '2027-03-01', '2027-02-10')).toBe(true);
+    expect(einzugMoeglich('2027-03', '2027-03-26', '2027-02-10')).toBe(false); // Karfreitag
+    expect(einzugMoeglich('2027-03', '2027-04-01', '2027-02-10')).toBe(false);
+    expect(einzugMoeglich('2027-03', '2027-03-31', '2027-03-30')).toBe(false); // zu knapp
+    expect(laufTermin('2027-03', '2027-03-30').faelligAm).toBe('2027-04-01'); // Monat vorbei
+    expect(einzugMoeglich('2027-03', '', '2027-02-10')).toBe(false);
+  });
 });

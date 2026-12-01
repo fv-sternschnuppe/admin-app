@@ -206,9 +206,19 @@ Mandats denselben Betrag und Einzugsmonat nennt und mindestens 14 Tage vor dem E
   mit Grund) – **ohne IBAN**; lesen nur der Kassenwart, schreiben nur über Funktionen (`security definer` in `intern`,
   prüfen zuerst das Amt Kassenwart; Aufrufe in `public` mit `security invoker`).
 - **Auswahl in der Datenbank:** `lastschriftlauf_anlegen(monat, faellig_am)` nimmt die Sollstellungen mit Einzug im
-  Monat und offenem Betrag, gültigem, nicht verfallenem Mandat mit IBAN und passender letzter Vorabinformation (Betrag
-  der Sollstellung, Einzugsmonat, mindestens 14 Tage vor dem Einzug). Einzug an einem Werktag nach heute; die
-  Oberfläche schlägt den ersten Bankarbeitstag (TARGET2) vor, der sich noch einen Bankarbeitstag vorher einreichen lässt.
+  Monat und offenem Betrag, gültigem, zum Einzugstag nicht verfallenem Mandat mit IBAN und passender letzter
+  Vorabinformation (Betrag der Sollstellung, Einzugsmonat, mindestens 14 Tage vor dem Einzug). Einzug an einem
+  Bankarbeitstag (TARGET2, `intern.bankarbeitstag`) nach heute **im Monat des Laufs** – das Mitglied wurde für diesen
+  Monat informiert; ist der Monat vorbei, bleibt nur die Überweisung. Die Oberfläche schlägt den ersten Bankarbeitstag
+  vor, der sich noch einen Bankarbeitstag vorher einreichen lässt.
+- **Teilzahlung:** Die Vorabinformation nennt den vollen Beitrag (Sollstellung); eingezogen wird nur der offene Rest –
+  also höchstens der angekündigte Betrag.
+- **Während ein Lauf eingereicht ist** (weder gutgeschrieben noch verworfen), lassen sich für seine Beiträge keine
+  Zahlungen von Hand erfassen und keine Sollstellungen stornieren (sonst ließe sich der Einzug nicht buchen); die
+  Prüfung sieht die Läufe über `intern.lastschrift_eingereicht` (`security definer`, liefert nur ja/nein).
+- **Abweichungen vom Entwurf oben:** Zahlung zum Tag der Gutschrift (nicht `faellig_am`); ein verfallenes Mandat
+  wird nicht beendet, nur nicht eingezogen (F28); die Datei entsteht in `js/daten/lastschrift.js`. Nach einer
+  Rücklastschrift wird nicht erneut eingezogen (Überweisung bzw. Mahnung).
 - **Datei im Browser:** `pain.008.001.08`, eine Sammellastschrift (`BtchBookg`), Sequenz `RCUR` auch beim ersten
   Einzug, ohne BIC (`NOTPROVIDED`), Zeichensatz SEPA (Umlaute umgeschrieben). Sie entsteht aus dem gespeicherten Lauf,
   „Erneut herunterladen“ liefert dieselbe Datei. Die IBAN liest dafür nur der Browser des Kassenwarts.

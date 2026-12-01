@@ -3,12 +3,12 @@
 -- erzeugt der Browser des Kassenwarts aus diesen Zeilen. „Einzug gutgeschrieben“ trägt die Zahlungen (Art
 -- „Lastschrift“) ein, eine Rücklastschrift storniert sie wieder (Beitrag wieder offen, Mahnung möglich); bei „Konto
 -- erloschen“ bzw. „kein Mandat“ endet das Mandat. Keine Gebühren an Mitglieder.
--- Satzung: § 4 Abs. 5, § 5 Abs. 3
+-- Satzung: § 4 Abs. 3 und 5, § 5 Abs. 3
 
 create table public.lastschrift_laeufe (
   id uuid primary key default gen_random_uuid(),
   monat date not null check (extract(day from monat) = 1),
-  faellig_am date not null check (faellig_am >= monat),
+  faellig_am date not null check (date_trunc('month', faellig_am) = monat),
   -- MsgId/PmtInfId der Datei (höchstens 35 Zeichen), gleich bei erneutem Herunterladen
   nachricht_id text not null unique check (nachricht_id ~ '^[A-Za-z0-9-]{1,35}$'),
   erstellt_am timestamptz not null default now(),
@@ -50,6 +50,17 @@ alter table public.zahlungen add column lastschrift_id uuid references public.la
 alter table public.zahlungen add constraint zahlungen_lastschrift check ((art = 'lastschrift') = (lastschrift_id is not null));
 alter table public.lastschriften add constraint lastschriften_zahlung foreign key (zahlung_id) references public.zahlungen (id) on delete restrict;
 
+-- Steht eine Lastschrift eingereicht, aber weder gutgeschrieben noch verworfen? security definer, damit Trigger es
+-- unabhängig von der RLS des Aufrufers sehen; liefert nur ja/nein.
+create function intern.lastschrift_eingereicht(sollstellung uuid, mandat uuid) returns boolean
+  language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.lastschriften l join public.lastschrift_laeufe la on la.id = l.lauf_id
+                  where (l.sollstellung_id = sollstellung or l.mandat_id = mandat)
+                    and la.gutgeschrieben_am is null and la.verworfen_am is null)
+$$;
+revoke all on function intern.lastschrift_eingereicht(uuid, uuid) from public, anon;
+grant execute on function intern.lastschrift_eingereicht(uuid, uuid) to authenticated, service_role;
+
 -- Satzung: § 5 Abs. 3, § 4 Abs. 5
 create or replace function intern.zahlung_pruefen() returns trigger
   language plpgsql set search_path = '' as $$
@@ -81,6 +92,10 @@ begin
   if s.id is null or s.storniert_am is not null then
     raise exception 'Keine gültige Sollstellung für diese Zahlung.' using errcode = '23514';
   end if;
+  -- eingereichte Lastschrift: erst gutschreiben oder den Lauf verwerfen (sonst ließe sich der Einzug nicht buchen)
+  if new.art <> 'lastschrift' and intern.lastschrift_eingereicht(new.sollstellung_id, null) then
+    raise exception 'Für diesen Beitrag läuft eine Lastschrift – erst gutschreiben oder den Lauf verwerfen.' using errcode = '23514';
+  end if;
   if new.eingang_am > intern.heute() then
     raise exception 'Der Eingang liegt in der Zukunft.' using errcode = '23514';
   end if;
@@ -102,9 +117,7 @@ end $$;
 create function intern.mandat_lauf_pruefen() returns trigger
   language plpgsql set search_path = '' as $$
 begin
-  if new.beendet_am is not null and old.beendet_am is null and exists (
-       select 1 from public.lastschriften l join public.lastschrift_laeufe la on la.id = l.lauf_id
-        where l.mandat_id = new.id and la.gutgeschrieben_am is null and la.verworfen_am is null) then
+  if new.beendet_am is not null and old.beendet_am is null and intern.lastschrift_eingereicht(null, new.id) then
     raise exception 'Auf dieses Mandat läuft noch eine Lastschrift – erst gutschreiben oder den Lauf verwerfen.' using errcode = '23514';
   end if;
   return new;
@@ -112,13 +125,40 @@ end $$;
 create trigger mandate_lauf_pruefen before update on public.mandate
   for each row execute function intern.mandat_lauf_pruefen();
 
+-- Sollstellung nicht stornieren, solange eine Lastschrift darauf eingereicht ist
+create function intern.sollstellung_lauf_pruefen() returns trigger
+  language plpgsql set search_path = '' as $$
+begin
+  if new.storniert_am is not null and old.storniert_am is null and intern.lastschrift_eingereicht(new.id, null) then
+    raise exception 'Für diesen Beitrag läuft eine Lastschrift – erst gutschreiben oder den Lauf verwerfen.' using errcode = '23514';
+  end if;
+  return new;
+end $$;
+create trigger sollstellungen_lauf_pruefen before update on public.sollstellungen
+  for each row execute function intern.sollstellung_lauf_pruefen();
+
 -- ---------------------------------------------------------------------------------------------------------------
 -- Funktionen (nur Kassenwart; security definer im Schema intern, prüfen zuerst das Amt)
 -- ---------------------------------------------------------------------------------------------------------------
 
+-- Bankarbeitstag für SEPA-Lastschriften (TARGET2): nicht Samstag, Sonntag, Neujahr, Karfreitag, Ostermontag, 1. Mai,
+-- 25. und 26. Dezember (wie bankarbeitstag in js/regeln/lastschrift.js; Ostern nach Meeus/Jones/Butcher)
+create function intern.bankarbeitstag(tag date) returns boolean
+  language plpgsql stable set search_path = '' as $$
+declare
+  j int := extract(year from tag);
+  a int := j % 19; b int := j / 100; c int := j % 100; d int := b / 4; e int := b % 4;
+  f int := (b + 8) / 25; g int := (b - f + 1) / 3; h int := (19 * a + b - d - g + 15) % 30;
+  i int := c / 4; k int := c % 4; l int := (32 + 2 * e + 2 * i - h - k) % 7; m int := (a + 11 * h + 22 * l) / 451;
+  ostern date := make_date(j, (h + l - 7 * m + 114) / 31, ((h + l - 7 * m + 114) % 31) + 1);
+begin
+  return extract(isodow from tag) < 6 and to_char(tag, 'MM-DD') not in ('01-01', '05-01', '12-25', '12-26')
+    and tag not in (ostern - 2, ostern + 1);
+end $$;
+
 -- Lauf anlegen: Sollstellungen des Monats mit offenem Betrag, gültigem und nicht verfallenem Mandat mit IBAN und
 -- passender Vorabinformation (gleicher Betrag und Einzugsmonat, mindestens 14 Tage vor dem Einzug), die noch in keinem
--- Lauf stehen. Einzug an einem Werktag nach heute; Gläubiger-ID und IBAN des Vereins nötig.
+-- Lauf stehen. Einzug an einem Bankarbeitstag nach heute im Monat des Laufs, Verfall des Mandats zum Einzugstag; Gläubiger-ID und IBAN des Vereins nötig.
 -- Satzung: § 5 Abs. 3
 create function intern.lastschriftlauf_anlegen(monat date, faellig_am date) returns uuid
   language plpgsql security definer set search_path = '' as $$
@@ -131,8 +171,9 @@ begin
   if not intern.hat_amt('kassenwart') then
     raise exception 'Lastschriften erstellt nur der Kassenwart.' using errcode = '42501';
   end if;
-  if extract(day from monat) <> 1 or faellig_am < monat or faellig_am <= intern.heute() or extract(isodow from faellig_am) > 5 then
-    raise exception 'Einzug an einem Werktag nach heute, nicht vor dem Monat.' using errcode = '23514';
+  if monat is null or faellig_am is null or extract(day from monat) <> 1 or date_trunc('month', faellig_am) <> monat or faellig_am <= intern.heute()
+     or not intern.bankarbeitstag(faellig_am) then
+    raise exception 'Einzug an einem Bankarbeitstag nach heute im Monat des Laufs.' using errcode = '23514';
   end if;
   select * into v from public.verein_intern where id = 1;
   if v.iban is null or v.glaeubiger_id is null then
@@ -149,7 +190,7 @@ begin
   select lauf, s.id, ma.id, s.mitglied_id, s.betrag - coalesce(z.summe, 0), ma.referenz || '-' || to_char(s.beitragsjahr_beginn, 'YYMM')
     from public.sollstellungen s
     join public.mandate ma on ma.mitglied_id = s.mitglied_id and ma.beendet_am is null and ma.gueltig_ab is not null and ma.gueltig_ab <= intern.heute()
-     and (coalesce(ma.letzter_einzug, ma.gueltig_ab) + interval '36 months')::date >= intern.heute()
+     and (coalesce(ma.letzter_einzug, ma.gueltig_ab) + interval '36 months')::date >= faellig_am
     join public.mandat_konten k on k.mandat_id = ma.id
     left join lateral (select sum(x.betrag) as summe from public.zahlungen x where x.sollstellung_id = s.id and x.storniert_am is null) z on true
     join lateral (select vi.betrag, vi.einzugsmonat, vi.mitgeteilt_am from public.vorabinformationen vi where vi.mandat_id = ma.id
@@ -158,7 +199,7 @@ begin
      and s.betrag - coalesce(z.summe, 0) > 0
      and vo.betrag = s.betrag and vo.einzugsmonat = extract(month from s.einzug_am) and vo.mitgeteilt_am + 14 <= faellig_am
      and not exists (select 1 from public.lastschriften l2 join public.lastschrift_laeufe la on la.id = l2.lauf_id
-                      where l2.sollstellung_id = s.id and la.verworfen_am is null and l2.rueckgabe_am is null);
+                      where l2.sollstellung_id = s.id and la.verworfen_am is null);
   get diagnostics n = row_count;
   if n = 0 then
     raise exception 'Keine Lastschrift möglich (Mandat, Vorabinformation oder offener Beitrag fehlt).' using errcode = '23514';
@@ -194,7 +235,7 @@ begin
     raise exception 'Lastschriften schreibt nur der Kassenwart gut.' using errcode = '42501';
   end if;
   select * into la from public.lastschrift_laeufe x where x.id = lauf for update;
-  if la.id is null or la.gutgeschrieben_am is not null or la.verworfen_am is not null or am < la.faellig_am or am > intern.heute() then
+  if am is null or la.id is null or la.gutgeschrieben_am is not null or la.verworfen_am is not null or am < la.faellig_am or am > intern.heute() then
     raise exception 'Gutschrift frühestens am Einzugstag, nicht in der Zukunft, einmal je Lauf.' using errcode = '23514';
   end if;
   for l in select * from public.lastschriften x where x.lauf_id = lauf loop
@@ -209,7 +250,7 @@ end $$;
 
 -- Rücklastschrift: Zahlung stornieren (Beitrag wieder offen; keine Gebühr an das Mitglied), Rückgabe mit Grund; bei
 -- AC04 (Konto erloschen) und MD01 (kein Mandat) endet das Mandat.
--- Satzung: § 4 Abs. 5, § 5 Abs. 3
+-- Satzung: § 4 Abs. 3 und 5, § 5 Abs. 3
 create function intern.ruecklastschrift_erfassen(lastschrift uuid, am date, grund text) returns void
   language plpgsql security definer set search_path = '' as $$
 declare
@@ -221,7 +262,7 @@ begin
   end if;
   select * into l from public.lastschriften x where x.id = lastschrift for update;
   select * into la from public.lastschrift_laeufe x where x.id = l.lauf_id;
-  if l.id is null or l.zahlung_id is null or l.rueckgabe_am is not null or am < la.faellig_am or am > intern.heute()
+  if am is null or grund is null or l.id is null or l.zahlung_id is null or l.rueckgabe_am is not null or am < la.faellig_am or am > intern.heute()
      or grund !~ '^[A-Z]{2}[0-9]{2}$' then
     raise exception 'Rücklastschrift nur nach der Gutschrift, einmal, mit Datum und Grund.' using errcode = '23514';
   end if;
@@ -233,12 +274,13 @@ begin
   end if;
 end $$;
 
+revoke all on function intern.bankarbeitstag(date) from public, anon;
 revoke all on function intern.lastschriftlauf_anlegen(date, date), intern.lastschriftlauf_verwerfen(uuid),
   intern.lastschriftlauf_gutschreiben(uuid, date), intern.ruecklastschrift_erfassen(uuid, date, text),
-  intern.mandat_lauf_pruefen() from public, anon;
+  intern.mandat_lauf_pruefen(), intern.sollstellung_lauf_pruefen() from public, anon;
 grant execute on function intern.lastschriftlauf_anlegen(date, date), intern.lastschriftlauf_verwerfen(uuid),
   intern.lastschriftlauf_gutschreiben(uuid, date), intern.ruecklastschrift_erfassen(uuid, date, text) to authenticated;
-revoke all on function intern.mandat_lauf_pruefen() from authenticated;
+revoke all on function intern.mandat_lauf_pruefen(), intern.sollstellung_lauf_pruefen() from authenticated;
 
 -- Aufrufe für die App (PostgREST), mit den Rechten der aufrufenden Person
 create function public.lastschriftlauf_anlegen(monat date, faellig_am date) returns uuid
