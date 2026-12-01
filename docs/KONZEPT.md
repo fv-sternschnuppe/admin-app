@@ -253,7 +253,9 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 |---|---|---|
 | Stammdaten aktiver Mitglieder | Dauer der Mitgliedschaft | – |
 | Stammdaten nach Austritt | Telefon, Volljährigkeit, Ansprechperson und E-Mail: beim Austritt leeren; Name und Anschrift bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“, Anschrift entfernt; Verlauf des Mitglieds gelöscht) |
-| Buchungen, Belege, Zuwendungsbestätigungen (Doppel) | gesetzliche Fristen (AO § 147, EStDV § 50) – derzeit 8 bzw. 10 Jahre, wird im Schritt geprüft | Löschung |
+| Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
+| Belege, Zuwendungsbestätigungen (Doppel) | Belege 8 Jahre (§ 147 Abs. 3 AO), Doppel nach EStDV § 50 – wird mit K2 bzw. S2 geprüft | Löschung |
+| Konten und Kategorien | dauerhaft (keine Personendaten; Hinweis an der Barkasse nur mit Amt) | – |
 | Protokolle, Beschlüsse | dauerhaft (Vereinsgeschichte, Register) | – |
 | Ämter (wer hatte wann welches Amt) | dauerhaft wie Beschlüsse (Wahl, Entlastung) | – |
 | Konto (Anmeldung) und Verknüpfung mit dem Mitglied | bis zum Ende von Amt bzw. Mitgliedschaft | Konto löschen (Übergabe-Checkliste) |

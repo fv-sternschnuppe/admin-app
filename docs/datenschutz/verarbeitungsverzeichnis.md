@@ -84,6 +84,18 @@ Abs. 4).
 | Löschfrist | Beitrag und Ermäßigung wie die Stammdaten nach Austritt; Angabe zur gemeinnützigen Arbeit ein Jahr nach Ende des Beitragsjahres samt Änderungsprotokoll; Sollstellungen und Zahlungen 10 Jahre (§ 147 AO), bei Anonymisierung des Mitglieds mit dem anonymisierten Datensatz (D2); Mahnungen ein Jahr nach Ende des Jahres der Begleichung bzw. des Stornos, nach einem Ausschluss wie die Angaben zum Ende (bis D2 von Hand, SUPABASE.md); IBAN eines Mandats 14 Monate nach dem letzten Einzug bzw. dem Ende des Mandats (Erstattungsfrist 13 Monate), Mandat mit gekürzter IBAN und Vorabinformationen bis zur Anonymisierung des Mitglieds (D2); Lastschriftläufe und Lastschriften 10 Jahre wie Zahlungen (§ 147 AO) – Mandate mit Lastschriften bis dahin anonymisiert statt gelöscht (D2); mit dem Mitglied gelöscht |
 | Tabellen | `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen`, `zahlungen`, `mahnungen`, `verein_intern`, `mandate`, `mandat_konten`, `vorabinformationen`, `lastschrift_laeufe`, `lastschriften`; `intern.mandatsreferenzen_reserviert` (Mandatsreferenz je Mitglied für das gedruckte Formular, mit dem Mitglied gelöscht) |
 
+### 4c. Kasse und Buchführung (K1, ADR 0018)
+
+| | |
+|---|---|
+| Zweck | Kasse des Vereins führen: Konten, Einnahmen und Ausgaben nach steuerlichem Bereich, Jahresrechnung (Satzung § 7 Abs. 2, § 3) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. c DSGVO (Aufzeichnungspflichten § 63 Abs. 3, § 147 AO; Rechenschaft des Vorstands § 27 Abs. 3, § 666 BGB); lit. b (Mitgliedschaft, Verträge mit Händlern); lit. f (Spender und andere Dritte) |
+| Betroffene | Mitglieder (Beiträge), Dritte als Gegenpartei (Spender, Händler, Firmen), Vorstandsmitglieder (wer erfasst hat) |
+| Daten | Konten (Girokonto, Barkasse) mit Anfangsbestand und Hinweis „verwahrt vom Kassenwart“ (Amt statt Name); Kategorien (keine Personendaten); Buchungen: Nummer, Datum, Konto, Betrag, Art, Kategorie, Gegenpartei (Name), Text (≤ 140 Zeichen), bei Beiträgen der Bezug zum Mitglied, Storno mit Grund, wer und wann erfasst – keine IBAN, keine Anschrift, **keine Angaben über Kinder und ihre Familien** (auch nicht als Gegenpartei) |
+| Empfänger | Vorstand und Administrator (lesen; der Schriftwart zugleich als Kassenprüfer); buchen nur der Kassenwart (ADR 0018); Finanzamt und Mitgliederversammlung über die Jahresrechnung (K6, ohne Einzelbuchungen); Auftragsverarbeiter Supabase |
+| Löschfrist | Buchungen 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO), der Name in der Gegenpartei bleibt als Teil des Buchungssatzes bis dahin (Art. 17 Abs. 3 lit. b DSGVO); Belege (K2) 8 Jahre; `erfasst_von_mitglied` mit dem Mitglied geleert (D2) |
+| Tabellen | `konten`, `kategorien`, `buchungen`; `intern.buchungsnummern` (Zähler, keine Personendaten) |
+
 ### 5. Änderungsprotokoll
 
 | | |
@@ -91,7 +103,7 @@ Abs. 4).
 | Zweck | Nachvollziehbarkeit von Änderungen (Kassenprüfung, Entlastung, Integrität, Art. 5 Abs. 2 DSGVO) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto (nur im SQL Editor lesbar) bzw. Datenbankrolle, Mitglied der ändernden Person, Zeitpunkt, betroffenes Mitglied |
-| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen, Zahlungen, Mahnungen, Bankverbindung des Vereins, Lastschrift-Mandate und Vorabinformationen); Kassenwart für die Konten der Mandate (IBAN dort nur gekürzt, ADR 0017) und die Lastschriftläufe; Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
+| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen, Zahlungen, Mahnungen, Bankverbindung des Vereins, Lastschrift-Mandate und Vorabinformationen); Kassenwart für die Konten der Mandate (IBAN dort nur gekürzt, ADR 0017) und die Lastschriftläufe; Vorstand und Administrator für die Kasse (Konten der Kasse, Kategorien, Buchungen mit Gegenpartei und Text, ADR 0018); Vorsitz/Stellv./Admin für Anmeldekonten (`profile`); Administratoren für den Rest |
 | Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); die Angabe der gemeinnützigen Arbeit bei Nachlässen ein Jahr nach Ende des Beitragsjahres (ADR 0013); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `audit_log` |
 
