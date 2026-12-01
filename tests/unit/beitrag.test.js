@@ -68,17 +68,15 @@ describe('Sollbetrag mit Ermäßigung bzw. Erlass (§ 4 Abs. 9)', () => {
   });
 });
 
-describe('Kein Einzug nach Kündigung (§ 4 Abs. 3, 5; Konzept 2.2)', () => {
-  const m = { wirksamAb: '2027-03-20', endeAm: null, kuendigungAm: null };
+describe('Beitrag bis zum Ende der Mitgliedschaft (§ 5 Abs. 3, § 4 Abs. 3, 5; F25)', () => {
+  const m = { wirksamAb: '2027-03-20', endeAm: null };
   it('Mitglied: Beitrag wird erhoben', () => {
     expect(beitragErheben(m, '2027-03-01')).toBe(true);
     expect(beitragErheben(m, '2028-03-01')).toBe(true);
   });
-  it('Kündigung vor der Fälligkeit: kein Einzug mehr, auch wenn die Mitgliedschaft noch besteht', () => {
-    const gekuendigt = { ...m, kuendigungAm: '2027-11-15', endeAm: '2027-12-31' };
-    expect(beitragErheben({ ...m, wirksamAb: '2026-12-10', kuendigungAm: '2027-11-15', endeAm: '2027-12-31' }, '2027-12-01')).toBe(false);
-    expect(beitragErheben(gekuendigt, '2027-03-01')).toBe(true);
-    expect(beitragErheben({ ...gekuendigt, kuendigungAm: '2027-12-01' }, '2027-12-01')).toBe(true);
+  it('nach einer Kündigung bis zu deren Ende weiter erhoben (kein Verzicht)', () => {
+    expect(beitragErheben({ wirksamAb: '2026-12-10', endeAm: '2027-12-31' }, '2027-12-01')).toBe(true);
+    expect(beitragErheben({ wirksamAb: '2026-12-10', endeAm: '2027-12-31' }, '2027-12-31')).toBe(true);
   });
   it('nach dem Ende und vor dem Beitritt nicht', () => {
     expect(beitragErheben({ ...m, endeAm: '2027-12-31' }, '2028-03-01')).toBe(false);

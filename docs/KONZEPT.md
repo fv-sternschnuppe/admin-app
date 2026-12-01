@@ -116,9 +116,9 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   keine Automatik.
 - **Einzug:** wahlweise Überweisung, bar oder SEPA-Lastschrift (Mandat, Mandatsreferenz, Gläubiger-ID; Export als
   `pain.008`-Datei für das Online-Banking). *Entschieden (F3): Lastschrift ja, sobald Konto und Gläubiger-ID vorhanden sind (Roadmap B5).*
-- **Austritt:** Die Kündigung wirkt weiterhin zum 31.12. (§ 4 Abs. 3). Fällt in die Zeit bis dahin ein neuer
-  Einzugsmonat, wird der Beitrag nicht mehr eingezogen, wenn die Kündigung vorher eingegangen ist; bereits gezahlte
-  Beiträge werden nicht erstattet (§ 4 Abs. 5). Diese Regel wird mit dem Beschluss zum Beitragsjahr festgelegt.
+- **Austritt:** Die Kündigung wirkt weiterhin zum 31.12. (§ 4 Abs. 3). Fällt in die Zeit bis dahin noch eine
+  Fälligkeit, wird der Beitrag erhoben – die Mitgliedschaft besteht ja noch (entschieden F25: kein Verzicht);
+  bereits gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5).
 - **Buchungsbudget:** Die App zählt die Buchungen je Monat (aus dem Kontoauszug-Import und den geplanten Einzügen)
   und warnt, wenn ein Monat die freie Anzahl (einstellbar, derzeit 50) zu überschreiten droht – mit Vorschlag,
   Einzugsmonate zu verschieben. Ob eine Sammellastschrift als *eine* Buchung oder je Posten zählt, hängt von der Bank
@@ -531,17 +531,15 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
     regelt die Satzung nicht. Die App zählt die eingetragenen Stimmen. *Vom Vorstand zu entscheiden (F22).*
 18. **Verschobener Einzugsmonat** (§ 5 Abs. 3, Kap. 2.2): Fällig ist der Beitrag zu Beginn des Beitragsjahres. Verschiebt
     der Kassenwart den Einzugsmonat, wertet die App das als Stundung: Rückstand und Frist für den Ausschluss beginnen
-    erst am Ersten des Einzugsmonats (`einzugAm`). *Vom Vorstand zu bestätigen (F23).*
+    erst am Ersten des Einzugsmonats (`einzugAm`). *Entschieden (F23).*
 19. **Ermäßigung unter dem Mindestbeitrag** (§ 4 Abs. 9, § 5 Abs. 1): Der Vorstand kann den Beitrag „ermäßigen oder
-    erlassen“; die App lässt eine Ermäßigung auch unter den Mindestbeitrag zu (ein Erlass ist 0 €). *Vom Vorstand zu
-    bestätigen (F24).*
-20. **Kein Einzug nach Kündigung** (§ 5 Abs. 3, Kap. 2.2): Die Satzung verlangt den Beitrag bis zum Ende der
-    Mitgliedschaft. Die App erhebt keinen Beitrag mehr, der nach Eingang einer Kündigung fällig wird (Verzicht des
-    Vereins); geht die Kündigung am Tag der Fälligkeit ein, wird er noch erhoben. *Vom Vorstand zu entscheiden (F25),
-    mit dem Beschluss zum Beitragsjahr (Nr. 6).*
+    erlassen“; die App lässt eine Ermäßigung auch unter den Mindestbeitrag zu (ein Erlass ist 0 €). *Entschieden (F24).*
+20. **Beitrag nach einer Kündigung** (§ 5 Abs. 3, Kap. 2.2): Die Satzung verlangt den Beitrag bis zum Ende der
+    Mitgliedschaft. Erwogen war, auf Beiträge zu verzichten, die nach Eingang einer Kündigung fällig werden.
+    *Entschieden (F25): kein Verzicht* – der Beitrag wird erhoben, solange bei Fälligkeit die Mitgliedschaft besteht.
 21. **Frist für den Ausschluss wegen Rückstands** (§ 4 Abs. 3): „trotz Mahnung länger als ein halbes Jahr im Rückstand“.
     Die App rechnet das halbe Jahr ab Fälligkeit (bzw. Einzug, Nr. 18); gemahnt sein muss irgendwann danach und bis
-    zum Stichtag. Alternative: Frist erst ab der Mahnung. *Vom Vorstand zu entscheiden (F26).*
+    zum Stichtag. Alternative: Frist erst ab der Mahnung. *Entschieden (F26): ab Fälligkeit.*
 
 
 ---
@@ -571,6 +569,10 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F17 | Beschlussfähigkeit und Umlauf beim Ausschluss prüfen (Kap. 9 Nr. 12) | erst mit den Sitzungen (Phase 6); bis dahin Hinweis im Dialog (2026-12-01) |
 | F18 | Kündigung per E-Mail (Kap. 9 Nr. 13) | genügt als „schriftlich“ (2026-12-01) |
 | F19 | Späterer Wunschtermin bei der Kündigung (Kap. 9 Nr. 14) | nicht abgebildet, immer der frühestmögliche Termin (2026-12-01) |
+| F23 | Verschobener Einzugsmonat (Kap. 9 Nr. 18) | Stundung: Rückstand und Frist für den Ausschluss erst ab Einzug (2026-12-01) |
+| F24 | Ermäßigung unter dem Mindestbeitrag (Kap. 9 Nr. 19) | zulässig (§ 4 Abs. 9) (2026-12-01) |
+| F25 | Beitrag nach einer Kündigung (Kap. 9 Nr. 20) | kein Verzicht: erhoben, solange bei Fälligkeit die Mitgliedschaft besteht (2026-12-01) |
+| F26 | Frist für den Ausschluss wegen Rückstands (Kap. 9 Nr. 21) | ab Fälligkeit (bzw. Einzug, F23); Mahnung bis zum Stichtag (2026-12-01) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

@@ -1,9 +1,9 @@
 /*
  * Mitgliedsbeitrag nach Satzung § 4 Abs. 3, 5, 8–9 und § 5: Beitragsjahr, Fälligkeit, Mindestbeitrag mit Gültigkeit,
- * Sollbetrag mit Ermäßigung bzw. Erlass, Rückstand, Ausschlussreife, kein Einzug nach Kündigung. Reine Funktionen
+ * Sollbetrag mit Ermäßigung bzw. Erlass, Rückstand, Ausschlussreife, Beitrag bis zum Ende der Mitgliedschaft. Reine Funktionen
  * ohne DOM; Beträge in Cent (Ganzzahl), Daten als YYYY-MM-DD bzw. Monate als YYYY-MM (Europe/Berlin).
  * Auslegungen: Konzept Kap. 2.2 und Kap. 9 Nr. 6 (Beitragsjahr – vorbehaltlich Beschluss der Mitgliederversammlung)
- * sowie Nr. 18–21 (Einzug als Stundung, Ermäßigung, kein Einzug nach Kündigung, Frist für den Ausschluss).
+ * sowie Nr. 18–21 (Einzug als Stundung, Ermäßigung, Beitrag bis zum Ende, Frist für den Ausschluss; entschieden F23–F26).
  */
 
 /** Mindestbeitrag laut Satzung in Cent, bis die Mitgliederversammlung einen anderen festsetzt (§ 5 Abs. 1–2) */
@@ -47,7 +47,7 @@ export const faelligAm = jahr => jahr.beginn;
 /**
  * Wann wird eingezogen bzw. bis wann ist zu zahlen? Am Ersten des Einzugsmonats innerhalb des Beitragsjahres. Hat der
  * Kassenwart den Einzugsmonat verschoben (Ausgleich der Buchungen, Konzept 2.2), stundet der Verein den Beitrag bis
- * dahin; Rückstand und Frist für den Ausschluss beginnen erst mit diesem Tag (Auslegung, Konzept Kap. 9 Nr. 18).
+ * dahin; Rückstand und Frist für den Ausschluss beginnen erst mit diesem Tag (entschieden F23, Konzept Kap. 9 Nr. 18).
  * Ohne Verschiebung ist das der Tag der Fälligkeit.
  * Satzung: § 5 Abs. 3
  * @param {Beitragsjahr} jahr
@@ -87,7 +87,7 @@ export function beitragZulaessig(betrag, mindestbeitrag) {
 /**
  * Sollbetrag eines Beitragsjahres: der gewählte Beitrag (nicht unter dem Mindestbeitrag), außer der Vorstand hat ihn
  * auf Antrag ermäßigt oder erlassen, weil das Mitglied den Verein durch gemeinnützige Arbeit fördert – dann auch
- * unter dem Mindestbeitrag (Auslegung, Konzept Kap. 9 Nr. 19). Eine „Ermäßigung“ über den Sollbetrag hinaus ändert
+ * unter dem Mindestbeitrag (entschieden F24, Konzept Kap. 9 Nr. 19). Eine „Ermäßigung“ über den Sollbetrag hinaus ändert
  * nichts. Ob ein Beschluss des Vorstands vorliegt, prüft nicht diese Funktion, sondern die Datenbank (mit B2).
  * Satzung: § 4 Abs. 9, § 5 Abs. 1
  * @param {number} beitrag gewählter Beitrag in Cent
@@ -105,18 +105,16 @@ export function sollbetrag(beitrag, mindestbeitrag, nachlass = null) {
 }
 
 /**
- * Wird der Beitrag eines Beitragsjahres noch erhoben? Nur, wenn bei Fälligkeit eine Mitgliedschaft besteht und vorher
- * keine Kündigung eingegangen ist. Die Satzung verlangt den Beitrag bis zum Ende der Mitgliedschaft; dass der Verein
- * nach einer Kündigung darauf verzichtet, ist eine Entscheidung (Konzept 2.2, Kap. 9 Nr. 20). Geht die Kündigung am
- * Tag der Fälligkeit ein, wird der Beitrag noch erhoben. Bereits gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5).
+ * Wird der Beitrag eines Beitragsjahres erhoben? Wenn bei Fälligkeit eine Mitgliedschaft besteht – auch nach einer
+ * Kündigung bis zu deren Ende (entschieden F25: kein Verzicht). Bereits gezahlte Beiträge werden nicht erstattet
+ * (§ 4 Abs. 5).
  * Satzung: § 5 Abs. 3, § 4 Abs. 3
- * @param {{ wirksamAb: string, endeAm: string | null, kuendigungAm: string | null }} m
+ * @param {{ wirksamAb: string, endeAm: string | null }} m
  * @param {string} faellig YYYY-MM-DD
  */
 export function beitragErheben(m, faellig) {
   if (faellig < m.wirksamAb.slice(0, 7) + '-01') return false;
-  if (m.endeAm !== null && faellig > m.endeAm) return false;
-  return m.kuendigungAm === null || m.kuendigungAm >= faellig;
+  return m.endeAm === null || faellig <= m.endeAm;
 }
 
 /**
@@ -140,7 +138,7 @@ export function monateImRueckstand(faellig, bezahltAm, tag) {
  * Rückstand ist. Nur ein Hinweis an den Vorstand – ausschließen kann allein er mit Zweidrittelmehrheit (§ 4 Abs. 4).
  * „Länger als ein halbes Jahr“: nach Ablauf von sechs Monaten ab Fälligkeit bzw. Einzug (einzugAm), also ab dem Tag
  * danach; gemahnt sein muss bis dahin (nach der Fälligkeit) – die Frist läuft ab Fälligkeit, nicht ab der Mahnung
- * (Auslegung, Konzept Kap. 9 Nr. 21).
+ * (entschieden F26, Konzept Kap. 9 Nr. 21).
  * Satzung: § 4 Abs. 3
  * @param {{ faellig: string, bezahltAm: string | null, gemahntAm: string | null }} b
  * @param {string} tag
