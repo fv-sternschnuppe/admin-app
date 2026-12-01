@@ -79,10 +79,10 @@ Abs. 4).
 | Zweck | Mitgliedsbeiträge festlegen und einziehen (Satzung § 4 Abs. 8–9, § 5) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Mitgliedschaft); Sollstellungen als Buchungsgrundlage zusätzlich lit. c (§ 147 AO) |
 | Betroffene | Mitglieder |
-| Daten | gewählter Beitrag, Einzugsmonat, Datum der Erklärung; Ermäßigung bzw. Erlass mit Beitragsjahr, Antrag, Beschluss (Stimmen) und kurzer Angabe der gemeinnützigen Arbeit (≤ 100 Zeichen, keine Angaben zu Einkommen, Gesundheit oder sozialen Umständen); Sollbeträge je Beitragsjahr mit Fälligkeit, Einzug, Storno und Grund; Mindestbeiträge (keine Personendaten) |
-| Empfänger | Vorstand (lesen), Kassenwart, Vorsitz, stellv. Vorsitz, Administrator (bearbeiten); Auftragsverarbeiter Supabase |
-| Löschfrist | Beitrag und Ermäßigung wie die Stammdaten nach Austritt; Angabe zur gemeinnützigen Arbeit ein Jahr nach Ende des Beitragsjahres samt Änderungsprotokoll; Sollstellungen 10 Jahre (§ 147 AO), bei Anonymisierung des Mitglieds mit dem anonymisierten Datensatz (D2) |
-| Tabellen | `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen` |
+| Daten | gewählter Beitrag, Einzugsmonat, Datum der Erklärung; Ermäßigung bzw. Erlass mit Beitragsjahr, Antrag, Beschluss (Stimmen) und kurzer Angabe der gemeinnützigen Arbeit (≤ 100 Zeichen, keine Angaben zu Einkommen, Gesundheit oder sozialen Umständen); Sollbeträge je Beitragsjahr mit Fälligkeit, Einzug, Storno und Grund; Zahlungen (Eingang, Betrag, Art Überweisung/bar, wer erfasst bzw. storniert hat, Storno-Grund ≤ 200 Zeichen ohne persönliche Umstände; keine Bankverbindung, kein Verwendungszweck); Mindestbeiträge (keine Personendaten) |
+| Empfänger | Vorstand (lesen), Kassenwart, Vorsitz, stellv. Vorsitz, Administrator (bearbeiten; Zahlungen auch die eigene, ADR 0015); Auftragsverarbeiter Supabase |
+| Löschfrist | Beitrag und Ermäßigung wie die Stammdaten nach Austritt; Angabe zur gemeinnützigen Arbeit ein Jahr nach Ende des Beitragsjahres samt Änderungsprotokoll; Sollstellungen und Zahlungen 10 Jahre (§ 147 AO), bei Anonymisierung des Mitglieds mit dem anonymisierten Datensatz (D2) |
+| Tabellen | `mindestbeitraege`, `beitraege`, `nachlaesse`, `sollstellungen`, `zahlungen` |
 
 ### 5. Änderungsprotokoll
 
@@ -91,7 +91,7 @@ Abs. 4).
 | Zweck | Nachvollziehbarkeit von Änderungen (Kassenprüfung, Entlastung, Integrität, Art. 5 Abs. 2 DSGVO) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. f DSGVO |
 | Daten | geänderte Tabelle und Felder (alte und neue Werte), Konto (nur im SQL Editor lesbar) bzw. Datenbankrolle, Mitglied der ändernden Person, Zeitpunkt, betroffenes Mitglied |
-| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen); Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
+| Empfänger | nach Amt (ADR 0011): Vorstand für Mitglieder, Ämter, Verein und Beiträge (Mindestbeiträge, Beiträge, Nachlässe, Sollstellungen, Zahlungen); Vorsitz/Stellv./Admin für Konten; Administratoren für den Rest |
 | Löschfrist | 2 Jahre; Einträge gelöschter oder anonymisierter Mitglieder mit diesen (Konzept 3.3); die Angabe der gemeinnützigen Arbeit bei Nachlässen ein Jahr nach Ende des Beitragsjahres (ADR 0013); bis D2 von Hand (SUPABASE.md) |
 | Tabellen | `audit_log` |
 

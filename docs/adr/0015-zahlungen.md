@@ -1,6 +1,6 @@
 # ADR 0015: Zahlungen auf Beiträge
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0013](0013-beitraege.md) (Beiträge, Sollstellungen), [ADR 0006](0006-berechtigungen-aemter-rls.md),
   [ADR 0011](0011-aenderungsprotokoll.md), Mockup [B3](../mockups/b3-zahlungen.html) (freigegeben), Regeln
@@ -69,7 +69,7 @@ Neue reine Funktion `beitragsstand({ soll, bezahlt, einzugAm }, heute)` mit Satz
 | `bezahlt` | bezahlt ≥ Soll |
 | `teilweise` | 0 < bezahlt < Soll |
 | `offen` | nichts bezahlt, Einzug noch nicht erreicht (Stundung, F23) |
-| `rueckstand` | nichts oder nicht alles bezahlt und Einzug erreicht (F26) – mit Monaten aus `monateImRueckstand` |
+| `rueckstand` | nichts oder nicht alles bezahlt und Einzug erreicht (Stundung F23, F26) – mit Monaten aus `monateImRueckstand` |
 
 „Teilweise“ und „Rückstand“ können zusammentreffen; die Oberfläche zeigt dann „teilweise bezahlt“ mit „offen seit
 Einzug …“ (Mockup B3, S1). Die Datenbank speichert keinen Stand, sie liefert Sollstellungen und Zahlungen; die
