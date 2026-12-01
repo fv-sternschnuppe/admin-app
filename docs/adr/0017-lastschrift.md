@@ -1,6 +1,6 @@
 # ADR 0017: SEPA-Lastschrift – Mandate, Online-Mandat, Lastschriftläufe
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0012](0012-online-beitritt.md) (Edge Function `beitreten`), [ADR 0013](0013-beitraege.md)
   (Sollstellungen, Einzugsmonat), [ADR 0014](0014-beitrag-im-antrag.md) (Übernahme mit der Aushändigung),
@@ -159,6 +159,20 @@ Mandats denselben Betrag und Einzugsmonat nennt und mindestens 14 Tage vor dem E
   erster Einzug (Mockup S11–S14).
 - **B5d:** Lastschriftläufe, `zahlungen.art = 'lastschrift'`, Datei `pain.008`, gutgeschrieben, Rücklastschrift,
   Vorabinformation bei Änderung (Mockup S6–S9); bei Bedarf geteilt (Datenbank/Oberfläche).
+
+### Nachtrag B5a (Umsetzung)
+
+- **Anlegen nur über eine Funktion:** Angemeldete Personen haben kein Anlegerecht auf `mandate` und `mandat_konten`.
+  `public.mandat_erfassen` (`security invoker`, nur `authenticated`) ruft `intern.mandat_anlegen` auf – `security
+  definer` im Schema `intern`, `search_path = ''`, prüft zuerst das Amt Kassenwart und legt Mandat, Konto und
+  Vorabinformation in einer Transaktion an. Enger als oben beschrieben (keine Spaltenrechte zum Anlegen).
+- **Gekürzte IBAN abgesichert:** Eine Prüfbedingung lässt in `mandate.iban_kurz` nur die gekürzte Form zu (acht
+  sichtbare Zeichen); der Trigger an `mandat_konten` verlangt, dass sie zur IBAN passt – auch für `service_role`
+  (Online-Mandat, B5c).
+- **Vorabinformation vom Papier-Mandat** mit dem Betrag, den die Sollstellung für den nächsten Einzug ansetzt
+  (gewählter Beitrag, mindestens der Mindestbeitrag zu Beginn des Beitragsjahres, Ermäßigung; bei Erlass keine) und
+  dem Tag des nächsten Einzugs. Liegt die Unterschrift weniger als 14 Tage davor, fällt dieser Einzug aus der Datei
+  (Hinweis in B5b/B5d).
 
 ## Begründung
 

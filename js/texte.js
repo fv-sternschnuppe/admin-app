@@ -217,7 +217,7 @@ export const Texte = {
     amtVerlauf: 'Amt',
     kontoVerlauf: 'Konto',
     /** Bezeichnung weiterer Tabellen im Verlauf (Beiträge, Zahlungen, Mahnungen) @type {Record<string, string>} */
-    tabelleVerlauf: { sollstellungen: 'Sollstellung', zahlungen: 'Zahlung', mahnungen: 'Mahnung', beitraege: 'Beitrag', nachlaesse: 'Ermäßigung' },
+    tabelleVerlauf: { sollstellungen: 'Sollstellung', zahlungen: 'Zahlung', mahnungen: 'Mahnung', beitraege: 'Beitrag', nachlaesse: 'Ermäßigung', mandate: 'Lastschrift-Mandat', mandat_konten: 'Kontoverbindung', vorabinformationen: 'Vorabinformation' },
     /** @type {Record<string, string>} */
     quelle: { postgres: 'Administrator (SQL Editor)', service_role: 'App (Einladung)', supabase_auth_admin: 'Anmeldung' },
     unbekannteQuelle: 'Vorstand',

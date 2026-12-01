@@ -207,6 +207,17 @@ update public.verein_intern set
 Fehlt die IBAN, enthält das Mahnschreiben eine leere Zeile zum Ausfüllen. Nur im SQL Editor pflegen – über den Dienst
 `service_role` scheitert die Änderung (keine Ausführung der IBAN-Prüfung).
 
+Die **Gläubiger-ID** (B5a, ADR 0017; von der Deutschen Bundesbank) steht in derselben Zeile und wird ebenso geprüft
+(Prüfziffer); bis zur Eingabemaske in B5b:
+
+```sql
+update public.verein_intern set glaeubiger_id = 'DE..ZZZ...........';
+```
+
+**Lastschrift-Mandate** (`mandate`, `mandat_konten`, `vorabinformationen`): Die vollständige IBAN eines Mandats liest
+in der App nur der Kassenwart; im Änderungsprotokoll steht sie nur gekürzt. Im SQL Editor ist sie sichtbar – dort
+nur zur Löschung (unten) oder zur Klärung mit dem Kassenwart ansehen.
+
 ## Änderungsprotokoll (G6)
 
 Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch
@@ -245,6 +256,24 @@ create temp table weg on commit drop as
 delete from public.mitglieder where id in (select id from weg);
 delete from public.audit_log where mitglied_id in (select id from weg);
 commit;
+```
+
+IBAN beendeter Lastschrift-Mandate 14 Monate nach dem letzten Einzug bzw. dem Ende löschen (ADR 0017; Mandat mit
+gekürzter IBAN bleibt):
+
+```sql
+delete from public.mandat_konten k
+ using public.mandate m
+ where m.id = k.mandat_id
+   and (
+     -- beendet: 14 Monate nach dem letzten Einzug bzw. dem Ende
+     (m.beendet_am is not null
+      and greatest(m.beendet_am, coalesce(m.letzter_einzug, m.beendet_am)) < intern.heute() - interval '14 months')
+     -- nicht beendet, aber Mitglied ausgetreten oder Mandat verfallen (36 Monate ohne Einzug) – dann auch beenden lassen
+     or exists (select 1 from public.mitglieder x where x.id = m.mitglied_id
+                 and x.ausgetreten_am < intern.heute() - interval '14 months')
+     or coalesce(m.letzter_einzug, m.gueltig_ab) < intern.heute() - interval '50 months'
+   );
 ```
 
 Mahnungen ein Jahr nach Ende des Jahres löschen, in dem der gemahnte Beitrag beglichen oder seine Sollstellung
