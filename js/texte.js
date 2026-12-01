@@ -534,7 +534,7 @@ export const Texte = {
     /** @param {number} n */
     summe: n => `${n} ${n === 1 ? 'Beitragsjahr' : 'Beitragsjahre'}`,
     keine: { offen: 'Keine offenen Beiträge.', bezahlt: 'Noch keine bezahlten Beiträge.', alle: 'Noch keine Sollstellungen – zuerst den Beitragslauf anlegen.' },
-    hinweis: 'Grundlage sind die Sollstellungen aus dem Beitragslauf. Rückstand ab Einzug (Fälligkeit bzw. gestundeter Einzug, F23/F26). Lastschriften kommen mit B5 automatisch aus dem Einzug.',
+    hinweis: 'Grundlage sind die Sollstellungen aus dem Beitragslauf. Rückstand ab Einzug (Fälligkeit bzw. gestundeter Einzug, F23/F26). Lastschriften trägt der Kassenwart im Beitragslauf mit „Einzug gutgeschrieben“ ein.',
     nurLesen: 'Schriftwart und Kassenprüfer sehen Zahlungen, erfassen und stornieren aber nicht.',
     stand: {
       rueckstand: 'im Rückstand', teilweise: 'teilweise bezahlt', offen: 'offen', erlassen: 'erlassen (§ 4 Abs. 9)',
@@ -548,7 +548,7 @@ export const Texte = {
     offenBis: d => `Einzug ${d} (Stundung)`,
     /** @param {string} d */
     gekuendigt: d => `gekündigt zum ${d}`,
-    arten: { ueberweisung: 'Überweisung', bar: 'bar' },
+    arten: { ueberweisung: 'Überweisung', bar: 'bar', lastschrift: 'Lastschrift' },
     /** @param {string} n */
     erfasstVon: n => `erfasst von ${n}`,
     administrator: 'Administrator',
@@ -578,7 +578,7 @@ export const Texte = {
       betrag: 'Betrag',
       betragHilfe: 'vorbelegt mit dem offenen Betrag',
       art: 'Art',
-      lastschrift: 'Lastschrift (ab B5)',
+      lastschrift: 'Lastschrift: über den Beitragslauf (Einzug gutgeschrieben)',
       danachBezahlt: 'Danach: bezahlt',
       /** @param {string} o */
       danachTeilweise: o => `Danach: teilweise bezahlt, offen ${o}`,
@@ -756,6 +756,161 @@ export const Texte = {
   },
   /** SEPA-Lastschrift: Bankverbindung, Gläubiger-ID, Mandate (B5b, Mockup B5, ADR 0017) */
   lastschrift: {
+    /** Lastschriftlauf je Monat, nur Kassenwart (B5d, Mockup B5 S6–S9) */
+    lauf: {
+      /** @param {string} monat */
+      titel: monat => `SEPA-Lastschrift ${monat}`,
+      laedt: 'Lastschrift wird geladen …',
+      ladeFehler: 'Lastschrift konnte nicht geladen werden. Bitte später erneut versuchen.',
+      /** @param {string} monat @param {string} am */
+      sollOk: (monat, am) => `Sollstellung für ${monat} angelegt (${am})`,
+      sollFehlt: 'Noch keine Sollstellung für diesen Monat – zuerst oben anlegen.',
+      vereinOk: 'Gläubiger-ID und Bankverbindung des Vereins eingetragen',
+      vereinFehlt: 'Gläubiger-ID oder IBAN des Vereins fehlen –',
+      vereinEintragen: 'unter Einstellungen → Verein eintragen',
+      /** @param {number} n */
+      mandateOk: n => `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'} mit gültigem Mandat (unterschrieben, nicht beendet, in den letzten 36 Monaten genutzt oder neu) und Vorabinformation`,
+      /** @param {string} name @param {string} bis */
+      vorabFehlt: (name, bis) => [name, `: Betrag oder Einzug seit der letzten Vorabinformation geändert – Vorabinformation senden und eintragen (Frist: 14 Tage vor dem Einzug, also bis ${bis}) oder per Überweisung zahlen lassen.`],
+      vorabErstellen: 'Vorabinformation erstellen …',
+      faellig: 'Fälligkeit (Einzug am)',
+      /** @param {string} wochentag @param {string} bis */
+      faelligHilfe: (wochentag, bis) => `${wochentag} · Datei bei der Bank einreichen bis ${bis} (ein Bankarbeitstag vorher; Frist der Bank prüfen)`,
+      faelligFehler: 'Bitte einen Bankarbeitstag in diesem Monat wählen, frühestens am vorgeschlagenen Tag (die Datei braucht einen Bankarbeitstag Vorlauf). Ist der Monat vorbei, bleiben die Beiträge für Überweisung.',
+      wochentage: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+      spalten: { mitglied: 'Mitglied', jahr: 'Beitragsjahr', betrag: 'Offen', zahlweise: 'Zahlweise' },
+      lastschrift: 'Lastschrift',
+      ueberweisung: 'Überweisung',
+      gruende: {
+        'bezahlt': 'bereits bezahlt', 'kein-mandat': 'kein Mandat', 'nicht-gueltig': 'Mandat noch nicht gültig', 'verfallen': 'Mandat verfallen',
+        'keine-iban': 'IBAN fehlt', 'vorab': 'Vorabinformation fehlt',
+      },
+      /** @param {number} n @param {number} l */
+      summe: (n, l) => `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'} · ${l} per Lastschrift`,
+      sammel: 'Sammellastschrift',
+      /** @param {number} n */
+      sammelText: n => `${n} ${n === 1 ? 'Einzug' : 'Einzüge'} · eine Buchung auf dem Konto`,
+      listeDrucken: 'Liste für Überweiser drucken',
+      erstellen: 'SEPA-Datei erstellen (pain.008)',
+      erstellt: 'Erstellt …',
+      dateiHinweis: 'Die Datei enthält nur Beiträge mit gültigem Mandat und erfüllter Vorabinformation; die übrigen bleiben offen für Überweisung. Die App reicht nichts bei der Bank ein: Datei im Online-Banking hochladen und freigeben.',
+      /** @param {string} datei @param {string} am @param {string} von @param {number} n @param {string} summe @param {string} faellig */
+      datei: (datei, am, von, n, summe, faellig) => [datei, ` · erstellt ${am}${von ? ` von ${von}` : ''} · ${n} ${n === 1 ? 'Einzug' : 'Einzüge'} · ${summe} · Fälligkeit ${faellig}`],
+      herunterladen: 'Erneut herunterladen',
+      keineIban: 'Datei nicht möglich: Für ein Mandat fehlt die IBAN. Bitte neu laden.',
+      laufSpalten: { mitglied: 'Mitglied', mandat: 'Mandat', betrag: 'Betrag', stand: 'Stand', aktion: 'Aktion' },
+      /** @param {string} d */
+      eingereicht: d => `eingereicht · Einzug ${d}`,
+      /** @param {string} d */
+      bezahlt: d => `bezahlt am ${d}`,
+      /** @param {string} d */
+      rueckgabe: d => `Rücklastschrift ${d}`,
+      /** @param {string} grund */
+      wiederOffen: grund => `${grund} · wieder offen`,
+      eingezogen: 'eingezogen',
+      gutschreiben: 'Einzug gutgeschrieben',
+      /** @param {string} d */
+      gutschreibenAb: d => `„Einzug gutgeschrieben“ ab dem Einzugstag (${d}), wenn die Sammelbuchung auf dem Konto steht.`,
+      verwerfen: 'Lauf verwerfen',
+      ruecklastschrift: 'Rücklastschrift',
+      /** @param {string} am @param {string} von */
+      gutgeschriebenHinweis: (am, von) => `„Einzug gutgeschrieben“ (am ${am}${von ? ` von ${von}` : ''}) hat die Zahlungen mit Art „Lastschrift“ eingetragen. Eine Rücklastschrift storniert die Zahlung mit Rückgabegrund; der Beitrag ist dann wieder offen (Mahnung, B4). Bankgebühren für Rücklastschriften trägt der Verein – die Satzung sieht keine Umlage vor.`,
+      offenHinweis: 'Datei im Online-Banking hochladen. Wurde sie nicht eingereicht, den Lauf verwerfen – dann lässt sich eine neue Datei erstellen.',
+      /** @param {string} ref @param {string} jahr */
+      zweck: (ref, jahr) => `Mitgliedsbeitrag ${jahr} Mandat ${ref}`,
+      angelegt: 'SEPA-Datei erstellt und heruntergeladen.',
+      gutgeschrieben: 'Zahlungen „Lastschrift“ eingetragen.',
+      verworfen: 'Lauf verworfen.',
+      rueckErfasst: 'Rücklastschrift erfasst – der Beitrag ist wieder offen.',
+      fehler: {
+        recht: 'Lastschriften erstellt nur der Kassenwart.',
+        pruefung: 'Nicht möglich: Datum, Mandat oder Vorabinformation passen nicht (oder keine Lastschrift im Monat). Bitte neu laden und prüfen.',
+        doppelt: 'Für diesen Monat gibt es schon einen Lauf. Bitte neu laden.',
+        fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+      },
+      gutschriftDialog: {
+        titel: 'Einzug gutgeschrieben',
+        am: 'Gutgeschrieben am',
+        amHilfe: 'Tag der Sammelbuchung auf dem Kontoauszug – nicht vor dem Einzug, nicht in der Zukunft',
+        /** @param {number} n @param {string} summe */
+        text: (n, summe) => `Trägt für ${n} ${n === 1 ? 'Beitrag' : 'Beiträge'} (${summe}) je eine Zahlung „Lastschrift“ ein und setzt den letzten Einzug am Mandat.`,
+        knopf: 'Gutschrift eintragen',
+        fehler: 'Bitte ein Datum ab dem Einzugstag, nicht in der Zukunft.',
+      },
+      verwerfenDialog: {
+        titel: 'Lauf verwerfen',
+        text: 'Nur, wenn die Datei nicht bei der Bank eingereicht wurde (oder die Bank sie abgelehnt hat). Danach lässt sich eine neue Datei erstellen; im Verlauf bleibt der Lauf als verworfen stehen.',
+        knopf: 'Lauf verwerfen',
+      },
+      rueckDialog: {
+        titel: 'Rücklastschrift erfassen',
+        lastschrift: 'Lastschrift',
+        am: 'Rückbuchung am',
+        grund: 'Grund',
+        grundHilfe: 'aus dem Kontoauszug: AC04 Konto erloschen, AM04 Deckung, MD01 kein Mandat, MD06 Widerspruch, MS02/MS03 sonstiger Grund',
+        gruende: {
+          AC04: 'AC04 – Konto erloschen', AM04: 'AM04 – keine Deckung', MD01: 'MD01 – kein Mandat', MD06: 'MD06 – Widerspruch des Zahlers',
+          MS02: 'MS02 – Grund nicht genannt (Zahler)', MS03: 'MS03 – Grund nicht genannt (Bank)',
+        },
+        /** @param {string} offen @param {boolean} endet */
+        danach: (offen, endet) => `Danach: Zahlung storniert, Beitrag wieder offen ${offen}. ${endet ? 'Das Mandat wird beendet – für den nächsten Einzug ein neues Mandat einholen.' : 'Das Mandat bleibt; der Kassenwart klärt mit dem Mitglied.'}`,
+        knopf: 'Rücklastschrift speichern',
+        fehler: 'Bitte ein Datum ab dem Einzug, nicht in der Zukunft.',
+      },
+    },
+    /** Vorabinformation bei Änderung (Mockup B5 S9) */
+    vorabSeite: {
+      titel: 'Vorabinformation zur Lastschrift',
+      box: 'Vorabinformation',
+      mitglied: 'Mitglied',
+      grund: 'Grund',
+      /** @param {string} alt @param {string} neu */
+      betragGeaendert: (alt, neu) => `Betrag geändert: ${alt} → ${neu}`,
+      /** @param {string} alt @param {string} neu */
+      monatGeaendert: (alt, neu) => `Einzugsmonat geändert: ${alt} → ${neu}`,
+      zuSpaet: 'letzte Vorabinformation zu spät für diesen Einzug',
+      keine: 'noch keine Vorabinformation',
+      einzug: 'Einzug',
+      form: 'Form',
+      formen: { brief: 'Brief', email: 'E-Mail' },
+      /** @param {string} bis @param {string} name */
+      frist: (bis, name) => `Spätestens am ${bis} senden (14 Tage vor dem Einzug). Danach eintragen – erst dann kommt ${name} in die SEPA-Datei.`,
+      /** @param {string} name */
+      zuSpaetFuerLauf: name => `Die Frist für diesen Einzug ist verstrichen – ${name} zahlt diesmal per Überweisung; die Vorabinformation gilt ab dem nächsten Einzug.`,
+      kopieren: 'Text kopieren',
+      kopiert: 'Text kopiert.',
+      nichtKopiert: 'Kopieren nicht möglich – Text bitte markieren und kopieren.',
+      emailOeffnen: 'Im E-Mail-Programm öffnen',
+      briefDrucken: 'Brief drucken',
+      eintragen: 'Als mitgeteilt eintragen',
+      eingetragen: 'Vorabinformation eingetragen.',
+      emailText: 'E-Mail-Text (bearbeitbar)',
+      keineEmail: 'Keine E-Mail-Adresse hinterlegt – bitte per Brief.',
+      keineAnschrift: 'Keine Anschrift hinterlegt – bitte per E-Mail.',
+      nichtNoetig: 'Für diesen Beitrag ist keine neue Vorabinformation nötig.',
+      unbekannt: 'Diesen Beitrag gibt es in diesem Monat nicht.',
+      zurueck: 'Zurück',
+      briefTitel: 'Vorabinformation zur SEPA-Lastschrift',
+      betreffZeile: 'Betreff: ',
+      /** @param {string} d */
+      betreff: d => `Ihr Mitgliedsbeitrag – Lastschrift am ${d}`,
+      /** @param {{ betrag: string, datum: string, monat: string, iban: string, glaeubigerId: string, referenz: string }} x */
+      absaetze: x => [
+        `Ihr Mitgliedsbeitrag beträgt ${x.betrag} je Beitragsjahr. Wir ziehen ihn am ${x.datum} und danach jährlich im ${x.monat} per SEPA-Lastschrift von Ihrem Konto ${x.iban} ein.`,
+        `Gläubiger-ID: ${x.glaeubigerId}\nMandatsreferenz: ${x.referenz}`,
+        'Bitte sorgen Sie für ausreichende Deckung. Fragen? Antworten Sie einfach auf diese E-Mail.',
+      ],
+      /** @param {string} anrede */
+      anrede: anrede => `Guten Tag ${anrede},`,
+      /** @param {string} name @param {string} verein */
+      gruss: (name, verein) => `Mit freundlichen Grüßen\n${name ? `${name}, ` : ''}Kassenwart\n${verein}`,
+      fehler: {
+        recht: 'Vorabinformationen trägt nur der Kassenwart ein.',
+        pruefung: 'Nicht gespeichert: Datum oder Angaben passen nicht. Bitte neu laden.',
+        doppelt: 'Schon eingetragen.',
+        fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
+      },
+    },
     // Einstellungen → Verein (S1, S2, S19)
     bankTitel: 'Bankverbindung des Vereins',
     sepaTitel: 'SEPA-Lastschrift',
@@ -960,7 +1115,7 @@ export const Texte = {
     /** @param {string} d */
     gekuendigt: d => `gekündigt zum ${d}`,
     keine: 'Noch keine Mitglieder.',
-    laufInfo: 'Alle Mitglieder, deren Beitrag in diesem Monat eingezogen wird (§ 5 Abs. 3). Die Sollstellung legt die Beträge fest; Zahlungen erfassen folgt mit B3, Lastschrift mit B5.',
+    laufInfo: 'Alle Mitglieder, deren Beitrag in diesem Monat eingezogen wird (§ 5 Abs. 3). Die Sollstellung legt die Beträge fest; Zahlungen unter „Zahlungen“, die SEPA-Lastschrift darunter (nur Kassenwart).',
     laufSpalten: { name: 'Mitglied', jahr: 'Beitragsjahr', faellig: 'Fällig', soll: 'Soll', hinweis: 'Hinweis' },
     /** @param {string} f @param {string} e */
     gestundetBis: (f, e) => `${f} · Einzug ${e}`,

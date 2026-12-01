@@ -34,6 +34,8 @@ const PFADE = {
   person: <><circle cx="12" cy="8" r="4" /><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6" /></>,
   verlauf: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
   haken: <path d="M4 12l5 5L20 6" />,
+  datei: <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M12 10v7M9 14l3 3 3-3" /></>,
+  zurueck: <path d="M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
 };
 
 /**

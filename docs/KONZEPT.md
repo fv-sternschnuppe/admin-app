@@ -269,6 +269,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Lastschrift-Mandat: IBAN (ADR 0017) | 14 Monate nach dem letzten Einzug bzw. dem Ende des Mandats (Erstattungsfrist bei bestrittenem Mandat 13 Monate) | Löschung (bis D2 von Hand, SUPABASE.md) |
 | Lastschrift-Mandat mit gekürzter IBAN, Vorabinformationen (ADR 0017) | wie die Stammdaten nach Austritt | Löschung bzw. Anonymisierung (D2); mit dem Mitglied gelöscht |
 | Reservierte Mandatsreferenz (Referenz, Mitglied, Zeitpunkt; ADR 0017) | wie das Mitglied | mit dem Mitglied gelöscht |
+| Lastschriftläufe und Lastschriften (ohne IBAN; ADR 0017) | 10 Jahre als Buchungsgrundlage wie Zahlungen (§ 147 AO) | Löschung; bis dahin am anonymisierten Mitglied – Mandate mit Lastschriften werden bis dahin nicht gelöscht, sondern anonymisiert (Kontoinhaber, gekürzte IBAN; D2) |
 | Mahnungen (ADR 0016) | ein Jahr nach Ende des Jahres, in dem der gemahnte Beitrag beglichen oder storniert wurde; nach einem Ausschluss wie die Angaben zum Ende | Löschung (bis D2 von Hand, SUPABASE.md); spätestens mit der Anonymisierung |
 | Anträge ohne Entscheidung bzw. ohne Aushändigung | nach 12 Monaten prüfen (zurückziehen oder abschließen) | Anzeige fälliger Fälle mit D2 |
 | Änderungsprotokoll (Audit, ADR 0011) | 2 Jahre; Einträge zu gelöschten oder anonymisierten Mitgliedern mit diesen, ihre Nennung als ändernde Person (`geaendert_von_mitglied`) geleert | Löschung (D2) |

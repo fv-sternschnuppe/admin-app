@@ -10,7 +10,7 @@ import { centAus, ergebnis } from './beitraege.js';
 /**
  * @typedef {import('./beitraege.js').SollstellungZeile} SollstellungZeile
  * @typedef {import('./beitraege.js').Ergebnis} Ergebnis
- * @typedef {'ueberweisung' | 'bar'} Zahlart
+ * @typedef {'ueberweisung' | 'bar' | 'lastschrift'} Zahlart
  * @typedef {{ id: string, sollstellung_id: string, mitglied_id: string, eingang_am: string, betrag: number, art: Zahlart,
  *   erfasst_am: string, erfasst_von_mitglied: string | null, storniert_am: string | null, storniert_von_mitglied: string | null,
  *   storno_grund: string | null }} ZahlungZeile

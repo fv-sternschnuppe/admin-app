@@ -22,6 +22,7 @@ import { BeitraegeReiter, Zahlungen, ZahlungenAmMitglied } from './zahlungen.jsx
 import { Icon } from './icons.jsx';
 import { Mahnliste, MahnungenAmMitglied, MahnungErstellen } from './mahnungen.jsx';
 import { MandatAmMitglied } from './mandate.jsx';
+import { LastschriftImLauf, VorabSeite } from './lastschrift.jsx';
 
 const T = Texte.beitraege;
 const D = T.dialog;
@@ -46,6 +47,8 @@ export function Beitraege({ unter }) {
   if (unter === 'mahnungen') return <Mahnliste />;
   const mahnung = unter?.match(/^mahnungen\/([^/]+)$/);
   if (mahnung) return <MahnungErstellen key={unter} mitgliedId={mahnung[1]} />;
+  const vorab = unter?.match(/^lauf\/(\d{4}-\d{2})\/vorab\/([^/]+)$/);
+  if (vorab) return <VorabSeite key={unter} monat={vorab[1]} sollId={vorab[2]} />;
   return lauf ? <Beitragslauf key={unter} monat={lauf[1]} /> : <Uebersicht />;
 }
 
@@ -217,6 +220,7 @@ function Beitragslauf({ monat }) {
           <button type="button" class="knopf primaer" disabled={sendet} onClick={anlegen}><Icon name="ok" />{sendet ? T.legtAn : T.anlegen(nameKurz)}</button>
         )}
       </div>
+      <LastschriftImLauf key={schon} monat={monat} namen={new Map(stand.mitglieder.map(m => [m.id, m.name]))} />
     </>
   );
 }
