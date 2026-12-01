@@ -450,6 +450,5 @@ Bundesbank (`DE98ZZZ09999999999`). Neues ist gestrichelt umrandet.
 11. **Umsetzung geteilt:** B5a Datenbank (ADR), B5b Einstellungen, Mandate und Formular, B5c SEPA-Datei, Einzug,
     Rücklastschrift und Vorabinformation.
 
-**Offen:** Darf bei längerer Abwesenheit des Kassenwarts der Vorsitz bzw. die Stellvertretung die SEPA-Datei
-erstellen (und sieht dann die IBAN)? Vorschlag: nein – Vertretung über die Übergabe an einen neuen Kassenwart
-(`docs/dev/UEBERGABE.md`).
+**Entschieden:** Lastschriften (SEPA-Datei) erstellt **nur der Kassenwart** – auch bei längerer Abwesenheit keine
+Vertretung durch Vorsitz oder Stellvertretung; dann Übergabe an einen neuen Kassenwart (`docs/dev/UEBERGABE.md`).
