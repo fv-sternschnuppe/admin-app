@@ -7,6 +7,7 @@ import {
   filtere, formular, ladeMitglied, ladeMitglieder, ladeVerlauf, pruefe, speichere, zeileAus,
 } from '../daten/mitglieder.js';
 import { ladeAntrag } from '../daten/aufnahme.js';
+import { endenZumJahreswechsel, stand } from '../daten/austritt.js';
 import { darfEintritt } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
@@ -16,6 +17,7 @@ import { datumIso, datumKurz } from '../zeit.js';
 import { gehe, offeneAntraege, offeneLaden, rolle } from './core.js';
 import { Icon } from './icons.jsx';
 import { Aufnahme } from './aufnahme.jsx';
+import { EndeAbschnitt, Kuendigungsbestaetigung } from './austritt.jsx';
 
 const T = Texte.mitglieder;
 const F = T.formular;
@@ -33,6 +35,8 @@ export function Mitglieder({ unter }) {
   // key: beim Wechsel zwischen Unterseiten (z. B. Bearbeiten → Neu) den Zustand nicht übernehmen
   if (unter === 'neu') return <Bearbeiten key="neu" id={null} />;
   const [id, zusatz] = unter.split('/');
+  // Kündigungsbestätigung wie der Abschnitt nur für Vorsitz, Stellv., Administrator
+  if (zusatz === 'kuendigung') return darfEintritt(rolle.value) ? <Kuendigungsbestaetigung key={unter} id={id} /> : <Detail key={unter} id={id} />;
   return zusatz === 'bearbeiten' ? <Bearbeiten key={unter} id={id} /> : <Detail key={unter} id={id} />;
 }
 
@@ -57,9 +61,12 @@ export function Reiter({ aktiv }) {
 
 /** @param {{ m: Mitglied }} props */
 function Status({ m }) {
-  return m.aktuell
-    ? <span class="status ok"><Icon name="ok" />{T.aktiv}</span>
-    : <span class="status keins"><Icon name="strich" />{T.ausgetreten(datumKurz(m.ausgetreten_am ?? ''))}</span>;
+  const s = stand(m, heute());
+  if (s.stand === 'aktiv') return <span class="status ok"><Icon name="ok" />{T.aktiv}</span>;
+  const text = T.stand[s.stand](datumKurz(s.am ?? ''));
+  return s.stand === 'gekuendigt'
+    ? <span class="status warten"><Icon name="uhr" />{text}</span>
+    : <span class="status keins"><Icon name="strich" />{text}</span>;
 }
 
 /** @param {{ m: Mitglied }} props */
@@ -69,7 +76,7 @@ function Art({ m }) {
 
 /** @param {{ m: Mitglied }} props */
 function Stimme({ m }) {
-  if (m.stimmberechtigt) return <span class="stimme"><Icon name="haken" />{T.ja}</span>;
+  if (m.stimmberechtigt) return <span class="stimme"><Icon name="haken" />{m.ausgetreten_am ? T.jaBis(datumKurz(m.ausgetreten_am)) : T.ja}</span>;
   return <span class="stimme nein">{m.aktuell && m.art === 'natuerlich' && m.volljaehrig === null ? T.alterOffen : T.nein}</span>;
 }
 
@@ -102,6 +109,7 @@ function Liste() {
   }, []);
 
   const treffer = Array.isArray(liste) ? filtere(liste, filter) : [];
+  const jahreswechsel = Array.isArray(liste) ? endenZumJahreswechsel(liste, heute()) : 0;
   const gefiltert = filter.suche !== '' || filter.stimme !== 'egal' || filter.status !== 'aktuell';
   return (
     <>
@@ -111,6 +119,7 @@ function Liste() {
         <a class="knopf primaer schwebend-mobil" href={adresse('mitglieder/neu')}><Icon name="plus" /><span>{T.anlegen}</span></a>
       </div>
       <Reiter aktiv="mitglieder" />
+      {jahreswechsel > 0 && <div class="kasten-info"><Icon name="info" /><span>{T.jahreswechsel(jahreswechsel, datumKurz(`${heute().slice(0, 4)}-12-31`))}</span></div>}
       <div class="werkzeug">
         <label class="suche"><Icon name="suche" /><span class="unsichtbar">{T.sucheLabel}</span>
           <input type="search" placeholder={T.suche} value={filter.suche} onInput={e => setFilter({ ...filter, suche: e.currentTarget.value })} />
@@ -167,7 +176,10 @@ function wert(feld, w) {
   if (feld === 'amt') return AMT_NAMEN[/** @type {import('../regeln/aemter.js').Amt} */ (w)] ?? String(w);
   const A = Texte.aufnahme;
   /** @type {Record<string, Record<string, string>>} */
-  const werte = { status: A.stati, antrag_form: A.formen, beschluss_form: A.dialog.formen, aushaendigung_art: A.dialog.arten };
+  const werte = {
+    status: A.stati, antrag_form: A.formen, beschluss_form: A.dialog.formen, aushaendigung_art: A.dialog.arten,
+    kuendigung_form: Texte.austritt.dialog.formen, ausschluss_form: A.dialog.formen,
+  };
   if (werte[feld]?.[String(w)]) return werte[feld][String(w)];
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(w))) return datumKurz(String(w));
   return String(w);
@@ -177,7 +189,7 @@ function wert(feld, w) {
 function Detail({ id }) {
   const [m, setM] = useState(/** @type {Mitglied | 'unbekannt' | null | 'laedt'} */ ('laedt'));
   const [verlauf, setVerlauf] = useState(/** @type {import('../daten/mitglieder.js').Eintrag[] | null} */ (null));
-  useEffect(() => {
+  const laden = () => {
     const client = supabase();
     if (!client) { setM(null); return; }
     (async () => {
@@ -185,13 +197,14 @@ function Detail({ id }) {
       setM(mitglied);
       setVerlauf(verlauf);
     })();
-  }, [id]);
+  };
+  useEffect(laden, [id]);
 
   if (m === 'laedt') return <p class="leise" role="status">{T.laedt}</p>;
   if (m === null) return <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div>;
   if (m === 'unbekannt') return <><Zurueck /><p>{T.unbekannt}</p></>;
   if (!m.eingetreten_am) return <><Zurueck /><p><a href={adresse(`mitglieder/aufnahme/${m.id}`)}>{T.zumAntrag}</a></p></>;
-  const stimm = m.stimmberechtigt ? (m.art === 'juristisch' ? T.stimmOrg : T.stimmJa)
+  const stimm = m.stimmberechtigt ? (m.ausgetreten_am ? T.stimmBis(datumKurz(m.ausgetreten_am)) : m.art === 'juristisch' ? T.stimmOrg : T.stimmJa)
     : !m.aktuell ? T.stimmEnde : m.volljaehrig === null ? T.stimmOffen : T.stimmNein;
   return (
     <>
@@ -210,11 +223,12 @@ function Detail({ id }) {
           </dl></section>
           <section class="box"><h2>{T.mitgliedschaft}</h2><dl>
             <dt>{T.seit}</dt><dd>{datumKurz(m.eingetreten_am)}</dd>
-            <dt>{T.ende}</dt><dd>{m.ausgetreten_am ? datumKurz(m.ausgetreten_am) : <span class="leise">{T.endeOffen}</span>}</dd>
+            <dt>{T.ende}</dt><dd><Ende m={m} /></dd>
             {m.art === 'natuerlich' && <><dt>{T.volljaehrig}</dt><dd>{m.volljaehrig === null ? T.nichtAngegeben : m.volljaehrig ? T.ja : T.nein}</dd></>}
             <dt>{T.stimmberechtigt}</dt><dd>{stimm} <span class="leise">(§ 4 Abs. 7)</span></dd>
             <dt>{T.amt}</dt><dd>{m.amt ? AMT_NAMEN[m.amt] : <span class="leise">{T.keinAmt}</span>}</dd>
           </dl></section>
+          {darfEintritt(rolle.value) && <EndeAbschnitt m={m} geaendert={laden} />}
           <section class="box"><h2>{T.beitraege}</h2><p class="leise klein-text">{T.beitraegeText}</p></section>
         </div>
         <section class="box"><h2><Icon name="verlauf" />{T.verlauf}</h2>
@@ -239,6 +253,21 @@ function Detail({ id }) {
       </div>
     </>
   );
+}
+
+/**
+ * Ende der Mitgliedschaft mit Grund (Mockup M4, S5).
+ * @param {{ m: Mitglied }} props
+ */
+function Ende({ m }) {
+  if (!m.ausgetreten_am) return <span class="leise">{T.endeOffen}</span>;
+  const G = T.endeGrund;
+  const grund = m.status === 'ausgeschlossen' ? [G.ausschluss(Texte.aufnahme.dialog.formen[m.ausschluss_form ?? ''] ?? ''), '§ 4 Abs. 3–4']
+    : m.status === 'verstorben' ? [G.verstorben, '§ 4 Abs. 3']
+    : m.status === 'erloschen' ? [G.erloschen, '§ 4 Abs. 3']
+    : m.kuendigung_am ? [G.kuendigung(datumKurz(m.kuendigung_am), Texte.austritt.dialog.formen[m.kuendigung_form ?? 'brief']), '§ 4 Abs. 3']
+    : null;
+  return <>{datumKurz(m.ausgetreten_am)}{grund && <> – {grund[0]} <span class="leise">{grund[1]}</span></>}</>;
 }
 
 const Zurueck = () => <div class="pfad"><a href={adresse('mitglieder')}>{T.zurueck}</a></div>;

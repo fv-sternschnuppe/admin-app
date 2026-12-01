@@ -24,8 +24,11 @@
 - Mitglieder → Aufnahme nach Mockup M3: Anträge erfassen, Entscheidung des Vorstands (annehmen, ablehnen ohne Begründung, zurückgezogen), Aufnahmebestätigung als Brief zum Drucken, Aushändigung macht zum Mitglied; Zahl offener Anträge an „Mitglieder“ (M3b).
 - Entscheidung F15: bestehende Mitglieder legt jedes Vorstandsmitglied direkt als „aktiv“ an.
 - Ende der Mitgliedschaft in der Datenbank: Kündigung mit berechnetem Austritt (31.12., ab 4.12. Folgejahr), Ausschluss mit Zweidrittelmehrheit, Tod bzw. Erlöschen; Ämter enden mit; nur Vorsitz, stellv. Vorsitz, Administrator (M4a).
+- Mitglied → „Mitgliedschaft beenden“ nach Mockup M4: Kündigung erfassen mit Termin (zu spät → Folgejahr), Kündigungsbestätigung als Brief, Ausschluss mit Ja-/Nein-Stimmen und Zweidrittelmehrheit, Tod bzw. Erlöschen; Hinweis, wenn ein Amt endet; Stand und „stimmberechtigt bis“ in Liste und Detail, Hinweis zum Jahreswechsel. Entscheidungen F16–F19 (M4b).
 
 ### Behoben
+
+- Druck-Symbol an „Bestätigung drucken“ fehlte (Aufnahme).
 
 - Vorstand & Konten: Bei unbesetzten Ämtern erklärt ein Hinweis, wie weitere Vorstandsmitglieder dazukommen (vorher gab es dann keinen Knopf und keine Erklärung).
 - Impressum und Datenschutz zeigen ohne Anmeldung nicht mehr den App-Rahmen mit Navigation.

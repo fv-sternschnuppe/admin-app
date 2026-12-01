@@ -87,6 +87,7 @@ export async function angemeldet(page, email = CARLA, rolle = /** @type {keyof t
 const ROLLEN = {
   kassenwart: { mitglied: { art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, ausgetreten_am: null }, admin: false, aemter: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] },
   admin: { mitglied: null, admin: true, aemter: [] },
+  vorsitz: { mitglied: { art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null, ausgetreten_am: null }, admin: false, aemter: [{ amt: 'vorsitz', von: '2026-11-22', bis: null }] },
   mitglied: { mitglied: { art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ausgetreten_am: null }, admin: false, aemter: [] },
   ehemalig: { mitglied: { art: 'natuerlich', vorname: 'David', nachname: 'Schreiber', organisation: null, ausgetreten_am: '2026-11-23' }, admin: false, aemter: [{ amt: 'schriftwart', von: '2026-11-22', bis: '2026-11-23' }] },
   'ohne-mitglied': { mitglied: null, admin: false, aemter: [] },
@@ -160,11 +161,11 @@ export async function kontenNachbilden(page, o = {}) {
 
 /** Mitglieder für „Verein → Mitglieder“ (fiktiv, AGENTS.md) */
 export const MITGLIEDER = [
-  { id: 'm-anna', art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null, ansprechperson: null, strasse: 'Lindenweg 1', plz: '27793', ort: 'Wildeshausen', email: 'anna.beispiel@example.org', telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [{ amt: 'vorsitz', von: '2026-11-22', bis: null }] },
-  { id: 'm-carla', art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, ansprechperson: null, strasse: 'Kassenweg 2', plz: '27793', ort: 'Wildeshausen', email: 'carla.kasse@example.org', telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] },
-  { id: 'm-emil', art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ansprechperson: null, strasse: 'Regenbogenweg 7', plz: '27793', ort: 'Wildeshausen', email: 'emil.regenbogen@example.org', telefon: null, volljaehrig: null, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [] },
-  { id: 'm-kruemel', art: 'juristisch', vorname: null, nachname: null, organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel', strasse: 'Backstube 1', plz: '27793', ort: 'Wildeshausen', email: null, telefon: '0000 123456', volljaehrig: null, eingetreten_am: '2026-11-22', ausgetreten_am: null, aemter: [] },
-  { id: 'm-rita', art: 'natuerlich', vorname: 'Rita', nachname: 'Regenschirm', organisation: null, ansprechperson: null, strasse: null, plz: null, ort: 'Harpstedt', email: null, telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: '2026-11-25', aemter: [] },
+  { id: 'm-anna', art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null, ansprechperson: null, strasse: 'Lindenweg 1', plz: '27793', ort: 'Wildeshausen', email: 'anna.beispiel@example.org', telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: null, status: 'aktiv', aemter: [{ amt: 'vorsitz', von: '2026-11-22', bis: null }] },
+  { id: 'm-carla', art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, ansprechperson: null, strasse: 'Kassenweg 2', plz: '27793', ort: 'Wildeshausen', email: 'carla.kasse@example.org', telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: null, status: 'aktiv', aemter: [{ amt: 'kassenwart', von: '2026-11-22', bis: null }] },
+  { id: 'm-emil', art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, ansprechperson: null, strasse: 'Regenbogenweg 7', plz: '27793', ort: 'Wildeshausen', email: 'emil.regenbogen@example.org', telefon: null, volljaehrig: null, eingetreten_am: '2026-11-22', ausgetreten_am: null, status: 'aktiv', aemter: [] },
+  { id: 'm-kruemel', art: 'juristisch', vorname: null, nachname: null, organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel', strasse: 'Backstube 1', plz: '27793', ort: 'Wildeshausen', email: null, telefon: '0000 123456', volljaehrig: null, eingetreten_am: '2026-11-22', ausgetreten_am: null, status: 'aktiv', aemter: [] },
+  { id: 'm-rita', art: 'natuerlich', vorname: 'Rita', nachname: 'Regenschirm', organisation: null, ansprechperson: null, strasse: null, plz: null, ort: 'Harpstedt', email: null, telefon: null, volljaehrig: true, eingetreten_am: '2026-11-22', ausgetreten_am: '2026-11-25', status: 'ausgetreten', aemter: [] },
 ];
 
 /** Verlauf von Emil (Änderungsprotokoll) */
@@ -176,9 +177,10 @@ const VERLAUF = [
 /**
  * „Verein → Mitglieder“ nachbilden: Lesen, Anlegen, Ändern, Verlauf. Liefert die geschriebenen Zeilen.
  * @param {import('@playwright/test').Page} page
- * @param {{ speichern?: { status: number, json: object } }} [o]
+ * @param {{ speichern?: { status: number, json: object }, liste?: object[] }} [o] liste: statt MITGLIEDER
  */
 export async function mitgliederNachbilden(page, o = {}) {
+  const liste = /** @type {typeof MITGLIEDER} */ (o.liste ?? MITGLIEDER);
   /** @type {{ methode: string, url: string, inhalt: any }[]} */
   const geschrieben = [];
   await page.route(`${SUPABASE}/rest/v1/mitglieder*`, route => {
@@ -188,7 +190,7 @@ export async function mitgliederNachbilden(page, o = {}) {
     const filter = url.searchParams.get('id') ?? '';
     const id = filter.startsWith('eq.') ? filter.slice(3) : undefined;
     const ids = filter.startsWith('in.') ? filter.slice(4, -1).split(',').map(s => s.replace(/"/g, '')) : null;
-    if (req.method() === 'GET') return route.fulfill({ json: id ? MITGLIEDER.filter(m => m.id === id) : ids ? MITGLIEDER.filter(m => ids.includes(m.id)) : MITGLIEDER });
+    if (req.method() === 'GET') return route.fulfill({ json: id ? liste.filter(m => m.id === id) : ids ? liste.filter(m => ids.includes(m.id)) : liste });
     geschrieben.push({ methode: req.method(), url: req.url(), inhalt: req.postDataJSON() });
     if (o.speichern) return route.fulfill(o.speichern);
     const neu = { id: id ?? 'm-neu' };

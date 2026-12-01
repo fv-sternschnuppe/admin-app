@@ -12,7 +12,8 @@ import { namen } from './rolle.js';
  *   id: string, art: 'natuerlich' | 'juristisch', vorname: string | null, nachname: string | null,
  *   organisation: string | null, ansprechperson: string | null, strasse: string | null, plz: string | null,
  *   ort: string | null, email: string | null, telefon: string | null, volljaehrig: boolean | null,
- *   eingetreten_am: string, ausgetreten_am: string | null, aemter: AmtZeit[],
+ *   eingetreten_am: string, ausgetreten_am: string | null, aemter: AmtZeit[], status: string,
+ *   kuendigung_am?: string | null, kuendigung_form?: 'brief' | 'email' | null, ausschluss_form?: 'sitzung' | 'umlauf' | null,
  * }} Zeile
  * @typedef {Zeile & { name: string, aktuell: boolean, stimmberechtigt: boolean,
  *   amt: import('../regeln/aemter.js').Amt | null, amtstraeger: boolean }} Mitglied
@@ -21,7 +22,9 @@ import { namen } from './rolle.js';
  */
 
 export const SPALTEN = 'id, art, vorname, nachname, organisation, ansprechperson, strasse, plz, ort, email, telefon, '
-  + 'volljaehrig, eingetreten_am, ausgetreten_am, aemter(amt, von, bis)';
+  + 'volljaehrig, eingetreten_am, ausgetreten_am, status, aemter(amt, von, bis)';
+/** Im Detail zusätzlich die Angaben zum Ende (M4b); die Liste braucht sie nicht (Datensparsamkeit) */
+const DETAIL_SPALTEN = `${SPALTEN}, kuendigung_am, kuendigung_form, ausschluss_form`;
 
 /**
  * Anzeige-Daten eines Mitglieds an einem Tag.
@@ -154,7 +157,7 @@ export async function ladeMitglieder(client, heute) {
  * @returns {Promise<Mitglied | 'unbekannt' | null>}
  */
 export async function ladeMitglied(client, id, heute) {
-  const { data, error } = await client.from('mitglieder').select(SPALTEN).eq('id', id).maybeSingle();
+  const { data, error } = await client.from('mitglieder').select(DETAIL_SPALTEN).eq('id', id).maybeSingle();
   if (error) return melde('Mitglied', error);
   return data ? aufbereiten(data, heute) : 'unbekannt';
 }

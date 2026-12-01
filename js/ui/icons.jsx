@@ -20,6 +20,7 @@ const PFADE = {
   bau: <><path d="M3 21h18M5 21V10l7-5 7 5v11" /><path d="M9 21v-6h6v6" /></>,
   schliessen: <path d="M6 6l12 12M18 6L6 18" />,
   personPlus: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M19 8v6M16 11h6" /></>,
+  drucken: <><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" /><rect x="6" y="14" width="12" height="7" /></>,
   uhr: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   strich: <><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></>,
   schloss: <><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,

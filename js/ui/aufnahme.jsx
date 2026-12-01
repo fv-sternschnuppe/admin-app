@@ -9,7 +9,8 @@ import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
-import { gehe, offeneLaden, vereinStatus } from './core.js';
+import { Brief } from './brief.jsx';
+import { gehe, offeneLaden } from './core.js';
 import { Icon } from './icons.jsx';
 import { Reiter } from './mitglieder.jsx';
 
@@ -228,7 +229,7 @@ function AntragDetail({ id }) {
 }
 
 /**
- * Aufnahmebestätigung (Mockup M3, S6): Brief DIN A4, Druck über den Browser. Neutrale Anrede, keine Anrede gespeichert.
+ * Aufnahmebestätigung (Mockup M3, S6): Brief DIN A4, Druck über den Browser.
  * @param {{ id: string }} props
  */
 function Bestaetigung({ id }) {
@@ -243,37 +244,8 @@ function Bestaetigung({ id }) {
   const B = A.brief;
   // nur nach der Annahme (sonst gäbe es keinen Beschluss zu bestätigen)
   if (a.status !== 'aufgenommen' && a.status !== 'aktiv') return <><a href={zuAntrag(a.id)}>{B.zurueck}</a><p>{B.erstNachAnnahme}</p></>;
-  const v = vereinStatus.value.zustand === 'verbunden' ? vereinStatus.value.verein : null;
-  const vereinName = v?.name ?? Texte.verein;
-  const anschrift = v ? [v.strasse, `${v.plz} ${v.ort}`] : Texte.rechtliches.anschriftErsatz;
-  const vertretung = v?.vertretenDurch ?? Texte.rechtliches.impressum.vertretungAllgemein;
   return (
-    <>
-      <div class="nicht-drucken knoepfe-leiste">
-        <a class="knopf sekundaer" href={zuAntrag(a.id)}>{B.zurueck}</a>
-        <button type="button" class="knopf primaer" onClick={() => window.print()}><Icon name="drucken" />{B.drucken}</button>
-        <span class="leise klein-text">{B.hinweis}</span>
-      </div>
-      <article class="brief" aria-label={B.titel}>
-        <header class="briefkopf">
-          <span class="brief-logo"><b>{vereinName}</b><small>{B.unterzeile}</small></span>
-          <span class="brief-anschrift">{anschrift[0]}<br />{anschrift[1]}<br />{Texte.rechtliches.vereinsEmail}</span>
-        </header>
-        <p class="absender">{vereinName} · {anschrift[0]} · {anschrift[1]}</p>
-        <p class="empfaenger">{a.name}{a.ansprechperson && <><br />{a.ansprechperson}</>}<br />{a.strasse}<br />{a.plz} {a.ort}</p>
-        <p class="brief-datum">{B.ortDatum(v?.ort ?? Texte.rechtliches.ortErsatz, datumKurz(heute()))}</p>
-        <h1>{B.titel}</h1>
-        <p>{B.anrede(a.ansprechperson ?? a.name)}</p>
-        <p>{B.text(datumKurz(a.antrag_am ?? ''), datumKurz(a.beschluss_am ?? ''))}</p>
-        <p>{B.beitrag}</p>
-        <p>{B.gruss}</p>
-        <div class="unterschriften"><span>{B.unterschrift(vertretung)}</span><span>{B.ausgehaendigt}</span></div>
-        <footer class="brief-fuss">
-          <span><b>{B.vorstand}</b><br />{vertretung}</span>
-          <span><b>{B.kontakt}</b><br />{Texte.rechtliches.vereinsEmail}</span>
-          <span><b>{B.verein}</b><br />{v?.registereintrag ?? B.register}</span>
-        </footer>
-      </article>
-    </>
+    <Brief titel={B.titel} zurueck={{ href: zuAntrag(a.id), text: B.zurueck }} an={a} zusatz={B.ausgehaendigt}
+      absaetze={[B.text(datumKurz(a.antrag_am ?? ''), datumKurz(a.beschluss_am ?? '')), B.beitrag, B.gruss]} />
   );
 }

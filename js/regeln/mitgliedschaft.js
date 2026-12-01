@@ -1,7 +1,7 @@
 /*
  * Mitgliedschaft nach Satzung § 4: Status und erlaubte Übergänge, Beginn und Ende, Kündigungsfrist, Stimmrecht,
  * Ende eines Amts mit der Mitgliedschaft. Reine Funktionen ohne DOM; Daten als YYYY-MM-DD (Europe/Berlin).
- * Auslegungen der Satzung: Konzept Kap. 9 Nr. 7–10, vom Vorstand entschieden (F11–F14).
+ * Auslegungen der Satzung: Konzept Kap. 9 Nr. 7–14, vom Vorstand entschieden (F11–F14, F16–F19).
  */
 
 /**
