@@ -20,6 +20,7 @@ import { rolle } from './core.js';
 import { Dialog, DFeld } from './dialog.jsx';
 import { BeitraegeReiter, Zahlungen, ZahlungenAmMitglied } from './zahlungen.jsx';
 import { Icon } from './icons.jsx';
+import { Mahnliste, MahnungenAmMitglied, MahnungErstellen } from './mahnungen.jsx';
 
 const T = Texte.beitraege;
 const D = T.dialog;
@@ -41,6 +42,9 @@ function plusMonat(m, n) {
 export function Beitraege({ unter }) {
   const lauf = unter?.match(/^lauf\/(\d{4}-\d{2})$/);
   if (unter === 'zahlungen') return <Zahlungen />;
+  if (unter === 'mahnungen') return <Mahnliste />;
+  const mahnung = unter?.match(/^mahnungen\/([^/]+)$/);
+  if (mahnung) return <MahnungErstellen key={unter} mitgliedId={mahnung[1]} />;
   return lauf ? <Beitragslauf key={unter} monat={lauf[1]} /> : <Uebersicht />;
 }
 
@@ -259,6 +263,8 @@ export function BeitragBox({ m }) {
     </dl>
       {/* Stand und Zahlungen je Beitragsjahr (Mockup B3, S4) */}
       <ZahlungenAmMitglied mitgliedId={m.id} />
+      {/* Mahnungen (Mockup B4, S6) */}
+      <MahnungenAmMitglied m={m} />
       {darf && jahr && <div class="knoepfe-reihe">
         <button type="button" class="knopf sekundaer klein" onClick={() => setOffen('beitrag')}><Icon name="stift" />{T.beitragAendern}</button>
         {/* Ermäßigung nur mit eigenem Mitglied (Trigger nachlass_pruefen, ADR 0013) */}
