@@ -1,6 +1,6 @@
 # ADR 0012: Online-Beitrittserklärung über die Edge Function `beitreten`
 
-- **Status:** Vorgeschlagen
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0002](0002-supabase-backend.md), [ADR 0009](0009-mitglieder-aemter-konten.md),
   [ADR 0010](0010-einladen-edge-function.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup
@@ -118,6 +118,16 @@ offensichtlichen Spam darf jedes Vorstandsmitglied verwerfen.
   (AGENTS.md: keine externen Laufzeit-Ressourcen) und ohne Cookies.
 - Gleiche Antwort bei Erfolg, Spam und Dubletten verrät weder, ob eine Adresse bekannt ist, noch, woran ein Bot
   scheitert.
+
+## Nachtrag 2026-12-01 (M6a umgesetzt)
+
+- `public.beitritt_anlegen(absender, eingabe)`: `eingabe = null` zählt nur (ungültig, verstecktes Feld, zu schnell);
+  Ergebnis `zu-viele`, `gezaehlt` oder `eingegangen`. Unvollständige Eingaben lehnt sie zusätzlich ab (23514).
+- Absender aus `X-Forwarded-For`: Stelle über das Secret `ABSENDER_STELLE` einstellbar (Standard: erster Eintrag,
+  fälschbar); am gehosteten Projekt noch zu klären (`docs/dev/SUPABASE.md`).
+- Löschen im SQL Editor (Administrator) lässt das Protokoll unverändert; in der App verwirft auch der Administrator
+  mit Protokoll ohne Angaben.
+- Im Formular „Antrag erfassen“ (M3) ist „Online“ nicht mehr wählbar; bestehende Online-Anträge behalten die Form.
 
 ## Konsequenzen
 

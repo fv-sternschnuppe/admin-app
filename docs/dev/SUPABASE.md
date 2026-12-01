@@ -156,6 +156,26 @@ ein Doppelbesetzen desselben Amts lehnt die Datenbank ab.
   (es könnte z. B. das Konto des Administrators sein). Der Administrator prüft unter *Authentication → Users*, ob das
   Konto der Person gehört, und verknüpft es per SQL wie in der Ersteinrichtung (`insert into public.profile …`).
 
+## Edge Function `beitreten` (M6a, ADR 0012)
+
+Öffentliches Formular „Mitglied werden“ – ohne Anmeldung (`verify_jwt = false`). Schreibt nur über
+`public.beitritt_anlegen` (Begrenzung, Dubletten, feste Werte).
+
+- **Pflicht nach dem ersten Ausrollen:** *Edge Functions → Secrets* `BEITRITT_SALZ` = langer Zufallswert (z. B.
+  `openssl rand -hex 32`), nirgends sonst speichern. Ohne Salz antwortet die Funktion mit 500 (Log: `kein-salz`).
+  Ein neues Salz macht nur die Begrenzung des laufenden Tages wirkungslos.
+- **Absender:** Die Funktion nimmt die IP-Adresse aus `X-Forwarded-For` (nur als Hash mit Datum und Salz).
+  Standard ist der erste Eintrag (vom Absender fälschbar; die Gesamtgrenzen schützen trotzdem). Ist am Projekt
+  geklärt, welcher Eintrag von Supabase stammt, setzt *Edge Functions → Secrets* `ABSENDER_STELLE` = Stelle von
+  rechts (1 = letzter Eintrag).
+- **Grenzen** (in `beitritt_anlegen`): 3 Versuche je Absender und Stunde, 50 Versuche in 24 Stunden, 30
+  unentschiedene Online-Anträge. Erreicht → die Seite verweist auf Papier und E-Mail.
+- **Lokal:** `printf 'BEITRITT_SALZ=lokal\n' > /tmp/beitritt.env && npx supabase functions serve --env-file /tmp/beitritt.env`;
+  Aufruf `POST http://127.0.0.1:54321/functions/v1/beitreten` mit `Content-Type: application/json`.
+- **Spam:** verwirft jedes Vorstandsmitglied in der App (nur unentschiedene Online-Anträge); im Änderungsprotokoll
+  bleibt nur „gelöscht“ mit Person und Zeitpunkt. Wer wann verworfen hat:
+  `select geaendert_am, geaendert_von_mitglied from public.audit_log where neu ->> 'verworfen' = 'true';`
+
 ## Impressum (G7)
 
 Name und Anschrift kommen aus der Tabelle `verein`. Die Namen der gesetzlichen Vertreter (Vorsitz und stellv.

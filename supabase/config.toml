@@ -429,3 +429,10 @@ enabled = true
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/einladen/index.js"
+
+# Edge Function „beitreten“ (M6a, ADR 0012): öffentliches Formular ohne Anmeldung – Schutz durch Prüfungen und
+# Begrenzung in der Funktion und in public.beitritt_anlegen
+[functions.beitreten]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/beitreten/index.js"

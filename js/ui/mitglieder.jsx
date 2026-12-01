@@ -395,7 +395,8 @@ function Bearbeiten({ id, als = 'mitglied' }) {
               <Feld name="antrag_am" label={A.eingang} typ="date" pflicht f={f} setze={setze} fehler={text('antrag_am')} />
               <div class="feld"><span class="label">{A.form}<span class="pflicht"> *</span></span>
                 <div class="optionen" role="radiogroup" aria-label={A.form}>
-                  {/** @type {const} */ (['papier', 'email', 'online']).map(w => (
+                  {/* „Online“ entsteht nur über das öffentliche Formular und bleibt dann so (M6a) */}
+                  {/** @type {('papier' | 'email' | 'online')[]} */ (f.antrag_form === 'online' ? ['online'] : ['papier', 'email']).map(w => (
                     <label class={f.antrag_form === w ? 'option an' : 'option'} key={w}>
                       <input type="radio" name="antrag_form" checked={f.antrag_form === w} onChange={() => setze('antrag_form', w)} />{A.formen[w]}
                     </label>

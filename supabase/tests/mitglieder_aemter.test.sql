@@ -62,7 +62,7 @@ insert into public.administratoren (user_id) values ('00000000-0000-4000-8000-00
 -- ===== Struktur und Rechte =====
 select table_privs_are('public', t, 'anon', array[]::text[], 'anon ohne Rechte auf ' || t)
   from unnest(array['mitglieder', 'aemter', 'profile', 'administratoren']) t;
-select table_privs_are('public', 'mitglieder', 'authenticated', array['SELECT', 'INSERT', 'DELETE'], 'mitglieder: Tabellenrechte');
+select table_privs_are('public', 'mitglieder', 'authenticated', array['SELECT', 'DELETE'], 'mitglieder: Tabellenrechte (anlegen nur einzelne Spalten, M6a)');
 select table_privs_are('public', 'aemter', 'authenticated', array['SELECT', 'INSERT', 'DELETE'], 'aemter: Tabellenrechte');
 select table_privs_are('public', 'profile', 'authenticated', array['SELECT', 'DELETE'], 'profile: Tabellenrechte (anlegen und ändern nur einzelne Spalten, G5c)');
 select ok(has_column_privilege('authenticated', 'public.profile', 'mitglied_id', 'UPDATE') and not has_column_privilege('authenticated', 'public.profile', 'konto_aktiv_seit', 'UPDATE'), 'profile: nur die Verknüpfung änderbar');
