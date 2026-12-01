@@ -176,3 +176,36 @@ export async function kategorieLoeschen(client, id) {
   if (error) return error.code === '23503' ? { fehler: 'pruefung' } : ergebnis(error);
   return Array.isArray(data) && data.length === 1 ? true : { fehler: 'recht' };
 }
+
+/**
+ * Eine Buchung mit allem für die Detailansicht: die andere Hälfte einer Umbuchung, Gegenbuchungen (auch zur Hälfte),
+ * die stornierte Buchung einer Gegenbuchung, Konten und Kategorien.
+ * @param {Abfrage} client
+ * @param {string} id
+ * @returns {Promise<{ buchung: Buchung, gruppe: Buchung[], konten: Konto[], kategorien: Kategorie[] } | 'unbekannt' | null>}
+ *   gruppe: die Buchung, ggf. die andere Hälfte, Gegenbuchungen dazu und das Original einer Gegenbuchung
+ */
+export async function ladeBuchung(client, id) {
+  const [b, k, kat] = await Promise.all([
+    client.from('buchungen').select(SPALTEN).eq('id', id).maybeSingle(),
+    client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis'),
+    client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv'),
+  ]);
+  const fehler = b.error ?? k.error ?? kat.error;
+  if (fehler) { console.warn('Buchung nicht geladen', fehler.code); return null; }
+  const buchung = /** @type {Buchung | null} */ (b.data);
+  if (!buchung) return 'unbekannt';
+  const ids = [buchung.id, ...(buchung.storno_von ? [buchung.storno_von] : [])];
+  const [halb, original] = await Promise.all([
+    buchung.umbuchung_id ? client.from('buchungen').select(SPALTEN).eq('umbuchung_id', buchung.umbuchung_id) : { data: [], error: null },
+    buchung.storno_von ? client.from('buchungen').select(SPALTEN).eq('id', buchung.storno_von) : { data: [], error: null },
+  ]);
+  if (halb.error || original.error) { console.warn('Buchung nicht geladen', (halb.error ?? original.error).code); return null; }
+  /** @type {Buchung[]} */
+  const vorher = [buchung, ...(halb.data ?? []), ...(original.data ?? [])];
+  const alleIds = [...new Set([...ids, ...vorher.map(x => x.id)])];
+  const st = await client.from('buchungen').select(SPALTEN).in('storno_von', alleIds);
+  if (st.error) { console.warn('Buchung nicht geladen', st.error.code); return null; }
+  const gruppe = [...new Map([...vorher, ...(st.data ?? [])].map(x => [x.id, x])).values()];
+  return { buchung, gruppe, konten: k.data ?? [], kategorien: kat.data ?? [] };
+}

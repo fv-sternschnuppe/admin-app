@@ -35,6 +35,9 @@ const PFADE = {
   verlauf: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>,
   haken: <path d="M4 12l5 5L20 6" />,
   datei: <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M12 10v7M9 14l3 3 3-3" /></>,
+  umbuchen: <path d="M4 8h14l-3-3M20 16H6l3 3" />,
+  storno: <><circle cx="12" cy="12" r="9" /><path d="M6 6l12 12" /></>,
+  beleg: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6" /></>,
   zurueck: <path d="M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3" />,
 };
 

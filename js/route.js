@@ -15,7 +15,7 @@ import { bereich, START } from './bereiche.js';
  */
 
 /** Bereiche mit Unterseiten (z. B. Detail eines Mitglieds) */
-const MIT_UNTERSEITEN = new Set(['mitglieder', 'beitraege', 'einstellungen']);
+const MIT_UNTERSEITEN = new Set(['mitglieder', 'beitraege', 'kasse', 'einstellungen']);
 
 /** Seiten außerhalb der Bereiche */
 const SEITEN = /** @type {const} */ ({
