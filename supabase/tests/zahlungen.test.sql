@@ -65,6 +65,8 @@ select ok(not has_table_privilege('service_role', 'public.zahlungen', 'TRUNCATE'
 select ok(not has_function_privilege('anon', 'intern.zahlung_pruefen()', 'execute'), 'anon ohne Prüffunktion');
 set local role anon;
 select throws_ok($$ select count(*) from public.zahlungen $$, '42501', null, 'anon liest keine Zahlungen');
+select throws_ok($$ insert into public.zahlungen (sollstellung_id, eingang_am, betrag, art) values ('30000000-0000-4000-8000-000000000007', '2026-11-05', 100, 'bar') $$, '42501', null, 'anon erfasst nicht');
+select throws_ok($$ update public.zahlungen set storniert_am = now(), storno_grund = 'x' $$, '42501', null, 'anon storniert nicht');
 reset role;
 
 -- ---------- Kassenwart erfasst (Teilzahlung, höchstens offen) ----------
@@ -108,6 +110,7 @@ reset role;
 select pg_temp.als('00000000-0000-4000-8000-0000000000a1');
 select lives_ok($$ insert into public.zahlungen (sollstellung_id, eingang_am, betrag, art) values ('30000000-0000-4000-8000-000000000007', intern.heute(), 300, 'ueberweisung') $$, 'Administrator ohne Mitglied erfasst');
 select is((select erfasst_von_mitglied from public.zahlungen where betrag = 300), null, 'erfasst von: leer (Lücke, ADR 0015)');
+select throws_ok($$ delete from public.zahlungen $$, '42501', null, 'Administrator löscht nicht über die API');
 reset role;
 
 -- ---------- Schriftwart, Mitglied ohne Amt, Konto ohne Mitglied ----------
@@ -117,14 +120,25 @@ select ok((select count(*) from public.audit_log where tabelle = 'zahlungen') > 
 select throws_ok($$ insert into public.zahlungen (sollstellung_id, eingang_am, betrag, art) values ('30000000-0000-4000-8000-000000000007', intern.heute(), 100, 'bar') $$, '42501', null, 'Schriftwart erfasst nicht');
 select is(pg_temp.zeilen($q$ update public.zahlungen set storniert_am = now(), storno_grund = 'x' where storniert_am is null $q$), 0, 'Schriftwart storniert nicht');
 reset role;
+-- „höchstens offen“ liest mit den Rechten der Erfassenden: jede erfassende Rolle sieht alle Sollstellungen und Zahlungen
+select pg_temp.als('00000000-0000-4000-8000-000000000003');
+select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '4/6', 'Erfassende sehen alle Sollstellungen und Zahlungen (Kassenwart)');
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-0000000000a1');
+select is((select count(*)::int from public.sollstellungen) || '/' || (select count(*)::int from public.zahlungen), '4/6', 'Erfassende sehen alle Sollstellungen und Zahlungen (Administrator ohne Mitglied)');
+select is(pg_temp.zeilen($q$ update public.zahlungen set storniert_am = now(), storno_grund = 'Testbuchung' where betrag = 300 $q$), 1, 'Administrator storniert');
+reset role;
+select is((select count(*)::int from public.audit_log where tabelle = 'zahlungen' and aktion = 'geaendert' and neu ? 'storno_grund'), 4, 'jedes Storno steht als Änderung im Protokoll');
 select pg_temp.als('00000000-0000-4000-8000-000000000005');
 select is((select count(*)::int from public.zahlungen), 0, 'Mitglied ohne Amt sieht keine Zahlungen (bis D4)');
 select is((select count(*)::int from public.audit_log where tabelle = 'zahlungen'), 0, 'Mitglied ohne Amt liest keinen Verlauf der Zahlungen');
 select throws_ok($$ insert into public.zahlungen (sollstellung_id, eingang_am, betrag, art) values ('30000000-0000-4000-8000-000000000005', intern.heute(), 100, 'bar') $$, '42501', null, 'Mitglied ohne Amt erfasst nicht');
+select is(pg_temp.zeilen($q$ update public.zahlungen set storniert_am = now(), storno_grund = 'x' $q$), 0, 'Mitglied ohne Amt storniert nicht');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000006');
 select is((select count(*)::int from public.zahlungen), 0, 'Konto ohne Mitglied sieht keine Zahlungen');
 select throws_ok($$ insert into public.zahlungen (sollstellung_id, eingang_am, betrag, art) values ('30000000-0000-4000-8000-000000000007', intern.heute(), 100, 'bar') $$, '42501', null, 'Konto ohne Mitglied erfasst nicht');
+select is(pg_temp.zeilen($q$ update public.zahlungen set storniert_am = now(), storno_grund = 'x' $q$), 0, 'Konto ohne Mitglied storniert nicht');
 reset role;
 
 -- Protokoll: Zahlung erfasst mit Mitglied (Verlauf am Mitglied)

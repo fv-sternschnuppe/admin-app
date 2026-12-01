@@ -120,10 +120,12 @@ export function pruefeZahlung(f, offen, heute) {
 export async function ladeZahlungsdaten(client, mitgliedId) {
   const nur = (/** @type {any} */ q) => mitgliedId ? q.eq('mitglied_id', mitgliedId) : q;
   const [s, z] = await Promise.all([
-    nur(client.from('sollstellungen').select(SOLL_SPALTEN).is('storniert_am', null)),
-    nur(client.from('zahlungen').select(SPALTEN)),
+    nur(client.from('sollstellungen').select(SOLL_SPALTEN, { count: 'exact' }).is('storniert_am', null)),
+    nur(client.from('zahlungen').select(SPALTEN, { count: 'exact' })),
   ]);
   if (s.error || z.error) { console.warn('Zahlungen nicht geladen', (s.error ?? z.error).code); return null; }
+  // abgeschnitten (Höchstzahl Zeilen je Abfrage): lieber nicht anzeigen als falsche Summen
+  if ((s.count ?? 0) > (s.data ?? []).length || (z.count ?? 0) > (z.data ?? []).length) { console.warn('Zahlungen unvollständig geladen'); return null; }
   return { sollstellungen: s.data ?? [], zahlungen: z.data ?? [] };
 }
 

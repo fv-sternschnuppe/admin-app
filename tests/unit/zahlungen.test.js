@@ -113,6 +113,9 @@ describe('Datenbank', () => {
     expect(await ladeZahlungsdaten(m, 'm-emil')).toEqual({ sollstellungen: [], zahlungen: [] });
     expect(m.aufrufe.filter(a => a[0] === 'eq')).toEqual([['eq', 'mitglied_id', 'm-emil'], ['eq', 'mitglied_id', 'm-emil']]);
     expect(await ladeZahlungsdaten(client({ sollstellungen: { data: [] }, zahlungen: { error: { code: '42501' } } }))).toBeNull();
+    // abgeschnitten: lieber nichts als falsche Summen
+    expect(await ladeZahlungsdaten(client({ sollstellungen: { data: [SOLL[0]], count: 1001 }, zahlungen: { data: [] } }))).toBeNull();
+    expect(await ladeZahlungsdaten(client({ sollstellungen: { data: [SOLL[0]], count: 1 }, zahlungen: { data: [], count: 0 } }))).not.toBeNull();
   });
   it('erfassen: Ergebnis ohne Details', async () => {
     const zeile = { sollstellung_id: 's-emil', eingang_am: HEUTE, betrag: 1200, art: /** @type {const} */ ('bar') };

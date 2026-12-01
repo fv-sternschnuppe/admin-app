@@ -51,6 +51,8 @@ begin
   end if;
 
   perform pg_advisory_xact_lock(hashtext('zahlung:' || new.sollstellung_id::text));
+  -- Sollstellung und Summe lesen mit den Rechten der erfassenden Person (RLS): richtig, solange jede Rolle, die erfassen
+  -- darf, alle Sollstellungen und Zahlungen lesen darf – pgTAP prüft das („Erfassende sehen alle …“).
   select * into s from public.sollstellungen x where x.id = new.sollstellung_id;
   if s.id is null or s.storniert_am is not null then
     raise exception 'Keine gültige Sollstellung für diese Zahlung.' using errcode = '23514';
