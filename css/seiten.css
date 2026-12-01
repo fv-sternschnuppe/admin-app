@@ -242,3 +242,9 @@
   .kacheln { grid-template-columns: 1fr; }
   .monate { grid-template-columns: repeat(6, 1fr); }
 }
+
+/* B2c: Betrag mit Einheit (Beitrag im Antrag), Unterzeile in Angaben */
+.mit-einheit { display: flex; align-items: center; gap: var(--abstand-2); max-width: 14rem; }
+.mit-einheit input { text-align: right; font-variant-numeric: tabular-nums; }
+.mit-einheit .einheit { color: var(--farbe-text-leise); font-weight: 600; }
+.box dd .unterzeile { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }

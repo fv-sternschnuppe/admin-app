@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ablauf, absenderAdresse, absenderHash, adressteil, antrag, cors, eingabe, heuteBerlin, istJson, MAX_LAENGE, pruefen,
+  ablauf, absenderAdresse, absenderHash, adressteil, antrag, cors, eingabe, heuteBerlin, istJson, MAX_BEITRAG, MAX_LAENGE, pruefen,
   schutzAusgeloest, STANDARD_URSPRUENGE, STATUS, ursprungsliste,
 } from '../../supabase/functions/beitreten/regeln.js';
 import { formular, pruefe } from '../../js/daten/mitglieder.js';
@@ -8,11 +8,11 @@ import { formular, pruefe } from '../../js/daten/mitglieder.js';
 /** Gültiger Antrag (fiktiv, AGENTS.md) */
 const SONJA = Object.freeze({
   art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen',
-  email: 'sonja.sonnenschein@example.org', telefon: '', volljaehrig: true, satzung: true, datenschutz: true, website: '', dauer: 42,
+  email: 'sonja.sonnenschein@example.org', telefon: '', volljaehrig: true, satzung: true, datenschutz: true, beitrag: 2400, website: '', dauer: 42,
 });
 const KRUEMEL = Object.freeze({
   art: 'juristisch', organisation: 'Bäckerei Krümel GmbH', ansprechperson: 'Klara Krümel', strasse: 'Backstube 1', plz: '27793',
-  ort: 'Wildeshausen', email: 'kruemel@example.org', telefon: '0000 123456', satzung: true, datenschutz: true, website: '', dauer: 60,
+  ort: 'Wildeshausen', email: 'kruemel@example.org', telefon: '0000 123456', satzung: true, datenschutz: true, beitrag: 12000, website: '', dauer: 60,
 });
 
 describe('eingabe', () => {
@@ -23,7 +23,7 @@ describe('eingabe', () => {
   it('lehnt anderes ab', () => {
     for (const text of ['', 'kein json', '[]', 'null', '"x"', JSON.stringify({ ...SONJA, status: 'aktiv' }),
       JSON.stringify({ ...SONJA, volljaehrig: 'ja' }), JSON.stringify({ ...SONJA, plz: 27793 }), JSON.stringify({ ...SONJA, dauer: -1 }),
-      JSON.stringify({ ...SONJA, dauer: 1.5 }), JSON.stringify({ ...SONJA, dauer: 90000 }), JSON.stringify({ ...SONJA, antrag_form: 'papier' })]) {
+      JSON.stringify({ ...SONJA, dauer: 1.5 }), JSON.stringify({ ...SONJA, dauer: 90000 }), JSON.stringify({ ...SONJA, antrag_form: 'papier' }), JSON.stringify({ ...SONJA, beitrag: '24' })]) {
       expect(eingabe(text)).toEqual({ fehler: 'ungueltig' });
     }
   });
@@ -36,6 +36,13 @@ describe('pruefen', () => {
   it('gültige Anträge', () => {
     expect(pruefen(SONJA)).toEqual([]);
     expect(pruefen(KRUEMEL)).toEqual([]);
+  });
+  it('Beitrag je Beitragsjahr: ganze Cent, 1 bis 10 000 € (Mindestbeitrag prüft die Datenbank)', () => {
+    expect(pruefen({ ...SONJA, beitrag: 1 })).toEqual([]);
+    expect(pruefen({ ...SONJA, beitrag: MAX_BEITRAG })).toEqual([]);
+    for (const beitrag of [0, -1200, 2400.5, MAX_BEITRAG + 1, NaN, undefined]) {
+      expect(pruefen(/** @type {any} */ ({ ...SONJA, beitrag }))).toEqual(['beitrag']);
+    }
   });
   it('Pflichtfelder, Formate und Erklärungen', () => {
     expect(pruefen({ ...SONJA, vorname: ' ', plz: '2779', email: 'sonja@', telefon: 'abc', satzung: false, datenschutz: false }))
@@ -132,6 +139,11 @@ describe('ablauf', () => {
     const g = dienste('gezaehlt');
     expect((await ablauf(g, JSON.stringify({ ...SONJA, ort: 'x'.repeat(MAX_LAENGE) }))).status).toBe(413);
     expect(g.aufrufe).toEqual([]);
+  });
+  it('unter dem Mindestbeitrag (Datenbank) → eigener Code, gezählt', async () => {
+    const d = dienste('beitrag-zu-niedrig');
+    expect(await ablauf(d, JSON.stringify(SONJA))).toEqual({ status: 400, inhalt: { fehler: 'beitrag-zu-niedrig' } });
+    expect(d.aufrufe).toEqual([antrag(SONJA)]);
   });
   it('Begrenzung erreicht → 429, in jedem Fall', async () => {
     for (const text of [JSON.stringify(SONJA), 'kein json', JSON.stringify({ ...SONJA, dauer: 1 }), JSON.stringify({ ...SONJA, plz: '1' })]) {

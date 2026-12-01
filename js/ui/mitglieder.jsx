@@ -8,6 +8,7 @@ import {
 } from '../daten/mitglieder.js';
 import { ladeAntrag } from '../daten/aufnahme.js';
 import { endenZumJahreswechsel, stand } from '../daten/austritt.js';
+import { betragEingabe, euro, ladeMindestbeitrag } from '../daten/beitraege.js';
 import { darfEintritt } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
@@ -276,16 +277,21 @@ const Zurueck = () => <div class="pfad"><a href={adresse('mitglieder')}>{T.zurue
 /**
  * Feld mit Label, Hilfe und Fehler (verknüpft über aria-describedby).
  * @param {{ name: keyof import('../daten/mitglieder.js').Formular, label: string, pflicht?: boolean, hilfe?: string,
- *   fehler?: string, typ?: string, gesperrt?: boolean, f: any, setze: (name: string, w: string) => void, platzhalter?: string }} props
+ *   fehler?: string, typ?: string, gesperrt?: boolean, f: any, setze: (name: string, w: string) => void, platzhalter?: string,
+ *   einheit?: string }} props  einheit: z. B. „€“ hinter dem Feld (Betrag)
  */
-export function Feld({ name, label, pflicht, hilfe, fehler, typ = 'text', gesperrt, f, setze, platzhalter }) {
+export function Feld({ name, label, pflicht, hilfe, fehler, typ = 'text', gesperrt, f, setze, platzhalter, einheit }) {
   const beschr = [hilfe && `${name}-hilfe`, fehler && `${name}-fehler`].filter(Boolean).join(' ') || undefined;
+  const eingabe = (
+    <input id={`feld-${name}`} type={typ} value={f[name]} disabled={gesperrt} placeholder={platzhalter}
+      inputMode={einheit ? 'decimal' : undefined}
+      aria-invalid={fehler ? 'true' : undefined} aria-describedby={beschr} aria-required={pflicht || undefined}
+      class={fehler ? 'fehler' : undefined} onInput={e => setze(name, e.currentTarget.value)} />
+  );
   return (
     <div class="feld">
       <label for={`feld-${name}`}>{label}{pflicht && <span class="pflicht" title={F.pflicht}> *</span>}{gesperrt && <> <Icon name="schloss" /></>}</label>
-      <input id={`feld-${name}`} type={typ} value={f[name]} disabled={gesperrt} placeholder={platzhalter}
-        aria-invalid={fehler ? 'true' : undefined} aria-describedby={beschr} aria-required={pflicht || undefined}
-        class={fehler ? 'fehler' : undefined} onInput={e => setze(name, e.currentTarget.value)} />
+      {einheit ? <span class="mit-einheit">{eingabe}<span class="einheit" aria-hidden="true">{einheit}</span></span> : eingabe}
       {fehler && <span class="fehlertext" id={`${name}-fehler`}><Icon name="warnung" />{fehler}</span>}
       {hilfe && <span class="hilfe" id={`${name}-hilfe`}>{hilfe}</span>}
     </div>
@@ -304,6 +310,16 @@ function Bearbeiten({ id, als = 'mitglied' }) {
   const [meldung, setMeldung] = useState(/** @type {string | null} */ (null));
   const [speichert, setSpeichert] = useState(false);
   const liste = useRef(/** @type {HTMLDivElement | null} */ (null));
+  // Mindestbeitrag für den Beitrag laut Antrag (B2c): Vorbelegung bei neuen Anträgen, Prüfung im Formular
+  const [mindest, setMindest] = useState(/** @type {number | null} */ (null));
+  useEffect(() => {
+    const client = supabase();
+    if (als !== 'antrag' || !client) return;
+    ladeMindestbeitrag(client, heute()).then(m => {
+      setMindest(m);
+      if (m !== null && !id) setF(alt => alt.antrag_beitrag ? alt : { ...alt, antrag_beitrag: betragEingabe(m) });
+    });
+  }, [id, als]);
   useEffect(() => {
     const client = supabase();
     if (!id) return;
@@ -320,12 +336,13 @@ function Bearbeiten({ id, als = 'mitglied' }) {
   const eintrittGesperrt = id !== null && !darf;
   const emailGesperrt = m !== 'neu' && m.amtstraeger && !darf;
   const setze = (/** @type {string} */ name, /** @type {string | boolean} */ w) => setF({ ...f, [name]: w });
-  const text = (/** @type {keyof typeof fehler} */ k) => fehler[k] === 'fehlt' ? F.fehlt[k] : fehler[k] === 'format' ? F.format[k] : undefined;
+  const text = (/** @type {keyof typeof fehler} */ k) => fehler[k] === 'fehlt' ? F.fehlt[k] : fehler[k] === 'format' ? F.format[k]
+    : fehler[k] === 'zuNiedrig' ? F.zuNiedrig(euro(mindest ?? 0)) : undefined;
   const nat = f.art === 'natuerlich';
 
   const absenden = async (/** @type {Event} */ e) => {
     e.preventDefault();
-    const p = pruefe(f, als);
+    const p = pruefe(f, als, mindest);
     setFehler(p);
     if (Object.keys(p).length) { setMeldung(null); requestAnimationFrame(() => liste.current?.focus()); return; }
     const client = supabase();
@@ -409,6 +426,13 @@ function Bearbeiten({ id, als = 'mitglied' }) {
               <input type="checkbox" checked={f.datenschutzhinweis} onChange={e => setze('datenschutzhinweis', e.currentTarget.checked)} />{A.datenschutzhinweis}
             </label>
             <span class="hilfe">{A.antragHilfe}</span>
+          </fieldset>
+        ) : null}
+        {antrag ? (
+          <fieldset><legend>{A.beitragTitel} <span class="leise klein-text">§ 5</span></legend>
+            <Feld name="antrag_beitrag" label={A.beitragLabel} pflicht einheit="€" hilfe={mindest !== null ? A.beitragHilfe(euro(mindest)) : A.beitragHilfeOhne}
+              f={f} setze={setze} fehler={text('antrag_beitrag')} />
+            <span class="hilfe">{A.einzugHinweis}</span>
           </fieldset>
         ) : (
           <fieldset><legend>{F.mitgliedschaft}</legend>

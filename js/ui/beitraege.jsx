@@ -247,7 +247,7 @@ export function BeitragBox({ m }) {
   const endet = naechstes && m.ausgetreten_am !== null && naechstes.beginn > m.ausgetreten_am;
   return (
     <section class="box">{titel}<dl>
-      <dt>{T.gewaehlt}</dt><dd>{d.beitrag ? `${euro(d.beitrag.betrag)} ${T.jeJahr}` : <span class="leise">{T.mindestStatt(euro(mindestbeitragAm(mindestListe, h)))}</span>}</dd>
+      <dt>{T.gewaehlt}</dt><dd>{d.beitrag ? <>{euro(d.beitrag.betrag)} {T.jeJahr}{d.beitrag.erklaert_am && <span class="unterzeile">{T.lautAntrag(datumKurz(d.beitrag.erklaert_am))}</span>}</> : <span class="leise">{T.mindestStatt(euro(mindestbeitragAm(mindestListe, h)))}</span>}</dd>
       <dt>{T.ermaessigung}</dt><dd>{n ? (n.art === 'erlass' ? T.erlassen(jahrText(/** @type {any} */ (jahr)), datumKurz(n.beschluss_am)) : T.ermaessigtAuf(euro(n.betrag), jahrText(/** @type {any} */ (jahr)), datumKurz(n.beschluss_am))) : <span class="leise">{T.keine2}</span>}</dd>
       <dt>{T.einzugsmonat}</dt><dd>{T.monate[einzugsmonat - 1]} {einzugsmonat === beitrittsmonat && <span class="leise">{T.beitrittsmonat}</span>}</dd>
       {jahr && <><dt>{T.beitragsjahr}</dt><dd>{jahrText(jahr)} {T.nr(jahr.nr)}</dd></>}

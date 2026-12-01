@@ -1,6 +1,6 @@
 # ADR 0014: Beitrag im Aufnahmeantrag
 
-- **Status:** Vorgeschlagen (2026-12-01)
+- **Status:** Angenommen (2026-12-01)
 - **Datum:** 2026-12-01
 - **Bezug:** [ADR 0012](0012-online-beitritt.md) (Online-Beitritt), [ADR 0013](0013-beitraege.md) (Beiträge),
   [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup

@@ -7,7 +7,7 @@ const DATEN = {
   beitraege: [
     { mitglied_id: 'm-anna', betrag: 2400, einzugsmonat: 11, erklaert_am: null },
     { mitglied_id: 'm-carla', betrag: 1800, einzugsmonat: 11, erklaert_am: null },
-    { mitglied_id: 'm-kruemel', betrag: 12000, einzugsmonat: 3, erklaert_am: null },
+    { mitglied_id: 'm-kruemel', betrag: 12000, einzugsmonat: 3, erklaert_am: '2026-11-20' },
   ],
   nachlaesse: [{ id: 'n1', mitglied_id: 'm-anna', beitragsjahr_beginn: '2026-11-01', art: 'ermaessigung', betrag: 600, antrag_am: '2026-11-20',
     beschluss_am: '2026-11-28', ja_stimmen: 2, nein_stimmen: 1, stichentscheid: false, taetigkeit: 'Bewegungsbaustelle für die Igelgruppe' }],
@@ -195,6 +195,8 @@ test('Mitglied mit Stundung: Fälligkeit und Einzug getrennt', async ({ page }) 
   await beitraegeNachbilden(page);
   await page.goto('./#/mitglieder/m-kruemel');
   await expect(page.locator('dd').filter({ hasText: '01.11.2026 · Einzug 01.03.2027' })).toContainText('120,00 €');
+  // aus dem Aufnahmeantrag übernommen (B2c)
+  await expect(page.locator('dd').filter({ hasText: '120,00 € je Beitragsjahr' })).toContainText('laut Antrag vom 20.11.2026');
 });
 
 test('Administrator ohne Mitglied: Beitrag ändern, aber keine Ermäßigung', async ({ page }) => {

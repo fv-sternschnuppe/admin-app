@@ -45,12 +45,26 @@ describe('§ 4 Abs. 1–2: Schritte der Aufnahme', () => {
 });
 
 describe('Antrag erfassen (Formular)', () => {
-  const f = { ...formular(null, HEUTE), vorname: 'Sonja', nachname: 'Sonnenschein', strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen' };
+  const f = { ...formular(null, HEUTE), vorname: 'Sonja', nachname: 'Sonnenschein', strasse: 'Sonnenallee 1', plz: '27793', ort: 'Wildeshausen', antrag_beitrag: '24' };
   it('Antrag braucht Eingang statt Eintritt', () => {
     expect(pruefe({ ...f, eingetreten_am: '' }, 'antrag')).toEqual({});
     expect(pruefe({ ...f, antrag_am: '' }, 'antrag')).toEqual({ antrag_am: 'fehlt' });
     expect(pruefe({ ...f, antrag_am: '28.11.2026' }, 'antrag')).toEqual({ antrag_am: 'format' });
     expect(pruefe({ ...f, eingetreten_am: '' })).toEqual({ eingetreten_am: 'fehlt' });
+  });
+  it('Beitrag laut Antrag (B2c): Pflicht, Euro, nicht unter dem Mindestbeitrag', () => {
+    expect(pruefe({ ...f, antrag_beitrag: ' ' }, 'antrag')).toEqual({ antrag_beitrag: 'fehlt' });
+    expect(pruefe({ ...f, antrag_beitrag: 'zwölf' }, 'antrag')).toEqual({ antrag_beitrag: 'format' });
+    expect(pruefe({ ...f, antrag_beitrag: '0' }, 'antrag')).toEqual({ antrag_beitrag: 'format' });
+    expect(pruefe({ ...f, antrag_beitrag: '11,99' }, 'antrag', 1200)).toEqual({ antrag_beitrag: 'zuNiedrig' });
+    expect(pruefe({ ...f, antrag_beitrag: '12' }, 'antrag', 1200)).toEqual({});
+    expect(pruefe({ ...f, antrag_beitrag: '11,99' }, 'antrag')).toEqual({});
+    // ein Mitglied (ohne Antrag) braucht keinen Beitrag laut Antrag
+    expect(pruefe({ ...f, antrag_beitrag: '' })).toEqual({});
+    expect(zeileAus(f, 'neuer-antrag')).toMatchObject({ antrag_beitrag: 2400 });
+    expect(zeileAus(f)).not.toHaveProperty('antrag_beitrag');
+    expect(formular(/** @type {any} */ ({ ...ANTRAG, antrag_beitrag: 120000 }), HEUTE).antrag_beitrag).toBe('1200,00');
+    expect(formular(null, HEUTE).antrag_beitrag).toBe('');
   });
   it('Zeile: neuer Antrag mit Status, ohne Eintritt; bestehender Antrag ohne Statusänderung', () => {
     const neu = zeileAus({ ...f, datenschutzhinweis: true, antrag_form: 'email' }, 'neuer-antrag');

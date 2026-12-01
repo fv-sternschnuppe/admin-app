@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { aenderung, ladeAntraege, ladeAntrag, loeschenAb, naechsterSchritt, schritt } from '../daten/aufnahme.js';
+import { euro } from '../daten/beitraege.js';
 import { ladeEingang, ladeZuletztVerworfen, verwerfbar, verwerfen } from '../daten/beitritt.js';
 import { supabase } from '../daten/supabase.js';
 import { adresse } from '../route.js';
@@ -236,7 +237,7 @@ function AntragDetail({ id }) {
               <span class="knoepfe"><button type="button" class="knopf sekundaer klein" onClick={() => setVerwerfenOffen(true)}>{O.verwerfen}</button></span></span></div>
           )}
         </section>
-        <section class="box"><h2>{A.angaben}</h2><dl>
+        <div class="spalte"><section class="box"><h2>{A.angaben}</h2><dl>
           <dt>{T.anschrift}</dt><dd>{a.strasse ? <>{a.strasse}<br />{a.plz} {a.ort}</> : <span class="leise">{T.nichtAngegeben}</span>}</dd>
           <dt>{T.email}</dt><dd>{a.email ?? <span class="leise">{T.nichtAngegeben}</span>}</dd>
           <dt>{T.telefon}</dt><dd>{a.telefon ?? <span class="leise">{T.nichtAngegeben}</span>}</dd>
@@ -245,6 +246,13 @@ function AntragDetail({ id }) {
           <dt>{A.datenschutzLabel}</dt><dd>{a.datenschutzhinweis ? A.zurKenntnis : <span class="leise">{A.nichtVermerkt}</span>}</dd>
           {a.satzung_anerkannt && <><dt>{O.satzung}</dt><dd>{O.anerkannt(datumKurz(a.antrag_am ?? ''))}</dd></>}
         </dl></section>
+        {/* Beitrag laut Antrag (B2c, ADR 0014) – nach der Aufnahme gilt der Beitrag am Mitglied */}
+        <section class="box"><h2>{A.beitragBox} <span class="leise klein-text">§ 5</span></h2><dl>
+          <dt>{A.lautAntrag}</dt><dd>{a.antrag_beitrag
+            ? <>{A.jeJahr(euro(a.antrag_beitrag))}<span class="unterzeile">{A.erklaert(datumKurz(a.antrag_am ?? ''), a.antrag_form === 'online' ? O.eingang : '')}</span></>
+            : <span class="leise">{A.ohneBeitrag}</span>}</dd>
+          <dt>{A.einzugsmonat}</dt><dd>{a.eingetreten_am ? Texte.beitraege.monate[Number(a.eingetreten_am.slice(5, 7)) - 1] : <span class="leise">{A.einzugOffen}</span>}</dd>
+        </dl>{!a.eingetreten_am && a.antrag_beitrag ? <p class="leise klein-text">{A.uebernahme}</p> : null}</section></div>
       </div>
       {verwerfenOffen && <VerwerfenDialog a={a} fertig={ok => {
         setVerwerfenOffen(false);

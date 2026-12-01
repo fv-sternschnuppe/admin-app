@@ -38,11 +38,11 @@ select ok(not has_function_privilege('authenticated', 'intern.status_pruefen()',
 
 -- Kassenwart erfasst einen Antrag und führt ihn bis „aktiv“ (Beschluss des Vorstands eintragen)
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
-select lives_ok($$ insert into public.mitglieder (id, art, vorname, nachname, strasse, plz, ort, status, antrag_am, antrag_form, datenschutzhinweis)
-  values ('20000000-0000-4000-8000-000000000001', 'natuerlich', 'Sonja', 'Sonnenschein', 'Sonnenallee 1', '27793', 'Wildeshausen', 'beantragt', '2026-11-28', 'papier', true) $$,
+select lives_ok($$ insert into public.mitglieder (id, art, vorname, nachname, strasse, plz, ort, status, antrag_am, antrag_form, datenschutzhinweis, antrag_beitrag)
+  values ('20000000-0000-4000-8000-000000000001', 'natuerlich', 'Sonja', 'Sonnenschein', 'Sonnenallee 1', '27793', 'Wildeshausen', 'beantragt', '2026-11-28', 'papier', true, 2400) $$,
   'Antrag erfassen (ohne Eintritt)');
-select throws_ok($$ insert into public.mitglieder (art, nachname, status) values ('natuerlich', 'Ohne', 'beantragt') $$, '23514', null, 'Antrag braucht Eingangsdatum');
-select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am, eingetreten_am) values ('natuerlich', 'X', 'beantragt', '2026-11-28', '2026-11-28') $$, '23514', null, 'Antrag hat noch keinen Eintritt');
+select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_beitrag) values ('natuerlich', 'Ohne', 'beantragt', 1200) $$, '23514', null, 'Antrag braucht Eingangsdatum');
+select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am, eingetreten_am, antrag_beitrag) values ('natuerlich', 'X', 'beantragt', '2026-11-28', '2026-11-28', 1200) $$, '23514', null, 'Antrag hat noch keinen Eintritt');
 select throws_ok($$ insert into public.mitglieder (art, nachname, status, beschluss_am) values ('natuerlich', 'X', 'aufgenommen', '2026-11-28') $$, '23514', null, 'neu nur als Antrag oder bestehendes Mitglied');
 select throws_ok($$ update public.mitglieder set status = 'aktiv', eingetreten_am = '2026-11-30' where nachname = 'Sonnenschein' $$, '42501', null, 'ohne Annahme nicht aktiv (§ 4 Abs. 2)');
 select throws_ok($$ update public.mitglieder set status = 'aufgenommen' where nachname = 'Sonnenschein' $$, '23514', null, 'Annahme braucht das Beschlussdatum');
@@ -60,9 +60,9 @@ select lives_ok($$ update public.mitglieder set status = 'aktiv', ausgehaendigt_
 select throws_ok($$ update public.mitglieder set eingetreten_am = intern.heute() - 1 where nachname = 'Sonnenschein' $$, '42501', null, 'bestehenden Eintritt ändert der Kassenwart nicht');
 select throws_ok($$ update public.mitglieder set status = 'beantragt' where nachname = 'Sonnenschein' $$, '23514', null, 'kein Weg zurück');
 -- Ablehnen und Zurückziehen
-select lives_ok($$ insert into public.mitglieder (id, art, nachname, organisation, status, antrag_am) values
-  ('20000000-0000-4000-8000-000000000002', 'natuerlich', 'Regenschirm', null, 'beantragt', '2026-11-10'),
-  ('20000000-0000-4000-8000-000000000003', 'juristisch', null, 'Bäckerei Krümel GmbH', 'beantragt', '2026-11-12') $$, 'weitere Anträge');
+select lives_ok($$ insert into public.mitglieder (id, art, nachname, organisation, status, antrag_am, antrag_beitrag) values
+  ('20000000-0000-4000-8000-000000000002', 'natuerlich', 'Regenschirm', null, 'beantragt', '2026-11-10', 1200),
+  ('20000000-0000-4000-8000-000000000003', 'juristisch', null, 'Bäckerei Krümel GmbH', 'beantragt', '2026-11-12', 12000) $$, 'weitere Anträge');
 select lives_ok($$ update public.mitglieder set status = 'abgelehnt', beschluss_am = '2026-11-22' where nachname = 'Regenschirm' $$, 'Ablehnen ohne Begründung');
 select throws_ok($$ update public.mitglieder set status = 'aufgenommen' where nachname = 'Regenschirm' $$, '23514', null, 'Ablehnung ist endgültig');
 select lives_ok($$ update public.mitglieder set status = 'aufgenommen', beschluss_am = '2026-11-20', beschluss_form = 'sitzung' where organisation = 'Bäckerei Krümel GmbH' $$, 'Organisation angenommen');
@@ -98,16 +98,16 @@ reset role;
 -- Lesen und Ändern je Rolle (Policies aus G5a): Mitglied ohne Amt und Konto ohne Mitglied sehen keine Anträge
 select pg_temp.als('00000000-0000-4000-8000-000000000005');
 select is((select count(*)::int from public.mitglieder where status in ('beantragt', 'abgelehnt', 'zurueckgezogen')), 0, 'Mitglied ohne Amt sieht keine Anträge');
-select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am) values ('natuerlich', 'X', 'beantragt', '2026-11-30') $$, '42501', null, 'Mitglied ohne Amt erfasst keine Anträge');
+select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am, antrag_beitrag) values ('natuerlich', 'X', 'beantragt', '2026-11-30', 1200) $$, '42501', null, 'Mitglied ohne Amt erfasst keine Anträge');
 select is(pg_temp.zeilen($q$ update public.mitglieder set status = 'abgelehnt', beschluss_am = '2026-11-30' where status = 'beantragt' $q$), 0, 'Mitglied ohne Amt entscheidet keine Anträge');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-0000000000f1');
 select is((select count(*)::int from public.mitglieder), 0, 'Konto ohne Mitglied sieht nichts');
-select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am) values ('natuerlich', 'X', 'beantragt', '2026-11-30') $$, '42501', null, 'Konto ohne Mitglied erfasst keine Anträge');
+select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am, antrag_beitrag) values ('natuerlich', 'X', 'beantragt', '2026-11-30', 1200) $$, '42501', null, 'Konto ohne Mitglied erfasst keine Anträge');
 reset role;
 set local role anon;
 select throws_ok($$ select status from public.mitglieder $$, '42501', null, 'anon liest keine Anträge');
-select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am) values ('natuerlich', 'X', 'beantragt', '2026-11-30') $$, '42501', null, 'anon erfasst keine Anträge');
+select throws_ok($$ insert into public.mitglieder (art, nachname, status, antrag_am, antrag_beitrag) values ('natuerlich', 'X', 'beantragt', '2026-11-30', 1200) $$, '42501', null, 'anon erfasst keine Anträge');
 reset role;
 
 -- Bestand bleibt gültig: bestehendes Mitglied direkt anlegen (M2)

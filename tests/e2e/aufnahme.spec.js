@@ -81,8 +81,29 @@ test('Antrag erfassen: Eingang statt Eintritt, Status „beantragt“', async ({
   await page.getByLabel('Ort').fill('Wildeshausen');
   await page.getByRole('radio', { name: 'E-Mail' }).check();
   await page.getByLabel(/Datenschutzhinweise/).check();
+  // Beitrag laut Antrag (B2c): vorbelegt mit dem Mindestbeitrag, nicht darunter
+  const beitrag = page.getByLabel('Beitrag je Beitragsjahr laut Antrag');
+  await expect(beitrag).toHaveValue('12,00');
+  await expect(page.getByText('Mindestens 12,00 € (§ 5 Abs. 1–2). Steht im Antrag nichts, den Mindestbeitrag eintragen.')).toBeVisible();
+  await beitrag.fill('10');
+  await page.getByRole('button', { name: 'Antrag speichern' }).click();
+  await expect(page.getByRole('alert')).toContainText('Beitrag: mindestens 12,00 € je Beitragsjahr (§ 5 Abs. 1–2).');
+  expect(geschrieben).toHaveLength(0);
+  await beitrag.fill('36');
   await page.getByRole('button', { name: 'Antrag speichern' }).click();
   await expect(page).toHaveURL(/#\/mitglieder\/aufnahme\/a-neu$/);
-  expect(geschrieben[0].inhalt).toMatchObject({ status: 'beantragt', antrag_form: 'email', datenschutzhinweis: true, nachname: 'Sonnenschein' });
+  expect(geschrieben[0].inhalt).toMatchObject({ status: 'beantragt', antrag_form: 'email', datenschutzhinweis: true, nachname: 'Sonnenschein', antrag_beitrag: 3600 });
   expect(geschrieben[0].inhalt).not.toHaveProperty('eingetreten_am');
+});
+
+test('Antrag: Beitrag laut Antrag; Altfall ohne Angabe', async ({ page }) => {
+  await aufnahmeNachbilden(page);
+  await page.goto('./#/mitglieder/aufnahme/a-sonja');
+  const box = page.locator('section.box').filter({ has: page.getByRole('heading', { name: /^Beitrag/ }) });
+  await expect(box).toContainText('24,00 € je Beitragsjahr');
+  await expect(box).toContainText('erklärt am 28.11.2026');
+  await expect(box).toContainText('Beitrittsmonat – steht mit der Aushändigung fest');
+  await expect(box).toContainText('Wird übernommen, wenn der Antrag zur Mitgliedschaft führt');
+  await page.goto('./#/mitglieder/aufnahme/a-emil');
+  await expect(page.locator('section.box').filter({ has: page.getByRole('heading', { name: /^Beitrag/ }) })).toContainText('nicht angegeben');
 });

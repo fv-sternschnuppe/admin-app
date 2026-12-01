@@ -262,9 +262,11 @@ export const Texte = {
       pflicht: 'Pflichtfeld',
       pruefen: 'Bitte prüfen:',
       /** @type {Record<string, string>} */
-      fehlt: { antrag_am: 'Eingangsdatum fehlt.', vorname: 'Vorname fehlt.', nachname: 'Nachname fehlt.', organisation: 'Name der Organisation fehlt.', strasse: 'Straße fehlt.', plz: 'PLZ fehlt.', ort: 'Ort fehlt.', eingetreten_am: '„Mitglied seit“ fehlt.' },
+      fehlt: { antrag_am: 'Eingangsdatum fehlt.', vorname: 'Vorname fehlt.', nachname: 'Nachname fehlt.', organisation: 'Name der Organisation fehlt.', strasse: 'Straße fehlt.', plz: 'PLZ fehlt.', ort: 'Ort fehlt.', eingetreten_am: '„Mitglied seit“ fehlt.', antrag_beitrag: 'Beitrag laut Antrag fehlt.' },
       /** @type {Record<string, string>} */
-      format: { antrag_am: 'Eingangsdatum ist nicht gültig.', plz: 'PLZ hat fünf Ziffern.', email: 'E-Mail-Adresse ist nicht gültig.', telefon: 'Telefon: nur Ziffern, Leerzeichen und + ( ) / -.', eingetreten_am: 'Datum ist nicht gültig.' },
+      format: { antrag_am: 'Eingangsdatum ist nicht gültig.', plz: 'PLZ hat fünf Ziffern.', email: 'E-Mail-Adresse ist nicht gültig.', telefon: 'Telefon: nur Ziffern, Leerzeichen und + ( ) / -.', eingetreten_am: 'Datum ist nicht gültig.', antrag_beitrag: 'Beitrag: Betrag in Euro angeben, z. B. 24 oder 24,50.' },
+      /** @param {string} m */
+      zuNiedrig: m => `Beitrag: mindestens ${m} je Beitragsjahr (§ 5 Abs. 1–2).`,
       abbrechen: 'Abbrechen',
       speichern: 'Speichern',
       speichert: 'Wird gespeichert …',
@@ -297,7 +299,23 @@ export const Texte = {
     /** @type {Record<string, string>} */
     formen: { papier: 'Papier', email: 'E-Mail', online: 'Online' },
     datenschutzhinweis: 'Datenschutzhinweise für Mitglieder ausgehändigt bzw. mit dem Antrag zur Kenntnis genommen',
-    antragHilfe: 'Den unterschriebenen Antrag in den Vereinsunterlagen ablegen; hier nur die Angaben. Beitrag und Einzugsmonat folgen mit Phase 3.',
+    antragHilfe: 'Den unterschriebenen Antrag in den Vereinsunterlagen ablegen; hier nur die Angaben.',
+    beitragTitel: 'Mitgliedsbeitrag',
+    beitragLabel: 'Beitrag je Beitragsjahr laut Antrag',
+    /** @param {string} m */
+    beitragHilfe: m => `Mindestens ${m} (§ 5 Abs. 1–2). Steht im Antrag nichts, den Mindestbeitrag eintragen.`,
+    beitragHilfeOhne: 'Mindestens der Mindestbeitrag (§ 5 Abs. 1–2). Steht im Antrag nichts, den Mindestbeitrag eintragen.',
+    einzugHinweis: 'Einzugsmonat ist der Beitrittsmonat (Aushändigung der Aufnahmebestätigung); verschieben lässt er sich später am Mitglied unter „Beitrag ändern“.',
+    beitragBox: 'Beitrag',
+    lautAntrag: 'Beitrag laut Antrag',
+    /** @param {string} b */
+    jeJahr: b => `${b} je Beitragsjahr`,
+    /** @param {string} d @param {string} form */
+    erklaert: (d, form) => `erklärt am ${d}${form ? ` (${form})` : ''}`,
+    einzugsmonat: 'Einzugsmonat',
+    einzugOffen: 'Beitrittsmonat – steht mit der Aushändigung fest',
+    uebernahme: 'Wird übernommen, wenn der Antrag zur Mitgliedschaft führt; bei Ablehnung mit dem Antrag gelöscht.',
+    ohneBeitrag: 'nicht angegeben – nach der Aufnahme am Mitglied unter „Beitrag ändern“ eintragen',
     /** @type {Record<string, string>} */
     stati: {
       beantragt: 'beantragt', aufgenommen: 'aufgenommen · Bestätigung offen', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen', aktiv: 'aktiv',
@@ -538,6 +556,8 @@ export const Texte = {
     box: 'Beitrag',
     gewaehlt: 'Gewählter Beitrag',
     jeJahr: 'je Beitragsjahr',
+    /** @param {string} d */
+    lautAntrag: d => `laut Antrag vom ${d}`,
     /** @param {string} m */
     mindestStatt: m => `nicht festgelegt – es gilt der Mindestbeitrag (${m})`,
     ermaessigung: 'Ermäßigung',
@@ -629,7 +649,16 @@ export const Texte = {
     datenschutzVor: 'Ich habe die ',
     datenschutzLink: 'Datenschutzhinweise für Mitglieder',
     datenschutzNach: ' zur Kenntnis genommen.',
-    hinweis: 'Beitrag und Lastschrift vereinbaren wir nach der Aufnahme. Ihre Angaben sieht nur der Vorstand; bei Ablehnung löschen wir sie nach 6 Monaten. Eine Bestätigungs-Mail gibt es nicht.',
+    beitragTitel: 'Mitgliedsbeitrag',
+    beitragLabel: 'Mein Beitrag je Beitragsjahr',
+    /** @param {string} m */
+    beitragHilfe: m => `Mindestens ${m} (Satzung § 5 Abs. 1–2), darüber hinaus frei wählbar.`,
+    beitragHilfeOhne: 'Mindestens der Mindestbeitrag laut Satzung (§ 5 Abs. 1–2), darüber hinaus frei wählbar.',
+    beitragText: 'Das Beitragsjahr beginnt mit dem Monat Ihrer Aufnahme; der Beitrag ist jeweils im Voraus für das Beitragsjahr fällig (§ 5 Abs. 3). Wer den Verein durch gemeinnützige Arbeit fördert, kann eine Ermäßigung beantragen (§ 4 Abs. 9).',
+    /** @param {string} m */
+    beitragZuNiedrig: m => `Mindestens ${m} je Beitragsjahr (§ 5 Abs. 1–2).`,
+    beitragZuNiedrigOhne: 'Der Beitrag liegt unter dem Mindestbeitrag (§ 5 Abs. 1–2).',
+    hinweis: 'Die Lastschrift vereinbaren wir nach der Aufnahme. Ihre Angaben sieht nur der Vorstand; bei Ablehnung löschen wir sie nach 6 Monaten. Eine Bestätigungs-Mail gibt es nicht.',
     falle: 'Dieses Feld bitte leer lassen',
     absenden: 'Antrag absenden',
     sendet: 'Wird gesendet …',
@@ -641,6 +670,7 @@ export const Texte = {
       volljaehrig: 'Online nur für Volljährige – Minderjährige bitte auf Papier.', satzung: 'Bitte die Satzung anerkennen.',
       datenschutzhinweis: 'Bitte die Datenschutzhinweise bestätigen.', datenschutz: 'Bitte die Datenschutzhinweise bestätigen.',
       art: 'Bitte die Art auswählen.', ansprechperson: 'Ansprechperson ist zu lang.',
+      antrag_beitrag: 'Bitte den Beitrag in Euro angeben, z. B. 24 oder 24,50 (höchstens 10.000 €).',
     },
     zuViele: 'Gerade sind zu viele Anträge eingegangen.',
     zuVieleText: 'Bitte versuchen Sie es in einer Stunde erneut oder schreiben Sie an fv.sternschnuppe@web.de. Ihre Eingaben bleiben auf dieser Seite erhalten.',
@@ -654,6 +684,8 @@ export const Texte = {
       'Bei Annahme erhalten Sie die schriftliche Aufnahmebestätigung – damit sind Sie Mitglied.',
       'Beitrag und Lastschrift vereinbaren wir danach mit Ihnen.',
     ],
+    /** @param {string} b */
+    beitragSchritt: b => `Ihr Beitrag (${b} je Beitragsjahr) ist ab dem Monat der Aufnahme jährlich im Voraus fällig; die Lastschrift vereinbaren wir danach mit Ihnen.`,
     fragen: 'Fragen? Schreiben Sie an',
     zumFormular: 'Zum Formular',
     datenschutzTitel: 'Datenschutzhinweise für Mitglieder',
@@ -661,14 +693,14 @@ export const Texte = {
     /** @type {{ titel: string, absaetze: string[] }[]} */
     hinweise: [
       { titel: 'Verantwortlich', absaetze: ['Förderverein Sternschnuppe Wildeshausen, Heidloge 16, 27793 Wildeshausen, E-Mail fv.sternschnuppe@web.de, vertreten durch den Vorstand nach § 26 BGB (Vorsitz und stellvertretender Vorsitz).'] },
-      { titel: 'Welche Daten und wofür', absaetze: ['Wir verarbeiten die Angaben aus Ihrem Antrag (Name bzw. Organisation, bei Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach § 4 Abs. 7 – kein Geburtsdatum –, Eingang des Antrags, Bestätigung von Satzung und Datenschutzhinweisen) und als Mitglied Angaben zu Beitrag, Spenden und Ämtern. Zweck ist die Entscheidung über die Aufnahme und die Verwaltung der Mitgliedschaft (Satzung §§ 4, 5, 8, 11). Über Kinder speichern wir keine Daten.'] },
+      { titel: 'Welche Daten und wofür', absaetze: ['Wir verarbeiten die Angaben aus Ihrem Antrag (Name bzw. Organisation, bei Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „volljährig ja/nein“ für das Stimmrecht nach § 4 Abs. 7 – kein Geburtsdatum –, Eingang des Antrags, gewählter Beitrag je Beitragsjahr, Bestätigung von Satzung und Datenschutzhinweisen) und als Mitglied Angaben zu Beitrag, Spenden und Ämtern. Zweck ist die Entscheidung über die Aufnahme und die Verwaltung der Mitgliedschaft (Satzung §§ 4, 5, 8, 11). Über Kinder speichern wir keine Daten.'] },
       { titel: 'Online-Formular', absaetze: ['Zum Schutz vor Missbrauch speichern wir statt Ihrer IP-Adresse nur einen pseudonymisierten Prüfwert (Hash) und löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars (Art. 6 Abs. 1 lit. f DSGVO). Unser Dienstleister Supabase protokolliert Aufrufe technisch und löscht diese Protokolle nach wenigen Tagen. Eine Bestätigungs-Mail gibt es nicht. Online ist die E-Mail-Adresse erforderlich. Der Vorstand prüft die Angaben spätestens bei der Aushändigung der Aufnahmebestätigung; Anträge im Namen anderer Personen und offensichtlicher Missbrauch werden sofort gelöscht.'] },
       { titel: 'Rechtsgrundlage', absaetze: ['Art. 6 Abs. 1 lit. b DSGVO (Antrag und Mitgliedschaft); für den Schutz des Online-Formulars Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse); für Buchungen und Zuwendungsbestätigungen Art. 6 Abs. 1 lit. c DSGVO (Aufbewahrungspflichten nach Abgabenordnung).'] },
       { titel: 'Wer Ihre Daten sieht', absaetze: ['Nur die Vorstandsmitglieder, die sie für ihr Amt brauchen, und der technische Administrator der Vereinsverwaltung. Gespeichert werden die Daten bei Supabase, Inc. als Auftragsverarbeiter (Rechenzentrum Frankfurt am Main); für einen möglichen Zugriff aus den USA gelten EU-Standardvertragsklauseln. E-Mails versenden wir über das Vereinspostfach bei WEB.DE (1&1 Mail & Media GmbH). Eine Weitergabe an andere Dritte erfolgt nicht, außer wir sind gesetzlich dazu verpflichtet (z. B. Finanzamt).'] },
       { titel: 'Wie lange', absaetze: ['Wird Ihr Antrag abgelehnt oder ziehen Sie ihn zurück, löschen wir Ihre Angaben nach 6 Monaten; über Anträge ohne Entscheidung entscheiden wir spätestens nach 12 Monaten. Sonst für die Dauer der Mitgliedschaft; danach, soweit gesetzliche Aufbewahrungsfristen bestehen (in der Regel bis zu 10 Jahre für Buchungsbelege), nur noch die dafür nötigen Angaben. Anschließend werden die Daten gelöscht bzw. anonymisiert.'] },
       { titel: 'Ihre Rechte', absaetze: ['Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO, Satzung § 11 Abs. 2). Schreiben Sie dazu an fv.sternschnuppe@web.de. Der Verarbeitung zum Schutz des Formulars (Art. 6 Abs. 1 lit. f DSGVO) können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit widersprechen (Art. 21 DSGVO). Sie können sich außerdem bei einer Aufsichtsbehörde beschweren, z. B. beim LfD Niedersachsen, Prinzenstraße 5, 30159 Hannover.'] },
       { titel: 'Organisationen', absaetze: ['Bitte informieren Sie Ihre Ansprechperson darüber, dass wir ihren Namen für die Mitgliedschaft speichern (Art. 14 DSGVO); diese Hinweise gelten für sie entsprechend.'] },
-      { titel: 'Pflichtangaben', absaetze: ['Name, Anschrift und – online – die E-Mail-Adresse sind für den Antrag erforderlich; ohne sie ist eine Aufnahme über das Formular nicht möglich. Telefon ist freiwillig.'] },
+      { titel: 'Pflichtangaben', absaetze: ['Name, Anschrift, die Höhe Ihres Beitrags je Beitragsjahr (§ 5 Abs. 1) und – online – die E-Mail-Adresse sind für den Antrag erforderlich; ohne sie ist eine Aufnahme über das Formular nicht möglich. Telefon ist freiwillig.'] },
     ],
     anmelden: 'Noch kein Mitglied?',
     anmeldenLink: 'Jetzt Mitglied werden',
@@ -740,7 +772,7 @@ export const Texte = {
         {
           titel: 'Online-Antrag „Mitglied werden“',
           absaetze: [
-            'Mit dem Formular „Mitglied werden“ beantragen volljährige Personen und Organisationen die Mitgliedschaft (Art. 6 Abs. 1 lit. b DSGVO, Satzung § 4 Abs. 1). Gespeichert werden die Angaben aus dem Formular, das Datum des Eingangs und dass Satzung und Datenschutzhinweise bestätigt wurden. Sie sieht nur der Vorstand; was weiter mit ihnen geschieht, steht in den Datenschutzhinweisen für Mitglieder. Eine Bestätigungs-Mail gibt es nicht.',
+            'Mit dem Formular „Mitglied werden“ beantragen volljährige Personen und Organisationen die Mitgliedschaft (Art. 6 Abs. 1 lit. b DSGVO, Satzung § 4 Abs. 1). Gespeichert werden die Angaben aus dem Formular einschließlich des gewählten Beitrags, das Datum des Eingangs und dass Satzung und Datenschutzhinweise bestätigt wurden. Sie sieht nur der Vorstand; was weiter mit ihnen geschieht, steht in den Datenschutzhinweisen für Mitglieder. Eine Bestätigungs-Mail gibt es nicht.',
             'Zum Schutz vor Missbrauch begrenzen wir die Zahl der Anträge. Dafür speichern wir statt der IP-Adresse nur einen pseudonymisierten Prüfwert (Hash aus IP-Adresse, Datum und einem geheimen Schlüssel) und löschen ihn nach 24 Stunden, spätestens beim nächsten Aufruf des Formulars. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Schutz des Formulars). Supabase protokolliert Aufrufe technisch (u. a. IP-Adresse, Zeitpunkt) und löscht diese Protokolle nach wenigen Tagen.',
             'Wird ein Antrag abgelehnt oder zurückgezogen, löschen wir die Angaben nach 6 Monaten. Offensichtlich missbräuchliche Eingaben (Spam, Anträge im Namen anderer) löscht der Vorstand sofort.',
           ],

@@ -85,6 +85,7 @@ insert into public.aemter (mitglied_id, amt, von) values
 insert into public.mindestbeitraege (betrag, gueltig_ab, beschluss_am, ja_stimmen, anwesende) values (1200, '2026-11-01', '2026-10-01', 3, 3);
 
 -- ---------- Rechte ohne Amt ----------
+-- anon: nur Spalten betrag, gueltig_ab des Mindestbeitrags (ADR 0014), keine Tabellenrechte
 select table_privs_are('public', t, 'anon', array[]::text[], 'anon ohne Rechte auf ' || t)
   from unnest(array['mindestbeitraege', 'beitraege', 'nachlaesse', 'sollstellungen']) t;
 select ok(not has_function_privilege('anon', 'intern.sollbetrag(int, int, text, int)', 'execute'), 'anon ohne Regeln');
@@ -121,7 +122,8 @@ select is(pg_temp.zeilen($q$ update public.beitraege set betrag = 1200 $q$), 0, 
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000005');
 select is((select count(*)::int from public.beitraege), 0, 'Mitglied ohne Amt sieht keine Beiträge (bis D4)');
-select is((select count(*)::int from public.mindestbeitraege), 0, 'Mitglied ohne Amt sieht keine Mindestbeiträge');
+select is((select count(*)::int from public.mindestbeitraege), 2, 'Mitglied ohne Amt sieht die Mindestbeiträge (ADR 0014)');
+select throws_ok($$ insert into public.mindestbeitraege (betrag, gueltig_ab, beschluss_am, ja_stimmen, anwesende) values (1500, '2028-01-01', '2026-11-30', 20, 24) $$, '42501', null, 'Mitglied ohne Amt setzt keinen Mindestbeitrag');
 reset role;
 -- den eigenen Beitrag trägt ein anderes Vorstandsmitglied ein
 select pg_temp.als('00000000-0000-4000-8000-000000000003');

@@ -8,6 +8,8 @@
 export const MAX_LAENGE = 4096;
 /** Mindest-Ausfüllzeit in Sekunden – schneller füllen nur Bots aus */
 export const MIN_DAUER = 5;
+/** Höchster Beitrag je Beitragsjahr im öffentlichen Formular in Cent (10 000 €, Plausibilität, ADR 0014) */
+export const MAX_BEITRAG = 1_000_000;
 /** Ursprünge, von denen die App die Funktion aufrufen darf (CORS), wenn ERLAUBTE_URSPRUENGE fehlt */
 export const STANDARD_URSPRUENGE = ['https://fv-sternschnuppe.github.io', 'http://127.0.0.1:5173', 'http://localhost:5173'];
 
@@ -16,6 +18,7 @@ export const STATUS = Object.freeze({
   'eingegangen': 201,
   'ungueltig': 400,
   'pruefung': 400,
+  'beitrag-zu-niedrig': 400,
   'nicht-erlaubt': 405,
   'zu-gross': 413,
   'falscher-typ': 415,
@@ -27,13 +30,14 @@ export const STATUS = Object.freeze({
 const FELDER = Object.freeze({
   art: 'string', vorname: 'string', nachname: 'string', organisation: 'string', ansprechperson: 'string',
   strasse: 'string', plz: 'string', ort: 'string', email: 'string', telefon: 'string',
-  volljaehrig: 'boolean', satzung: 'boolean', datenschutz: 'boolean', website: 'string', dauer: 'number',
+  volljaehrig: 'boolean', satzung: 'boolean', datenschutz: 'boolean', beitrag: 'number', website: 'string', dauer: 'number',
 });
 
 /**
  * @typedef {{ art: 'natuerlich' | 'juristisch', vorname?: string, nachname?: string, organisation?: string,
  *   ansprechperson?: string, strasse: string, plz: string, ort: string, email: string, telefon?: string,
- *   volljaehrig?: boolean, satzung: boolean, datenschutz: boolean, website?: string, dauer?: number }} Formular
+ *   volljaehrig?: boolean, satzung: boolean, datenschutz: boolean, beitrag: number, website?: string,
+ *   dauer?: number }} Formular  beitrag: je Beitragsjahr in Cent
  */
 
 /**
@@ -59,8 +63,9 @@ const t = (/** @type {unknown} */ w) => typeof w === 'string' ? w.trim() : '';
 
 /**
  * Felder prüfen – wie `pruefe` in js/daten/mitglieder.js, dazu: E-Mail Pflicht, natürliche Person nur volljährig
- * (Minderjährige auf Papier), Satzung anerkannt und Datenschutzhinweise bestätigt (Mockup M6).
- * Satzung: § 4 Abs. 1
+ * (Minderjährige auf Papier), Satzung anerkannt und Datenschutzhinweise bestätigt (Mockup M6), Beitrag je
+ * Beitragsjahr als ganze Cent bis MAX_BEITRAG (Mockup B2c; den Mindestbeitrag prüft die Datenbank, ADR 0014).
+ * Satzung: § 4 Abs. 1, § 5 Abs. 1
  * @param {Formular} d
  * @returns {string[]} Namen der fehlerhaften Felder (leer = in Ordnung)
  */
@@ -88,6 +93,7 @@ export function pruefen(d) {
   if (t(d.telefon) && !/^\+?[0-9(][0-9 /()-]{2,29}$/.test(t(d.telefon))) fehler.push('telefon');
   if (d.satzung !== true) fehler.push('satzung');
   if (d.datenschutz !== true) fehler.push('datenschutz');
+  if (!Number.isInteger(d.beitrag) || d.beitrag < 1 || d.beitrag > MAX_BEITRAG) fehler.push('beitrag');
   return fehler;
 }
 
@@ -183,6 +189,8 @@ export async function ablauf(d, text) {
   }
   const ergebnis = await d.anlegen(antrag(e.daten));
   if (ergebnis === 'zu-viele') return antwort('zu-viele');
+  // unter dem Mindestbeitrag (gezählt, nichts angelegt): eigener fester Code, das Formular lädt den Mindestbeitrag neu
+  if (ergebnis === 'beitrag-zu-niedrig') return antwort('beitrag-zu-niedrig');
   if (ergebnis !== 'eingegangen') throw new Error('unerwartetes Ergebnis');
   return antwort('eingegangen');
 }
