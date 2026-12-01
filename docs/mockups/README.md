@@ -18,6 +18,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | M6 | [Online-Beitrittserklärung](m6-beitreten.html) | freigegeben, umgesetzt (M6a/M6b) |
 | B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | freigegeben, umgesetzt (B2a/B2b) |
 | B2c | [Beitrag im Aufnahmeantrag](b2c-beitrag-antrag.html) | freigegeben, umgesetzt (B2c) |
+| B3 | [Zahlungen erfassen](b3-zahlungen.html) | zur Freigabe |
 
 ---
 
@@ -323,3 +324,39 @@ Namen fiktiv. Schließt die Lücke aus M3 und M6 („Beitrag folgt mit B2“). N
    fehlt“ entfällt für neue Mitglieder. Bei Ablehnung oder Spam verschwindet er mit dem Antrag.
 6. Bankverbindung und Lastschrift bleiben bei B5.
 7. **Umsetzung** als B2c nach einer ADR (Speicherort, Edge Function `beitreten`, `beitritt_anlegen`).
+
+---
+
+## B3 – Zahlungen erfassen
+
+Quelle: [`b3-zahlungen.html`](b3-zahlungen.html) (Rahmen aus G2, Beiträge aus B2). Alle Namen fiktiv, Stichtag
+15.03.2027. Neues gegenüber B2 ist gestrichelt umrandet.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Beiträge → Zahlungen**: offene Beiträge mit Soll, bezahlt, offen und Stand (Rückstand ab Einzug), Summen, Filter | ![](b3-s1-offen-hell.png) | ![](b3-s1-offen-dunkel.png) |
+| S2 | **Zahlung erfassen**: Eingang, Betrag (vorbelegt mit dem offenen Betrag), Art (Überweisung, bar) | ![](b3-s2-erfassen-hell.png) | ![](b3-s2-erfassen-dunkel.png) |
+| S3 | **Mehr als offen**: Fehler, Hinweis auf Spende; Teilzahlung möglich | ![](b3-s3-ueberzahlung-hell.png) | ![](b3-s3-ueberzahlung-dunkel.png) |
+| S4 | **Mitglied**: Stand je Beitragsjahr, Zahlungen mit Storno im Verlauf | ![](b3-s4-mitglied-hell.png) | ![](b3-s4-mitglied-dunkel.png) |
+| S5 | **Zahlung stornieren** (Fehleingabe, mit Grund; keine Erstattung) | ![](b3-s5-storno-hell.png) | ![](b3-s5-storno-dunkel.png) |
+| S6 | **Bezahlte Beiträge**, Schriftwart nur lesend | ![](b3-s6-bezahlt-hell.png) | ![](b3-s6-bezahlt-dunkel.png) |
+| S7 | **Mobil**: offene Beiträge | ![](b3-s7-mobil-hell.png) | ![](b3-s7-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Zahlung gegen Sollstellung:** Jede Zahlung gehört zu einer Sollstellung (Mitglied und Beitragsjahr) aus dem
+   Beitragslauf; Teilzahlungen und mehrere Zahlungen je Beitragsjahr sind möglich.
+2. **Höchstens der offene Betrag:** Ein Mehrbetrag ist kein Beitrag – er ist eine Spende (Phase 5) oder geht zurück;
+   ein höherer Beitrag für die Zukunft wird unter „Beitrag ändern“ festgelegt.
+3. **Arten:** Überweisung und bar. Lastschriften kommen mit B5 automatisch aus dem Einzug (Rücklastschrift dort).
+4. **Eingangsdatum** (Gutschrift bzw. Barzahlung) nicht in der Zukunft.
+5. **Stand je Beitragsjahr:** bezahlt, teilweise bezahlt, offen (bis zum Einzug, Stundung F23), im Rückstand seit dem
+   Einzug (F26); ein erlassener Beitrag (0 €) ist ohne Zahlung erledigt.
+6. **Rechte wie bei Beiträgen:** erfassen Kassenwart, Vorsitz, Stellvertretung, Administrator – nie die eigene Zahlung
+   (Vier-Augen); Schriftwart und Kassenprüfer lesen.
+7. **Storno statt Löschen**, mit Grund (höchstens 200 Zeichen), nur für Fehleingaben; die stornierte Zahlung bleibt
+   sichtbar. Gezahlte Beiträge werden nicht erstattet (§ 4 Abs. 5).
+8. **Kasse:** Mit K1 wird jede Zahlung mit einer Buchung verknüpft; der Kontoauszug-Import (K3b) schlägt Zuordnungen
+   vor. Bis dahin führt der Kassenwart das Kassenbuch wie bisher.
+9. **Mahnung** (B4): Der Rückstand ist hier sichtbar; Mahnliste und Ausschlussreife folgen mit B4.
+10. **Umsetzung** in B3a (Datenbank, ADR) und B3b (Oberfläche).
