@@ -16,6 +16,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | M3 | [Aufnahme](m3-aufnahme.html) | freigegeben, umgesetzt (M3a/M3b) |
 | M4 | [Austritt & Ende](m4-austritt.html) | umgesetzt (M4a/M4b) |
 | M6 | [Online-Beitrittserklärung](m6-beitreten.html) | freigegeben, umgesetzt (M6a/M6b) |
+| B2 | [Beiträge & Beitragslauf](b2-beitraege.html) | zur Freigabe |
 
 ---
 
@@ -259,3 +260,35 @@ Quelle: [`m6-beitreten.html`](m6-beitreten.html) (Anmeldeseite aus G2, Aufnahme 
 7. **Spam verwerfen:** unentschiedene Online-Anträge kann jedes Vorstandsmitglied sofort löschen (im Änderungsprotokoll nur
    „gelöscht“); echte Anträge werden abgelehnt (Löschfrist 6 Monate).
 8. **Technik** (Edge Function, Rechte) entscheidet eine eigene ADR vor der Umsetzung (M6a/M6b).
+
+## B2 – Beiträge & monatlicher Beitragslauf
+
+Quelle: [`b2-beitraege.html`](b2-beitraege.html) (Rahmen aus G2). Alle Namen fiktiv. Regeln aus B1 (F23–F26).
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Beiträge**: Mindestbeitrag, Einzüge je Monat (Anzahl, Summe), Beiträge der Mitglieder mit Hinweisen | ![](b2-s1-uebersicht-hell.png) | ![](b2-s1-uebersicht-dunkel.png) |
+| S2 | **Beitragslauf** für einen Monat: Vorschau mit Fälligkeit, Stundung, Kündigung (F23, F25), Summe, Sollstellung anlegen | ![](b2-s2-beitragslauf-hell.png) | ![](b2-s2-beitragslauf-dunkel.png) |
+| S3 | **Mitglied**: Beitrag, Ermäßigung, Einzugsmonat, Beitragsjahr, nächste Fälligkeit | ![](b2-s3-mitglied-hell.png) | ![](b2-s3-mitglied-dunkel.png) |
+| S4 | **Beitrag ändern**: Betrag (≥ Mindestbeitrag), Einzugsmonat mit Hinweis auf Stundung | ![](b2-s4-beitrag-hell.png) | ![](b2-s4-beitrag-dunkel.png) |
+| S5 | **Ermäßigung oder Erlass** (§ 4 Abs. 9): Beschluss, Antrag, gemeinnützige Arbeit | ![](b2-s5-ermaessigung-hell.png) | ![](b2-s5-ermaessigung-dunkel.png) |
+| S6 | **Mindestbeitrag** nach Beschluss der MV mit Zweidrittelmehrheit der anwesenden Personen (§ 5 Abs. 2) | ![](b2-s6-mindestbeitrag-hell.png) | ![](b2-s6-mindestbeitrag-dunkel.png) |
+| S7 | **Mobil**: Beitragslauf | ![](b2-s7-mobil-hell.png) | ![](b2-s7-mobil-dunkel.png) |
+
+### Entscheidungen zur Freigabe
+
+1. **Bereich „Beiträge“:** Mindestbeitrag, Vorschau der Einzüge der nächsten zwölf Monate (Anzahl und Summe je Monat,
+   hilft beim Verteilen der Buchungen) und Liste der Beiträge aller Mitglieder mit Hinweisen.
+2. **Beitrag und Einzugsmonat** am Mitglied pflegt der Kassenwart (außerdem Vorsitz, stellv. Vorsitz, Administrator);
+   Standard sind Mindestbeitrag und Beitrittsmonat. Ein verschobener Einzugsmonat gilt ab dem nächsten Beitragsjahr und
+   ist eine Stundung (F23).
+3. **Ermäßigung oder Erlass** (§ 4 Abs. 9) nur mit Datum des Vorstandsbeschlusses, Datum des Antrags und kurzer
+   Angabe der gemeinnützigen Arbeit – je Beitragsjahr, auch unter dem Mindestbeitrag (F24). Keine Angaben zu
+   Einkommen oder Gesundheit.
+4. **Mindestbeitrag** nur mit Beschluss der Mitgliederversammlung (Datum, Ja-Stimmen, anwesende Personen,
+   Zweidrittelmehrheit, § 5 Abs. 2) und Gültigkeitsdatum; eintragen dürfen Vorsitz, stellv. Vorsitz, Administrator.
+   Maßgeblich ist der Mindestbeitrag zu Beginn des Beitragsjahres.
+5. **Beitragslauf je Monat:** Vorschau aller Beiträge, die im Monat fällig bzw. eingezogen werden (auch nach einer
+   Kündigung bis zu deren Ende, F25) → „Sollstellung anlegen“ legt die Sollbeträge fest (je Mitglied und Beitragsjahr
+   einmal). Zahlungen (B3), Mahnung (B4), Lastschrift (B5) folgen.
+6. **Umsetzung** in B2a (Datenbank, ADR) und B2b (Oberfläche).
