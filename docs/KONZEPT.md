@@ -133,7 +133,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 
 ### 2.3 Kasse & Buchungen (§ 3, § 7 Abs. 2 und 8)
 
-- **Konten:** Girokonto, Barkasse (z. B. für Kuchenverkauf), ggf. PayPal o. ä.
+- **Konten:** Girokonto und Barkasse (z. B. für Kuchenverkauf); keine weiteren (F31). Buchen nur der Kassenwart (F29),
+  Zahlungen zum Beitrag buchen automatisch (F30); Buchungen unveränderlich, Fehler als Storno (ADR 0018).
 - **Buchung:** Datum, Betrag (Cent, ganzzahlig), Konto, Gegenpartei, Text, **Kategorie** und **steuerlicher Bereich**:
 
 | Bereich | Beispiele |
@@ -593,6 +594,9 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F26 | Frist für den Ausschluss wegen Rückstands (Kap. 9 Nr. 21) | ab Fälligkeit (bzw. Einzug, F23); Mahnung bis zum Stichtag (2026-12-01) |
 | F27 | Mindestbeitrag unter 12,00 €; Gäste bei der Zweidrittelmehrheit (Kap. 9 Nr. 22) | Senken unter 12,00 € zulässig; Gäste zählen nicht zu den anwesenden Personen (2026-12-01) |
 | F28 | Lastschrift-Mandat verfällt nach 36 Monaten ohne Einzug (z. B. bei Erlass über mehrere Jahre) | nur Hinweis am Mitglied; der Kassenwart holt ein neues Mandat ein, bis dahin Überweisung (Mockup B5, S15; 2026-12-01) |
+| F29 | Wer bucht in der Kasse? | nur der Kassenwart, keine Vertretung durch Vorsitz oder Stellvertretung (Mockup K1, ADR 0018; 2026-12-01) |
+| F30 | Zahlungen zum Beitrag in der Kasse | werden automatisch gebucht; ein Lastschriftlauf als eine Sammelbuchung (Mockup K1, ADR 0018; 2026-12-01) |
+| F31 | Weitere Konten (z. B. PayPal) | nicht benötigt: nur Girokonto und Barkasse (Mockup K1, ADR 0018; 2026-12-01) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

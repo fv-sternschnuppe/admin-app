@@ -89,7 +89,9 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| K1 🎨 | Konten & Buchungen | Konten (Giro, Bar), Buchung mit Kategorie und steuerlichem Bereich, Liste mit Filter und Summen, Kontostand | Einnahme und Ausgabe buchen, Kontostand stimmt |
+| K1a | Konten & Buchungen: Datenbank | ADR 0018: `konten` (genau Giro und Bar, Anfangsbestand, Stichtag), `kategorien` mit steuerlichem Bereich, `buchungen` (Betrag mit Vorzeichen, Nummer je Geschäftsjahr, unveränderlich, Storno als Gegenbuchung, Umbuchung), Funktionen nur Kassenwart, Regeln `js/regeln/kasse.js`, `js/daten/kasse.js` | pgTAP je Rolle; Vorsitz bucht nicht, Kassenwart ändert keine Buchung |
+| K1b | Konten & Buchungen: Oberfläche | nach Mockup K1 S1–S5, S7, S8: Kasse mit Kontoständen, Liste mit Filter und Summen, Buchung erfassen, Umbuchung, Storno, Konten & Kategorien, Lesesicht, mobil | Einnahme und Ausgabe buchen, Kontostand stimmt; Storno zeigt beide Buchungen |
+| K1c | Buchungen aus Zahlungen | Mockup K1 S6: Zahlung (Überweisung, bar) bucht automatisch, Storno bucht zurück, „Einzug gutgeschrieben“ als eine Sammelbuchung, Rücklastschrift als Ausgabe | Zahlung als Vorsitz erfassen → Buchung in der Kasse; Lauf gutschreiben → eine Buchung |
 | K2 | Belege | Upload (Foto/PDF, Verkleinern im Browser) in privaten Storage, Ansicht über signierte URL, Pflicht bei Ausgaben | Beleg mit Handy fotografieren und anhängen |
 | K3a | Buchungsbudget | Buchungen auf dem Girokonto je Monat zählen (gebucht + geplante Einzüge aus dem Beitragslauf), Warnung vor Überschreiten der freien Buchungen (einstellbar, 50), Vorschlag zum Verschieben von Einzugsmonaten – braucht keine Bankdatei | Monat mit 48 Buchungen + 5 geplanten Einzügen → Warnung |
 | K3b | Kontoauszug-Import | CSV der Skatbank einlesen, Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen. **Voraussetzung:** Beispiel-CSV aus dem Vereinskonto liegt vor (nur Kopfzeile und Aufbau übernehmen, Inhalte fiktiv mit Test-IBANs nachbauen); sonst K4 oder Phase 5 vorziehen | Nachgebauten Beispiel-Auszug importieren; zweiter Import erzeugt keine Dubletten |
