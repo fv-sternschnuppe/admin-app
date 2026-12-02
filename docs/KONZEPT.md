@@ -651,6 +651,10 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F42 | Prüfvermerke wann? | nur für abgeschlossene Geschäftsjahre (nach F40), keine Zwischenprüfung in der App (Mockup K7; 2026-12-02) |
 | F43 | Stichprobe der Kassenprüfung | wählt der Prüfer frei, mit Filter „Ausgaben ab Betrag“; keine Zufallsauswahl durch die App (Mockup K7; 2026-12-02) |
 | F44 | Abgeschlossene Kassenprüfung wieder öffnen | nie – der Bericht ist der Mitgliederversammlung vorgelegt; damit endet auch das Wiederöffnen des Jahres (F39) (Mockup K7; 2026-12-02) |
+| F45 | Wer erfasst Spenden und Spender? | nur der Kassenwart (wie Buchen, F29); der Vorstand liest (Mockup S1, ADR 0024; 2026-12-02) |
+| F46 | Sachspenden in der Kasse? | nur dokumentieren, nicht buchen – mit dem Steuerberater zu bestätigen (Mockup S1; 2026-12-02) |
+| F47 | Nachweis einer Sachspende | Beschreibung der Wertermittlung, optional eine Datei (Foto, Rechnung) im Bucket „belege“ (Mockup S1, ADR 0024; 2026-12-02) |
+| F48 | Anonyme Spenden | erlaubt (Spendendose, Kollekte), ohne Spender und ohne Bestätigung (Mockup S1, ADR 0024; 2026-12-02) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
