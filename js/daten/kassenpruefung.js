@@ -40,6 +40,25 @@ export async function ladePruefung(client, jahr) {
 }
 
 /**
+ * Vermerke einer Buchung und die Mitglieder einer damit erstatteten Auslage (für das Vier-Augen-Prinzip); null bei Fehler.
+ * @param {Abfrage} client
+ * @param {string} buchung
+ * @returns {Promise<{ vermerke: Vermerk[], auslage: (string | null)[] } | null>}
+ */
+export async function ladeVermerke(client, buchung) {
+  const [v, a] = await Promise.all([
+    client.from('pruefvermerke').select(VERMERK).eq('buchung_id', buchung).order('nr'),
+    client.from('auslagen').select('fuer_mitglied_id, eingereicht_von_mitglied').eq('buchung_id', buchung),
+  ]);
+  const fehler = v.error ?? a.error;
+  if (fehler) { console.warn('Vermerke nicht geladen', fehler.code); return null; }
+  return {
+    vermerke: (v.data ?? []).map((/** @type {Vermerk} */ x) => ({ ...x, nr: Number(x.nr) })),
+    auslage: (a.data ?? []).flatMap((/** @type {{ fuer_mitglied_id: string | null, eingereicht_von_mitglied: string | null }} */ x) => [x.fuer_mitglied_id, x.eingereicht_von_mitglied]),
+  };
+}
+
+/**
  * Offene Rückfragen über alle Jahre (für den Hinweis beim Kassenwart): Buchungen, deren letzter Vermerk eine Rückfrage
  * ist; null bei Fehler.
  * @param {Abfrage} client
