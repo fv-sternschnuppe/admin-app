@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  geldspende, ladeSpenden, pruefeSachspende, pruefeSpender, sachspende, spendeStornieren, spenderAendern, spenderAnlegen, spenderLoeschen,
+  geldspende, ladeMitgliederKurz, ladeSpenden, pruefeSachspende, pruefeSpender, sachspende, spendeStornieren, spenderAendern, spenderAnlegen, spenderLoeschen,
 } from '../../js/daten/spenden.js';
 import { anschriftVollstaendig, jahresSummen, jeJahr, offeneEingaenge, offenerTeil, spendeHindernis, spenderName } from '../../js/regeln/spenden.js';
 
@@ -99,6 +99,14 @@ describe('Spenden prüfen, laden und schreiben', () => {
     expect(await ladeSpenden(client({}))).toEqual({ spender: [], spenden: [] });
     expect(await ladeSpenden(client({ spenden: { error: { code: '42501' } } }))).toBeNull();
     expect(await ladeSpenden(client({ spender: { data: [], count: 2 } }))).toBeNull();
+  });
+
+  it('Mitglieder für die Auswahl', async () => {
+    const c = client({ mitglieder: { data: [{ id: 'm' }] } });
+    expect(await ladeMitgliederKurz(c)).toEqual([{ id: 'm' }]);
+    expect(c.aufrufe).toContainEqual(['mitglieder', 'not', 'eingetreten_am', 'is', null]);
+    expect(await ladeMitgliederKurz(client({}))).toEqual([]);
+    expect(await ladeMitgliederKurz(client({ mitglieder: { error: { code: 'x' } } }))).toBeNull();
   });
 
   it('anlegen, ändern, löschen, erfassen, stornieren', async () => {

@@ -43,6 +43,20 @@ export async function ladeSpenden(client) {
   return { spender: a.data ?? [], spenden: (b.data ?? []).map((/** @type {Spende} */ s) => ({ ...s, betrag: Number(s.betrag) })) };
 }
 
+/**
+ * Mitglieder (eingetreten) mit Name und Anschrift – für die Auswahl beim Spender und Name/Anschrift verknüpfter Spender;
+ * null bei Fehler.
+ * @param {Abfrage} client
+ * @returns {Promise<{ id: string, art: string, vorname: string | null, nachname: string | null, organisation: string | null,
+ *   strasse: string | null, plz: string | null, ort: string | null }[] | null>}
+ */
+export async function ladeMitgliederKurz(client) {
+  const { data, error } = await client.from('mitglieder').select('id, art, vorname, nachname, organisation, strasse, plz, ort')
+    .not('eingetreten_am', 'is', null).order('nachname');
+  if (error) { console.warn('Mitglieder nicht geladen', error.code); return null; }
+  return data ?? [];
+}
+
 /** Freitext prüfen @param {string} wert @param {number} max @param {boolean} pflicht @returns {'fehlt' | 'lang' | 'format' | undefined} */
 function freitext(wert, max, pflicht) {
   const t = wert.trim();

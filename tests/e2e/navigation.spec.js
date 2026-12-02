@@ -19,7 +19,9 @@ test.describe('Desktop', () => {
 
     await navi.getByRole('link', { name: 'Kasse' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kasse');
-    for (const [name, schritt] of [['Spenden', 'S1'], ['Förderung', 'F1'], ['Vorstand & MV', 'V2']]) {
+    await navi.getByRole('link', { name: 'Spenden' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spenden');
+    for (const [name, schritt] of [['Förderung', 'F1'], ['Vorstand & MV', 'V2']]) {
       await navi.getByRole('link', { name }).click();
       await expect(page.getByText(`kommt mit Schritt ${schritt}`)).toBeVisible();
     }

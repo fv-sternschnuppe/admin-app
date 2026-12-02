@@ -22,6 +22,7 @@ import { EndeAbschnitt, Kuendigungsbestaetigung } from './austritt.jsx';
 import { BeitragBox } from './beitraege.jsx';
 import { AusschlussHinweis } from './mahnungen.jsx';
 import { MandatFormular } from './mandate.jsx';
+import { SpendenAmMitglied } from './spenden.jsx';
 
 const T = Texte.mitglieder;
 const F = T.formular;
@@ -236,6 +237,7 @@ function Detail({ id }) {
           </dl></section>
           {darfEintritt(rolle.value) && <EndeAbschnitt m={m} geaendert={laden} />}
           <BeitragBox m={m} />
+          <SpendenAmMitglied mitglied={m.id} />
         </div>
         <section class="box"><h2><Icon name="verlauf" />{T.verlauf}</h2>
           {verlauf === null ? <p class="leise klein-text">{T.laedt}</p>

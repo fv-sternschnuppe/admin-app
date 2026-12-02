@@ -437,3 +437,22 @@ input.kurz { max-width: 10rem; }
 .verlauf-pv .eintrag.geprueft { border-color: var(--farbe-ok); }
 .vermerk-form { display: grid; gap: var(--abstand-3); }
 .marke svg.i { width: .9rem; height: .9rem; vertical-align: -2px; margin-right: .2rem; }
+
+/* Spenden (S1b, Mockup S1) */
+.eingaenge h2 { display: flex; align-items: center; gap: var(--abstand-2); }
+.eingang { display: grid; grid-template-columns: 1fr auto; gap: var(--abstand-2); align-items: center; padding: var(--abstand-2) 0; border-top: 1px solid var(--farbe-rand); font-size: var(--text-s); }
+.eingang:first-of-type { border-top: 0; }
+.eingang .knoepfe-leiste { margin: 0; }
+.wahl-liste { border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); max-height: 12rem; overflow: auto; font-size: var(--text-s); margin-top: var(--abstand-2); }
+.wahl-liste > * { display: block; width: 100%; text-align: left; padding: .5rem .6rem; border: 0; border-top: 1px solid var(--farbe-rand); background: none; font: inherit; color: var(--farbe-text); }
+.wahl-liste > :first-child { border-top: 0; }
+.wahl-liste button { cursor: pointer; min-height: 2.5rem; }
+.wahl-liste button.an { background: var(--farbe-akzent-zart); font-weight: 600; }
+.wahl-neu { margin-top: var(--abstand-2); justify-self: start; }
+.spender-detail { align-items: start; }
+.spender-detail .tabelle + .tabelle { margin-top: var(--abstand-4); }
+ul.einfach { list-style: none; margin: 0 0 var(--abstand-2); padding: 0; font-size: var(--text-s); }
+td small { display: block; color: var(--farbe-text-leise); }
+@media screen and (max-width: 48rem) {
+  .box.eingaenge { display: none; }
+}

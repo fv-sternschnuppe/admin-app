@@ -27,6 +27,7 @@ import { AbschlussHinweis, datumSperre, JahresrechnungSeite, useAbschluesse } fr
 import { KassenpruefungSeite, PruefungAnBuchung, RueckfragenHinweis } from './kassenpruefung.jsx';
 import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
+import { SpendeAnBuchung } from './spenden.jsx';
 import { Icon } from './icons.jsx';
 
 const K = Texte.kasse;
@@ -496,6 +497,7 @@ function BuchungSeite({ id }) {
           {hindernis === 'zahlung' && <p class="hinweis-klein">{D.zahlungHinweis}</p>}
           {b.lauf_id && <p class="hinweis-klein">{D.laufHinweis}</p>}
           {b.lastschrift_id && <p class="hinweis-klein">{D.rueckHinweis}</p>}
+          {b.art === 'einnahme' && <SpendeAnBuchung buchung={b.id} />}
           {b.zahlung_id && <p><a href={adresse('beitraege/zahlungen')}>{Texte.zahlungen.titel} → {Texte.zahlungen.reiter.zahlungen}</a></p>}
         </section>
       </div>
