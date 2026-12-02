@@ -1,6 +1,6 @@
 # ADR 0024: Spender und Spenden – Geldspenden aus Buchungen, Sachspenden mit Wertermittlung
 
-- **Status:** Vorschlag (2026-12-02) – Entscheidungen zum Mockup S1 offen
+- **Status:** Angenommen (2026-12-02; Entscheidungen F45–F48 zum Mockup S1)
 - **Datum:** 2026-12-02
 - **Bezug:** [ADR 0018](0018-kasse-buchungen.md) (Buchungen, Gegenpartei), [ADR 0019](0019-belege.md),
   [ADR 0021](0021-zweckbindung.md), [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0011](0011-aenderungsprotokoll.md),
@@ -111,3 +111,23 @@ Spender anlegen oder Mitglied wählen; am Mitglied „Spenden“; an der Buchung
 - **Löschfrist:** Spenden wie die Buchungen 10 Jahre ab Ende des Kalenderjahres; externe Spender 10 Jahre nach der
   letzten Spende (bzw. der letzten Bestätigung, S2), dann Löschung; Spender ohne Spende nach 1 Jahr. Bei Mitgliedern
   folgt die Anonymisierung dem Mitglied (D2), die Verknüpfung bleibt bis zum Ende der Frist der Spende.
+
+## Nachtrag S1a (Umsetzung)
+
+- Entschieden (Konzept F45–F48): nur der Kassenwart schreibt; Sachspenden nur dokumentiert; Nachweis als Beschreibung,
+  optional Datei unter `spenden/<Jahr>/<uuid>` im Bucket `belege` (hochladen nur Kassenwart, löschen nur solange keine
+  Spende darauf verweist); anonyme Geldspenden erlaubt (Sachspenden immer mit Spender).
+- Migration `spenden`: Tabellen `spender` (Mitglied je höchstens einmal; Prüfbedingungen für Person/Organisation und
+  Anschrift ganz oder gar nicht; Mitglied und Art fest) und `spenden` (Prüfbedingungen je Art); Hilfsfunktionen
+  `intern.einnahme_gespendet` (nur intern), `intern.spende_nachweis` (Lösch-Policy); Trigger `spender_pruefen`,
+  `spenden_pruefen` (Einnahme im ideellen Bereich, nicht Beiträge, nicht storniert, höchstens offener Betrag, Datum der
+  Buchung; Sachspende nicht in der Zukunft, Datei vorhanden; nicht im abgeschlossenen Jahr), `spenden_unveraenderlich`
+  (nur Storno mit Kennzeichen, nicht im abgeschlossenen Jahr), `buchungen_spenden` (kein Storno einer Einnahme mit
+  Spenden); Funktionen `spender_anlegen`, `spender_aendern` (beim Mitglied nur der Hinweis), `spender_loeschen` (nur ohne
+  Spenden), `spende_erfassen`, `spende_stornieren`.
+- **Ändern einer Spende** gibt es nicht: falsche Spenden werden storniert und neu erfasst (Verlauf bleibt); ab S2 verhindern
+  ausgestellte Bestätigungen das Storno.
+- **Abgeschlossenes Jahr:** Spenden eines Jahres sollten vor dem Jahresabschluss zugeordnet sein; danach sind sie fest.
+- JS: `js/regeln/spenden.js` (zulässig, offener Teil, Eingänge ohne Spender, Summen je Jahr und Spender, Name, Anschrift
+  vollständig), `js/daten/spenden.js` (laden, Spender und Sachspende prüfen, anlegen, ändern, löschen, Geld- und
+  Sachspende erfassen, stornieren).
