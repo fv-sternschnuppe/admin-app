@@ -120,6 +120,25 @@ export function darfBuchen(r) {
 }
 
 /**
+ * Darf die Rolle die Datei eines freigegeben zurückgezogenen Belegs löschen? Kassenwart, Vorsitz, Stellvertretung
+ * (Lösch-Policy, ADR 0019) – nur Anzeige.
+ * @param {Rolle | null} r
+ */
+export function darfBelegdateiLoeschen(r) {
+  return !!r && r.art === 'vorstand' && (r.amt === 'kassenwart' || r.amt === 'vorsitz' || r.amt === 'stv_vorsitz');
+}
+
+/**
+ * Darf die Rolle das Zurückziehen eines Belegs freigeben? Vorsitz und Stellvertretung, nicht wer es beantragt hat
+ * (Vier-Augen-Prinzip, ADR 0019) – nur Anzeige; die Datenbank erzwingt es.
+ * @param {Rolle | null} r
+ * @param {string | null} beantragtVon Mitglied, das den Antrag gestellt hat
+ */
+export function darfRueckzugFreigeben(r, beantragtVon) {
+  return !!r && r.art === 'vorstand' && (r.amt === 'vorsitz' || r.amt === 'stv_vorsitz') && !!beantragtVon && r.mitgliedId !== beantragtVon;
+}
+
+/**
  * Darf die Rolle Lastschrift-Mandate erfassen und beenden, Mandatsformulare drucken und die vollständige IBAN sehen?
  * Nur der Kassenwart (ADR 0017, Entscheidung zum Mockup B5) – nur Anzeige; die Datenbank erzwingt es.
  * @param {Rolle | null} r

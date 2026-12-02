@@ -45,6 +45,15 @@ create temp table k as select (select id from public.konten where art = 'giro') 
   (select id from public.kategorien where name = 'Wareneinkauf') as einkauf, (select id from public.kategorien where schluessel = 'mitgliedsbeitraege') as beitraege;
 grant select on k to authenticated;
 
+-- Beleg für Ausgaben (K2b): Datei im Bucket anlegen (wie die Storage-API) und als Liste für buchen zurückgeben
+create function pg_temp.beleg(n int) returns jsonb language plpgsql as $f$
+declare p text := to_char(intern.heute(), 'YYYY') || '/00000000-0000-4000-8000-' || lpad(n::text, 12, '0') || '.jpg';
+begin
+  insert into storage.objects (bucket_id, name, metadata) values ('belege', p, '{"mimetype": "image/jpeg", "size": 1000}') on conflict do nothing;
+  return jsonb_build_array(jsonb_build_object('pfad', p, 'sha256', repeat('a', 64)));
+end $f$;
+grant execute on function pg_temp.beleg(int) to authenticated;
+
 -- ---------- Rechte ----------
 select table_privs_are('public', t, 'anon', array[]::text[], 'anon ohne Rechte auf ' || t) from unnest(array['konten', 'kategorien', 'buchungen', 'kontostaende']) t;
 select table_privs_are('public', 'buchungen', 'authenticated', array['SELECT'], 'Buchungen nur lesen (schreiben über Funktionen)');
@@ -71,20 +80,20 @@ select lives_ok($$ update public.konten set anfangsbestand = 4110, stichtag = in
 select throws_ok($$ update public.konten set anfangsbestand = -1 where art = 'bar' $$, '23514', null, 'Barkasse nicht negativ');
 select throws_ok($$ update public.konten set stichtag = intern.heute() + 1 where art = 'bar' $$, '23514', null, 'Stichtag nicht in der Zukunft');
 
-select lives_ok($$ select public.buchen(intern.heute() - 1, (select giro from k), -21400, (select kita from k), 'Spielzeugkiste Wildeshausen', 'Bausteine für die Igelgruppe') $$, 'Ausgabe buchen');
+select lives_ok($$ select public.buchen(intern.heute() - 1, (select giro from k), -21400, (select kita from k), 'Spielzeugkiste Wildeshausen', 'Bausteine für die Igelgruppe', pg_temp.beleg(1)) $$, 'Ausgabe buchen');
 select results_eq($$ select nummer ~ ('^' || extract(year from datum) || '-[0-9]{4}$'), art, betrag, erfasst_von_mitglied::text from public.buchungen $$,
   $$ values (true, 'ausgabe', -21400::bigint, '10000000-0000-4000-8000-000000000003') $$, 'Nummer je Geschäftsjahr, Art aus dem Vorzeichen, Erfasser');
 select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), 5000, (select kita from k), 'X', 'Y') $$, '23514', null, 'Kategorie passt nicht (Einnahme auf Ausgabe-Kategorie)');
-select throws_ok($$ select public.buchen(intern.heute() + 1, (select giro from k), -100, (select kita from k), 'X', 'Y') $$, '23514', null, 'nicht in der Zukunft');
-select throws_ok($$ select public.buchen(intern.heute() - 31, (select giro from k), -100, (select kita from k), 'X', 'Y') $$, '23514', null, 'nicht vor dem Stichtag');
+select throws_ok($$ select public.buchen(intern.heute() + 1, (select giro from k), -100, (select kita from k), 'X', 'Y', pg_temp.beleg(3)) $$, '23514', null, 'nicht in der Zukunft');
+select throws_ok($$ select public.buchen(intern.heute() - 31, (select giro from k), -100, (select kita from k), 'X', 'Y', pg_temp.beleg(4)) $$, '23514', null, 'nicht vor dem Stichtag');
 select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), 0, (select kita from k), 'X', 'Y') $$, '23514', null, 'Betrag nicht 0');
-select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), '', 'Y') $$, '23514', null, 'Gegenpartei nötig');
-select throws_ok($$ select public.buchen(intern.heute(), (select bar from k), -5000, (select einkauf from k), 'Elterncafé', 'Zutaten') $$, '23514', null, 'Barkasse nicht unter 0');
+select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), '', 'Y', pg_temp.beleg(6)) $$, '23514', null, 'Gegenpartei nötig');
+select throws_ok($$ select public.buchen(intern.heute(), (select bar from k), -5000, (select einkauf from k), 'Elterncafé', 'Zutaten', pg_temp.beleg(7)) $$, '23514', null, 'Barkasse nicht unter 0');
 select lives_ok($$ select public.buchen(intern.heute() - 5, (select bar from k), 6350, (select verkauf from k), 'Elterncafé', 'Kuchenverkauf') $$, 'Bareinnahme');
-select throws_ok($$ select public.buchen(intern.heute() - 10, (select bar from k), -5000, (select einkauf from k), 'Elterncafé', 'Zutaten') $$, '23514', null, 'rückdatiert: Barkasse wäre an dem Tag negativ');
-select lives_ok($$ select public.buchen(intern.heute() - 5, (select bar from k), -1840, (select einkauf from k), 'Elterncafé', 'Zutaten, Becher') $$, 'Barausgabe');
+select throws_ok($$ select public.buchen(intern.heute() - 10, (select bar from k), -5000, (select einkauf from k), 'Elterncafé', 'Zutaten', pg_temp.beleg(9)) $$, '23514', null, 'rückdatiert: Barkasse wäre an dem Tag negativ');
+select lives_ok($$ select public.buchen(intern.heute() - 5, (select bar from k), -1840, (select einkauf from k), 'Elterncafé', 'Zutaten, Becher', pg_temp.beleg(10)) $$, 'Barausgabe');
 savepoint genau_null;
-select lives_ok($$ select public.buchen(intern.heute() - 4, (select bar from k), -(4110 + 6350 - 1840), (select einkauf from k), 'Elterncafé', 'Rest') $$, 'Barkasse genau auf 0');
+select lives_ok($$ select public.buchen(intern.heute() - 4, (select bar from k), -(4110 + 6350 - 1840), (select einkauf from k), 'Elterncafé', 'Rest', pg_temp.beleg(50)) $$, 'Barkasse genau auf 0');
 rollback to savepoint genau_null;
 select lives_ok($$ select public.umbuchen((select bar from k), (select giro from k), intern.heute(), 6000, 'Einzahlung Elterncafé') $$, 'Umbuchung Bar → Giro');
 select throws_ok($$ select public.umbuchen((select bar from k), (select bar from k), intern.heute(), 100, null) $$, '23514', null, 'Umbuchung zwischen zwei Konten');
@@ -112,7 +121,7 @@ select throws_ok($$ update public.buchungen set text = 'x' $$, '42501', null, 'K
 select throws_ok($$ delete from public.buchungen $$, '42501', null, 'Kassenwart löscht keine Buchung');
 select throws_ok($$ update public.konten set anfangsbestand = 1 where art = 'giro' $$, '23514', null, 'Anfangsbestand fest, sobald gebucht');
 select throws_ok($$ update public.konten set stichtag = intern.heute() - 40 where art = 'giro' $$, '23514', null, 'Stichtag fest, sobald gebucht');
-select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), E'Spielzeug\nkiste', 'Y') $$, '23514', null, 'keine Steuerzeichen');
+select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), E'Spielzeug\nkiste', 'Y', pg_temp.beleg(12)) $$, '23514', null, 'keine Steuerzeichen');
 select lives_ok($$ update public.konten set bezeichnung = 'Girokonto Beispielbank' where art = 'giro' $$, 'Bezeichnung änderbar');
 
 -- Kategorien

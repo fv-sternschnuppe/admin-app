@@ -23,7 +23,7 @@ function commit() {
 function csp(supabaseUrl) {
   let ziel = '';
   try { ziel = supabaseUrl ? ` ${new URL(supabaseUrl).origin}` : ''; } catch { /* ungültig: nicht erlauben */ }
-  const richtlinie = `default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'${ziel}; base-uri 'self'; form-action 'self'`;
+  const richtlinie = `default-src 'self'; img-src 'self' data: blob:; object-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'${ziel}; base-uri 'self'; form-action 'self'`;
   return {
     name: 'csp',
     apply: /** @type {const} */ ('build'),

@@ -44,6 +44,15 @@ create temp table k as select (select id from public.konten where art = 'giro') 
   (select id from public.kategorien where schluessel = 'mitgliedsbeitraege') as beitraege, (select id from public.kategorien where name = 'Wareneinkauf') as einkauf;
 grant select on k to authenticated;
 
+-- Beleg für Ausgaben (K2b): Datei im Bucket anlegen (wie die Storage-API) und als Liste für buchen zurückgeben
+create function pg_temp.beleg(n int) returns jsonb language plpgsql as $f$
+declare p text := to_char(intern.heute(), 'YYYY') || '/00000000-0000-4000-8000-' || lpad(n::text, 12, '0') || '.jpg';
+begin
+  insert into storage.objects (bucket_id, name, metadata) values ('belege', p, '{"mimetype": "image/jpeg", "size": 1000}') on conflict do nothing;
+  return jsonb_build_array(jsonb_build_object('pfad', p, 'sha256', repeat('a', 64)));
+end $f$;
+grant execute on function pg_temp.beleg(int) to authenticated;
+
 select ok(not has_function_privilege('authenticated', f, 'EXECUTE'), 'kein Ausführungsrecht: ' || f)
   from unnest(array['intern.zahlung_buchen()', 'intern.mitglied_name(uuid)', 'intern.beitragsjahr_text(date)']) f;
 select is((select richtung from public.kategorien where schluessel = 'mitgliedsbeitraege'), 'beide', 'Mitgliedsbeiträge für Rücklastschriften auch als Ausgabe');
@@ -87,8 +96,8 @@ reset role;
 
 -- ---------- Barkasse reicht nicht für das Storno ----------
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
-select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -500, (select beitraege from k), 'Emil', 'Rückzahlung') $$, '23514', null, 'keine Ausgabe in Mitgliedsbeiträge von Hand (§ 4 Abs. 5)');
-select lives_ok($$ select public.buchen(intern.heute(), (select bar from k), -500, (select einkauf from k), 'Elterncafé', 'Zutaten') $$, 'Barkasse ausgegeben');
+select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -500, (select beitraege from k), 'Emil', 'Rückzahlung', pg_temp.beleg(101)) $$, '23514', null, 'keine Ausgabe in Mitgliedsbeiträge von Hand (§ 4 Abs. 5)');
+select lives_ok($$ select public.buchen(intern.heute(), (select bar from k), -500, (select einkauf from k), 'Elterncafé', 'Zutaten', pg_temp.beleg(102)) $$, 'Barkasse ausgegeben');
 select throws_ok($$ update public.zahlungen set storniert_am = now(), storno_grund = 'x' where betrag = 500 $$, '23514', null, 'Bar-Storno ohne Deckung abgewiesen');
 select is((select storniert_am from public.zahlungen where betrag = 500), null, 'Zahlung bleibt gültig');
 select throws_ok($$ select public.buchung_stornieren((select id from public.buchungen where betrag = 500), 'x') $$, '23514', null, 'Buchung aus einer Zahlung nicht direkt stornieren');

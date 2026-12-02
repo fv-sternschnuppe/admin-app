@@ -258,7 +258,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Stammdaten aktiver Mitglieder | Dauer der Mitgliedschaft | – |
 | Stammdaten nach Austritt | Telefon, Volljährigkeit, Ansprechperson und E-Mail: beim Austritt leeren; Name und Anschrift bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“, Anschrift entfernt; Verlauf des Mitglieds gelöscht) |
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
-| Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip) | Löschung von Datei und Zeile (D2, eigene Funktion) |
+| Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
 | Zuwendungsbestätigungen (Doppel) | nach EStDV § 50 – wird mit S2 geprüft | Löschung |
 | Konten und Kategorien | dauerhaft (keine Personendaten; Hinweis an der Barkasse nur mit Amt) | – |
 | Protokolle, Beschlüsse | dauerhaft (Vereinsgeschichte, Register) | – |
@@ -387,8 +387,8 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
 - **Tests der Policies mit pgTAP** (`supabase test db`) – Zugriff und Ablehnung je Rolle.
 - **Integrität in der Datenbank:** Beträge in Cent (`bigint`), Prüfbedingungen (z. B. Beitrag ≥ Mindestbeitrag),
   gesperrte Jahre per Trigger, Änderungsprotokoll (`audit_log`, ADR 0011) per Trigger auf jeder fachlichen Tabelle.
-- **Storage:** privater Bucket `belege` mit Policies analog zu den Buchungen; Abruf angemeldet als Blob, signierte URLs
-  höchstens 60 s, nie öffentlich (ADR 0019).
+- **Storage:** privater Bucket `belege` mit Policies analog zu den Buchungen; Abruf angemeldet als Blob (Fotos als Vorschau,
+  PDF zum Herunterladen), keine signierten oder öffentlichen Links (ADR 0019, Nachtrag K2b).
 - **Edge Functions** (Deno) nur für Dinge, die den Service-Key brauchen: Nutzer einladen, E-Mails versenden,
   öffentliches Beitrittsformular annehmen (mit Rate-Limit/Captcha).
 - **Generierte Typen** (`supabase gen types`) als JSDoc-Grundlage für die Zugriffsschicht.

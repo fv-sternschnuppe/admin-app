@@ -1116,7 +1116,7 @@ export const Texte = {
     ausZahlung: 'aus Zahlung',
     ausLauf: 'aus Beitragslauf',
     ausRuecklastschrift: 'Rücklastschrift',
-    hinweis: 'Beträge in Cent gespeichert; Nummer je Geschäftsjahr (Kalenderjahr, § 1 Abs. 4) fortlaufend. Belege an Ausgaben folgen mit K2, der Kontoauszug-Import mit K3. Gebuchtes wird nicht geändert, nur storniert (Gegenbuchung).',
+    hinweis: 'Beträge in Cent gespeichert; Nummer je Geschäftsjahr (Kalenderjahr, § 1 Abs. 4) fortlaufend. Ausgaben brauchen einen Beleg; der Kontoauszug-Import folgt mit K3. Gebuchtes wird nicht geändert, nur storniert (Gegenbuchung).',
     nurLesen: 'Buchen, umbuchen und stornieren: nur der Kassenwart. Vorsitz, Stellvertretung und Schriftwart (zugleich Kassenprüfer) lesen alles; Prüfvermerke folgen mit K7.',
     mobilHinweis: 'Z. B. beim Elterncafé direkt die Bareinnahme buchen; Filter und Summen am Computer.',
     dialog: {
@@ -1136,7 +1136,6 @@ export const Texte = {
       kategorieWaehlen: 'Bitte wählen …',
       /** @param {string} b */
       bereichHilfe: b => `Bereich: ${b} (aus der Kategorie, § 3 – Mittel nur für satzungsgemäße Zwecke)`,
-      beleg: 'Beleg anhängen folgt mit K2 (dann Pflicht bei Ausgaben). Bis dahin: die Buchungsnummer auf den Papierbeleg schreiben.',
       speichern: 'Buchung speichern',
       /** @param {string} nr */
       gebucht: nr => `Gebucht als ${nr} – bitte die Nummer auf den Beleg schreiben.`,
@@ -1162,7 +1161,7 @@ export const Texte = {
       /** @param {string} nr */
       titel: nr => `Buchung ${nr}`,
       arten: { einnahme: 'Einnahme', ausgabe: 'Ausgabe', umbuchung: 'Umbuchung', storno: 'Storno (Gegenbuchung)' },
-      datum: 'Datum', konto: 'Konto', betrag: 'Betrag', gegenpartei: 'Gegenpartei', text: 'Text', kategorie: 'Kategorie', beleg: 'Beleg', belegFolgt: 'folgt mit K2',
+      datum: 'Datum', konto: 'Konto', betrag: 'Betrag', gegenpartei: 'Gegenpartei', text: 'Text', kategorie: 'Kategorie', beleg: 'Beleg',
       erfasst: 'Erfasst',
       /** @param {string} am @param {string} von */
       erfasstAm: (am, von) => von ? `${am} von ${von}` : am,
@@ -1178,6 +1177,88 @@ export const Texte = {
       zahlungHinweis: 'Buchung aus einer Zahlung zum Beitrag: Storno über Beiträge → Zahlungen (bucht automatisch zurück).',
       rueckHinweis: 'Buchung aus einer Rücklastschrift: entsteht mit der Rücklastschrift im Beitragslauf und mindert die Beitragseinnahmen; nicht einzeln stornieren.',
       laufHinweis: 'Sammelbuchung aus dem Beitragslauf („Einzug gutgeschrieben“). Bei einem Fehler (z. B. falsches Datum) stornieren und richtig neu buchen – die Zahlungen bleiben.',
+    },
+    belege: {
+      titel: 'Beleg',
+      foto: 'Foto aufnehmen',
+      datei: 'Datei wählen',
+      pflicht: 'Pflicht bei Ausgaben: Quittung oder Rechnung als Foto oder PDF (bis 5 MB). Ohne Quittung einen Eigenbeleg ausfüllen, unterschreiben und fotografieren.',
+      freiwillig: 'Bei Einnahmen freiwillig (z. B. Spendenbrief): Foto oder PDF (bis 5 MB).',
+      vorlage: 'Vorlage Eigenbeleg',
+      hinweis: 'Fotos werden neu gespeichert (ohne Ort und Kameradaten), Dateinamen nicht übernommen. PDFs bleiben unverändert – möglichst ohne Autor und andere Angaben speichern. Keine Kinder, keine fremden Daten – ggf. vorher abdecken. Das Papier bleibt maßgeblich und wird aufbewahrt; die Buchungsnummer daraufschreiben.',
+      bestaetigen: 'Vorschau geprüft: Der Beleg zeigt nur, was zur Buchung gehört.',
+      eigenbeleg: 'ist ein Eigenbeleg',
+      art: { beleg: 'Beleg', eigenbeleg: 'Eigenbeleg' },
+      entfernen: 'Entfernen',
+      /** @param {number} bytes */
+      groesse: bytes => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`,
+      /** @param {string} groesse */
+      pdf: groesse => `PDF, ${groesse}`,
+      /** @param {string} groesse */
+      bild: groesse => `Foto, ${groesse}`,
+      /** @param {number} n */
+      vorschau: n => `Vorschau Beleg ${n}`,
+      bereitet: 'Beleg wird vorbereitet …',
+      laedt: 'wird geladen …',
+      fehler: {
+        typ: 'Nur Fotos (JPEG, PNG, WebP, HEIC) oder PDF.',
+        gross: 'Zu groß: höchstens 5 MB.',
+        leer: 'Die Datei ist leer.',
+        bild: 'Das Foto ließ sich nicht lesen (z. B. HEIC in diesem Browser) – bitte als JPEG oder PDF.',
+        fehlt: 'Bitte einen Beleg anhängen – ohne Quittung einen Eigenbeleg.',
+        bestaetigen: 'Bitte die Vorschau prüfen und bestätigen.',
+        hochladen: 'Beleg nicht hochgeladen. Bitte erneut versuchen.',
+        laden: 'Beleg nicht geladen.',
+        reste: 'Hochgeladene Dateien konnten nicht entfernt werden – bitte dem Administrator melden (Abfrage in SUPABASE.md).',
+      },
+      fehlt: 'Beleg fehlt',
+      keiner: 'kein Beleg',
+      oeffnen: 'Öffnen',
+      herunterladen: 'Herunterladen',
+      /** @param {string} am */
+      hochgeladen: am => `angehängt am ${am}`,
+      nachreichen: 'Beleg nachreichen …',
+      /** @param {string} nr */
+      nachreichenTitel: nr => `Beleg zu ${nr} nachreichen`,
+      anhaengen: 'Anhängen',
+      angehaengt: 'Beleg angehängt.',
+      rueckzug: {
+        beantragen: 'Zurückziehen …',
+        titel: 'Beleg zurückziehen',
+        grund: 'Grund',
+        grundHilfe: 'höchstens 200 Zeichen; den Inhalt nicht beschreiben (z. B. „falsches Foto“)',
+        hinweis: 'Nur für ein falsches Foto oder Daten, die nicht gespeichert werden dürfen. Vorsitz oder Stellvertretung gibt frei; dann wird die Datei gelöscht – Grund, Antrag und Freigabe bleiben. Danach den richtigen Beleg nachreichen.',
+        knopf: 'Beantragen',
+        /** @param {string} am @param {string} grund */
+        beantragt: (am, grund) => `Zurückziehen beantragt am ${am}: „${grund}“ – wartet auf Freigabe durch Vorsitz oder Stellvertretung.`,
+        zuruecknehmen: 'Antrag zurücknehmen',
+        freigeben: 'Freigeben …',
+        freigebenTitel: 'Zurückziehen freigeben',
+        freigebenText: 'Die Datei wird endgültig gelöscht. Grund, Antrag und Freigabe bleiben im Protokoll. Danach fehlt der Beleg, bis der Kassenwart den richtigen nachreicht.',
+        freigebenKnopf: 'Freigeben und Datei löschen',
+        /** @param {string} am @param {string} grund */
+        zurueckgezogen: (am, grund) => `zurückgezogen am ${am}: „${grund}“ – Datei gelöscht`,
+        beantragtOk: 'Zurückziehen beantragt.',
+        zurueckOk: 'Antrag zurückgenommen.',
+        freiOk: 'Freigegeben, Datei gelöscht.',
+        datei: 'Freigegeben, aber die Datei ließ sich nicht löschen. Bitte erneut versuchen.',
+        dateiErneut: 'Datei löschen',
+      },
+      recht: 'Belege anhängen und zurückziehen beantragen: nur der Kassenwart; freigeben: Vorsitz oder Stellvertretung (nicht wer beantragt hat).',
+    },
+    eigenbeleg: {
+      titel: 'Eigenbeleg',
+      zurueck: 'Zurück',
+      drucken: 'Drucken',
+      hinweis: 'Ausfüllen, unterschreiben, fotografieren und an die Buchung hängen („ist ein Eigenbeleg“); das Papier mit den anderen Belegen aufbewahren.',
+      einleitung: 'Ersatz für einen fehlenden Beleg (Quittung verloren, Automat, Kleinbetrag ohne Quittung). Keine Angaben über Kinder.',
+      felder: {
+        nummer: 'Buchungsnummer', datum: 'Datum der Zahlung', betrag: 'Betrag', konto: 'Bezahlt über', empfaenger: 'Empfänger (Firma oder Person)',
+        zweck: 'Zweck, Gegenstand', grund: 'Warum fehlt der Originalbeleg?',
+      },
+      ortDatum: 'Ort, Datum',
+      unterschrift: 'Unterschrift Kassenwart',
+      zeuge: 'Bestätigt (zweite Person, wenn möglich)',
     },
     storno: {
       /** @param {string} nr */

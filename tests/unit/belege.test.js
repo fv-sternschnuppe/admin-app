@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BELEG_MAX, belegAnhaengen, belegPfad, dateiArt, entfernen, herunterladen, hochladen, ladeBelege, pruefeDatei, pruefsumme, rueckzugBeantragen, rueckzugFreigeben,
+  BELEG_MAX, belegAnhaengen, belegPfad, dateiArt, dateiVorhanden, entfernen, herunterladen, hochladen, ladeBelege, pruefeDatei, pruefsumme, rueckzugBeantragen, rueckzugFreigeben,
   rueckzugZuruecknehmen, zielGroesse,
 } from '../../js/daten/belege.js';
 import { belegFehlt, belegPflicht } from '../../js/regeln/kasse.js';
@@ -82,7 +82,7 @@ function client(antwort) {
     aufrufe,
     from: (/** @type {string} */ t) => kette(t),
     rpc: (/** @type {string} */ name, /** @type {object} */ args) => { aufrufe.push(['rpc', name, args]); return kette(name); },
-    storage: { from: (/** @type {string} */ bucket) => { aufrufe.push(['bucket', bucket]); return { upload: speicher('upload'), download: speicher('download'), remove: speicher('remove') }; } },
+    storage: { from: (/** @type {string} */ bucket) => { aufrufe.push(['bucket', bucket]); return { upload: speicher('upload'), download: speicher('download'), remove: speicher('remove'), list: speicher('list') }; } },
   };
 }
 const PFAD = '2027/0f8fad5b-d9cb-469f-a165-70867728950e.jpg';
@@ -105,6 +105,14 @@ describe('Speicher und Funktionen', () => {
     expect(b?.type).toBe('image/jpeg');
     expect(await herunterladen(c, PFAD, /** @type {any} */ ('text/html'))).toBeNull();
     expect(await herunterladen(client({ 'storage.download': { error: { statusCode: '404' } } }), PFAD, 'application/pdf')).toBeNull();
+  });
+  it('dateiVorhanden: Suche im Ordner des Jahres nach dem Namen', async () => {
+    const c = client({ 'storage.list': { data: [{ name: '0f8fad5b-d9cb-469f-a165-70867728950e.jpg' }] } });
+    expect(await dateiVorhanden(c, PFAD)).toBe(true);
+    expect(c.aufrufe).toContainEqual(['storage', 'list', '2027', { search: '0f8fad5b-d9cb-469f-a165-70867728950e.jpg', limit: 1 }]);
+    expect(await dateiVorhanden(client({ 'storage.list': { data: [] } }), PFAD)).toBe(false);
+    expect(await dateiVorhanden(client({ 'storage.list': { error: { statusCode: '500' } } }), PFAD)).toBeNull();
+    expect(await dateiVorhanden(client({}), '../x.jpg')).toBeNull();
   });
   it('entfernen: eine Datei, sonst kein Recht', async () => {
     expect(await entfernen(client({ 'storage.remove': { data: [{ name: PFAD }] } }), PFAD)).toBe(true);

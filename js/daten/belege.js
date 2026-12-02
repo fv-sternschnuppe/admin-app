@@ -140,6 +140,21 @@ export async function entfernen(client, pfad) {
 }
 
 /**
+ * Liegt die Datei noch im Speicher? (Nach freigegebenem Zurückziehen, falls das Löschen gescheitert ist.)
+ * @param {Abfrage} client
+ * @param {string} pfad
+ * @returns {Promise<boolean | null>} null bei Fehler
+ */
+export async function dateiVorhanden(client, pfad) {
+  const s = speicher(client);
+  if (!s || !PFAD_MUSTER.test(pfad)) return null;
+  const [ordner, name] = pfad.split('/');
+  const { data, error } = await s.list(ordner, { search: name, limit: 1 });
+  if (error) { console.warn('Speicher nicht geprüft', error.statusCode ?? error.name); return null; }
+  return Array.isArray(data) && data.some(x => x?.name === name);
+}
+
+/**
  * Belege zu Buchungen.
  * @param {Abfrage} client
  * @param {string[]} buchungIds

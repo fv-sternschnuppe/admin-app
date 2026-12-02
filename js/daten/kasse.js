@@ -27,25 +27,33 @@ const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 const STEUERZEICHEN = /[\u0000-\u001f\u007f]/;
 
 /**
- * Konten, Kategorien, Kontostände (heute), die Buchungen eines Geschäftsjahres und die Stornos aus späteren Jahren
- * (damit eine später stornierte Buchung als storniert gilt).
+ * Konten, Kategorien, Kontostände (heute), die Buchungen eines Geschäftsjahres, die Stornos aus späteren Jahren
+ * (damit eine später stornierte Buchung als storniert gilt) und die Belege der Buchungen (für „Beleg fehlt“, K2b).
  * @param {Abfrage} client
  * @param {number} jahr
- * @returns {Promise<{ konten: Konto[], kategorien: Kategorie[], staende: Map<string, number>, buchungen: Buchung[], spaetereStornos: Buchung[] } | null>} null bei Fehler
+ * @returns {Promise<{ konten: Konto[], kategorien: Kategorie[], staende: Map<string, number>, buchungen: Buchung[], spaetereStornos: Buchung[],
+ *   belege: Map<string, { rueckzug_freigegeben_am: string | null }[]> } | null>} null bei Fehler
  */
 export async function ladeKasse(client, jahr) {
-  const [k, kat, st, b, sp] = await Promise.all([
+  const [k, kat, st, b, sp, bl] = await Promise.all([
     client.from('konten').select('id, art, bezeichnung, anfangsbestand, stichtag, hinweis, eingerichtet_am').order('art', { ascending: false }),
     client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv').order('name'),
     client.from('kontostaende').select('konto_id, stand'),
     client.from('buchungen').select(SPALTEN, { count: 'exact' }).eq('jahr', jahr).order('datum', { ascending: false }).order('nummer', { ascending: false }),
     client.from('buchungen').select(SPALTEN, { count: 'exact' }).eq('art', 'storno').gt('jahr', jahr),
+    client.from('belege').select('buchung_id, rueckzug_freigegeben_am, buchungen!inner(jahr)', { count: 'exact' }).eq('buchungen.jahr', jahr),
   ]);
-  const fehler = k.error ?? kat.error ?? st.error ?? b.error ?? sp.error;
+  const fehler = k.error ?? kat.error ?? st.error ?? b.error ?? sp.error ?? bl.error;
   if (fehler) { console.warn('Kasse nicht geladen', fehler.code); return null; }
   // abgeschnitten (Höchstzahl Zeilen je Abfrage): lieber nicht anzeigen als falsche Summen
-  if ((b.count ?? 0) > (b.data ?? []).length || (sp.count ?? 0) > (sp.data ?? []).length) { console.warn('Buchungen unvollständig geladen'); return null; }
+  if ([b, sp, bl].some(x => (x.count ?? 0) > (x.data ?? []).length)) { console.warn('Buchungen unvollständig geladen'); return null; }
+  /** @type {Map<string, { rueckzug_freigegeben_am: string | null }[]>} */
+  const belege = new Map();
+  for (const x of /** @type {{ buchung_id: string, rueckzug_freigegeben_am: string | null }[]} */ (bl.data ?? [])) {
+    belege.set(x.buchung_id, [...(belege.get(x.buchung_id) ?? []), { rueckzug_freigegeben_am: x.rueckzug_freigegeben_am }]);
+  }
   return {
+    belege,
     konten: k.data ?? [], kategorien: kat.data ?? [], buchungen: b.data ?? [], spaetereStornos: sp.data ?? [],
     staende: new Map((/** @type {{ konto_id: string, stand: number }[]} */ (st.data ?? [])).map(x => [x.konto_id, Number(x.stand)])),
   };

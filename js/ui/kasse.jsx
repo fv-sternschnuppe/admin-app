@@ -13,11 +13,12 @@ import {
 import { ladeNamen } from '../daten/mitglieder.js';
 import { darfBuchen } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
-import { BEREICHE, geschaeftsjahr, seite, stornoHindernis, storniert, summen } from '../regeln/kasse.js';
+import { BEREICHE, belegFehlt, geschaeftsjahr, seite, stornoHindernis, storniert, summen } from '../regeln/kasse.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
 import { rolle } from './core.js';
+import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
 
@@ -34,6 +35,9 @@ const mitVorzeichen = cent => `${cent < 0 ? '−' : '+'} ${euro(Math.abs(cent))}
 /** @param {{ unter?: string }} props */
 export function Kasse({ unter }) {
   if (unter === 'konten') return <KontenSeite />;
+  if (unter === 'eigenbeleg') return <EigenbelegSeite />;
+  const e = unter?.match(/^buchung\/([^/]+)\/eigenbeleg$/);
+  if (e) return <EigenbelegSeite key={e[1]} id={e[1]} />;
   const b = unter?.match(/^buchung\/([^/]+)$/);
   if (b) return <BuchungSeite key={b[1]} id={b[1]} />;
   return <BuchungenSeite />;
@@ -101,14 +105,18 @@ function Einrichten({ konten }) {
   );
 }
 
-/** Hinweis zur Herkunft bzw. zum Storno einer Buchung @param {{ b: Buchung, alle: Buchung[] }} props */
-function Herkunft({ b, alle }) {
+/**
+ * Hinweis zur Herkunft bzw. zum Storno einer Buchung; „Beleg fehlt“ bei Ausgaben ohne gültigen Beleg (nicht storniert).
+ * @param {{ b: Buchung, alle: Buchung[], belege?: Map<string, { rueckzug_freigegeben_am: string | null }[]> }} props
+ */
+function Herkunft({ b, alle, belege }) {
   if (b.art === 'storno') {
     const o = alle.find(x => x.id === b.storno_von);
     return <span class="herkunft">{o ? K.stornoZu(o.nummer) : K.detail.arten.storno}</span>;
   }
   return <>
     {storniert(b, alle) && <span class="marke">{K.storniert}</span>}
+    {belege && !storniert(b, alle) && belegFehlt(b, belege.get(b.id) ?? []) && <span class="marke warn">{K.belege.fehlt}</span>}
     {b.zahlung_id && <span class="herkunft">{K.ausZahlung}</span>}
     {b.lauf_id && <span class="herkunft">{K.ausLauf}</span>}
     {b.lastschrift_id && <span class="herkunft">{K.ausRuecklastschrift}</span>}
@@ -198,7 +206,7 @@ function BuchungenSeite() {
                 <td>{b.kategorie_id ? <>{katName.get(b.kategorie_id)}<small>{K.bereiche[/** @type {import('../regeln/kasse.js').Bereich} */ (bereichJe.get(b.kategorie_id))]}</small></> : <span class="leise">–</span>}</td>
                 <td>{kontoKurz.get(b.konto_id)}</td>
                 <td class={b.betrag < 0 ? 'betrag minus' : 'betrag plus'}>{mitVorzeichen(b.betrag)}</td>
-                <td class="grund"><Herkunft b={b} alle={alle} /></td>
+                <td class="grund"><Herkunft b={b} alle={alle} belege={d.belege} /></td>
               </tr>
             ))}
             <tr class="summe"><td colSpan={5}>{K.summe(zeilen.length, euro(s.einnahmen), euro(s.ausgaben))}</td><td class="betrag">{mitVorzeichen(saldo)}</td><td /></tr>
@@ -209,7 +217,7 @@ function BuchungenSeite() {
             <li class="mkarte" key={b.id}>
               <span class="oben"><a class="name" href={adresse(`kasse/buchung/${b.id}`)}>{b.gegenpartei ?? K.umbuchungText}</a><b class={b.betrag < 0 ? 'betrag minus' : 'betrag plus'}>{mitVorzeichen(b.betrag)}</b></span>
               <span class="unterzeile">{datumKurz(b.datum)} · {kontoKurz.get(b.konto_id)}{b.kategorie_id ? ` · ${katName.get(b.kategorie_id)}` : ''}</span>
-              <span><Herkunft b={b} alle={alle} /></span>
+              <span><Herkunft b={b} alle={alle} belege={d.belege} /></span>
             </li>
           ))}
         </ul>
@@ -234,12 +242,15 @@ function BuchungDialog({ d, fertig }) {
     einnahme: false, datum: h, konto: d.konten.find(k => k.art === 'giro')?.id ?? '', betrag: '', kategorie: '', gegenpartei: '', text: '',
   }));
   const [umbuchung, setUmbuchung] = useState(false);
+  const [liste, setListe] = useState(/** @type {import('./belege.jsx').Gewaehlt[]} */ ([]));
+  const [bestaetigt, setBestaetigt] = useState(false);
   const [gezeigt, setGezeigt] = useState(false);
   const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
   const [sendet, setSendet] = useState(false);
   if (umbuchung) return <UmbuchungDialog d={d} fertig={ok => fertig(ok ? '' : null)} />;
   const p = pruefeBuchung(f, { heute: h, konten: d.konten, kategorien: d.kategorien });
-  const ok = Object.keys(p).length === 0;
+  const wahlFehler = belegWahlFehler(liste, bestaetigt, !f.einnahme);
+  const ok = Object.keys(p).length === 0 && !wahlFehler;
   const kat = d.kategorien.find(k => k.id === f.kategorie);
   /** @param {Partial<typeof f>} x */
   const setze = x => setF({ ...f, ...x });
@@ -255,9 +266,13 @@ function BuchungDialog({ d, fertig }) {
         const client = supabase();
         if (!client || !ok) return;
         setSendet(true);
-        const e = await buchen(client, f);
+        setFehler(null);
+        const hoch = await belegeHochladen(client, geschaeftsjahr(f.datum), liste);
+        if ('fehler' in hoch) { setSendet(false); setFehler(hoch.fehler); return; }
+        const e = await buchen(client, f, hoch.belege);
+        const rest = 'id' in e || await aufraeumen(client, hoch.belege);
         setSendet(false);
-        if ('id' in e) fertig(e.id); else setFehler(K.fehler[e.fehler]);
+        if ('id' in e) fertig(e.id); else setFehler(`${K.fehler[e.fehler]}${rest ? '' : ` ${K.belege.fehler.reste}`}`);
       }}>
       <fieldset class="feld"><legend>{D.art}</legend>
         <div class="optionen art-wahl">
@@ -294,7 +309,8 @@ function BuchungDialog({ d, fertig }) {
           })}
         </select>
       </Feld>
-      {!f.einnahme && <p class="kasten-info klein-text"><Icon name="beleg" />{D.beleg}</p>}
+      <BelegWahl liste={liste} setListe={setListe} bestaetigt={bestaetigt} setBestaetigt={setBestaetigt} pflicht={!f.einnahme}
+        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse('kasse/eigenbeleg')} />
     </Dialog>
   );
 }
@@ -422,7 +438,7 @@ function BuchungSeite({ id }) {
             {b.gegenpartei && <><dt>{D.gegenpartei}</dt><dd>{b.gegenpartei}</dd></>}
             <dt>{D.text}</dt><dd>{b.text}</dd>
             {kat && <><dt>{D.kategorie}</dt><dd>{kat.name}<span class="unterzeile">{K.bereiche[kat.bereich]}</span></dd></>}
-            {b.art !== 'storno' && b.art !== 'umbuchung' && <><dt>{D.beleg}</dt><dd><span class="leise">{D.belegFolgt}</span></dd></>}
+            <dt>{D.beleg}</dt><dd><BelegeAnBuchung buchung={b} meldung={setMeldung} /></dd>
             {original && <><dt>{D.herkunft}</dt><dd><a href={adresse(`kasse/buchung/${original.id}`)}>{D.stornoVon(original.nummer)}</a></dd></>}
             {b.storno_grund && <><dt>{D.grund}</dt><dd>{b.storno_grund}</dd></>}
             {gegen && <><dt>{K.storniert}</dt><dd><a href={adresse(`kasse/buchung/${gegen.id}`)}>{D.storniertDurch(gegen.nummer)}</a></dd></>}
