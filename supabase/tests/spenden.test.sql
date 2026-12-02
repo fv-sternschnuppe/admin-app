@@ -72,8 +72,6 @@ create function pg_temp.id(n text) returns uuid language sql as $$ select id fro
 grant execute on function pg_temp.id(text) to authenticated;
 
 -- ---------- Rechte ----------
-
--- ---------- Rechte ----------
 select table_privs_are('public', t, 'anon', array[]::text[], 'anon ohne Rechte auf ' || t) from unnest(array['spender', 'spenden']) t;
 select table_privs_are('public', t, 'authenticated', array['SELECT'], 'nur lesen: ' || t) from unnest(array['spender', 'spenden']) t;
 select ok(not has_table_privilege('service_role', 'public.' || t, p), 'service_role ohne ' || p || ' auf ' || t)
@@ -148,6 +146,24 @@ delete from storage.objects where name like 'spenden/%00042.jpg';
 select is((select count(*) from storage.objects where name like 'spenden/%00042.jpg'), 1::bigint, 'zugeordneter Nachweis bleibt (Lösch-Policy)');
 select throws_ok($$ insert into storage.objects (bucket_id, name, owner_id, metadata) values ('belege', 'spenden/2027/kaputt.jpg', (select auth.uid())::text, '{}') $$,
                  '42501', null, 'nur gültige Pfade');
+-- nicht zugeordnete Datei (abgebrochenes Erfassen): Vorsitz löscht nicht, Kassenwart schon
+insert into storage.objects (bucket_id, name, owner_id, metadata) values ('belege', 'spenden/' || extract(year from intern.heute())::int || '/00000000-0000-4000-8000-000000000044.jpg',
+  (select auth.uid())::text, '{"mimetype": "image/jpeg", "size": 1000}');
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000001');
+select set_config('storage.allow_delete_query', 'true', true);
+delete from storage.objects where name like 'spenden/%00044.jpg';
+reset role;
+select is((select count(*) from storage.objects where name like 'spenden/%00044.jpg'), 1::bigint, 'Vorsitz löscht keinen Nachweis');
+select pg_temp.als('00000000-0000-4000-8000-000000000005');
+select is((select count(*) from storage.objects where name like 'spenden/%'), 0::bigint, 'Mitglied liest keine Nachweise');
+reset role;
+select pg_temp.als('00000000-0000-4000-8000-000000000003');
+select set_config('storage.allow_delete_query', 'true', true);
+delete from storage.objects where name like 'spenden/%00044.jpg';
+reset role;
+select is((select count(*) from storage.objects where name like 'spenden/%00044.jpg'), 0::bigint, 'Kassenwart löscht eine nicht zugeordnete Datei');
+select pg_temp.als('00000000-0000-4000-8000-000000000003');
 reset role;
 
 -- ---------- Storno ----------
@@ -189,6 +205,7 @@ select throws_ok($$ insert into storage.objects (bucket_id, name, owner_id, meta
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000002');
 select throws_ok($$ select public.spender_aendern(pg_temp.id('emil'), hinweis => 'x') $$, '42501', null, 'Stellvertretung ändert keine Spender');
+select is((select count(*) from public.spender) > 0 and (select count(*) from public.spenden) > 0, true, 'Stellvertretung liest');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000004');
 select is((select count(*) from public.spenden) > 0, true, 'Schriftwart liest');
@@ -197,6 +214,10 @@ reset role;
 select pg_temp.als('00000000-0000-4000-8000-0000000000a1');
 select is((select count(*) from public.spender) > 0, true, 'Administrator liest');
 select throws_ok($$ select public.spende_erfassen('geld', null, pg_temp.id('dose'), 1) $$, '42501', null, 'Administrator erfasst keine Spende');
+select throws_ok($$ select public.spender_anlegen(null, 'natuerlich', 'A', 'B') $$, '42501', null, 'Administrator legt keine Spender an');
+select throws_ok($$ select public.spender_aendern(pg_temp.id('emil'), hinweis => 'x') $$, '42501', null, 'Administrator ändert keine Spender');
+select throws_ok($$ select public.spender_loeschen(pg_temp.id('holger')) $$, '42501', null, 'Administrator löscht keine Spender');
+select throws_ok($$ select public.spende_stornieren(pg_temp.id('g-dose'), 'x') $$, '42501', null, 'Administrator storniert keine Spende');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000005');
 select is((select count(*) from public.spenden) + (select count(*) from public.spender), 0::bigint, 'Mitglied liest nichts');
@@ -204,14 +225,20 @@ select throws_ok($$ select public.spender_anlegen(null, 'natuerlich', 'A', 'B') 
 select is((select count(*) from public.audit_log where tabelle in ('spender', 'spenden')), 0::bigint, 'Mitglied: kein Änderungsprotokoll');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000006');
-select is((select count(*) from public.spenden), 0::bigint, 'Konto ohne Mitglied liest nichts');
+select is((select count(*) from public.spenden) + (select count(*) from public.spender), 0::bigint, 'Konto ohne Mitglied liest nichts');
 select throws_ok($$ select public.spende_stornieren(pg_temp.id('g-dose'), 'x') $$, '42501', null, 'Konto ohne Mitglied storniert nicht');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000007');
 select throws_ok($$ select public.spende_erfassen('geld', null, pg_temp.id('dose'), 1) $$, '42501', null, 'ehemaliger Schriftwart erfasst nicht');
+select is((select count(*) from public.spenden) + (select count(*) from public.spender), 0::bigint, 'ehemaliger Schriftwart liest nichts');
 reset role;
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
 select is((select count(*) from public.audit_log where tabelle = 'spenden') > 0, true, 'Änderungsprotokoll für den Vorstand');
+select is((select count(*) from public.spender) > 0, true, 'Kassenwart liest');
+reset role;
+set local role anon;
+select throws_ok($$ select count(*) from public.spenden $$, '42501', null, 'anon liest keine Spenden');
+select throws_ok($$ select public.spende_erfassen('geld', null, pg_temp.id('dose'), 1) $$, '42501', null, 'anon ruft nichts auf');
 reset role;
 
 -- ---------- Unveränderlich, auch im SQL Editor ----------

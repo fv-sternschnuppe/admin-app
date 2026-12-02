@@ -105,7 +105,7 @@ Spender anlegen oder Mitglied wählen; am Mitglied „Spenden“; an der Buchung
 ## Datenschutz & Sicherheit
 
 - **Neue Personendaten:** Name und Anschrift externer Spender (Art. 6 Abs. 1 lit. c DSGVO – steuerliche Nachweis- und
-  Aufbewahrungspflichten; lit. b bei Wunsch nach Bestätigung); bei Mitgliedern nur die Verknüpfung. Keine E-Mail, kein
+  Aufbewahrungspflichten, auch für Bestätigungen, § 50 EStDV); bei Mitgliedern nur die Verknüpfung. Keine E-Mail, kein
   Telefon, keine Bankdaten, keine Angaben über Kinder.
 - **Rechte in der Datenbank:** RLS, Funktionen mit Amtsprüfung, pgTAP je Rolle (Zugriff und Ablehnung).
 - **Löschfrist:** Spenden wie die Buchungen 10 Jahre ab Ende des Kalenderjahres; externe Spender 10 Jahre nach der
@@ -132,6 +132,8 @@ Spender anlegen oder Mitglied wählen; am Mitglied „Spenden“; an der Buchung
   entfallenem Zweck bleibt Konzept Kap. 9 Nr. 26.
 - **Satzungsbezug:** Spenden sind neben Beiträgen eine eigene Art der Mittelbeschaffung (§ 2 Abs. 2 a), ein Betrag über
   dem Mindestbeitrag bleibt Beitrag (§ 5 Abs. 1); „ideeller Bereich“ ist steuerlich (AO).
+- **Information externer Spender (Art. 14 DSGVO):** öffentliche Datenschutzerklärung (Abschnitt „Spenden“ mit Herkunft der
+  Daten) und Hinweis auf der Zuwendungsbestätigung (S2); Freitexte in der Oberfläche mit „ohne Angaben über Kinder“ (S1b).
 - **Offen für S1b/S2:** Eine Zweckbindung aus Spende (ADR 0021) hängt an der Einnahme, nicht an der Spende. Ist eine
   Einnahme geteilt, soll die Bindung künftig auf die Spende verweisen bzw. höchstens ihren Anteil binden – Entscheidung mit
   S2; bis dahin kein Vorgriff. Die gemeinsame Prüfung „spendenfähige Einnahme“ steht in beiden Migrationen und lässt sich
