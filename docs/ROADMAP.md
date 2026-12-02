@@ -100,7 +100,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | K4b ✅ | Auslagenersatz: Oberfläche | nach Mockup [K4](mockups/k4-auslagen.html) (freigegeben): Reiter „Auslagen“, Einreichen mit Beleg, Freigabe/Ablehnung, Erstatten, Meine Auslagen | Als Stellvertretung einreichen, als Vorsitz freigeben, als Kassenwart erstatten – Buchung mit Beleg erscheint |
 | K5a ✅ | Zweckbindung: Datenbank | ADR 0021: `zweckbindungen` (Spende an Einnahme, Beschluss mit Stimmen, Auflösung mit Grund), `zweckbindung_verwendungen` (Ausgabe ganz oder teilweise), Funktionen anlegen, zuordnen, lösen, auflösen (Kassenwart); `js/regeln/zweckbindung.js` (Rest, gebunden, frei, Frist), `js/daten/zweckbindung.js` | pgTAP: Bindung nicht über die Spende, Verwendung nicht über den Rest, Storno gibt frei, nur Kassenwart schreibt |
 | K5b 🎨 ✅ | Zweckbindung: Oberfläche | nach Mockup [K5](mockups/k5-zweckbindung.html): Reiter „Zweckbindungen“ mit gebunden/frei verfügbar, Bindung anlegen, ansehen, Ausgabe zuordnen, auflösen; „aus Zweckbindung“ beim Buchen | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
-| K6 | Jahresrechnung & Abschluss | Einnahmen/Ausgaben je Bereich, Bestände, gebundene Mittel; Druck/PDF, CSV; Jahr sperren, danach nur Storno | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
+| K6a | Jahresabschluss: Datenbank | ADR 0022: `jahresabschluesse` (Stand der Rechnung, Wiederöffnen mit Antrag und Freigabe), Funktionen `jahresrechnung`, abschließen (Kassenwart, Endbestände bestätigt, Belege vollständig), wiederöffnen (Freigabe Vorsitz/Stellvertretung); Sperre für Buchungen, Belege, Zweckbindungen, Konten im abgeschlossenen Jahr; `js/regeln/jahresabschluss.js`, `js/daten/jahresabschluss.js` (CSV) | pgTAP: Buchung, Zahlung, Beleg mit Datum im abgeschlossenen Jahr abgelehnt, Storno im offenen Jahr möglich; abschließen nur Kassenwart mit passenden Endbeständen; Wiederöffnen nicht durch den Antragsteller |
+| K6b 🎨 | Jahresabschluss: Oberfläche | nach Mockup [K6](mockups/k6-jahresrechnung.html): Reiter „Jahresrechnung“ mit Beständen, Bereichen, gebundenen Mitteln; CSV, Druckansicht A4; Jahr abschließen mit Prüfliste; Wiederöffnen; Hinweis an gesperrten Buchungen | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
 | K7 | Kassenprüfung | Prüfvermerke an Buchungen, Prüfbericht für die MV | Als Schriftwart anmelden, Vermerk setzen, Bericht drucken |
 
 ---
@@ -170,6 +171,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-12-01: M3 geteilt in M3a (Datenbank) und M3b (Oberfläche).
 - 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
+- 2026-12-02: K6 geteilt in K6a (Datenbank, ADR 0022) und K6b (Oberfläche, Mockup K6); Entscheidungen F38–F40 zum Mockup K6.
 - 2026-12-02: K5 geteilt in K5a (Datenbank, ADR 0021) und K5b (Oberfläche, Mockup K5).
 - 2026-12-02: K4 geteilt in K4a (Datenbank, ADR 0020) und K4b (Oberfläche); Entscheidungen F32–F34 zum Mockup K4.
 - 2026-11-30: K3 geteilt in K3a Buchungsbudget (ohne Bankdatei) und K3b Kontoauszug-Import (erst mit einer Beispiel-CSV der Skatbank).
