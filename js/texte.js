@@ -1246,6 +1246,41 @@ export const Texte = {
       },
       recht: 'Belege anhängen und zurückziehen beantragen: nur der Kassenwart; freigeben: Vorsitz oder Stellvertretung (nicht wer beantragt hat).',
     },
+    budget: {
+      titel: 'Buchungsbudget Girokonto',
+      /** @param {number} frei @param {boolean} einzeln */
+      einstellung: (frei, einzeln) => `${frei} freie Buchungen je Monat · Sammellastschrift zählt ${einzeln ? 'je Einzug' : 'als eine Buchung'}`,
+      einstellen: 'Einstellen',
+      spalten: { monat: 'Monat', uebrige: 'Übrige', beitraege: 'Beiträge', summe: 'Buchungen', rest: 'Frei', stand: 'Stand' },
+      /** @param {number} n */
+      geschaetzt: n => `≈ ${n}`,
+      geschaetztHilfe: 'geschätzt: Schnitt der übrigen Buchungen der letzten drei Monate',
+      staende: { ok: 'im Rahmen', knapp: 'knapp', ueber: 'über dem Budget' },
+      erklaerung: 'Zählt die Buchungen auf dem Girokonto laut Kasse (ohne Gegenbuchungen und stornierte) und plant die Einzüge aus dem Beitragslauf dazu: Lastschriften als Sammellastschrift, Überweisungen und Barzahler je Mitglied. Ohne Kontoauszug-Import eine Schätzung – die Bank zählt verbindlich.',
+      /** @param {string} monat @param {number} summe @param {number} frei */
+      warnung: (monat, summe, frei) => `${monat}: voraussichtlich ${summe} Buchungen auf dem Girokonto, frei sind ${frei}.`,
+      /** @param {string} monat @param {number} summe @param {number} frei */
+      knapp: (monat, summe, frei) => `${monat}: voraussichtlich ${summe} von ${frei} freien Buchungen.`,
+      /** @param {number} n @param {string} von @param {string} nach */
+      vorschlag: (n, von, nach) => `Vorschlag: ${n === 1 ? 'einen Einzug' : `${n} Einzüge`} von ${von} nach ${nach} verschieben (Einzugsmonat am Mitglied → Beitrag).`,
+      /** @param {string} namen */
+      zumBeispiel: namen => `z. B. ${namen}`,
+      lastschriftHilft: 'Verschieben hilft hier nicht (nur Lastschriften in einer Sammellastschrift); jede Lastschrift statt Überweisung spart eine Buchung.',
+      mehr: 'Buchungsbudget ansehen',
+      keinGiro: 'Kein Girokonto angelegt.',
+      dialog: {
+        titel: 'Buchungsbudget einstellen',
+        frei: 'Freie Buchungen je Monat',
+        freiHilfe: 'laut Preisverzeichnis der Bank; Startwert 50, bis die Bank es bestätigt',
+        zaehlweise: 'Sammellastschrift zählt',
+        eine: 'als eine Buchung',
+        einzeln: 'je Einzug',
+        speichern: 'Speichern',
+        fehler: 'Bitte eine ganze Zahl von 0 bis 9999.',
+        recht: 'Einstellen dürfen Kassenwart, Vorsitz, Stellvertretung und Administrator.',
+      },
+      gespeichert: 'Buchungsbudget gespeichert.',
+    },
     eigenbeleg: {
       titel: 'Eigenbeleg',
       zurueck: 'Zurück',

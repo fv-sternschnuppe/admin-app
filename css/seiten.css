@@ -384,3 +384,9 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
 .belege-an-buchung { display: grid; gap: var(--abstand-2); justify-items: start; }
 .eigenbeleg-felder th { width: 14rem; font-weight: 600; }
 .eigenbeleg-felder td { height: 2.2em; }
+
+/* Buchungsbudget (K3a) */
+.budget-probleme { margin: var(--abstand-1) 0; padding-left: 1.1rem; display: grid; gap: var(--abstand-1); }
+.budget-hinweis { margin-bottom: var(--abstand-4); }
+.budget-einstellung { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; }
+.tabelle.budget td.minus { color: var(--farbe-fehler); font-weight: 600; }

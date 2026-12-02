@@ -46,15 +46,17 @@ const BELEGE = [beleg({})];
  * @param {any[]} [konten] statt KONTEN
  * @param {any[]} [belege] statt BELEGE
  * @param {string[]} [liegt] Dateinamen, die nach dem Zurückziehen noch im Speicher liegen
+ * @param {{ frei?: number, mandate?: string[] }} [budget] Buchungsbudget (K3a): freie Buchungen, Mitglieder mit Mandat
  */
-async function kasseNachbilden(page, zusatz = [], konten = KONTEN, belege = BELEGE, liegt = /** @type {string[]} */ ([])) {
+async function kasseNachbilden(page, zusatz = [], konten = KONTEN, belege = BELEGE, liegt = /** @type {string[]} */ ([]), budget = {}) {
   /** @type {{ ziel: string, methode: string, inhalt: any }[]} */
   const geschrieben = [];
   const buchungen = [...zusatz, ...BUCHUNGEN];
   for (const [t, daten] of /** @type {[string, any[]][]} */ ([['konten', konten], ['kategorien', KATEGORIEN]])) {
     await page.route(`${SUPABASE}/rest/v1/${t}*`, route => {
       const req = route.request();
-      if (req.method() === 'GET') return route.fulfill({ json: daten });
+      const art = new URL(req.url()).searchParams.get('art')?.replace(/^eq\./, '');
+      if (req.method() === 'GET') return route.fulfill({ json: art ? daten.filter(x => x.art === art) : daten });
       geschrieben.push({ ziel: t, methode: req.method(), inhalt: req.postDataJSON() });
       return route.fulfill({ status: 200, json: [{ id: 'x' }] });
     });
@@ -68,6 +70,15 @@ async function kasseNachbilden(page, zusatz = [], konten = KONTEN, belege = BELE
     if (id) return route.fulfill({ json: buchungen.filter(b => b.id === id) });
     if (stornoVon) { const ids = stornoVon.slice(4, -1).split(','); return route.fulfill({ json: buchungen.filter(b => b.storno_von && ids.includes(b.storno_von)) }); }
     return route.fulfill({ json: buchungen });
+  });
+  // Buchungsbudget (K3a): Beitragsdaten, Mandate, Einstellungen
+  for (const t of ['mindestbeitraege', 'beitraege', 'nachlaesse', 'sollstellungen']) await page.route(`${SUPABASE}/rest/v1/${t}*`, route => route.fulfill({ json: [] }));
+  await page.route(`${SUPABASE}/rest/v1/mandate*`, route => route.fulfill({ json: (budget.mandate ?? []).map(mitglied_id => ({ mitglied_id })) }));
+  await page.route(`${SUPABASE}/rest/v1/verein_intern*`, route => {
+    const req = route.request();
+    if (req.method() === 'GET') return route.fulfill({ json: [{ freie_buchungen: budget.frei ?? 50, sammellastschrift_einzeln: false }] });
+    geschrieben.push({ ziel: 'verein_intern', methode: req.method(), inhalt: req.postDataJSON() });
+    return route.fulfill({ json: [{ id: 1 }] });
   });
   await page.route(`${SUPABASE}/rest/v1/belege*`, route => {
     const ids = new URL(route.request().url()).searchParams.get('buchung_id');
@@ -401,4 +412,52 @@ test('Belege: zurückgezogen, Datei liegt noch – erneut löschen (K2b)', async
   await expect(page.getByRole('status').filter({ hasText: 'Freigegeben, Datei gelöscht.' })).toBeVisible();
   expect(geschrieben).toContainEqual({ ziel: 'speicher', methode: 'DELETE', inhalt: { prefixes: ['2027/00000000-0000-4000-8000-000000000001.jpg'] } });
   await expect(page.getByRole('button', { name: 'Datei löschen' })).toHaveCount(0);
+});
+
+test('Buchungsbudget: Hinweis in der Kasse, Übersicht je Monat, Vorschlag, Einstellungen (K3a)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  // Einzug im November für Anna, Carla, Emil und Krümel (Beitritt 22.11.2026); Anna zahlt per Lastschrift
+  const geschrieben = await kasseNachbilden(page, [], KONTEN, BELEGE, [], { frei: 4, mandate: ['m-anna'] });
+  await page.goto('./#/kasse');
+  const hinweis = page.locator('.budget-hinweis');
+  await expect(hinweis).toContainText('November 2027: voraussichtlich 5 Buchungen auf dem Girokonto, frei sind 4.');
+  await expect(hinweis).toContainText('Vorschlag: einen Einzug von November 2027 nach Dezember 2027 verschieben');
+  await expect(hinweis).toContainText('z. B. Bäckerei Krümel GmbH');
+  await hinweis.getByRole('link', { name: 'Buchungsbudget ansehen' }).click();
+  await expect(page).toHaveURL(/#\/kasse\/konten$/);
+  const tabelle = page.locator('table.budget');
+  await expect(tabelle.locator('tbody tr')).toHaveCount(12);
+  await expect(tabelle.getByRole('row', { name: /Februar 2027/ })).toContainText('im Rahmen');
+  // Februar: 2 gebucht (Storno und stornierte Buchung zählen nicht, Barkasse nicht)
+  await expect(tabelle.getByRole('row', { name: /Februar 2027/ }).locator('td').nth(2)).toHaveText('2');
+  // November: ≈ 1 übrige (Januar) + Sammellastschrift (Anna) + 3 Überweiser
+  const nov = tabelle.getByRole('row', { name: /November 2027/ });
+  await expect(nov).toContainText('≈ 1');
+  await expect(nov.locator('td').nth(1)).toHaveText('4');
+  await expect(nov).toContainText('über dem Budget');
+  await expect(page.getByText('4 freie Buchungen je Monat · Sammellastschrift zählt als eine Buchung')).toBeVisible();
+  await page.getByRole('button', { name: 'Einstellen' }).click();
+  const d = page.getByRole('dialog', { name: 'Buchungsbudget einstellen' });
+  await d.getByLabel('Freie Buchungen je Monat').fill('5,5');
+  await expect(d.getByRole('button', { name: 'Speichern' })).toBeDisabled();
+  await d.getByLabel('Freie Buchungen je Monat').fill('60');
+  await d.getByText('je Einzug').click();
+  await d.getByRole('button', { name: 'Speichern' }).click();
+  await expect(d).toBeHidden();
+  expect(geschrieben).toContainEqual({ ziel: 'verein_intern', methode: 'PATCH', inhalt: { freie_buchungen: 60, sammellastschrift_einzeln: true } });
+  await expect(page.getByRole('status').filter({ hasText: 'Buchungsbudget gespeichert.' })).toBeVisible();
+});
+
+test('Buchungsbudget: im Rahmen kein Hinweis; Schriftwart sieht die Übersicht ohne Einstellen (K3a)', async ({ page }) => {
+  await angemeldet(page, 'david.schreiber@example.org', 'schriftwart');
+  await mitgliederNachbilden(page);
+  await kasseNachbilden(page);
+  await page.goto('./#/kasse');
+  await expect(page.locator('table.buchungen')).toBeVisible();
+  await expect(page.locator('.budget-hinweis')).toHaveCount(0);
+  await page.goto('./#/kasse/konten');
+  await expect(page.locator('table.budget tbody tr')).toHaveCount(12);
+  await expect(page.getByText('50 freie Buchungen je Monat')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Einstellen' })).toHaveCount(0);
 });
