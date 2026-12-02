@@ -147,7 +147,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Zweckbetrieb | ggf. Bildungsveranstaltungen gegen Entgelt |
 | Wirtschaftlicher Geschäftsbetrieb | Kuchen-/Getränkeverkauf, Flohmarkt-Standgebühren, Sponsoring |
 
-- **Belege** als Datei (Foto/PDF) an der Buchung, Pflichtfeld für Ausgaben.
+- **Belege** als Datei (Foto/PDF) an der Buchung, Pflichtfeld für Ausgaben; ohne Beleg ein Eigenbeleg (Vorlage zum
+  Unterschreiben). Privater Bucket, Bilder im Browser verkleinert und ohne Metadaten, unveränderlich (ADR 0019).
 - **Zweckbindung:** zweckgebundene Spenden (§ 2 Abs. 4) und beschlossene Projekte binden Mittel; die App zeigt
   „frei verfügbar“ vs. „gebunden“.
 - **Kontoauszug-Import** (CSV der Bank) mit Zuordnungsvorschlägen (Mitglied anhand IBAN/Verwendungszweck).
@@ -385,7 +386,8 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
 - **Tests der Policies mit pgTAP** (`supabase test db`) – Zugriff und Ablehnung je Rolle.
 - **Integrität in der Datenbank:** Beträge in Cent (`bigint`), Prüfbedingungen (z. B. Beitrag ≥ Mindestbeitrag),
   gesperrte Jahre per Trigger, Änderungsprotokoll (`audit_log`, ADR 0011) per Trigger auf jeder fachlichen Tabelle.
-- **Storage:** privater Bucket `belege` mit Policies analog zu den Buchungen; nur signierte URLs.
+- **Storage:** privater Bucket `belege` mit Policies analog zu den Buchungen; Abruf angemeldet als Blob, signierte URLs
+  höchstens 60 s, nie öffentlich (ADR 0019).
 - **Edge Functions** (Deno) nur für Dinge, die den Service-Key brauchen: Nutzer einladen, E-Mails versenden,
   öffentliches Beitrittsformular annehmen (mit Rate-Limit/Captcha).
 - **Generierte Typen** (`supabase gen types`) als JSDoc-Grundlage für die Zugriffsschicht.
