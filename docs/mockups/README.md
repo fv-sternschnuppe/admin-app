@@ -519,3 +519,19 @@ durch jedes andere Vorstandsmitglied (F34); Technik: ADR 0020.
 | S3 | **Antrag ansehen und freigeben** (Vorsitz): Beleg, Ablauf Eingereicht → Freigabe → Erstattung, „Ablehnen …“ mit Grund | ![](k4-s3-freigabe-hell.png) | ![](k4-s3-freigabe-dunkel.png) |
 | S4 | **Erstatten** (Kassenwart): Konto, Datum, Kategorie; bucht eine Ausgabe mit dem Beleg aus dem Antrag, IBAN wird gelöscht | ![](k4-s4-erstatten-hell.png) | ![](k4-s4-erstatten-dunkel.png) |
 | S5 | **Mobil: Meine Auslagen** mit Stand (freigegeben, abgelehnt mit Grund) | ![](k4-s5-mobil-hell.png) | ![](k4-s5-mobil-dunkel.png) |
+
+## K5 – Zweckbindung
+
+Quelle: [`k5-zweckbindung.html`](k5-zweckbindung.html). Stichtag 10.02.2027, fiktive Daten. Satzung § 2 Abs. 4, § 3 Abs. 2,
+§ 7 Abs. 5 und 7; § 55 Abs. 1 Nr. 5, § 62 AO. Vorschläge zur Freigabe stehen oben im Mockup; Technik: ADR 0021. **Entschieden:** nur der Kassenwart
+schreibt (F35); „aus Zweckbindung“ beim Buchen und nachträglich (F36); Frist der zeitnahen Mittelverwendung vorerst
+ausgeblendet, einschaltbar (F37).
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Kasse → Zweckbindungen**: Kontostände, gebunden, frei verfügbar; Bindungen mit Herkunft, Rest und Frist bzw. Rücklage-Hinweis | ![](k5-s1-zweckbindungen-hell.png) | ![](k5-s1-zweckbindungen-dunkel.png) |
+| S2 | **Zweckbindung anlegen**: aus zweckbezogener Spende (Einnahme wählen) oder aus Beschluss (Sitzung oder Umlauf) | ![](k5-s2-anlegen-hell.png) | ![](k5-s2-anlegen-dunkel.png) |
+| S3 | **Zweckbindung ansehen**: Verwendungen, Ausgabe zuordnen (auch teilweise), Lösen mit Grund | ![](k5-s3-zweckbindung-hell.png) | ![](k5-s3-zweckbindung-dunkel.png) |
+| S4 | **Auflösen** mit Grund; bei entfallener Spende Zustimmung des Spenders (Datum, Form) und Folge | ![](k5-s4-aufloesen-hell.png) | ![](k5-s4-aufloesen-dunkel.png) |
+| S5 | **Buchung erfassen** mit „aus Zweckbindung“; Kachel „frei verfügbar“ bei den Buchungen | ![](k5-s5-buchen-hell.png) | ![](k5-s5-buchen-dunkel.png) |
+| S6 | **Mobil**: gebunden und frei verfügbar (Vorsitz) | ![](k5-s6-mobil-hell.png) | ![](k5-s6-mobil-dunkel.png) |

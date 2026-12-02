@@ -620,6 +620,9 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F31 | Weitere Konten (z. B. PayPal) | nicht benötigt: nur Girokonto und Barkasse (Mockup K1, ADR 0018; 2026-12-01) |
 | F32 | Auslagen von Helfern ohne Konto | ein Vorstandsmitglied erfasst den Papierantrag; wer erfasst, gibt nicht frei (Mockup K4, ADR 0020; 2026-12-02) |
 | F33 | Erstattung von Auslagen | per Überweisung oder bar (Mockup K4, ADR 0020; 2026-12-02) |
+| F35 | Wer pflegt Zweckbindungen? | nur der Kassenwart (anlegen, zuordnen, lösen, auflösen); der Vorstand liest (Mockup K5, ADR 0021; 2026-12-02) |
+| F36 | Ausgabe einer Zweckbindung zuordnen | schon beim Buchen („aus Zweckbindung“) und nachträglich in der Bindung (Mockup K5; 2026-12-02) |
+| F37 | Frist der zeitnahen Mittelverwendung (§ 55 Abs. 1 Nr. 5 AO) | vorerst ausgeblendet, bis der Steuerberater die Freigrenze von 45.000 € Einnahmen bestätigt; einschaltbar (Mockup K5, ADR 0021; 2026-12-02) |
 | F34 | Wer gibt Auslagen frei? | jedes andere Vorstandsmitglied – nicht für sich selbst, nicht wer den Antrag erfasst hat (Mockup K4, ADR 0020; 2026-12-02) |
 
 ### 10.1 Folgen aus F10: ein Administrator
