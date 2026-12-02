@@ -508,8 +508,9 @@ Vertretung); Zahlungen zum Beitrag werden automatisch gebucht; nur Girokonto und
 ## K4 – Auslagenersatz
 
 Quelle: [`k4-auslagen.html`](k4-auslagen.html). Stichtag 10.02.2027, fiktive Daten, Test-IBAN. Satzung § 7 Abs. 8
-(Ersatz der Auslagen nach Vorlage der Belege), § 3; Konzept 2.3 und Kap. 4. Vorschläge zur Freigabe und offene
-Entscheidungen (Helfer, Art der Erstattung, wer freigibt) stehen oben im Mockup; Technik entscheidet eine ADR.
+(Ersatz der Auslagen nach Vorlage der Belege), § 3; Konzept 2.3 und Kap. 4. Vorschläge zur Freigabe stehen oben im Mockup.
+**Entschieden:** Helfer über einen erfassten Papierantrag (F32), Erstattung per Überweisung oder bar (F33), Freigabe
+durch jedes andere Vorstandsmitglied (F34); Technik: ADR 0020.
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|

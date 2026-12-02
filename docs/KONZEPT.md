@@ -157,7 +157,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   „frei verfügbar“ vs. „gebunden“.
 - **Kontoauszug-Import** (CSV der Bank) mit Zuordnungsvorschlägen (Mitglied anhand IBAN/Verwendungszweck).
 - **Auslagenersatz** (§ 7 Abs. 8): Antrag mit Beleg → Freigabe durch ein *anderes* Vorstandsmitglied →
-  Erstattungsbuchung. Kein Ersatz ohne Beleg.
+  Erstattungsbuchung. Kein Ersatz ohne Beleg. Helfer ohne Konto über einen erfassten Papierantrag (F32), Erstattung
+  per Überweisung oder bar (F33), IBAN nur für den Kassenwart und nur bis zur Erstattung (ADR 0020).
 - **Jahresrechnung** (§ 7 Abs. 2): Einnahmen/Ausgaben je Bereich und Kategorie, Anfangs-/Endbestände je Konto,
   gebundene Mittel; als Druckansicht/PDF und CSV.
 - **Kassenprüfung** (§ 9): Der Schriftwart ist laut Satzung zugleich Kassenprüfer. Er bekommt Lesezugriff auf alle
@@ -262,6 +263,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Stammdaten aktiver Mitglieder | Dauer der Mitgliedschaft | – |
 | Stammdaten nach Austritt | Telefon, Volljährigkeit, Ansprechperson und E-Mail: beim Austritt leeren; Name und Anschrift bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“, Anschrift entfernt; Verlauf des Mitglieds gelöscht) |
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
+| Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
 | Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
 | Zuwendungsbestätigungen (Doppel) | nach EStDV § 50 – wird mit S2 geprüft | Löschung |
 | Konten und Kategorien | dauerhaft (keine Personendaten; Hinweis an der Barkasse nur mit Amt) | – |
@@ -609,6 +611,9 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F29 | Wer bucht in der Kasse? | nur der Kassenwart, keine Vertretung durch Vorsitz oder Stellvertretung (Mockup K1, ADR 0018; 2026-12-01) |
 | F30 | Zahlungen zum Beitrag in der Kasse | werden automatisch gebucht; ein Lastschriftlauf als eine Sammelbuchung (Mockup K1, ADR 0018; 2026-12-01) |
 | F31 | Weitere Konten (z. B. PayPal) | nicht benötigt: nur Girokonto und Barkasse (Mockup K1, ADR 0018; 2026-12-01) |
+| F32 | Auslagen von Helfern ohne Konto | ein Vorstandsmitglied erfasst den Papierantrag; wer erfasst, gibt nicht frei (Mockup K4, ADR 0020; 2026-12-02) |
+| F33 | Erstattung von Auslagen | per Überweisung oder bar (Mockup K4, ADR 0020; 2026-12-02) |
+| F34 | Wer gibt Auslagen frei? | jedes andere Vorstandsmitglied – nicht für sich selbst, nicht wer den Antrag erfasst hat (Mockup K4, ADR 0020; 2026-12-02) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
