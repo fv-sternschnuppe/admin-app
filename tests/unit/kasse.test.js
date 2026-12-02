@@ -153,7 +153,7 @@ describe('Daten der Kasse', () => {
   it('buchen, umbuchen, stornieren über Funktionen', async () => {
     const c = client({ buchen: { data: 'b1' }, umbuchen: { data: 'u1' }, buchung_stornieren: { error: { code: '23514' } } });
     expect(await buchen(c, { einnahme: false, datum: '2027-02-09', konto: 'giro', betrag: '214', kategorie: 'kita', gegenpartei: ' Spielzeugkiste ', text: 'Bausteine ' })).toEqual({ id: 'b1' });
-    expect(c.aufrufe).toContainEqual(['rpc', 'buchen', { datum: '2027-02-09', konto: 'giro', betrag: -21400, kategorie: 'kita', gegenpartei: 'Spielzeugkiste', text: 'Bausteine' }]);
+    expect(c.aufrufe).toContainEqual(['rpc', 'buchen', { datum: '2027-02-09', konto: 'giro', betrag: -21400, kategorie: 'kita', gegenpartei: 'Spielzeugkiste', text: 'Bausteine', belege: [] }]);
     expect(await umbuchen(c, { von: 'bar', nach: 'giro', datum: '2027-02-10', betrag: 6000, text: ' ' })).toEqual({ id: 'u1' });
     expect(c.aufrufe).toContainEqual(['rpc', 'umbuchen', { von: 'bar', nach: 'giro', datum: '2027-02-10', betrag: 6000, text: null }]);
     expect(await stornieren(c, 'b1', ' vertippt ')).toEqual({ fehler: 'pruefung' });

@@ -111,14 +111,15 @@ async function aufruf(client, name, args) {
 }
 
 /**
- * Einnahme bzw. Ausgabe buchen (Vorzeichen aus „einnahme“).
+ * Einnahme bzw. Ausgabe buchen (Vorzeichen aus „einnahme“), mit hochgeladenen Belegen in einer Transaktion.
  * @param {Abfrage} client
  * @param {BuchungFormular} f geprüft
+ * @param {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' }[]} [belege]
  */
-export function buchen(client, f) {
+export function buchen(client, f, belege = []) {
   const cent = centAus(f.betrag) ?? 0;
   return aufruf(client, 'buchen', {
-    datum: f.datum, konto: f.konto, betrag: f.einnahme ? cent : -cent, kategorie: f.kategorie, gegenpartei: f.gegenpartei.trim(), text: f.text.trim(),
+    datum: f.datum, konto: f.konto, betrag: f.einnahme ? cent : -cent, kategorie: f.kategorie, gegenpartei: f.gegenpartei.trim(), text: f.text.trim(), belege,
   });
 }
 

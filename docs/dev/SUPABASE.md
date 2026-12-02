@@ -239,6 +239,21 @@ select public.konto_einrichten((select id from public.konten where art = 'giro')
 
 Die Migration K1c hat `zahlungen` für `service_role` schreibgeschützt (sonst buchten Edge Functions über den Trigger).
 
+**Belege** (`belege`, Speicherbereich `belege`, K2a, ADR 0019): hochladen nur der Kassenwart, lesen Vorstand und
+Administrator; Dateien im Dashboard nie ersetzen oder löschen (die Prüfsumme würde es zeigen). Dateien ohne Beleg
+(abgebrochener Upload) bzw. zurückgezogene, die noch im Speicher liegen:
+
+```sql
+select o.name, o.created_at from storage.objects o
+ where o.bucket_id = 'belege'
+   and (not exists (select 1 from public.belege b where b.pfad = o.name)
+        or exists (select 1 from public.belege b where b.pfad = o.name and b.rueckzug_freigegeben_am is not null));
+```
+
+Löschen nur über die App bzw. die Storage-API (SQL-`delete` auf `storage.objects` ist gesperrt). **Sicherung:**
+`pg_dump` sichert die Dateien nicht – bis D3 bleiben die Papierbelege maßgeblich; Dateien bei Bedarf im Dashboard
+(Storage → belege) herunterladen.
+
 ## Änderungsprotokoll (G6)
 
 Jede Änderung an Verein, Mitgliedern, Ämtern, Konten und Administratoren landet in `public.audit_log` (ADR 0011) – auch

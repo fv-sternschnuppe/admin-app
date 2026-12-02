@@ -1,6 +1,6 @@
 # ADR 0019: Belege – Dateien zur Buchung in einem privaten Storage-Bucket
 
-- **Status:** Vorgeschlagen (2026-12-02)
+- **Status:** Angenommen (2026-12-02)
 - **Datum:** 2026-12-02
 - **Bezug:** [ADR 0018](0018-kasse-buchungen.md) (Buchungen, unveränderlich, buchen nur Kassenwart),
   [ADR 0002](0002-supabase-backend.md) (Supabase), [ADR 0011](0011-aenderungsprotokoll.md),
@@ -56,7 +56,7 @@ Namen von Händlern, Mitgliedern oder – versehentlich – Familien enthalten) 
 | `sha256` | `text` – Prüfsumme beim Hochladen (vom Browser berechnet; Hinweis auf doppelte Belege; deckt spätere Änderungen der Datei auf, verhindert sie nicht) |
 | `art` | `beleg` \| `eigenbeleg` |
 | `hochgeladen_am`, `hochgeladen_von_mitglied` | setzt der Trigger |
-| `zurueckgezogen_am`, `zurueckgezogen_grund`, `zurueckgezogen_von_mitglied`, `freigegeben_von_mitglied` | nur nach „Beleg zurückziehen“ (s. u.) |
+| `rueckzug_grund`, `rueckzug_beantragt_am`, `rueckzug_beantragt_von`, `rueckzug_freigegeben_am`, `rueckzug_freigegeben_von` | nur bei „Beleg zurückziehen“ (s. u.; Namen wie umgesetzt, K2a) |
 
 - **Mehrere Belege je Buchung** sind erlaubt (z. B. Rechnung und Lieferschein).
 - **Unveränderlich** wie Buchungen (Trigger auch gegen `update`, `delete`, `truncate`); Ausnahmen nur „Beleg
@@ -73,8 +73,8 @@ Namen von Händlern, Mitgliedern oder – versehentlich – Familien enthalten) 
 Ein versehentlich falsches Foto (z. B. mit Kindern) oder ein Beleg mit Daten, die nicht gespeichert werden dürfen, ist
 kein Buchungsbeleg und darf nicht 8 Jahre bleiben (Art. 5 Abs. 1 lit. c, Art. 17 DSGVO; Konzept 3.5). Deshalb:
 der **Kassenwart beantragt** das Zurückziehen mit Grund (≤ 200 Zeichen, ohne den Inhalt zu beschreiben), **ein anderes
-Vorstandsmitglied gibt frei** (Vorsitz oder Stellvertretung, nicht die beantragende Person). Mit der Freigabe löscht die
-Datenbank die Datei; die Zeile bleibt als Platzhalter mit Grund, Personen und Zeitpunkten (Änderungsprotokoll). Danach
+Vorstandsmitglied gibt frei** (Vorsitz oder Stellvertretung, nicht die beantragende Person). Mit der Freigabe wird die Datei
+gelöscht (durch die App über die Storage-API, s. Nachtrag K2a); die Zeile bleibt als Platzhalter mit Grund, Personen und Zeitpunkten (Änderungsprotokoll). Danach
 gilt die Pflicht bei Ausgaben wieder („Beleg fehlt“, richtigen Beleg nachreichen). Vor dem Hochladen zeigt die App
 immer eine **Vorschau**, die bestätigt werden muss.
 
@@ -158,10 +158,34 @@ Ausgaben ohne Beleg; Druckvorlage Eigenbeleg.
   trotzdem ändern oder löschen – die Prüfsumme deckt das auf, die Kassenprüfung sieht es.
 - **Tests (pgTAP):** Policies auf `storage.objects` je Rolle (Kassenwart lädt hoch; Vorstand und Administrator lesen;
   Mitglied ohne Amt, Konto ohne Mitglied, `anon` nichts; löschen nur unzugeordnet; kein `update`; falsches Pfadmuster
-  abgelehnt; keine Policy für `anon`/`public`), Tabelle `belege` je Rolle, Pflicht bei Ausgaben mit Ausnahmen, Objekt
+  abgelehnt; keine Policy für `anon`/`public`), Tabelle `belege` je Rolle, Pflicht bei Ausgaben mit Ausnahmen (mit K2b), Objekt
   muss im Bucket existieren, nicht doppelt zuordnen, Typ/Größe aus den Metadaten, unveränderlich auch als `postgres`
   (auch `truncate`), Zurückziehen nur mit Freigabe durch ein anderes Vorstandsmitglied, Protokoll für den Vorstand
   (`audit_log_lesen`). Unit-Tests für Typ- und Byteprüfung, Pfad und Neukodierung.
 - **Verarbeitungsverzeichnis** (4c Kasse: Belegdateien, Tabelle und Bucket, Frist, Zurückziehen), Konzept 3.3 (Frist
   Belege) und 5.4 (Abruf als Blob, signierte URL höchstens 60 s) sowie SUPABASE.md (verwaiste Dateien, Sicherung)
   werden mit K2a ergänzt; Dienstleister unverändert (Supabase Storage unter dem bestehenden AVV).
+
+## Nachtrag K2a (Umsetzung)
+
+- **Pflicht bei Ausgaben** schaltet K2b mit der Oberfläche ein (`intern.buchen` prüft sie dann); bis dahin könnte die
+  App sonst keine Ausgaben buchen. `buchen` hat den neuen Parameter `belege` (Liste `{pfad, sha256, art}`, höchstens
+  10), die alte Fassung ohne Parameter ist entfernt.
+- **Zurückziehen:** Die Datenbank kann Dateien im Speicher nicht selbst löschen (Supabase verbietet `delete` auf
+  `storage.objects` per SQL, damit keine verwaisten Dateien entstehen). Die Freigabe (`beleg_rueckzug_freigeben`) gibt
+  daher den Pfad zurück, und die App löscht die Datei sofort über die Storage-API; die Lösch-Policy erlaubt das nach der
+  Freigabe Vorsitz, Stellvertretung und Kassenwart. Bleibt die Datei durch einen Fehler liegen, zeigt die App das an
+  (erneut löschen); SUPABASE.md nennt die Abfrage dafür. Einen offenen Antrag nimmt der Kassenwart mit
+  `beleg_rueckzug_zuruecknehmen` zurück.
+- **Vier-Augen-Prinzip in der Datenbank:** Der Trigger lässt an den Spalten des Zurückziehens nur die Übergänge
+  Antrag, Rücknahme (vor der Freigabe) und Freigabe durch eine andere Person zu – auch im SQL Editor. Unter dem Pfad
+  eines (zurückgezogenen) Belegs lässt sich keine neue Datei hochladen.
+- **Offen für D2:** Das Leeren von `hochgeladen_von_mitglied` und der Personen beim Zurückziehen (Anonymisierung) und die
+  Löschung nach Fristablauf brauchen eigene Wege; der Trigger verbietet heute jede andere Änderung.
+- **Typ und Größe** übernimmt der Trigger `belege_pruefen` aus `storage.objects.metadata`; die Datei muss im Bucket
+  liegen. Die Speicher-API lehnt andere Typen (z. B. HTML) und das Überschreiben ab; geprüft auch gegen die laufende
+  Storage-API (von Hand: Upload mit HTML-Inhalt bzw. erneuter Upload unter demselben Pfad werden abgelehnt).
+- **Regeln:** `belegPflicht`, `belegFehlt` in `js/regeln/kasse.js`; `js/daten/belege.js` mit Byte-Prüfung,
+  Zielgröße, Pfad, Prüfsumme, Hoch- und Herunterladen (fester Typ), Entfernen, Zurückziehen. Das Neukodieren mit
+  `<canvas>` folgt in der Oberfläche (K2b).
+
