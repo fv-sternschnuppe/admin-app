@@ -98,7 +98,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | K3b | Kontoauszug-Import | CSV der Skatbank einlesen, Dubletten erkennen, Zuordnung Beitrag/Mitglied vorschlagen. **Voraussetzung:** Beispiel-CSV aus dem Vereinskonto liegt vor (nur Kopfzeile und Aufbau übernehmen, Inhalte fiktiv mit Test-IBANs nachbauen); sonst K4 oder Phase 5 vorziehen | Nachgebauten Beispiel-Auszug importieren; zweiter Import erzeugt keine Dubletten |
 | K4a ✅ | Auslagenersatz: Datenbank | ADR 0020: `auslagen` (Stand über Zeitpunkte, unveränderlich bis auf die Übergänge), `auslage_konten` (IBAN nur Kassenwart, gelöscht nach der Erstattung), Funktionen einreichen, zurückziehen, freigeben, ablehnen, erstatten (bucht die Ausgabe mit dem Beleg), Bucket-Präfix `auslagen/`; `js/regeln/auslagen.js`, `js/daten/auslagen.js` | pgTAP: eigener und selbst erfasster Antrag kann nicht freigegeben werden, jedes andere Amt schon; Erstattung nur Kassenwart, IBAN danach weg |
 | K4b ✅ | Auslagenersatz: Oberfläche | nach Mockup [K4](mockups/k4-auslagen.html) (freigegeben): Reiter „Auslagen“, Einreichen mit Beleg, Freigabe/Ablehnung, Erstatten, Meine Auslagen | Als Stellvertretung einreichen, als Vorsitz freigeben, als Kassenwart erstatten – Buchung mit Beleg erscheint |
-| K5 | Zweckbindung | Zweckgebundene Mittel (Spende, Projekt), Anzeige frei/gebunden, Verbrauch durch Ausgaben | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
+| K5a | Zweckbindung: Datenbank | ADR 0021: `zweckbindungen` (Spende an Einnahme, Beschluss mit Stimmen, Auflösung mit Grund), `zweckbindung_verwendungen` (Ausgabe ganz oder teilweise), Funktionen anlegen, zuordnen, lösen, auflösen (Kassenwart); `js/regeln/zweckbindung.js` (Rest, gebunden, frei, Frist), `js/daten/zweckbindung.js` | pgTAP: Bindung nicht über die Spende, Verwendung nicht über den Rest, Storno gibt frei, nur Kassenwart schreibt |
+| K5b 🎨 | Zweckbindung: Oberfläche | nach Mockup [K5](mockups/k5-zweckbindung.html): Reiter „Zweckbindungen“ mit gebunden/frei verfügbar, Bindung anlegen, ansehen, Ausgabe zuordnen, auflösen; „aus Zweckbindung“ beim Buchen | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
 | K6 | Jahresrechnung & Abschluss | Einnahmen/Ausgaben je Bereich, Bestände, gebundene Mittel; Druck/PDF, CSV; Jahr sperren, danach nur Storno | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
 | K7 | Kassenprüfung | Prüfvermerke an Buchungen, Prüfbericht für die MV | Als Schriftwart anmelden, Vermerk setzen, Bericht drucken |
 
@@ -169,6 +170,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-12-01: M3 geteilt in M3a (Datenbank) und M3b (Oberfläche).
 - 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
+- 2026-12-02: K5 geteilt in K5a (Datenbank, ADR 0021) und K5b (Oberfläche, Mockup K5).
 - 2026-12-02: K4 geteilt in K4a (Datenbank, ADR 0020) und K4b (Oberfläche); Entscheidungen F32–F34 zum Mockup K4.
 - 2026-11-30: K3 geteilt in K3a Buchungsbudget (ohne Bankdatei) und K3b Kontoauszug-Import (erst mit einer Beispiel-CSV der Skatbank).
 - 2026-11-30: G5 vor der Umsetzung geteilt (G5a Datenbank, G5b App, G5c Einladen). Nicht öffentliche Vereinsdaten (Bank, Gläubiger-ID, Finanzamt) erst mit dem Schritt, der sie braucht (B5, S2).
