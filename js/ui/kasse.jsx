@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { offeneAuslagen } from '../daten/auslagen.js';
+import { zuordnen } from '../daten/zweckbindung.js';
 import { centAus, euro } from '../daten/beitraege.js';
 import {
   buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoEinrichten, kontoSpeichern, ladeBuchung, ladeKasse, passendeKategorien, pruefeBuchung, stornieren,
@@ -21,6 +22,7 @@ import { datumIso, datumKurz } from '../zeit.js';
 import { rolle } from './core.js';
 import { AuslageSeite, AuslagenSeite } from './auslagen.jsx';
 import { BudgetHinweis, BudgetUebersicht } from './buchungsbudget.jsx';
+import { AusZweckbindung, FreiKachel, restVon, ZweckbindungenSeite, ZweckbindungSeite } from './zweckbindungen.jsx';
 import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
@@ -39,6 +41,9 @@ const mitVorzeichen = cent => `${cent < 0 ? '−' : '+'} ${euro(Math.abs(cent))}
 export function Kasse({ unter }) {
   if (unter === 'konten') return <KontenSeite />;
   if (unter === 'auslagen') return <AuslagenSeite />;
+  if (unter === 'zweckbindungen') return <ZweckbindungenSeite />;
+  const zb = unter?.match(/^zweckbindung\/([^/]+)$/);
+  if (zb) return <ZweckbindungSeite key={zb[1]} id={zb[1]} />;
   const au = unter?.match(/^auslage\/([^/]+)$/);
   if (au) return <AuslageSeite key={au[1]} id={au[1]} />;
   if (unter === 'eigenbeleg') return <EigenbelegSeite />;
@@ -49,7 +54,7 @@ export function Kasse({ unter }) {
   return <BuchungenSeite />;
 }
 
-/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'konten' }} props */
+/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b), „Zweckbindungen“ (K5b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'zweck' | 'konten' }} props */
 export function Reiter({ aktiv }) {
   const [offen, setOffen] = useState(/** @type {number | null} */ (null));
   useEffect(() => {
@@ -60,6 +65,7 @@ export function Reiter({ aktiv }) {
     <nav class="reiter" aria-label={K.titel}>
       <a href={adresse('kasse')} aria-current={aktiv === 'buchungen' ? 'page' : undefined}>{K.reiter.buchungen}</a>
       <a href={adresse('kasse/auslagen')} aria-current={aktiv === 'auslagen' ? 'page' : undefined}>{K.reiter.auslagen}{offen ? <span class="zahl">{K.offen(offen)}</span> : null}</a>
+      <a href={adresse('kasse/zweckbindungen')} aria-current={aktiv === 'zweck' ? 'page' : undefined}>{K.reiter.zweck}</a>
       <a href={adresse('kasse/konten')} aria-current={aktiv === 'konten' ? 'page' : undefined}>{K.reiter.konten}</a>
     </nav>
   );
@@ -96,6 +102,7 @@ function Kacheln({ d, jahr }) {
           <span class="bez">{k.hinweis ?? K.standAm(datumKurz(heute()))}</span>
         </div>
       ))}
+      <FreiKachel />
       <div class="kachel nur-breit">
         <span class="bez">{K.geschaeftsjahr(jahr)}</span>
         <span class="wert">{mitVorzeichen(s.ergebnis)}</span>
@@ -143,13 +150,14 @@ function BuchungenSeite() {
   const [dialog, setDialog] = useState(/** @type {'buchung' | 'umbuchung' | null} */ (null));
   const [meldung, setMeldung] = useState(/** @type {{ ok: boolean, text: string } | null} */ (null));
   const [neu, setNeu] = useState(/** @type {string | null} */ (null));
+  const [nachHinweis, setNachHinweis] = useState(/** @type {string | null} */ (null));
   const darf = darfBuchen(rolle.value);
   useEffect(() => {
     if (!neu || !d || d === 'laedt') return;
     const b = d.buchungen.find(x => x.id === neu);
-    setMeldung({ ok: true, text: b ? K.dialog.gebucht(b.nummer) : K.dialog.gebuchtKurz });
+    setMeldung({ ok: !nachHinweis, text: `${b ? K.dialog.gebucht(b.nummer) : K.dialog.gebuchtKurz}${nachHinweis ? ` ${nachHinweis}` : ''}` });
     setNeu(null);
-  }, [neu, d]);
+  }, [neu, d, nachHinweis]);
   const kopf = <>
     <div class="seitentitel">
       <h1>{K.titel}</h1>
@@ -238,7 +246,7 @@ function BuchungenSeite() {
       </>}
       <p class="leise klein-text">{K.hinweis}</p>
       {!darf && <p class="leise klein-text">{K.nurLesen}</p>}
-      {dialog === 'buchung' && <BuchungDialog d={d} fertig={id => { setDialog(null); if (id) { setNeu(id); setJahr(geschaeftsjahr(heute())); laden(); } }} />}
+      {dialog === 'buchung' && <BuchungDialog d={d} fertig={(id, hinweis) => { setDialog(null); if (id) { setNachHinweis(hinweis ?? null); setNeu(id); setJahr(geschaeftsjahr(heute())); laden(); } }} />}
       {dialog === 'umbuchung' && <UmbuchungDialog d={d} fertig={ok => { setDialog(null); if (ok) { setMeldung({ ok: true, text: K.dialog.gebuchtKurz }); laden(); } }} />}
     </>
   );
@@ -246,7 +254,7 @@ function BuchungenSeite() {
 
 /**
  * Buchung erfassen (Mockup K1, S2): Einnahme oder Ausgabe; „Umbuchung“ wechselt in den Umbuchungsdialog.
- * @param {{ d: Daten, fertig: (id: string | null) => void }} props
+ * @param {{ d: Daten, fertig: (id: string | null, hinweis?: string) => void }} props
  */
 function BuchungDialog({ d, fertig }) {
   const D = K.dialog;
@@ -256,6 +264,7 @@ function BuchungDialog({ d, fertig }) {
   }));
   const [umbuchung, setUmbuchung] = useState(false);
   const [liste, setListe] = useState(/** @type {import('./belege.jsx').Gewaehlt[]} */ ([]));
+  const [zweck, setZweck] = useState('');
   const [bestaetigt, setBestaetigt] = useState(false);
   const [gezeigt, setGezeigt] = useState(false);
   const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
@@ -265,6 +274,7 @@ function BuchungDialog({ d, fertig }) {
   const wahlFehler = belegWahlFehler(liste, bestaetigt, !f.einnahme);
   const ok = Object.keys(p).length === 0 && !wahlFehler;
   const kat = d.kategorien.find(k => k.id === f.kategorie);
+  const zweckMoeglich = !f.einnahme && (kat?.bereich === 'ideell' || kat?.bereich === 'zweckbetrieb');
   /** @param {Partial<typeof f>} x */
   const setze = x => setF({ ...f, ...x });
   /** @param {'datum' | 'konto' | 'betrag' | 'kategorie' | 'gegenpartei' | 'text'} feld */
@@ -284,8 +294,14 @@ function BuchungDialog({ d, fertig }) {
         if ('fehler' in hoch) { setSendet(false); setFehler(hoch.fehler); return; }
         const e = await buchen(client, f, hoch.belege);
         const rest = 'id' in e || await aufraeumen(client, hoch.belege);
+        // aus Zweckbindung (K5b): ganzer Betrag bzw. höchstens der Rest
+        let hinweis;
+        if ('id' in e && zweck && zweckMoeglich) {
+          const z = await zuordnen(client, zweck, e.id, Math.min(centAus(f.betrag) ?? 0, await restVon(zweck)));
+          if ('fehler' in z) hinweis = K.zweck.buchen.teilweise;
+        }
         setSendet(false);
-        if ('id' in e) fertig(e.id); else setFehler(`${K.fehler[e.fehler]}${rest ? '' : ` ${K.belege.fehler.reste}`}`);
+        if ('id' in e) fertig(e.id, hinweis); else setFehler(`${K.fehler[e.fehler]}${rest ? '' : ` ${K.belege.fehler.reste}`}`);
       }}>
       <fieldset class="feld"><legend>{D.art}</legend>
         <div class="optionen art-wahl">
@@ -322,6 +338,7 @@ function BuchungDialog({ d, fertig }) {
           })}
         </select>
       </Feld>
+      {zweckMoeglich && <AusZweckbindung wert={zweck} setze={setZweck} datum={f.datum} />}
       <BelegWahl liste={liste} setListe={setListe} bestaetigt={bestaetigt} setBestaetigt={setBestaetigt} pflicht={!f.einnahme}
         fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse('kasse/eigenbeleg')} />
     </Dialog>

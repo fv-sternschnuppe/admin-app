@@ -144,3 +144,13 @@ Ausgaben „aus Zweckbindung“; Kachel „frei verfügbar“ auch auf „Buchun
 - JS: `js/regeln/zweckbindung.js` (verwendet, Rest, gebunden, frei, verwenden bis, Frist bald, Zuordnung zulässig,
   Beschluss gefasst, Erläuterung bzw. Zustimmung nötig), `js/daten/zweckbindung.js` (laden mit Stand und Einstellung,
   Anlegen prüfen, anlegen, zuordnen, lösen, auflösen, Einstellung speichern).
+
+## Nachtrag K5b (Umsetzung)
+
+- Oberfläche nach Mockup K5: `#/kasse/zweckbindungen` und `#/kasse/zweckbindung/<id>`; Anlegen, Zuordnen, Lösen,
+  Auflösen nur für den Kassenwart sichtbar; die Einstellung „Frist anzeigen“ für Kassenwart, Vorsitz, Stellvertretung
+  und Administrator (wie die übrigen Vereinsdaten in `verein_intern`).
+- „Aus Zweckbindung“ beim Buchen ordnet nach dem Buchen den Betrag zu, höchstens den Rest (zwei Aufrufe; scheitert
+  das Zuordnen, meldet die App es und die Zuordnung lässt sich in der Bindung nachholen).
+- Die Kachel „frei verfügbar“ steht bei den Buchungen zusätzlich zu den Kontoständen und dem Ergebnis des Jahres
+  (nur, wenn etwas gebunden ist); die Kacheln „Kontostände – gebunden – frei verfügbar“ auf „Zweckbindungen“.

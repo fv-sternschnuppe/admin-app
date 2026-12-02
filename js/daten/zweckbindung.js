@@ -141,3 +141,64 @@ export async function fristSpeichern(client, an) {
   if (error) { console.warn('Einstellung nicht gespeichert', error.code); return { fehler: 'fehler' }; }
   return (data ?? []).length === 1 ? true : { fehler: 'recht' };
 }
+
+/**
+ * @typedef {{ id: string, nummer: string, datum: string, betrag: number, art: string, kategorie_id: string | null, gegenpartei: string | null,
+ *   text: string, storno_von: string | null }} BuchungKurz
+ */
+
+/**
+ * Alles für Zweckbindungen: Bindungen mit Stand und Verwendungen, Einstellung, Summe der Kontostände, Kategorien,
+ * Buchungen der letzten drei Jahre (Spenden zum Binden, Ausgaben zum Zuordnen, Stornos) und die Ämter (Zahl der
+ * Vorstandsmitglieder für den Umlaufbeschluss).
+ * @param {Abfrage} client
+ * @param {string} heute YYYY-MM-DD
+ */
+export async function ladeZweckDaten(client, heute) {
+  const ab = `${Number(heute.slice(0, 4)) - 3}-01-01`;
+  const [z, st, kat, b, am] = await Promise.all([
+    ladeZweckbindungen(client),
+    client.from('kontostaende').select('konto_id, stand'),
+    client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv').order('name'),
+    client.from('buchungen').select('id, nummer, datum, betrag, art, kategorie_id, gegenpartei, text, storno_von', { count: 'exact' }).gte('datum', ab).order('datum', { ascending: false }),
+    client.from('aemter').select('mitglied_id, von, bis'),
+  ]);
+  const fehler = st.error ?? kat.error ?? b.error ?? am.error;
+  if (!z || fehler) { if (fehler) console.warn('Zweckbindungen nicht geladen', fehler.code); return null; }
+  if ((b.count ?? 0) > (b.data ?? []).length) { console.warn('Buchungen unvollständig geladen'); return null; }
+  return {
+    ...z,
+    kontostaende: (/** @type {{ stand: number }[]} */ (st.data ?? [])).reduce((s, x) => s + Number(x.stand), 0),
+    kategorien: /** @type {{ id: string, name: string, bereich: string, richtung: string, schluessel: string | null, aktiv: boolean }[]} */ (kat.data ?? []),
+    buchungen: /** @type {BuchungKurz[]} */ (b.data ?? []),
+    aemter: /** @type {{ mitglied_id: string, von: string, bis: string | null }[]} */ (am.data ?? []),
+  };
+}
+
+/**
+ * Zahl der Vorstandsmitglieder an einem Tag (für den Umlaufbeschluss, § 7 Abs. 7).
+ * Satzung: § 7 Abs. 7
+ * @param {{ mitglied_id: string, von: string, bis: string | null }[]} aemter
+ * @param {string} tag
+ */
+export const vorstandAm = (aemter, tag) => new Set(aemter.filter(a => a.von <= tag && (a.bis === null || a.bis >= tag)).map(a => a.mitglied_id)).size;
+
+/**
+ * Noch bindbarer Betrag einer Einnahme (wie intern.zweckbindung_pruefen): null, wenn sie schon eine offene Bindung hat;
+ * sonst Betrag minus dem, was frühere (nicht falsch angelegte) Bindungen davon verwendet haben.
+ * Satzung: § 2 Abs. 4
+ * @param {BuchungKurz} b
+ * @param {(Zweckbindung & { verwendet: number })[]} bindungen
+ */
+export function spendeBindbar(b, bindungen) {
+  const eigene = bindungen.filter(z => z.buchung_id === b.id);
+  if (eigene.some(z => !z.aufgeloest_am)) return null;
+  return b.betrag - eigene.filter(z => z.aufloesung_grund !== 'fehler').reduce((s, z) => s + z.verwendet, 0);
+}
+
+/**
+ * Noch nicht zugeordneter Teil einer Ausgabe (Cent, positiv).
+ * @param {BuchungKurz} b
+ * @param {Verwendung[]} verwendungen
+ */
+export const ausgabeOffen = (b, verwendungen) => -b.betrag - verwendungen.filter(v => v.buchung_id === b.id && !v.geloest_am).reduce((s, v) => s + v.betrag, 0);

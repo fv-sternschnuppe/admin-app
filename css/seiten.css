@@ -390,3 +390,12 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
 .budget-hinweis { margin-bottom: var(--abstand-4); }
 .budget-einstellung { display: flex; flex-wrap: wrap; gap: var(--abstand-2); align-items: center; }
 .tabelle.budget td.minus { color: var(--farbe-fehler); font-weight: 600; }
+
+/* Zweckbindung (K5b) */
+.kachel .wert.frei { color: var(--farbe-ok); }
+.fortschritt { display: block; height: .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); overflow: hidden; min-width: 6rem; margin-top: .25rem; }
+.fortschritt span { display: block; height: 100%; background: var(--farbe-akzent); }
+.frist { white-space: nowrap; display: inline-flex; gap: .25rem; align-items: center; }
+.frist.bald { color: var(--farbe-warnung); font-weight: 600; }
+.box .tabelle { width: 100%; }
+.box .tabelle .knopf.klein { white-space: nowrap; }

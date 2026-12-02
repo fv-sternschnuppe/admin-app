@@ -461,3 +461,33 @@ test('Buchungsbudget: im Rahmen kein Hinweis; Schriftwart sieht die Übersicht o
   await expect(page.getByText('50 freie Buchungen je Monat')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Einstellen' })).toHaveCount(0);
 });
+
+test('Buchen „aus Zweckbindung“ und Kachel „frei verfügbar“ (K5b, Mockup K5 S5)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  const geschrieben = await kasseNachbilden(page);
+  const z = { id: 'z-bau', bezeichnung: 'Bewegungsbaustelle', art: 'beschluss', betrag: 80000, seit: '2027-01-15', buchung_id: null, verfahren: 'sitzung', ja_stimmen: 4, nein_stimmen: 0, stichentscheid: false,
+    angelegt_am: '2027-01-15T10:00:00Z', angelegt_von_mitglied: 'm-carla', aufgeloest_am: null, aufgeloest_von_mitglied: null, aufloesung_grund: null, aufloesung_text: null, zustimmung_am: null, zustimmung_form: null, folge: null };
+  await page.route(`${SUPABASE}/rest/v1/zweckbindungen?*`, route => route.fulfill({ json: [z] }));
+  await page.route(`${SUPABASE}/rest/v1/zweckbindungen_stand*`, route => route.fulfill({ json: [{ id: 'z-bau', verwendet: 21400, rest: 58600 }] }));
+  await page.route(`${SUPABASE}/rest/v1/zweckbindung_verwendungen*`, route => route.fulfill({ json: [] }));
+  await page.goto('./#/kasse');
+  // Kontostände 1.284,50 + 86,20 − gebunden 586,00
+  await expect(page.locator('.kachel').filter({ hasText: 'Frei verfügbar' })).toContainText('784,70 €');
+  await page.getByRole('button', { name: 'Buchung erfassen' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Buchung erfassen' });
+  await d.getByLabel('Betrag').fill('600');
+  await d.getByLabel('Gegenpartei').fill('Turnhallen-Bedarf Beispiel');
+  await d.getByLabel('Text').fill('Kletterbogen');
+  await expect(d.getByLabel('Aus Zweckbindung')).toHaveCount(0);
+  await d.getByLabel('Kategorie').selectOption({ label: 'Wareneinkauf' });
+  await expect(d.getByLabel('Aus Zweckbindung')).toHaveCount(0);
+  await d.getByLabel('Kategorie').selectOption({ label: 'Anschaffungen für die Kita' });
+  await d.getByLabel('Aus Zweckbindung').selectOption('z-bau');
+  await d.getByLabel('Datei wählen').setInputFiles({ name: 'q.png', mimeType: 'image/png', buffer: PNG });
+  await d.getByLabel(/Vorschau geprüft/).check();
+  await d.getByRole('button', { name: 'Buchung speichern' }).click();
+  await expect(d).toBeHidden();
+  // 600,00 € gebucht, aus der Bindung höchstens der Rest 586,00 €
+  expect(geschrieben).toContainEqual({ ziel: 'zweckbindung_zuordnen', methode: 'POST', inhalt: { zweckbindung: 'z-bau', buchung: 'neu', betrag: 58600 } });
+});
