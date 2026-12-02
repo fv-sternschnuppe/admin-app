@@ -535,3 +535,17 @@ ausgeblendet, einschaltbar (F37).
 | S4 | **Auflösen** mit Grund; bei entfallener Spende Zustimmung des Spenders (Datum, Form) und Folge | ![](k5-s4-aufloesen-hell.png) | ![](k5-s4-aufloesen-dunkel.png) |
 | S5 | **Buchung erfassen** mit „aus Zweckbindung“; Kachel „frei verfügbar“ bei den Buchungen | ![](k5-s5-buchen-hell.png) | ![](k5-s5-buchen-dunkel.png) |
 | S6 | **Mobil**: gebunden und frei verfügbar (Vorsitz) | ![](k5-s6-mobil-hell.png) | ![](k5-s6-mobil-dunkel.png) |
+
+## K6 – Jahresrechnung & Abschluss
+
+Quelle: [`k6-jahresrechnung.html`](k6-jahresrechnung.html). Geschäftsjahr 2027, abgeschlossen im Januar 2028, fiktive
+Daten. Satzung § 1 Abs. 4, § 7 Abs. 2, § 8, § 9; Konzept 2.3. Vorschläge zur Freigabe und offene Entscheidungen stehen
+oben im Mockup; die Sperre in der Datenbank entscheidet eine ADR.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Kasse → Jahresrechnung**: Bestände je Konto, Einnahmen und Ausgaben je Bereich und Kategorie, gebundene Mittel; CSV, Drucken, Jahr abschließen | ![](k6-s1-jahresrechnung-hell.png) | ![](k6-s1-jahresrechnung-dunkel.png) |
+| S2 | **Jahr abschließen**: Prüfliste, Endbestände laut Kontoauszug und gezählter Barkasse bestätigen | ![](k6-s2-abschliessen-hell.png) | ![](k6-s2-abschliessen-dunkel.png) |
+| S3 | **Abgeschlossenes Jahr**: Hinweis, Buchungen gesperrt, Datum im Jahr abgelehnt; Vorschlag Wiederöffnen | ![](k6-s3-abgeschlossen-hell.png) | ![](k6-s3-abgeschlossen-dunkel.png) |
+| S4 | **Druckansicht A4**: Jahresrechnung für die Mitgliederversammlung | ![](k6-s4-druck-hell.png) | – |
+| S5 | **Mobil**: Jahresrechnung lesen (Vorsitz) | ![](k6-s5-mobil-hell.png) | ![](k6-s5-mobil-dunkel.png) |
