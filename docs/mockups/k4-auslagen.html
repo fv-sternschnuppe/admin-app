@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Mockup K4 – Auslagenersatz</title>
+<link rel="stylesheet" href="../../css/tokens.css">
+<style>
+/* ---------- Grundlagen ---------- */
+* { box-sizing: border-box; }
+body { margin: 0; background: #888; font-family: var(--schrift); color: var(--farbe-text); line-height: 1.5; }
+.leinwand { padding: 24px; display: grid; gap: 32px; justify-items: start; }
+.erlaeuterung { background: #fff; color: #222; max-width: 1280px; padding: 16px 24px; border-radius: 8px; font-size: 14px; }
+.erlaeuterung h1 { font-size: 20px; margin: 0 0 8px; }
+.screen { background: var(--farbe-hintergrund); color: var(--farbe-text); overflow: hidden; position: relative; }
+.screen > .titel-mockup { position: absolute; bottom: 0; right: 0; background: #000a; color: #fff; font: 12px/1 var(--schrift); padding: 4px 8px; border-top-left-radius: 6px; z-index: 5; }
+.desktop { width: 1280px; }
+.mobil { width: 390px; }
+svg.i { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+a { color: var(--farbe-akzent); }
+h1, h2, h3 { line-height: 1.25; }
+
+/* ---------- Schaltflächen und Felder ---------- */
+.knopf { display: inline-flex; align-items: center; justify-content: center; gap: var(--abstand-2); border: 1px solid transparent; border-radius: var(--radius-klein); padding: 0.625rem 1rem; font: 600 var(--text-m)/1.2 var(--schrift); cursor: pointer; min-height: 2.75rem; }
+.knopf.primaer { background: var(--farbe-akzent); color: var(--farbe-akzent-text); }
+.knopf.sekundaer { background: transparent; color: var(--farbe-akzent); border-color: var(--farbe-rand); }
+.knopf.breit { width: 100%; }
+.knopf.fokus { box-shadow: var(--fokus); }
+.feld { display: grid; gap: var(--abstand-1); }
+.feld label { font-weight: 600; font-size: var(--text-s); }
+.feld input { font: var(--text-m) var(--schrift); padding: 0.625rem 0.75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); min-height: 2.75rem; }
+.feld .hilfe { font-size: var(--text-s); color: var(--farbe-text-leise); }
+
+/* ---------- Logo ---------- */
+.logo { display: flex; align-items: center; gap: var(--abstand-3); color: inherit; text-decoration: none; }
+.logo .marke { width: 2rem; height: 2rem; flex: none; }
+.logo .name { font-weight: 700; line-height: 1.1; }
+.logo .name small { display: block; font-weight: 400; font-size: var(--text-s); opacity: .8; }
+
+/* ---------- App-Rahmen Desktop ---------- */
+.rahmen { display: grid; grid-template-columns: var(--navi-breite) 1fr; grid-template-rows: var(--kopf-hoehe) 1fr; min-height: 100%; }
+.kopf { grid-column: 1 / -1; background: var(--farbe-kopf); color: var(--farbe-kopf-text); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--abstand-6); }
+.kopf .person { display: flex; align-items: center; gap: var(--abstand-4); font-size: var(--text-s); }
+.kopf .person b { display: block; font-size: var(--text-m); }
+.kopf .person .amt { opacity: .8; }
+.kopf .abmelden { color: var(--farbe-kopf-text); background: transparent; border: 1px solid rgb(255 255 255 / .35); border-radius: var(--radius-klein); padding: .375rem .75rem; font: inherit; display: inline-flex; gap: .375rem; align-items: center; }
+.navi { background: var(--farbe-flaeche); border-right: 1px solid var(--farbe-rand); padding: var(--abstand-4) var(--abstand-3); display: flex; flex-direction: column; gap: var(--abstand-1); }
+.navi .gruppe { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--farbe-text-leise); padding: var(--abstand-4) var(--abstand-3) var(--abstand-1); }
+.navi a { display: flex; align-items: center; gap: var(--abstand-3); padding: .5rem .75rem; border-radius: var(--radius-klein); color: var(--farbe-text); text-decoration: none; font-weight: 500; }
+.navi a[aria-current="page"] { background: var(--farbe-akzent-zart); color: var(--farbe-akzent); font-weight: 700; box-shadow: inset 3px 0 0 var(--farbe-stern); }
+.navi a .zahl { margin-left: auto; font-size: .75rem; font-weight: 700; background: var(--farbe-warnung-zart); color: var(--farbe-warnung); border-radius: 999px; padding: 0 .5rem; }
+.navi .unten { margin-top: auto; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-3); }
+.inhalt { padding: var(--abstand-8); max-width: calc(var(--breite-inhalt) + 4rem); }
+
+/* ---------- Startseite ---------- */
+.gruss h1 { font-size: var(--text-xl); margin: 0; }
+.gruss p { margin: var(--abstand-1) 0 var(--abstand-6); color: var(--farbe-text-leise); }
+h2.abschnitt { font-size: var(--text-l); margin: var(--abstand-8) 0 var(--abstand-3); }
+.hinweise { display: grid; gap: var(--abstand-3); }
+.hinweis { display: grid; grid-template-columns: auto 1fr auto; gap: var(--abstand-3); align-items: start; padding: var(--abstand-4); border-radius: var(--radius); border: 1px solid var(--farbe-rand); background: var(--farbe-flaeche); border-left-width: 4px; }
+.hinweis .art { display: inline-flex; align-items: center; gap: .375rem; font-weight: 700; font-size: var(--text-s); }
+.hinweis.warnung { border-left-color: var(--farbe-warnung); } .hinweis.warnung .art { color: var(--farbe-warnung); }
+.hinweis.info { border-left-color: var(--farbe-info); } .hinweis.info .art { color: var(--farbe-info); }
+.hinweis.ok { border-left-color: var(--farbe-ok); } .hinweis.ok .art { color: var(--farbe-ok); }
+.hinweis h3 { margin: 0; font-size: var(--text-m); }
+.hinweis p { margin: .25rem 0 0; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.hinweis .satzung { font-size: .75rem; color: var(--farbe-text-leise); white-space: nowrap; }
+.hinweis .aktion { align-self: center; }
+.kacheln { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--abstand-4); }
+.kachel { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); box-shadow: var(--schatten); display: grid; gap: var(--abstand-1); text-decoration: none; color: inherit; }
+.kachel .bez { display: flex; align-items: center; gap: var(--abstand-2); color: var(--farbe-text-leise); font-size: var(--text-s); font-weight: 600; }
+.kachel .wert { font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.kachel .unter { font-size: var(--text-s); color: var(--farbe-text-leise); }
+.balken { height: .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); overflow: hidden; margin-top: var(--abstand-1); }
+.balken span { display: block; height: 100%; background: var(--farbe-stern); border-radius: inherit; }
+.beispiel { display: inline-block; font-size: .75rem; font-weight: 600; color: var(--farbe-text-leise); border: 1px dashed var(--farbe-rand); border-radius: 999px; padding: 0 .5rem; margin-left: var(--abstand-2); vertical-align: middle; }
+
+/* ---------- Leerer Bereich ---------- */
+.leer { text-align: center; padding: var(--abstand-8) var(--abstand-4); border: 2px dashed var(--farbe-rand); border-radius: var(--radius); background: var(--farbe-flaeche); max-width: 40rem; margin: var(--abstand-6) auto; }
+.leer svg { width: 3rem; height: 3rem; color: var(--farbe-text-leise); }
+.leer h2 { margin: var(--abstand-3) 0 var(--abstand-2); }
+.leer p { color: var(--farbe-text-leise); margin: 0 0 var(--abstand-4); }
+.pfad { font-size: var(--text-s); color: var(--farbe-text-leise); margin-bottom: var(--abstand-2); }
+.seitentitel { display: flex; align-items: center; justify-content: space-between; gap: var(--abstand-4); }
+.seitentitel h1 { margin: 0; font-size: var(--text-xl); }
+
+/* ---------- Anmeldung ---------- */
+.anmeldung { min-height: 720px; display: grid; place-items: center; padding: var(--abstand-6); background:
+  radial-gradient(circle at 80% 10%, var(--farbe-akzent-zart), transparent 45%), var(--farbe-hintergrund); }
+.mobil .anmeldung { min-height: 760px; align-items: start; padding-top: 4rem; }
+.karte { width: 100%; max-width: 26rem; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: calc(var(--radius) + 4px); box-shadow: var(--schatten); padding: var(--abstand-8); display: grid; gap: var(--abstand-4); }
+.karte .logo { color: var(--farbe-text); }
+.karte h1 { margin: var(--abstand-2) 0 0; font-size: var(--text-xl); }
+.karte p { margin: 0; color: var(--farbe-text-leise); }
+.karte .fuss { font-size: var(--text-s); color: var(--farbe-text-leise); display: flex; gap: var(--abstand-4); justify-content: center; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.erfolg-symbol { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.erfolg-symbol svg { width: 1.5rem; height: 1.5rem; }
+.kasten { background: var(--farbe-flaeche-2); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+
+/* ---------- Mobil ---------- */
+.mobil .rahmen-mobil { min-height: 844px; display: grid; grid-template-rows: auto 1fr auto; }
+.mobil .kopf { padding: 0 var(--abstand-4); height: var(--kopf-hoehe); }
+.mobil .kopf .person-kurz { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: rgb(255 255 255 / .15); display: grid; place-items: center; font-weight: 700; font-size: var(--text-s); }
+.mobil .inhalt { padding: var(--abstand-4); }
+.mobil .kacheln { grid-template-columns: 1fr 1fr; gap: var(--abstand-3); }
+.mobil .kachel .wert { font-size: var(--text-l); }
+.mobil .hinweis { grid-template-columns: 1fr; gap: var(--abstand-2); }
+.mobil .hinweis .aktion { justify-self: start; }
+.mobil .gruss h1 { font-size: var(--text-l); }
+.unten-navi { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--farbe-flaeche); border-top: 1px solid var(--farbe-rand); padding-bottom: 1rem; }
+.unten-navi a { display: grid; justify-items: center; gap: 2px; padding: .5rem 0 .25rem; font-size: .75rem; color: var(--farbe-text-leise); text-decoration: none; font-weight: 500; position: relative; }
+.unten-navi a[aria-current="page"] { color: var(--farbe-akzent); font-weight: 700; }
+.unten-navi a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--farbe-stern); }
+.unten-navi a .punkt { position: absolute; top: .3rem; right: 28%; min-width: 1rem; height: 1rem; border-radius: 999px; background: var(--farbe-warnung); color: var(--farbe-flaeche); font-size: .625rem; font-weight: 700; display: grid; place-items: center; }
+
+/* Blatt „Mehr“ */
+.abdunkeln { position: absolute; inset: 0; background: rgb(5 8 20 / .5); }
+.blatt { position: absolute; left: 0; right: 0; bottom: 0; background: var(--farbe-flaeche); border-radius: 16px 16px 0 0; padding: var(--abstand-3) var(--abstand-4) 2rem; box-shadow: 0 -4px 20px rgb(0 0 0 / .2); }
+.blatt .griff { width: 2.5rem; height: .25rem; border-radius: 999px; background: var(--farbe-rand); margin: 0 auto var(--abstand-3); }
+.blatt h2 { font-size: var(--text-m); margin: 0 0 var(--abstand-2); }
+.blatt a { display: flex; align-items: center; gap: var(--abstand-3); padding: .75rem .25rem; border-bottom: 1px solid var(--farbe-rand); color: var(--farbe-text); text-decoration: none; }
+.blatt a small { margin-left: auto; color: var(--farbe-text-leise); }
+.blatt .ende { display: flex; justify-content: space-between; margin-top: var(--abstand-4); font-size: var(--text-s); }
+
+/* ---------- Druck ---------- */
+.a4 { width: 794px; height: 1123px; background: #fff; color: #111; padding: 64px 72px; font-family: var(--schrift); position: relative; }
+.a4 .briefkopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #26326f; padding-bottom: 16px; }
+.a4 .briefkopf .logo .name { color: #26326f; font-size: 18px; }
+.a4 .briefkopf .anschrift { text-align: right; font-size: 12px; color: #444; }
+.a4 .absender { font-size: 9px; color: #555; text-decoration: underline; margin-top: 40px; }
+.a4 .empfaenger { margin-top: 6px; font-size: 14px; min-height: 100px; }
+.a4 .datum { text-align: right; font-size: 14px; }
+.a4 h1 { font-size: 20px; margin: 32px 0 16px; }
+.a4 p { font-size: 14px; }
+.a4 .unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 64px; font-size: 12px; }
+.a4 .unterschriften div { border-top: 1px solid #333; padding-top: 6px; }
+.a4 .fusszeile { position: absolute; left: 72px; right: 72px; bottom: 40px; border-top: 1px solid #ccc; padding-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 10px; color: #555; }
+.a4 .fusszeile b { color: #222; }
+.a4 .vorlage { position: absolute; top: 20px; right: 24px; font-size: 10px; color: #999; }
+
+/* ---------- G5c: Vorstand & Konten ---------- */
+.reiter { display: flex; gap: var(--abstand-1); border-bottom: 1px solid var(--farbe-rand); margin: var(--abstand-4) 0 var(--abstand-6); }
+.reiter a { padding: .5rem .75rem; text-decoration: none; color: var(--farbe-text-leise); font-weight: 600; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.reiter a[aria-current="page"] { color: var(--farbe-akzent); border-bottom-color: var(--farbe-stern); }
+.reiter a.spaeter { opacity: .6; }
+.tabelle { width: 100%; border-collapse: collapse; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); overflow: hidden; }
+.tabelle th { text-align: left; font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; padding: .625rem 1rem; background: var(--farbe-flaeche-2); }
+.tabelle td { padding: .75rem 1rem; border-top: 1px solid var(--farbe-rand); vertical-align: middle; }
+.tabelle td small { display: block; color: var(--farbe-text-leise); }
+.tabelle .rechts { text-align: right; }
+.status { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--text-s); font-weight: 600; padding: .125rem .625rem .125rem .375rem; border-radius: 999px; white-space: nowrap; }
+.status svg { width: 1rem; height: 1rem; }
+.status.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.status.warten { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.status.keins { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.knopf.klein { white-space: nowrap; min-height: 2.25rem; padding: .375rem .75rem; font-size: var(--text-s); }
+.leise { color: var(--farbe-text-leise); }
+.kasten-info { display: flex; gap: var(--abstand-3); align-items: flex-start; background: var(--farbe-info-zart); color: var(--farbe-text); border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-6); font-size: var(--text-s); }
+.kasten-info svg { color: var(--farbe-info); }
+.meldung { display: flex; gap: var(--abstand-3); align-items: center; border-radius: var(--radius-klein); padding: var(--abstand-3) var(--abstand-4); margin-bottom: var(--abstand-4); font-size: var(--text-s); border-left: 4px solid; background: var(--farbe-flaeche); }
+.meldung.ok { border-color: var(--farbe-ok); } .meldung.ok svg { color: var(--farbe-ok); }
+.meldung.fehler { border-color: var(--farbe-fehler); } .meldung.fehler svg { color: var(--farbe-fehler); }
+.meldung .schliessen { margin-left: auto; background: none; border: 0; color: var(--farbe-text-leise); }
+.abdunkeln-voll { position: absolute; inset: 0; background: rgb(5 8 20 / .5); }
+.dialog { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 30rem; background: var(--farbe-flaeche); border-radius: calc(var(--radius) + 4px); box-shadow: 0 10px 40px rgb(0 0 0 / .3); padding: var(--abstand-6); display: grid; gap: var(--abstand-4); }
+.dialog h2 { margin: 0; font-size: var(--text-l); }
+.dialog .zeile { display: grid; grid-template-columns: 7rem 1fr; gap: var(--abstand-2); font-size: var(--text-s); }
+.dialog .zeile span:first-child { color: var(--farbe-text-leise); }
+.dialog .vorschau { border: 1px dashed var(--farbe-rand); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); }
+.dialog .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); }
+.karten { display: grid; gap: var(--abstand-3); }
+.amtkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: var(--abstand-2); }
+.amtkarte .kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-2); }
+.amtkarte .amt { font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; }
+.amtkarte .name { font-weight: 700; }
+.amtkarte .unten { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-2); flex-wrap: wrap; }
+
+/* ---------- M2: Mitglieder ---------- */
+.werkzeug { display: flex; gap: var(--abstand-3); align-items: center; flex-wrap: wrap; margin: var(--abstand-4) 0; }
+.suche { display: flex; align-items: center; gap: var(--abstand-2); border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); padding: 0 .75rem; min-height: 2.75rem; flex: 1 1 18rem; color: var(--farbe-text-leise); }
+.suche span { color: var(--farbe-text); }
+.wahl { display: inline-flex; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); overflow: hidden; background: var(--farbe-flaeche); }
+.wahl button { border: 0; background: none; padding: .5rem .75rem; font: 600 var(--text-s) var(--schrift); color: var(--farbe-text-leise); min-height: 2.75rem; }
+.wahl button[aria-pressed="true"] { background: var(--farbe-akzent-zart); color: var(--farbe-akzent); }
+.wahl .bez { padding: .5rem .5rem .5rem .75rem; font-size: var(--text-s); color: var(--farbe-text-leise); align-self: center; }
+.zusammenfassung { font-size: var(--text-s); color: var(--farbe-text-leise); margin-bottom: var(--abstand-2); }
+.tabelle a.name { font-weight: 700; color: var(--farbe-text); text-decoration: none; }
+.art { display: inline-flex; align-items: center; gap: .25rem; font-size: .75rem; color: var(--farbe-text-leise); }
+.art svg { width: .875rem; height: .875rem; }
+.status.ende { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.stimme { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--text-s); }
+.stimme svg { width: 1rem; height: 1rem; color: var(--farbe-ok); }
+.stimme.nein { color: var(--farbe-text-leise); }
+.raster { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--abstand-6); margin-top: var(--abstand-6); align-items: start; }
+.box { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4) var(--abstand-6); }
+.box h2 { font-size: var(--text-m); margin: 0 0 var(--abstand-3); display: flex; align-items: center; gap: var(--abstand-2); }
+.box dl { display: grid; grid-template-columns: 10rem 1fr; gap: var(--abstand-2) var(--abstand-4); margin: 0; font-size: var(--text-s); }
+.box dt { color: var(--farbe-text-leise); }
+.box dd { margin: 0; }
+.box + .box { margin-top: var(--abstand-6); }
+.karten .box + .box { margin-top: 0; }
+.verlauf { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--abstand-3); font-size: var(--text-s); }
+.verlauf li { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--abstand-3); padding-bottom: var(--abstand-3); border-bottom: 1px solid var(--farbe-rand); }
+.verlauf li:last-child { border-bottom: 0; padding-bottom: 0; }
+.verlauf .wann { color: var(--farbe-text-leise); }
+.verlauf .alt { text-decoration: line-through; color: var(--farbe-text-leise); }
+.verlauf .wer { display: block; color: var(--farbe-text-leise); font-size: .75rem; }
+.kopf-detail { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--abstand-4); }
+.kopf-detail h1 { margin: 0; font-size: var(--text-xl); }
+.kopf-detail .unter { display: flex; gap: var(--abstand-3); align-items: center; margin-top: var(--abstand-2); flex-wrap: wrap; }
+.formular { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-6); margin-top: var(--abstand-6); display: grid; gap: var(--abstand-6); max-width: 52rem; }
+.formular fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--abstand-4); }
+.formular legend { font-weight: 700; margin-bottom: var(--abstand-3); }
+.zeile2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); }
+.zeile3 { display: grid; grid-template-columns: 2fr 7rem 1fr; gap: var(--abstand-4); }
+.formular .feld { align-content: start; min-width: 0; }
+.formular .feld input { width: 100%; min-width: 0; }
+.feld input.fehler { border-color: var(--farbe-fehler); box-shadow: 0 0 0 1px var(--farbe-fehler); }
+.feld .fehlertext { font-size: var(--text-s); color: var(--farbe-fehler); display: flex; gap: .25rem; align-items: center; }
+.feld .fehlertext svg { width: 1rem; height: 1rem; }
+.feld input:disabled { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.pflicht { color: var(--farbe-fehler); }
+.optionen { display: flex; gap: var(--abstand-4); flex-wrap: wrap; }
+.option { display: flex; gap: var(--abstand-2); align-items: center; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); padding: .625rem .875rem; min-height: 2.75rem; }
+.option.an { border-color: var(--farbe-akzent); background: var(--farbe-akzent-zart); }
+.punkt { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--farbe-rand); display: inline-block; }
+.option.an .punkt { border-color: var(--farbe-akzent); background: radial-gradient(var(--farbe-akzent) 45%, transparent 50%); }
+.haken { width: 1.1rem; height: 1.1rem; border-radius: 4px; border: 2px solid var(--farbe-rand); display: inline-block; }
+.haken.an { border-color: var(--farbe-akzent); background: var(--farbe-akzent); box-shadow: inset 0 0 0 2px var(--farbe-flaeche); }
+.formular .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.zusammen-fehler { display: flex; gap: var(--abstand-3); align-items: flex-start; border-left: 4px solid var(--farbe-fehler); background: var(--farbe-flaeche); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); border-radius: var(--radius-klein); }
+.zusammen-fehler svg { color: var(--farbe-fehler); }
+.zusammen-fehler ul { margin: .25rem 0 0; padding-left: 1.25rem; }
+.mkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-3) var(--abstand-4); display: grid; gap: .25rem; text-decoration: none; color: inherit; }
+.mkarte .oben { display: flex; justify-content: space-between; gap: var(--abstand-2); align-items: center; }
+.mkarte .name { font-weight: 700; }
+.mkarte .unter { display: flex; gap: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); flex-wrap: wrap; }
+.mobil .werkzeug { margin: var(--abstand-3) 0; }
+.mobil .wahl button { padding: .5rem .625rem; }
+.mobil .box { padding: var(--abstand-4); }
+.mobil .box dl { grid-template-columns: 7rem 1fr; }
+.mobil .verlauf li { grid-template-columns: 1fr; gap: .125rem; }
+.schwebend { position: absolute; right: 1rem; bottom: 6rem; border-radius: 999px; box-shadow: var(--schatten); }
+
+/* ---------- M4: Austritt & Ende ---------- */
+.status.warten { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.status.ende { background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.berechnet { border: 1px solid var(--farbe-ok); background: var(--farbe-ok-zart); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+.berechnet b { font-size: var(--text-m); }
+.warnkasten { border-left: 4px solid var(--farbe-warnung); background: var(--farbe-warnung-zart); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+.mehrheit { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--abstand-3); }
+.dialog .feld { min-width: 0; align-content: start; }
+.dialog .feld input { width: 100%; min-width: 0; }
+.dialog .zeile2, .dialog .mehrheit { min-width: 0; }
+.dialog .optionen { flex-wrap: nowrap; gap: var(--abstand-2); }
+.aktionen-ende { display: flex; gap: var(--abstand-2); flex-wrap: wrap; }
+.knopf.gefahr { background: var(--farbe-fehler); color: #fff; }
+
+/* ---------- B2: Beiträge ---------- */
+.kacheln { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); margin: var(--abstand-4) 0 var(--abstand-6); }
+.kachel { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: .25rem; }
+.kachel .wert { font-size: var(--text-xl); font-weight: 700; }
+.kachel .bez { font-size: var(--text-s); color: var(--farbe-text-leise); }
+.kachel .knopf { justify-self: start; margin-top: var(--abstand-2); }
+.monate { display: grid; grid-template-columns: repeat(12, 1fr); gap: .375rem; align-items: end; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); }
+.monat { display: grid; gap: .25rem; justify-items: center; font-size: .75rem; color: var(--farbe-text-leise); text-decoration: none; }
+.monat .balken { width: 100%; background: var(--farbe-akzent-zart); border: 1px solid var(--farbe-akzent); border-radius: 4px 4px 0 0; }
+.monat.jetzt .balken { background: var(--farbe-akzent); }
+.monat b { color: var(--farbe-text); font-size: var(--text-s); }
+.monat.jetzt { color: var(--farbe-akzent); font-weight: 700; }
+.betrag { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.tabelle td.betrag, .tabelle th.betrag { text-align: right; }
+.summe td { font-weight: 700; border-top: 2px solid var(--farbe-rand); }
+.marke { display: inline-block; font-size: .75rem; font-weight: 600; padding: 0 .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); color: var(--farbe-text-leise); }
+.marke.info { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.marke.warn { background: var(--farbe-warnung-zart); color: var(--farbe-warnung); }
+.wahl-monat { display: flex; align-items: center; gap: var(--abstand-2); }
+.dialog select, .dialog textarea { font: var(--text-m) var(--schrift); padding: .625rem .75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); width: 100%; }
+.dialog textarea { min-height: 4rem; resize: none; }
+.hinweis-klein { font-size: var(--text-s); color: var(--farbe-text-leise); margin: 0; }
+.mobil .kacheln { grid-template-columns: 1fr 1fr; }
+.mobil .monate { grid-template-columns: repeat(6, 1fr); }
+/* ---------- B3: Zahlungen ---------- */
+.marke.ok { background: var(--farbe-ok-zart); color: var(--farbe-ok); }
+.marke.fehler { background: var(--farbe-fehler-zart, var(--farbe-warnung-zart)); color: var(--farbe-fehler); }
+.filter { display: flex; gap: var(--abstand-2); flex-wrap: wrap; margin: 0 0 var(--abstand-4); }
+.filter a { border: 1px solid var(--farbe-rand); border-radius: 999px; padding: .25rem .875rem; text-decoration: none; color: var(--farbe-text); font-size: var(--text-s); font-weight: 600; background: var(--farbe-flaeche); }
+.filter a[aria-current="true"] { border-color: var(--farbe-akzent); background: var(--farbe-akzent-zart); color: var(--farbe-akzent); }
+.tabelle tr.storniert td { color: var(--farbe-text-leise); text-decoration: line-through; }
+.tabelle tr.storniert td.grund { text-decoration: none; }
+.unterzeile { display: block; color: var(--farbe-text-leise); font-size: var(--text-s); }
+.mit-einheit { display: flex; align-items: center; gap: var(--abstand-2); }
+.mit-einheit input { text-align: right; }
+.mit-einheit span { color: var(--farbe-text-leise); font-weight: 600; }
+.box h3 { font-size: var(--text-m); margin: var(--abstand-4) 0 var(--abstand-2); }
+.liste-mobil { display: grid; gap: var(--abstand-3); }
+.karte-zeile { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-3) var(--abstand-4); display: grid; gap: .25rem; }
+.karte-zeile .oben { display: flex; justify-content: space-between; gap: var(--abstand-2); align-items: baseline; }
+.tabelle .marke { white-space: nowrap; }
+.tabelle td.nw { min-width: 11rem; }
+.inhalt { min-width: 0; }
+.neu-markiert { outline: 2px dashed var(--farbe-akzent); outline-offset: 4px; border-radius: var(--radius-klein); }
+.a4 { width: 794px; height: 1123px; background: #fff; color: #111; padding: 64px 72px; font-family: var(--schrift); position: relative; }
+.a4 .briefkopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #26326f; padding-bottom: 16px; }
+.a4 .briefkopf .logo .name { color: #26326f; font-size: 18px; }
+.a4 .briefkopf .anschrift { text-align: right; font-size: 12px; color: #444; }
+.a4 .absender { font-size: 9px; color: #555; text-decoration: underline; margin-top: 40px; }
+.a4 .empfaenger { margin-top: 6px; font-size: 14px; min-height: 100px; }
+.a4 .datum { text-align: right; font-size: 14px; }
+.a4 h1 { font-size: 20px; margin: 32px 0 16px; }
+.a4 p { font-size: 14px; }
+.a4 .unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 64px; font-size: 12px; }
+.a4 .unterschriften div { border-top: 1px solid #333; padding-top: 6px; }
+.a4 .fusszeile { position: absolute; left: 72px; right: 72px; bottom: 40px; border-top: 1px solid #ccc; padding-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 10px; color: #555; }
+.a4 .fusszeile b { color: #222; }
+.a4 .vorlage { position: absolute; top: 20px; right: 24px; font-size: 10px; color: #999; }
+.a4 { width: 794px; height: 1123px; background: #fff; color: #111; padding: 64px 72px; font-family: var(--schrift); position: relative; }
+.a4 .briefkopf { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #26326f; padding-bottom: 16px; }
+.a4 .briefkopf .logo .name { color: #26326f; font-size: 18px; }
+.a4 .briefkopf .anschrift { text-align: right; font-size: 12px; color: #444; }
+.a4 .absender { font-size: 9px; color: #555; text-decoration: underline; margin-top: 40px; }
+.a4 .empfaenger { margin-top: 6px; font-size: 14px; min-height: 100px; }
+.a4 .datum { text-align: right; font-size: 14px; }
+.a4 h1 { font-size: 20px; margin: 32px 0 16px; }
+.a4 p { font-size: 14px; }
+.a4 .unterschriften { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 64px; font-size: 12px; }
+.a4 .unterschriften div { border-top: 1px solid #333; padding-top: 6px; }
+.a4 .fusszeile { position: absolute; left: 72px; right: 72px; bottom: 40px; border-top: 1px solid #ccc; padding-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; font-size: 10px; color: #555; }
+.a4 .fusszeile b { color: #222; }
+.a4 .vorlage { position: absolute; top: 20px; right: 24px; font-size: 10px; color: #999; }
+.a4 .bank { font-size: 14px; border: 1px solid #ccc; border-radius: 6px; padding: 8px 12px; display: grid; grid-template-columns: 9rem 1fr; gap: 2px 12px; margin: 8px 0 12px; }
+.a4 .hinweis-satzung { font-size: 12px; color: #333; border-left: 3px solid #26326f; padding-left: 10px; }
+.a4 table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 8px 0 12px; }
+.a4 th, .a4 td { text-align: left; border-bottom: 1px solid #ddd; padding: 4px 6px; }
+.a4 td.betrag, .a4 th.betrag { text-align: right; }
+
+/* ---------- B5: SEPA-Lastschrift ---------- */
+.kopf-detail + .warnkasten, .kopf-detail + .kasten-info { margin-top: var(--abstand-4); }
+.tabelle .marke { white-space: nowrap; }
+.pruefliste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--abstand-2); font-size: var(--text-s); }
+.pruefliste li { display: flex; gap: var(--abstand-2); align-items: flex-start; }
+.pruefliste li svg { margin-top: 1px; }
+.pruefliste .ok svg { color: var(--farbe-ok); }
+.pruefliste .warn svg { color: var(--farbe-warnung); }
+.pruefliste .fehler svg { color: var(--farbe-fehler); }
+.iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; white-space: nowrap; }
+.einreichen { display: grid; grid-template-columns: 1fr auto; gap: var(--abstand-4); align-items: center; }
+.datei { display: flex; gap: var(--abstand-3); align-items: center; border: 1px dashed var(--farbe-rand); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); }
+.a4 .mandat-kasten { border: 1px solid #999; border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: 11rem 1fr; gap: 6px 12px; font-size: 13px; margin: 10px 0; }
+.a4 .mandat-kasten .linie { border-bottom: 1px solid #666; min-height: 20px; }
+.a4 .kaestchen { display: inline-flex; gap: 2px; }
+.a4 .kaestchen span { width: 15px; height: 20px; border: 1px solid #666; display: inline-block; font-size: 12px; text-align: center; line-height: 19px; }
+.a4 .klein { font-size: 11px; color: #333; }
+.a4 h1 { margin-top: 24px; }
+.mobil .iban { white-space: normal; letter-spacing: 0; }
+.mobil .box dl { grid-template-columns: 7.5rem 1fr; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-6); align-items: start; }
+.mobil .anmeldung { min-height: 760px; align-items: start; padding-top: 4rem; }
+.karte { width: 100%; max-width: 26rem; background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: calc(var(--radius) + 4px); box-shadow: var(--schatten); padding: var(--abstand-8); display: grid; gap: var(--abstand-4); }
+.karte .logo { color: var(--farbe-text); }
+.karte h1 { margin: var(--abstand-2) 0 0; font-size: var(--text-xl); }
+.karte p { margin: 0; color: var(--farbe-text-leise); }
+.karte .fuss { font-size: var(--text-s); color: var(--farbe-text-leise); display: flex; gap: var(--abstand-4); justify-content: center; border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.karten { display: grid; gap: var(--abstand-3); }
+.amtkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-4); display: grid; gap: var(--abstand-2); }
+.amtkarte .kopfzeile { display: flex; justify-content: space-between; align-items: baseline; gap: var(--abstand-2); }
+.amtkarte .amt { font-size: var(--text-s); color: var(--farbe-text-leise); font-weight: 600; }
+.amtkarte .name { font-weight: 700; }
+.amtkarte .unten { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-2); flex-wrap: wrap; }
+.karten .box + .box { margin-top: 0; }
+.formular { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-6); margin-top: var(--abstand-6); display: grid; gap: var(--abstand-6); max-width: 52rem; }
+.formular fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--abstand-4); }
+.formular legend { font-weight: 700; margin-bottom: var(--abstand-3); }
+.formular .feld { align-content: start; min-width: 0; }
+.formular .feld input { width: 100%; min-width: 0; }
+.formular .knoepfe { display: flex; justify-content: flex-end; gap: var(--abstand-3); border-top: 1px solid var(--farbe-rand); padding-top: var(--abstand-4); }
+.mkarte { background: var(--farbe-flaeche); border: 1px solid var(--farbe-rand); border-radius: var(--radius); padding: var(--abstand-3) var(--abstand-4); display: grid; gap: .25rem; text-decoration: none; color: inherit; }
+.mkarte .oben { display: flex; justify-content: space-between; gap: var(--abstand-2); align-items: center; }
+.mkarte .name { font-weight: 700; }
+.mkarte .unter { display: flex; gap: var(--abstand-3); font-size: var(--text-s); color: var(--farbe-text-leise); flex-wrap: wrap; }
+.status.neu { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.schritte { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.schritte li { display: grid; grid-template-columns: 2rem 1fr; gap: var(--abstand-3); padding-bottom: var(--abstand-4); position: relative; }
+.schritte li::before { content: ""; position: absolute; left: .95rem; top: 2rem; bottom: 0; width: 2px; background: var(--farbe-rand); }
+.schritte li:last-child::before { display: none; }
+.schritte .nr { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: var(--text-s); border: 2px solid var(--farbe-rand); background: var(--farbe-flaeche); color: var(--farbe-text-leise); }
+.schritte .fertig .nr { background: var(--farbe-ok); border-color: var(--farbe-ok); color: var(--farbe-flaeche); }
+.schritte .jetzt .nr { border-color: var(--farbe-akzent); color: var(--farbe-akzent); }
+.schritte b { display: block; }
+.schritte small { color: var(--farbe-text-leise); font-size: var(--text-s); }
+.schritte .knoepfe { display: flex; gap: var(--abstand-2); margin-top: var(--abstand-2); flex-wrap: wrap; }
+.anmeldung.oben { align-items: start; padding-top: 2.5rem; }
+.karte.breit { max-width: 44rem; }
+.karte .formular { background: none; border: 0; padding: 0; margin: 0; max-width: none; gap: var(--abstand-6); }
+.karte .einleitung { color: var(--farbe-text-leise); margin: 0; }
+.karte .kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: var(--abstand-3); }
+.karte .kopfzeile a { font-size: var(--text-s); }
+.bestaetigen { display: grid; grid-template-columns: auto 1fr; gap: var(--abstand-2) var(--abstand-3); align-items: start; font-size: var(--text-s); }
+.bestaetigen .haken { margin-top: .15rem; }
+.schritte-klein { margin: 0; padding-left: 1.25rem; font-size: var(--text-s); color: var(--farbe-text-leise); display: grid; gap: .25rem; }
+.status.online { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.karte .zeile2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--abstand-4); }
+.karte .zeile3 { display: grid; grid-template-columns: 2fr 6rem 1fr; gap: var(--abstand-4); }
+.mobil .karte { padding: var(--abstand-6) var(--abstand-4); }
+.mobil .karte .zeile2, .mobil .karte .zeile3 { grid-template-columns: 1fr; }
+.mobil .anmeldung { padding: var(--abstand-4) var(--abstand-3); }
+.mobil .karte.breit .knoepfe { flex-direction: column-reverse; }
+.mobil .karte.breit .knoepfe .knopf { width: 100%; }
+.betrag { display: flex; align-items: center; gap: var(--abstand-2); max-width: 14rem; }
+.betrag input { text-align: right; font-variant-numeric: tabular-nums; }
+.betrag .einheit { color: var(--farbe-text-leise); font-weight: 600; }
+.mandat-text { border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche-2); padding: var(--abstand-3) var(--abstand-4); font-size: var(--text-s); display: grid; gap: var(--abstand-2); }
+.mandat-text p { margin: 0; }
+.a4 .lastschrift { border: 1px solid #999; border-radius: 6px; padding: 8px 12px; display: grid; grid-template-columns: 11rem 1fr; gap: 4px 12px; font-size: 13px; margin: 8px 0 12px; }
+
+/* ---------- K1: Kasse ---------- */
+.konten { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-4); margin-bottom: var(--abstand-6); }
+.konten .kachel .wert.minus, .betrag.minus, .minus { color: var(--farbe-fehler); }
+.betrag.plus { color: var(--farbe-ok); }
+.werkzeugleiste { display: flex; flex-wrap: wrap; gap: var(--abstand-3); align-items: end; margin: var(--abstand-4) 0; }
+.werkzeugleiste .feld { min-width: 9rem; }
+.werkzeugleiste select, .feld select { font: var(--text-m) var(--schrift); padding: 0.5rem 0.75rem; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); color: var(--farbe-text); min-height: 2.75rem; }
+.werkzeugleiste .rechts { margin-left: auto; display: flex; gap: var(--abstand-2); }
+.bereich { font-size: .75rem; color: var(--farbe-text-leise); display: block; }
+.nr { font-variant-numeric: tabular-nums; color: var(--farbe-text-leise); white-space: nowrap; }
+.herkunft { font-size: .75rem; font-weight: 600; border: 1px solid var(--farbe-rand); border-radius: 999px; padding: 0 .5rem; color: var(--farbe-text-leise); white-space: nowrap; }
+tr.storniert td { text-decoration: line-through; color: var(--farbe-text-leise); }
+tr.storniert td.ohne-strich { text-decoration: none; }
+.art-wahl { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-2); }
+.art-wahl .option { justify-content: center; }
+.summen { display: grid; grid-template-columns: repeat(3, auto); gap: var(--abstand-2) var(--abstand-6); justify-content: end; font-variant-numeric: tabular-nums; margin-top: var(--abstand-3); }
+.summen b { text-align: right; }
+.katliste { columns: 2; column-gap: var(--abstand-8); }
+.katliste section { break-inside: avoid; }
+.katliste ul { margin: 0; padding: 0; list-style: none; }
+.katliste li { break-inside: avoid; padding: .25rem 0; display: flex; justify-content: space-between; gap: var(--abstand-3); border-bottom: 1px solid var(--farbe-rand); font-size: var(--text-s); }
+.katliste h3 { font-size: var(--text-s); margin: var(--abstand-3) 0 var(--abstand-1); color: var(--farbe-text-leise); text-transform: uppercase; letter-spacing: .04em; }
+.mobil .konten { grid-template-columns: 1fr 1fr; gap: var(--abstand-3); }
+
+/* ---------- K4: Auslagen ---------- */
+.beleg-bild { width: 5.5rem; height: 7rem; flex: none; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); background: var(--farbe-flaeche); display: grid; align-content: start; gap: 5px; padding: 10px 8px; }
+.beleg-bild i { display: block; height: 4px; border-radius: 2px; background: var(--farbe-rand); }
+.beleg-bild i.kurz { width: 55%; }
+.beleg-bild i.summe { width: 40%; justify-self: end; background: var(--farbe-text-leise); margin-top: 6px; }
+.beleg-zeile { display: flex; gap: var(--abstand-3); align-items: flex-start; }
+.beleg-zeile .angaben { display: grid; gap: var(--abstand-1); font-size: var(--text-s); }
+.wer-fuer { display: grid; }
+.wer-fuer small { color: var(--farbe-text-leise); font-size: var(--text-s); }
+.zahl-zeile td:first-child { white-space: nowrap; }
+.dialog input[type=checkbox], .dialog input[type=radio] { width: 1.1rem; height: 1.1rem; padding: 0; margin: 0; flex: none; accent-color: var(--farbe-akzent); }
+.dialog .option { white-space: nowrap; }
+.pruef { display: flex; gap: var(--abstand-2); align-items: center; font-weight: 600; }
+.tabelle + .hinweis-klein { margin-top: var(--abstand-6); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-stern" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1e2858"/><path d="M4 24 C10 20 14 18 17 16" stroke="#f2b705" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/><path d="M20 6l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L20 17l-4.4 2.4 1.1-4.9-3.8-3.4 5-.5z" fill="#f2b705"/></symbol>
+  <symbol id="i-start" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-mitglieder" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.3c2.6.2 4.4 2 5 4.7"/></symbol>
+  <symbol id="i-beitraege" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 14h4"/></symbol>
+  <symbol id="i-kasse" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><circle cx="16.5" cy="14.5" r="1.5"/></symbol>
+  <symbol id="i-spenden" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-foerderung" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .6-4.5 4.1 1.3 6L12 16.3 6.6 19.3l1.3-6L3.4 9.2l6-.6z"/></symbol>
+  <symbol id="i-gremien" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2.5v3M16 2.5v3M7.5 13l2.5 2.5L16 12"/></symbol>
+  <symbol id="i-einstellungen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-satzung" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 15h7M9 19h4"/></symbol>
+  <symbol id="i-mehr" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-abmelden" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-warnung" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-post" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-bau" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></symbol>
+  <symbol id="i-drucken" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></symbol>
+  <symbol id="i-person-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5M19 8v6M16 11h6"/></symbol>
+  <symbol id="i-uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-strich" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></symbol>
+  <symbol id="i-schloss" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-suche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-haus" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-5h6v5M9 11h.01M15 11h.01"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
+  <symbol id="i-zurueck" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-verlauf" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-stimme" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></symbol>
+  <symbol id="i-datei" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M12 11v7M9 15l3 3 3-3"/></symbol>
+  <symbol id="i-rueck" viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-umbuchen" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-storno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-beleg" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+</svg>
+
+<div class="leinwand">
+<div class="erlaeuterung">
+  <h1>Mockup K4 – Auslagenersatz</h1>
+  <p>Statischer Entwurf ohne Funktion, Rahmen und Farben aus G2, Kasse aus K1/K2. Alle Namen fiktiv, IBAN ist eine offizielle Test-IBAN, Stichtag 10.02.2027. Neu ist <b>gestrichelt umrandet</b>. Satzung § 7 Abs. 8 (Ersatz der Auslagen nach Vorlage der Belege, Tätigkeit unentgeltlich), § 3 (Mittel nur für satzungsgemäße Zwecke); Konzept 2.3 und Kap. 4. Technik (Tabelle, Rechte, IBAN) entscheidet eine ADR.</p>
+  <p><b>Vorschläge zur Freigabe:</b> (1) <b>Einreichen</b>: jedes Vorstandsmitglied für sich in der App; für <b>Helfer ohne Konto</b> erfasst ein Vorstandsmitglied den Papierantrag („für eine andere Person“, nur Name). Mitglieder reichen erst mit eigenem Zugang ein (D4). (2) <b>Felder</b>: Datum der Ausgabe, Betrag, bezahlt bei, wofür (≤ 140 Zeichen), Kategorie als Vorschlag, <b>Beleg Pflicht</b> (Foto oder PDF wie K2, sonst Eigenbeleg). (3) <b>Erstattung</b> wahlweise per <b>Überweisung</b> (IBAN und Kontoinhaber; sieht nur der Kassenwart, <b>nach der Erstattung gelöscht</b>) oder <b>bar</b> aus der Barkasse. (4) <b>Freigabe</b> durch jedes <b>andere</b> Vorstandsmitglied – nicht, wer beantragt, und nicht, wer den Antrag erfasst hat (in der Datenbank erzwungen); Ablehnen mit Grund. (5) <b>Erstatten</b> nur der Kassenwart: bucht eine Ausgabe (Giro oder Bar) mit dem Beleg aus dem Antrag und Gegenpartei „… (Auslagenersatz)“; auch die eigene Auslage nach fremder Freigabe. (6) <b>Zurückziehen</b> durch den Antragsteller bis zur Freigabe. (7) Neuer Reiter <b>„Auslagen“</b> in der Kasse (Zahl offener Anträge), für Vorstandsmitglieder ohne Kassenwart-Amt „Meine Auslagen“ und die Freigabe. (8) Keine Vergütung, keine Pauschalen (Ehrenamtspauschale nicht vorgesehen). Umsetzung voraussichtlich geteilt: <b>K4a</b> Datenbank (ADR), <b>K4b</b> Oberfläche.</p>
+  <p><b>Zur Entscheidung:</b> (a) Helfer über Papierantrag mit erfassen – ja/nein? (b) Erstattung per Überweisung <i>und</i> bar – oder nur eins davon? (c) Freigabe durch jedes andere Vorstandsmitglied (wie Konzept Kap. 4) – oder nur Vorsitz/Stellvertretung?</p>
+</div>
+<section class="screen desktop" id="s1-auslagen">
+  <span class="titel-mockup">S1 · Kasse → Auslagen: offene Anträge, Freigabe, Erstattung (Kassenwart)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:760px">
+      <div class="seitentitel"><h1>Kasse</h1><div class="aktionen-ende"><button class="knopf primaer"><svg class="i"><use href="#i-plus"/></svg>Auslage einreichen</button></div></div>
+      <nav class="reiter neu-markiert" aria-label="Kasse"><a href="#">Buchungen</a><a href="#" aria-current="page">Auslagen <span class="marke warn">2 offen</span></a><a href="#">Konten &amp; Kategorien</a></nav>
+      <div class="konten neu-markiert">
+        <div class="kachel"><span class="bez"><svg class="i"><use href="#i-uhr"/></svg>Zur Freigabe</span><span class="wert">2</span><span class="unter">23,80 € · davon 1 eigener Antrag</span></div>
+        <div class="kachel"><span class="bez"><svg class="i"><use href="#i-bank"/></svg>Zu erstatten</span><span class="wert">1</span><span class="unter">23,80 € · freigegeben</span></div>
+        <div class="kachel"><span class="bez">Erstattet 2027</span><span class="wert">31,80 €</span><span class="unter">1 Auslage</span></div>
+      </div>
+      <div class="werkzeugleiste">
+        <div class="filter" role="group" aria-label="Stand"><a href="#" aria-current="true">Offen</a><a href="#">Erstattet</a><a href="#">Abgelehnt</a><a href="#">Alle</a></div>
+      </div>
+      <table class="tabelle neu-markiert"><thead><tr><th>Eingereicht</th><th>Für</th><th>Wofür</th><th>Erstattung</th><th class="betrag">Betrag</th><th>Stand</th><th></th></tr></thead><tbody>
+<tr><td>09.02.2027</td><td><span class="wer-fuer"><b>Carla Kasse</b><small>eigener Antrag</small></span></td><td><b>Briefmarken</b><small>Mahnschreiben Februar · Verwaltung (Porto, Druck)</small></td><td>Überweisung</td><td class="betrag">8,50 €</td><td><span class="status warten"><svg class="i"><use href="#i-uhr"/></svg>wartet auf Freigabe</span></td><td><span class="leise klein">Freigabe durch ein anderes Vorstandsmitglied</span></td></tr>
+<tr><td>08.02.2027</td><td><span class="wer-fuer"><b>Sonja Sonnenschein</b><small>Helferin · erfasst von Carla Kasse</small></span></td><td><b>Zutaten Elterncafé</b><small>Wareneinkauf</small></td><td>bar</td><td class="betrag">15,30 €</td><td><span class="status warten"><svg class="i"><use href="#i-uhr"/></svg>wartet auf Freigabe</span></td><td><span class="leise klein">Freigabe nicht durch Carla (erfasst)</span></td></tr>
+<tr><td>05.02.2027</td><td><span class="wer-fuer"><b>Ben Muster</b><small>stellv. Vorsitz</small></span></td><td><b>Plakate Sommerfest</b><small>Verwaltung (Porto, Druck)</small></td><td>Überweisung</td><td class="betrag">23,80 €</td><td><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>freigegeben</span></td><td><button class="knopf primaer">Erstatten …</button></td></tr>
+      </tbody></table>
+      <p class="hinweis-klein">§ 7 Abs. 8: Vorstandsmitglieder haben nach Vorlage der Belege Anspruch auf Ersatz ihrer Auslagen – keine Vergütung, keine Pauschalen. Freigeben darf jedes <b>andere</b> Vorstandsmitglied (nicht wer beantragt oder erfasst hat), erstatten nur der Kassenwart (Buchung mit dem Beleg aus dem Antrag).</p>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s2-einreichen">
+  <span class="titel-mockup">S2 · Auslage einreichen: Beleg Pflicht, Erstattung per Überweisung oder bar</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Ben Muster</b><span class="amt">stellv. Vorsitz · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:1060px">
+      <div class="seitentitel"><h1>Kasse</h1></div>
+      <nav class="reiter neu-markiert" aria-label="Kasse"><a href="#">Buchungen</a><a href="#" aria-current="page">Auslagen <span class="marke warn">2 offen</span></a><a href="#">Konten &amp; Kategorien</a></nav>
+    </main>
+  </div>
+  <div class="abdunkeln-voll"></div>
+  <div class="dialog neu-markiert" role="dialog" aria-label="Auslage einreichen" style="width:40rem">
+    <h2>Auslage einreichen</h2>
+    <div class="optionen"><label class="option an"><input type="radio" name="fuer" checked>für mich</label><label class="option"><input type="radio" name="fuer">für eine andere Person (Helfer, Papierantrag)</label></div>
+    <div class="zeile2"><div class="feld"><label>Datum der Ausgabe <span class="pflicht">*</span></label><input value="05.02.2027"></div>
+      <div class="feld"><label>Betrag <span class="pflicht">*</span></label><input value="23,80 €"><span class="hilfe">laut Beleg, in Euro</span></div></div>
+    <div class="zeile2"><div class="feld"><label>Bezahlt bei <span class="pflicht">*</span></label><input value="Druckerei Beispiel"><span class="hilfe">Firma oder Geschäft</span></div>
+      <div class="feld"><label>Kategorie</label><select><option>Verwaltung (Porto, Druck)</option></select><span class="hilfe">Vorschlag; der Kassenwart prüft sie beim Erstatten</span></div></div>
+    <div class="feld"><label>Wofür <span class="pflicht">*</span></label><input value="Plakate Sommerfest"><span class="hilfe">höchstens 140 Zeichen; keine Angaben über Kinder</span></div>
+    <div class="feld"><label>Beleg <span class="pflicht">*</span></label>
+      <div class="beleg-zeile"><span class="beleg-bild" aria-label="Vorschau Beleg"><i></i><i class="kurz"></i><i></i><i></i><i class="kurz"></i><i class="summe"></i></span><span class="angaben"><span>Foto, 284 KB · neu gespeichert ohne Ort und Kameradaten</span><label class="pruef"><input type="checkbox" checked>Vorschau geprüft: Der Beleg zeigt nur, was zur Auslage gehört.</label><span><button class="knopf sekundaer">Foto aufnehmen</button> <button class="knopf sekundaer">Datei wählen</button></span></span></div>
+      <span class="hilfe">Pflicht (§ 7 Abs. 8). Ohne Quittung einen Eigenbeleg; das Papier geht an den Kassenwart.</span></div>
+    <fieldset class="feld" style="border:0;padding:0;margin:0"><label>Erstattung <span class="pflicht">*</span></label>
+      <div class="optionen"><label class="option an"><input type="radio" name="erst" checked>Überweisung</label><label class="option"><input type="radio" name="erst">bar aus der Barkasse</label></div></fieldset>
+    <div class="zeile2"><div class="feld"><label>IBAN <span class="pflicht">*</span></label><input value="DE89 3704 0044 0532 0130 00"><span class="hilfe">sieht nur der Kassenwart; nach der Erstattung gelöscht</span></div>
+      <div class="feld"><label>Kontoinhaber <span class="pflicht">*</span></label><input value="Ben Muster"></div></div>
+    <div class="knoepfe"><button class="knopf sekundaer">Abbrechen</button><button class="knopf primaer">Einreichen</button></div>
+  </div></section>
+<section class="screen desktop" id="s3-freigabe">
+  <span class="titel-mockup">S3 · Antrag ansehen und freigeben (Vorsitz; eigener Antrag des Kassenwarts)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Anna Beispiel</b><span class="amt">Vorsitz · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:720px">
+      <div class="pfad"><a href="#">Kasse</a> › <a href="#">Auslagen</a> › Briefmarken</div>
+      <div class="seitentitel"><h1>Auslage: Briefmarken</h1><div class="aktionen-ende"><button class="knopf sekundaer">Ablehnen …</button><button class="knopf primaer"><svg class="i"><use href="#i-ok"/></svg>Freigeben</button></div></div>
+      <div class="grid2 neu-markiert">
+        <div class="box"><h2>Antrag</h2><dl>
+          <dt>Für</dt><dd>Carla Kasse<span class="unterzeile">Kassenwart · eingereicht 09.02.2027, 18:40</span></dd>
+          <dt>Ausgabe</dt><dd>09.02.2027 bei Post-Filiale Wildeshausen</dd>
+          <dt>Betrag</dt><dd><b>8,50 €</b></dd>
+          <dt>Wofür</dt><dd>Briefmarken für Mahnschreiben Februar</dd>
+          <dt>Kategorie</dt><dd>Verwaltung (Porto, Druck)<span class="unterzeile">ideeller Bereich (Vorschlag)</span></dd>
+          <dt>Erstattung</dt><dd>Überweisung an Carla Kasse · DE89 … 3000</dd>
+          <dt>Beleg</dt><dd><div class="beleg-zeile"><span class="beleg-bild" aria-label="Vorschau Beleg"><i></i><i class="kurz"></i><i></i><i></i><i class="kurz"></i><i class="summe"></i></span><span class="angaben"><span>Foto, 196 KB</span><a href="#">Öffnen</a></span></div></dd>
+        </dl></div>
+        <div class="box"><h2>Ablauf</h2>
+          <ol class="schritte">
+            <li class="fertig"><span class="nr">1</span><span><b>Eingereicht</b><small>09.02.2027 von Carla Kasse</small></span></li>
+            <li class="jetzt"><span class="nr">2</span><span><b>Freigabe</b><small>durch ein anderes Vorstandsmitglied: Vorsitz, Stellvertretung oder Schriftwart – nicht Carla Kasse (eigener Antrag)</small></span></li>
+            <li><span class="nr">3</span><span><b>Erstattung</b><small>der Kassenwart bucht die Ausgabe mit diesem Beleg (Giro oder Bar); die IBAN wird danach gelöscht</small></span></li>
+          </ol>
+          <p class="hinweis-klein">Freigeben heißt: Auslage für den Verein, Betrag stimmt mit dem Beleg, satzungsgemäßer Zweck (§ 3). Ablehnen nur mit Grund; der Antrag bleibt sichtbar.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+<section class="screen desktop" id="s4-erstatten">
+  <span class="titel-mockup">S4 · Erstatten: Ausgabe mit dem Beleg buchen, IBAN danach löschen (Kassenwart)</span>
+  <div class="rahmen">
+    <header class="kopf">
+      <a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Förderverein Sternschnuppe<small>Verwaltung</small></span></a>
+      <div class="person"><span><b>Carla Kasse</b><span class="amt">Kassenwart · Vorstand</span></span><button class="abmelden"><svg class="i"><use href="#i-abmelden"/></svg>Abmelden</button></div>
+    </header>
+    <nav class="navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <span class="gruppe">Verein</span>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#"><svg class="i"><use href="#i-beitraege"/></svg>Beiträge</a>
+      <span class="gruppe">Finanzen</span>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-spenden"/></svg>Spenden</a>
+      <a href="#"><svg class="i"><use href="#i-foerderung"/></svg>Förderung</a>
+      <span class="gruppe">Gremien</span>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Vorstand &amp; MV</a>
+      <div class="unten">
+        <a href="#"><svg class="i"><use href="#i-satzung"/></svg>Satzung</a>
+        <a href="#"><svg class="i"><use href="#i-einstellungen"/></svg>Einstellungen</a>
+      </div>
+    </nav>
+    <main class="inhalt" style="min-height:760px">
+      <div class="seitentitel"><h1>Kasse</h1></div>
+      <nav class="reiter neu-markiert" aria-label="Kasse"><a href="#">Buchungen</a><a href="#" aria-current="page">Auslagen <span class="marke warn">2 offen</span></a><a href="#">Konten &amp; Kategorien</a></nav>
+    </main>
+  </div>
+  <div class="abdunkeln-voll"></div>
+  <div class="dialog neu-markiert" role="dialog" aria-label="Auslage erstatten" style="width:38rem">
+    <h2>Auslage erstatten</h2>
+    <div class="zeile"><span>Auslage</span><span><b>23,80 €</b> · Ben Muster · Plakate Sommerfest · freigegeben 06.02.2027 von Anna Beispiel</span></div>
+    <div class="zeile"><span>Überweisung an</span><span><b>Ben Muster</b> · <span class="iban">DE89 3704 0044 0532 0130 00</span></span></div>
+    <div class="zeile2"><div class="feld"><label>Konto <span class="pflicht">*</span></label><select><option>Girokonto</option></select><span class="hilfe">bar: Barkasse</span></div>
+      <div class="feld"><label>Datum <span class="pflicht">*</span></label><input value="10.02.2027"><span class="hilfe">Tag der Überweisung bzw. Auszahlung</span></div></div>
+    <div class="feld"><label>Kategorie <span class="pflicht">*</span></label><select><option>Verwaltung (Porto, Druck)</option></select><span class="hilfe">Bereich: <b>ideeller Bereich</b> – aus dem Antrag übernommen, hier änderbar</span></div>
+    <div class="vorschau">Danach: Ausgabe <b>2027-0016</b> über − 23,80 € vom Girokonto, Gegenpartei „Ben Muster (Auslagenersatz)“, mit dem Beleg aus dem Antrag (Belegpflicht erfüllt). Die IBAN wird gelöscht. Bitte die Überweisung im Online-Banking ausführen.</div>
+    <div class="knoepfe"><button class="knopf sekundaer">Abbrechen</button><button class="knopf primaer">Erstattet – buchen</button></div>
+  </div></section>
+<section class="screen mobil" id="s5-mobil">
+  <span class="titel-mockup">S5 · Mobil: Meine Auslagen (stellv. Vorsitz)</span>
+  <div class="rahmen-mobil">
+    <header class="kopf"><a class="logo" href="#"><svg class="marke"><use href="#i-stern"/></svg><span class="name">Sternschnuppe<small>Verwaltung</small></span></a><span class="person-kurz">BM</span></header>
+    <main class="inhalt">
+      <div class="seitentitel"><h1 style="font-size:var(--text-l)">Meine Auslagen</h1></div>
+      <button class="knopf primaer breit"><svg class="i"><use href="#i-plus"/></svg>Auslage einreichen</button>
+      <div class="karten neu-markiert" style="margin-top:var(--abstand-4)">
+        <a class="mkarte" href="#"><span class="oben"><span class="name">Plakate Sommerfest</span><b>23,80 €</b></span><span class="unter">05.02.2027 · Überweisung</span><span><span class="status ok"><svg class="i"><use href="#i-ok"/></svg>freigegeben – Erstattung folgt</span></span></a>
+        <a class="mkarte" href="#"><span class="oben"><span class="name">Fahrt zum Bastelmarkt</span><b>12,00 €</b></span><span class="unter">15.01.2027 · bar</span><span><span class="status ende"><svg class="i"><use href="#i-strich"/></svg>abgelehnt: ohne Beleg – bitte Eigenbeleg</span></span></a>
+      </div>
+      <p class="hinweis-klein" style="margin-top:var(--abstand-3)">Z. B. direkt an der Kasse die Quittung fotografieren und einreichen; Zurückziehen geht, bis freigegeben ist.</p>
+    </main>
+    <nav class="unten-navi" aria-label="Bereiche">
+      <a href="#"><svg class="i"><use href="#i-start"/></svg>Übersicht</a>
+      <a href="#"><svg class="i"><use href="#i-mitglieder"/></svg>Mitglieder</a>
+      <a href="#" aria-current="page"><svg class="i"><use href="#i-kasse"/></svg>Kasse</a>
+      <a href="#"><svg class="i"><use href="#i-gremien"/></svg>Gremien</a>
+      <a href="#"><svg class="i"><use href="#i-mehr"/></svg>Mehr</a>
+    </nav>
+  </div>
+</section>
+</div>
+</body>
+</html>
