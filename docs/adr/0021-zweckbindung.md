@@ -1,6 +1,6 @@
 # ADR 0021: Zweckbindung – gebundene Mittel aus Spenden und Beschlüssen, Verbrauch durch Ausgaben
 
-- **Status:** Vorgeschlagen (2026-12-02)
+- **Status:** Angenommen (2026-12-02)
 - **Datum:** 2026-12-02
 - **Bezug:** [ADR 0018](0018-kasse-buchungen.md) (Buchungen, buchen nur Kassenwart), [ADR 0006](0006-berechtigungen-aemter-rls.md),
   [ADR 0011](0011-aenderungsprotokoll.md), Mockup [K5](../mockups/k5-zweckbindung.html) (Vorschlag), Konzept 2.3, 2.4, 2.5,
@@ -34,15 +34,15 @@ Projekte mit Budget und Abrechnung kommen mit F1/F2; K5 schafft nur die Bindung 
 | `art` | `spende` \| `beschluss` |
 | `betrag` | `bigint` > 0 (Cent) – gebundener Betrag |
 | `seit` | `date` – bei `spende` das Datum der Einnahme (setzt die Datenbank), bei `beschluss` der Tag des Beschlusses |
-| `buchung_id` | `uuid references buchungen on delete restrict` – nur bei `spende`: Einnahme der Kategorie „Spenden“, nicht storniert, `betrag` ≤ Einnahme |
+| `buchung_id` | `uuid references buchungen on delete restrict` – nur bei `spende`: nicht stornierte Einnahme im ideellen Bereich (nicht Mitgliedsbeiträge; Nachtrag K5a), `betrag` ≤ noch nicht verwendeter Betrag der Einnahme |
 | `verfahren`, `ja_stimmen`, `nein_stimmen`, `stichentscheid` | nur bei `beschluss`: `sitzung` (Mehrheit nach § 7 Abs. 5, wie `vorstandBeschlossen`) oder `umlauf` (§ 7 Abs. 7: alle zugestimmt, keine Nein-Stimme) |
 | `angelegt_am`, `angelegt_von_mitglied` | setzt der Trigger |
 | `aufgeloest_am`, `aufgeloest_von_mitglied`, `aufloesung_grund`, `aufloesung_text` | Auflösung (alle gesetzt oder alle leer): `erfuellt` (Zweck erreicht – mit Rest nur mit Erläuterung), `entfallen` (Zweck entfallen), `fehler` (falsch angelegt); `aufloesung_text` 1–200 Zeichen, bei `entfallen` und bei Rest Pflicht |
 | `zustimmung_am`, `zustimmung_form`, `folge` | nur bei `entfallen` einer Spende: Zustimmung des Spenders (Datum, `schriftlich` \| `muendlich` \| `email`) und Folge `umgewidmet` (neue Bindung) \| `zurueckgezahlt` (Ausgabe) \| `frei` (Zustimmung zur freien Verwendung) |
 
 - **Prüfbedingungen:** `spende` ⇔ `buchung_id` gesetzt und Beschlussfelder leer; `beschluss` ⇔ `verfahren` gesetzt und
-  `buchung_id` leer. Eine Einnahme hat höchstens **eine nicht als `fehler` aufgelöste** Bindung (Teil-Index), damit sich ein
-  Fehler durch Auflösen und Neuanlegen beheben lässt.
+  `buchung_id` leer. Eine Einnahme hat höchstens **eine offene** Bindung (Teil-Index); nach dem Auflösen (Fehler,
+  Umwidmung) lässt sich neu binden, höchstens über den noch nicht verwendeten Betrag (Nachtrag K5a).
 - **Unveränderlich** bis auf die Auflösung (Trigger, auch im SQL Editor, wie ADR 0018).
 - **Storno der Einnahme** einer offenen Bindung lehnt die Datenbank ab („erst die Zweckbindung auflösen“) – sonst wären
   Mittel gebunden, die es nicht gibt.
@@ -129,3 +129,18 @@ Ausgaben „aus Zweckbindung“; Kachel „frei verfügbar“ auch auf „Buchun
 - **Löschfrist:** 10 Jahre ab Ende des Kalenderjahres der Auflösung (bzw. der letzten Verwendung), wie die Buchungen;
   offene Bindungen nie. Der Beschluss selbst bleibt dauerhaft im Protokoll der Sitzung (Konzept 3.3, Phase 6) – die
   Bindung ist nur sein Abbild in der Kasse. Löschung mit D2.
+
+## Nachtrag K5a (Umsetzung)
+
+- Migration `zweckbindungen`: Tabellen wie oben, Sicht `zweckbindungen_stand` (verwendet, Rest; `security_invoker`),
+  Hilfsfunktionen `intern.zweckbindung_verwendet` und `intern.ausgabe_zugeordnet`, Trigger `zweckbindungen_pruefen`,
+  `verwendungen_pruefen` (Sperre auf Bindung und Ausgabe), `*_unveraenderlich` (Auflösen bzw. Lösen nur mit Kennzeichen
+  in der Transaktion, auch im SQL Editor), `buchungen_zweckbindung` (kein Storno einer Spende mit offener Bindung);
+  Funktionen `zweckbindung_anlegen`, `_zuordnen`, `_loesen`, `_aufloesen`; Einstellung
+  `verein_intern.mittelverwendung_frist` (Standard aus, F37).
+- **Spende** ist eine nicht stornierte Einnahme im **ideellen Bereich** (nicht Mitgliedsbeiträge) – nicht an den Namen
+  der Kategorie „Spenden“ gebunden, weil Kategorien umbenannt werden können. Pro Einnahme höchstens **eine offene**
+  Bindung; eine neue Bindung derselben Einnahme (z. B. nach Umwidmung) höchstens über den noch nicht verwendeten Betrag.
+- JS: `js/regeln/zweckbindung.js` (verwendet, Rest, gebunden, frei, verwenden bis, Frist bald, Zuordnung zulässig,
+  Beschluss gefasst, Erläuterung bzw. Zustimmung nötig), `js/daten/zweckbindung.js` (laden mit Stand und Einstellung,
+  Anlegen prüfen, anlegen, zuordnen, lösen, auflösen, Einstellung speichern).
