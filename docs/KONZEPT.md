@@ -573,6 +573,13 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
     Ebenso offen war, ob Gäste zu den „anwesenden Personen“ der Zweidrittelmehrheit zählen. *Entschieden (F27):* Die
     MV darf den Mindestbeitrag auch unter 12,00 € senken (die App verlangt nur mehr als 0 €); Gäste zählen nicht –
     „anwesende Personen“ sind die anwesenden Mitglieder bzw. deren Vertretung.
+23. **Auslagenersatz für Helfer** (§ 7 Abs. 8, § 3 Abs. 3; F32): § 7 Abs. 8 gibt den Anspruch nur Vorstandsmitgliedern.
+    Die App erstattet auch Helfern (mit oder ohne Mitgliedschaft) ihre belegten Auslagen. *Auslegung:* Das ist Ersatz von
+    Aufwendungen für einen Auftrag des Vereins (§ 670 BGB), keine Zuwendung und keine Vergütung im Sinne von § 3 Abs. 3
+    – zur Bestätigung durch den Vorstand.
+24. **Eigenbeleg als „Vorlage der Belege“** (§ 7 Abs. 8): Fehlt die Quittung (verloren, Automat), akzeptiert die App
+    einen unterschriebenen Eigenbeleg (ADR 0019). *Auslegung:* Ein begründeter Eigenbeleg genügt, die Freigabe durch ein
+    anderes Vorstandsmitglied prüft ihn – zur Bestätigung durch den Vorstand.
 
 
 ---

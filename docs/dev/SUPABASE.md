@@ -241,14 +241,20 @@ Die Migration K1c hat `zahlungen` für `service_role` schreibgeschützt (sonst b
 
 **Belege** (`belege`, Speicherbereich `belege`, K2a, ADR 0019): hochladen nur der Kassenwart, lesen Vorstand und
 Administrator; Dateien im Dashboard nie ersetzen oder löschen (die Prüfsumme würde es zeigen). Dateien ohne Beleg
-(abgebrochener Upload) bzw. zurückgezogene, die noch im Speicher liegen:
+(abgebrochener Upload) bzw. zurückgezogene, die noch im Speicher liegen – auch unter `auslagen/` (Belege zu Anträgen
+auf Auslagenersatz, K4a, ADR 0020: Datei ohne Antrag, oder Antrag abgelehnt bzw. zurückgezogen):
 
 ```sql
 select o.name, o.created_at from storage.objects o
  where o.bucket_id = 'belege'
-   and (not exists (select 1 from public.belege b where b.pfad = o.name)
+   and ((not exists (select 1 from public.belege b where b.pfad = o.name)
+         and intern.auslage_datei(o.name) in ('keiner', 'beendet'))
         or exists (select 1 from public.belege b where b.pfad = o.name and b.rueckzug_freigegeben_am is not null));
 ```
+
+**Auslagen** (`auslagen`, `auslage_konten`, K4a, ADR 0020): einreichen jedes Vorstandsmitglied, freigeben bzw. ablehnen
+jedes andere (nicht für sich, nicht wer erfasst hat – auch im SQL Editor), erstatten nur der Kassenwart; die IBAN liest nur
+der Kassenwart, sie wird mit Erstattung, Ablehnung oder Rückzug gelöscht.
 
 Löschen nur über die App bzw. die Storage-API (SQL-`delete` auf `storage.objects` ist gesperrt). **Sicherung:**
 `pg_dump` sichert die Dateien nicht – bis D3 bleiben die Papierbelege maßgeblich; Dateien bei Bedarf im Dashboard

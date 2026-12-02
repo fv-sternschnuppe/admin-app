@@ -24,8 +24,8 @@ export const BILD_MAX_SEITE = 2000;
 export const BILD_QUALITAET = 0.8;
 /** Bucket im Speicher */
 const BUCKET = 'belege';
-/** Pfad wie in der Datenbank: <Jahr>/<uuid>.jpg|pdf */
-export const PFAD_MUSTER = /^[0-9]{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|pdf)$/;
+/** Pfad wie in der Datenbank: [auslagen/]<Jahr>/<uuid>.jpg|pdf (auslagen/: Belege zu Anträgen auf Auslagenersatz, K4a) */
+export const PFAD_MUSTER = /^(auslagen\/)?[0-9]{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|pdf)$/;
 const SPALTEN = 'id, buchung_id, pfad, typ, groesse, sha256, art, hochgeladen_am, hochgeladen_von_mitglied, rueckzug_grund, rueckzug_beantragt_am, rueckzug_beantragt_von, rueckzug_freigegeben_am, rueckzug_freigegeben_von';
 
 /**
@@ -74,9 +74,10 @@ export function zielGroesse(breite, hoehe, max = BILD_MAX_SEITE) {
  * @param {number} jahr
  * @param {string} uuid aus crypto.randomUUID()
  * @param {BelegTyp} typ
+ * @param {'' | 'auslagen/'} [praefix] auslagen/ für Belege zu Anträgen auf Auslagenersatz
  */
-export function belegPfad(jahr, uuid, typ) {
-  const pfad = `${jahr}/${uuid.toLowerCase()}.${typ === 'application/pdf' ? 'pdf' : 'jpg'}`;
+export function belegPfad(jahr, uuid, typ, praefix = '') {
+  const pfad = `${praefix}${jahr}/${uuid.toLowerCase()}.${typ === 'application/pdf' ? 'pdf' : 'jpg'}`;
   if (!PFAD_MUSTER.test(pfad)) throw new Error('Ungültiger Pfad für einen Beleg');
   return pfad;
 }
@@ -148,7 +149,8 @@ export async function entfernen(client, pfad) {
 export async function dateiVorhanden(client, pfad) {
   const s = speicher(client);
   if (!s || !PFAD_MUSTER.test(pfad)) return null;
-  const [ordner, name] = pfad.split('/');
+  const ordner = pfad.slice(0, pfad.lastIndexOf('/'));
+  const name = pfad.slice(pfad.lastIndexOf('/') + 1);
   const { data, error } = await s.list(ordner, { search: name, limit: 1 });
   if (error) { console.warn('Speicher nicht geprüft', error.statusCode ?? error.name); return null; }
   return Array.isArray(data) && data.some(x => x?.name === name);
