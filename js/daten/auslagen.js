@@ -6,6 +6,7 @@
 import { centAus, ergebnis } from './beitraege.js';
 import { entfernen } from './belege.js';
 import { ibanGueltig, normal, sepaLand } from './mandate.js';
+import { namen } from './rolle.js';
 
 /**
  * @typedef {{ id: string, fuer_mitglied_id: string | null, fuer_name: string | null, eingereicht_am: string, eingereicht_von_mitglied: string,
@@ -33,6 +34,47 @@ export async function ladeAuslagen(client) {
   const { data, error } = await client.from('auslagen').select(SPALTEN).order('eingereicht_am', { ascending: false });
   if (error) { console.warn('Auslagen nicht geladen', error.code); return null; }
   return data ?? [];
+}
+
+/**
+ * Alles für die Auslagen: Anträge, Konten und Kategorien der Kasse.
+ * @param {Abfrage} client
+ * @returns {Promise<{ auslagen: Auslage[], konten: { id: string, art: 'giro' | 'bar', bezeichnung: string }[],
+ *   kategorien: { id: string, name: string, bereich: string, richtung: 'einnahme' | 'ausgabe' | 'beide', schluessel: string | null, aktiv: boolean }[] } | null>}
+ */
+export async function ladeAuslagenDaten(client) {
+  const [a, k, kat] = await Promise.all([
+    ladeAuslagen(client),
+    client.from('konten').select('id, art, bezeichnung').order('art', { ascending: false }),
+    client.from('kategorien').select('id, name, bereich, richtung, schluessel, aktiv').order('name'),
+  ]);
+  const fehler = k.error ?? kat.error;
+  if (!a || fehler) { if (fehler) console.warn('Kasse nicht geladen', fehler.code); return null; }
+  return { auslagen: a, konten: k.data ?? [], kategorien: kat.data ?? [] };
+}
+
+/**
+ * Mitglieder zur Auswahl „für ein Mitglied (Helfer)“: nur Name, ohne Anschrift und Kontakt; aktuelle Mitglieder, sortiert.
+ * @param {Abfrage} client
+ * @param {string} heute YYYY-MM-DD
+ * @returns {Promise<{ id: string, name: string }[]>}
+ */
+export async function ladeMitgliederKurz(client, heute) {
+  const { data, error } = await client.from('mitglieder').select('id, art, vorname, nachname, organisation, ausgetreten_am').not('eingetreten_am', 'is', null);
+  if (error) { console.warn('Mitglieder nicht geladen', error.code); return []; }
+  return (/** @type {any[]} */ (data ?? [])).filter(m => m.ausgetreten_am === null || m.ausgetreten_am >= heute)
+    .map(m => ({ id: /** @type {string} */ (m.id), name: namen(m).name })).sort((x, y) => x.name.localeCompare(y.name, 'de'));
+}
+
+/**
+ * Zahl offener Anträge (für den Reiter „Auslagen“); null bei Fehler.
+ * @param {Abfrage} client
+ * @returns {Promise<number | null>}
+ */
+export async function offeneAuslagen(client) {
+  const { count, error } = await client.from('auslagen').select('id', { count: 'exact', head: true })
+    .is('freigegeben_am', null).is('abgelehnt_am', null).is('zurueckgezogen_am', null);
+  return error ? null : count ?? 0;
 }
 
 /**

@@ -5,6 +5,7 @@
  * Satzung: § 1 Abs. 4, § 3, § 7 Abs. 2
  */
 import { useEffect, useState } from 'preact/hooks';
+import { offeneAuslagen } from '../daten/auslagen.js';
 import { centAus, euro } from '../daten/beitraege.js';
 import {
   buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoEinrichten, kontoSpeichern, ladeBuchung, ladeKasse, passendeKategorien, pruefeBuchung, stornieren,
@@ -18,6 +19,7 @@ import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
 import { rolle } from './core.js';
+import { AuslageSeite, AuslagenSeite } from './auslagen.jsx';
 import { BudgetHinweis, BudgetUebersicht } from './buchungsbudget.jsx';
 import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
@@ -36,6 +38,9 @@ const mitVorzeichen = cent => `${cent < 0 ? '−' : '+'} ${euro(Math.abs(cent))}
 /** @param {{ unter?: string }} props */
 export function Kasse({ unter }) {
   if (unter === 'konten') return <KontenSeite />;
+  if (unter === 'auslagen') return <AuslagenSeite />;
+  const au = unter?.match(/^auslage\/([^/]+)$/);
+  if (au) return <AuslageSeite key={au[1]} id={au[1]} />;
   if (unter === 'eigenbeleg') return <EigenbelegSeite />;
   const e = unter?.match(/^buchung\/([^/]+)\/eigenbeleg$/);
   if (e) return <EigenbelegSeite key={e[1]} id={e[1]} />;
@@ -44,18 +49,24 @@ export function Kasse({ unter }) {
   return <BuchungenSeite />;
 }
 
-/** Reiter der Kasse @param {{ aktiv: 'buchungen' | 'konten' }} props */
-function Reiter({ aktiv }) {
+/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'konten' }} props */
+export function Reiter({ aktiv }) {
+  const [offen, setOffen] = useState(/** @type {number | null} */ (null));
+  useEffect(() => {
+    const client = supabase();
+    if (client) offeneAuslagen(client).then(setOffen);
+  }, []);
   return (
     <nav class="reiter" aria-label={K.titel}>
       <a href={adresse('kasse')} aria-current={aktiv === 'buchungen' ? 'page' : undefined}>{K.reiter.buchungen}</a>
+      <a href={adresse('kasse/auslagen')} aria-current={aktiv === 'auslagen' ? 'page' : undefined}>{K.reiter.auslagen}{offen ? <span class="zahl">{K.offen(offen)}</span> : null}</a>
       <a href={adresse('kasse/konten')} aria-current={aktiv === 'konten' ? 'page' : undefined}>{K.reiter.konten}</a>
     </nav>
   );
 }
 
 /** Meldung oben @param {{ m: { ok: boolean, text: string } | null }} props */
-function Meldung({ m }) {
+export function Meldung({ m }) {
   if (!m) return null;
   return <div class={m.ok ? 'meldung ok' : 'meldung fehler'} role={m.ok ? 'status' : 'alert'}><Icon name={m.ok ? 'ok' : 'warnung'} /><span>{m.text}</span></div>;
 }
