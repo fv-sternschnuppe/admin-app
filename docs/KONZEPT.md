@@ -267,6 +267,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
 | Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
 | Zweckbindungen (ADR 0021) | 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. der letzten Verwendung, wie die Buchungen; offene Bindungen nie | Löschung (D2) |
+| Jahresabschlüsse (ADR 0022) | 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); der Stand der Rechnung enthält keine Gegenparteien; wer abgeschlossen, beantragt, freigegeben hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
 | Zuwendungsbestätigungen (Doppel) | nach EStDV § 50 – wird mit S2 geprüft | Löschung |
 | Konten und Kategorien | dauerhaft (keine Personendaten; Hinweis an der Barkasse nur mit Amt) | – |

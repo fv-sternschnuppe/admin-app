@@ -153,3 +153,28 @@ gesperrten Jahr beim Buchen abgelehnt; mobil nur lesen und drucken.
 - **Rechte in der Datenbank:** RLS, Amtsprüfung, Vier-Augen-Prinzip beim Wiederöffnen, Unveränderlichkeit per Trigger,
   pgTAP je Rolle (Zugriff und Ablehnung).
 - **Löschfrist:** 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); Löschung mit D2.
+
+## Nachtrag K6a (Umsetzung)
+
+- Migration `jahresabschluss`: Tabelle `jahresabschluesse` (gültiger Abschluss je Jahr über Teil-Index), Hilfsfunktionen
+  `intern.jahr_gesperrt`, `intern.gesperrt_bis`, `intern.jahresrechnung_berechnen` (`security invoker`), Wrapper
+  `public.jahresrechnung`; Trigger `jahresabschluesse_pruefen` (Jahr vorbei, Vorjahr, Belege, kein offener Rückzug eines
+  Belegs – auch direkt eingetragen), `*_unveraenderlich`; Sperre `buchungen_jahressperre` (vor der Buchungsnummer),
+  `belege_jahressperre`, `zweckbindungen_sperre`, `verwendungen_sperre`, `konten_sperre`; `intern.zahlung_storno_buchen`
+  neu; Funktionen `jahr_abschliessen` (vergleicht die Endbestände nach dem Eintragen), `jahr_oeffnen_beantragen`,
+  `_zuruecknehmen` (Kassenwart bzw. Vorsitz/Stellvertretung), `_freigeben`.
+- Eine **Rücklastschrift** mindert in der Jahresrechnung die Beitragseinnahmen (netto, wie die Summen der Kasse seit K1),
+  statt als Ausgabe zu zählen.
+- Ein **offener Antrag auf Zurückziehen eines Belegs** verhindert den Abschluss (danach ließe er sich weder freigeben
+  noch zurücknehmen).
+- **Solange das Wiederöffnen beantragt ist,** lässt sich kein Jahr abschließen, und freigegeben wird nur das letzte
+  abgeschlossene Jahr – sonst stünde nach der Freigabe ein offenes Jahr vor einem abgeschlossenen.
+- `public.jahresrechnung` lehnt ab (42501), wer weder Vorstand noch Administrator ist; `intern.jahr_gesperrt` und
+  `intern.gesperrt_bis` sind nur für Trigger und Funktionen.
+- **Auflösen einer Zweckbindung** bleibt auch für Bindungen aus abgeschlossenen Jahren möglich (wirkt ab dem Tag der
+  Auflösung); der gespeicherte Stand des abgeschlossenen Jahres ändert sich dadurch nicht.
+- **D2** braucht eine Ausnahme vom Trigger `jahresabschluesse_unveraenderlich`: Löschen nach 10 Jahren und Leeren der
+  Personen (`*_von_mitglied`) mit dem Mitglied.
+- JS: `js/regeln/jahresabschluss.js` (Datum gesperrt, offen ab, abschließbar, wiederöffnen möglich, Summen),
+  `js/daten/jahresabschluss.js` (laden, Offenes und Prüfliste, Endbestände prüfen, abschließen, wiederöffnen, CSV mit
+  Schutz vor Formeln in Tabellenkalkulationen).
