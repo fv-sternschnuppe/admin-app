@@ -8,7 +8,8 @@
 
 ## Kontext
 
-Der Kassenwart legt der Mitgliederversammlung die Jahresrechnung vor (§ 7 Abs. 2), die Kassenprüfer prüfen sie (§ 9).
+Der Vorstand stellt die Jahresrechnung auf (§ 7 Abs. 2); die Mitgliederversammlung nimmt den Jahresbericht und den Bericht
+des Kassenprüfers entgegen (§ 9 Abs. 1). Kassenprüfer ist der Schriftwart (§ 7 Abs. 1 d).
 Konzept 2.3 verlangt Einnahmen und Ausgaben je Bereich und Kategorie, Anfangs- und Endbestände je Konto und die
 gebundenen Mittel, als Druckansicht/PDF und CSV, und das Sperren gebuchter Jahre („Korrekturen danach nur als Storno“).
 Entschieden (Mockup K6): Der Kassenwart schließt allein ab (F38), vor der Kassenprüfung (F40); Wiederöffnen nur mit
@@ -37,6 +38,9 @@ Zweckbindungen, Anfangsbestand und Stichtag eines Kontos.
   Transaktion, auch im SQL Editor, wie ADR 0020/0021); kein `delete`, kein `truncate`.
 
 ### Abschließen (nur Kassenwart, F38)
+
+Der Abschluss in der App ist die **Sperre** der Buchführung, nicht schon die Aufstellung der Jahresrechnung: Die stellt
+der Vorstand auf (§ 7 Abs. 2) – ob er sie per Beschluss billigt, entscheidet er (Konzept Kap. 9 Nr. 27).
 
 Funktion `jahr_abschliessen(jahr, bestaende jsonb)` – `bestaende` ordnet jedem eingerichteten Konto den Endbestand
 laut Kontoauszug bzw. gezählter Barkasse zu. Die Datenbank prüft:
@@ -100,8 +104,9 @@ Daten; kein Dienst, keine Bibliothek.
 
 ### Rechte
 
-- **Lesen** (`jahresabschluesse`, `jahresrechnung`): Vorstand und Administrator (wie Buchungen); die Kassenprüfer sind
-  Vorstand (Schriftwart, § 9) – weitere Prüfer folgen mit K7.
+- **Lesen** (`jahresabschluesse`, `jahresrechnung`): Vorstand und Administrator (wie Buchungen); der Kassenprüfer ist
+  zugleich Schriftwart und damit Vorstand (§ 7 Abs. 1 d); ein Prüfer außerhalb des Vorstands (Konzept Kap. 9 Nr. 1) erst
+  mit K7.
 - **Schreiben** nur über die Funktionen oben (`security definer` in `intern` mit `search_path = ''` und Amtsprüfung,
   Wrapper `security invoker` nur für `authenticated`); keine Schreib-Policies, kein `truncate`, `service_role` ohne
   Schreibrecht; ohne eigenes Mitglied kein Schreiben.
