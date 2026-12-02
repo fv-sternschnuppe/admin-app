@@ -105,3 +105,26 @@ unveränderlichen Daten.
   (Zugriff und Ablehnung), Unveränderlichkeit per Trigger.
 - **Löschfrist:** 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses, wie die Buchungen; Personen werden mit
   dem Mitglied geleert (D2).
+
+## Nachtrag K7a (Umsetzung)
+
+- Migration `kassenpruefung`: Tabellen `kassenpruefungen` (Primärschlüssel `jahr`) und `pruefvermerke` (fortlaufende
+  `nr` für die Reihenfolge je Buchung); Hilfsfunktionen `intern.pruefung_abgeschlossen`, `intern.letzter_vermerk`,
+  `intern.offene_rueckfragen` (nur für Trigger und Funktionen); Trigger `kassenpruefungen_pruefen` (nur abgeschlossenes
+  Jahr, auch direkt eingetragen), `pruefvermerke_pruefen` (abgeschlossenes Jahr, Prüfung offen, nicht eigene Buchung,
+  Antwort nur auf die offene Rückfrage; Sperre je Buchung), `*_unveraenderlich`; Funktionen `pruefvermerk_setzen`,
+  `rueckfrage_beantworten`, `pruefpunkt_setzen`, `pruefung_abschliessen`; `intern.jahr_oeffnen_beantragen` und
+  `_freigeben` neu (abgelehnt nach dem Prüfungsabschluss).
+- Die Prüfung entsteht beim ersten Vermerk oder Prüfpunkt (bzw. beim Abschluss) – kein eigenes „Prüfung beginnen“.
+- **Vier-Augen-Prinzip** weiter gefasst: Der Prüfer vermerkt keine Buchung, die er erfasst hat, die sein Mitglied betrifft
+  (eigener Beitrag, eigene Spende) oder mit der seine eigene bzw. von ihm eingereichte Auslage erstattet wurde (§ 7 Abs. 8).
+- **Sperren gegen gleichzeitige Abläufe:** Vermerk, Abschluss der Prüfung und Wiederöffnen sperren in gleicher Reihenfolge
+  erst den Abschluss des Jahres, dann die Prüfung – so lässt sich ein Jahr nicht in dem Moment öffnen, in dem die Prüfung
+  abschließt, und kein Vermerk rutscht nach dem Abschluss hinein.
+- **Offener Antrag auf Wiederöffnen** verhindert den Abschluss der Prüfung („erst klären“). Nach einem Wiederöffnen bleiben
+  abgehakte Prüfpunkte stehen; der Prüfer nimmt sie bei Bedarf zurück.
+- **Feststellungen** dürfen Zeilenumbrüche enthalten (Bericht), sonst keine Steuerzeichen.
+- **D2:** Die Personenspalten sind leer erlaubt (der Trigger setzt sie beim Anlegen); Leeren mit dem Mitglied und Löschen
+  brauchen eine eigene Funktion mit Ausnahme in den `*_unveraenderlich`-Triggern (wie bei Buchungen und
+  Jahresabschlüssen). Prüfvermerke werden mit ihrer Buchung gelöscht, nicht nach eigener Frist.
+- JS: `js/regeln/kassenpruefung.js`, `js/daten/kassenpruefung.js`.
