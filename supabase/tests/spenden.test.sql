@@ -161,6 +161,7 @@ select lives_ok($$ select public.spende_erfassen('geld', pg_temp.id('autohaus'),
 select lives_ok($$ select public.spende_stornieren(id, 'Einnahme falsch gebucht') from public.spenden where buchung_id = pg_temp.id('spende') and storniert_am is null $$,
                 'alle Spenden der Einnahme storniert');
 select lives_ok($$ select public.buchung_stornieren(pg_temp.id('spende'), 'Irrtum') $$, 'danach Storno der Einnahme');
+select throws_ok($$ select public.spende_erfassen('geld', pg_temp.id('emil'), pg_temp.id('spende'), 1) $$, '23514', null, 'nicht aus einer stornierten Einnahme');
 select throws_ok($$ select public.spender_loeschen(pg_temp.id('holger')) $$, '23514', 'Zu diesem Spender gibt es Spenden – er bleibt erhalten.', 'Spender mit Spenden bleibt');
 insert into ids values ('leer', public.spender_anlegen(null, 'natuerlich', 'Sonja', 'Sonnenschein'));
 select lives_ok($$ select public.spender_loeschen(pg_temp.id('leer')) $$, 'Spender ohne Spenden gelöscht');

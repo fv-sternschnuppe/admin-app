@@ -14,9 +14,11 @@
  */
 
 /**
- * Lässt sich eine Buchung als Geldspende erfassen? Nur eine nicht stornierte Einnahme im ideellen Bereich, nicht
- * Mitgliedsbeiträge (die bekommen mit S2 eine eigene Bestätigung).
- * Satzung: § 2 Abs. 4, § 3 Abs. 2
+ * Lässt sich eine Buchung als Geldspende erfassen? Nur eine nicht stornierte Einnahme, nicht Mitgliedsbeiträge – Spenden
+ * sind neben Beiträgen eine eigene Art der Mittelbeschaffung, ein Betrag über dem Mindestbeitrag bleibt Beitrag (die
+ * Beiträge bekommen mit S2 eine eigene Bestätigung); „ideeller Bereich“ folgt aus dem Steuerrecht (AO), nicht aus der
+ * Satzung.
+ * Satzung: § 2 Abs. 2 a, § 5 Abs. 1
  * @param {{ art: string }} b
  * @param {{ bereich: string, schluessel: string | null } | undefined} kategorie
  * @param {boolean} storniert

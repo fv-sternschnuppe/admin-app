@@ -168,9 +168,12 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   (Nachvollziehbarkeit). Der Kassenwart schließt vor der Kassenprüfung ab (F38, F40); Wiederöffnen nur mit Freigabe
   durch Vorsitz oder Stellvertretung, solange die Kassenprüfung offen ist (F39).
 
-### 2.4 Spenden & Zuwendungsbestätigungen
+### 2.4 Spenden & Zuwendungsbestätigungen (§ 2 Abs. 2 a, § 2 Abs. 4)
 
-- Spende = Einnahme-Buchung mit Spender (Mitglied oder externe Person/Firma), Art (Geld/Sach), ggf. Zweckbindung.
+- **Geldspende** = gebuchte Einnahme im ideellen Bereich (nicht Mitgliedsbeiträge, § 5 Abs. 1) mit Spender (Mitglied oder
+  externe Person/Firma), auch auf mehrere Spender verteilt; **anonym** ohne Spender (Spendendose, F48), ggf.
+  Zweckbindung (ADR 0021). **Sachspende** mit Gegenstand, Wert, Wertermittlung, Herkunft und Nachweis – nur dokumentiert,
+  nicht gebucht (F46, F47). Erfassen nur der Kassenwart (F45; ADR 0024).
 - **Zuwendungsbestätigung** nach amtlichem Muster (Einzel- und Sammelbestätigung), fortlaufende Nummer, Doppel bleibt
   gespeichert. Grundlage sind die Angaben aus dem Freistellungsbescheid bzw. dem Feststellungsbescheid nach § 60a AO
   (Finanzamt, Datum, Steuernummer) – in den Vereinseinstellungen gepflegt.
@@ -387,6 +390,7 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
 | `ergebnis(beschlussart, stimmen, anwesende)` – je Art die richtige Bezugsgröße und Mehrheit | § 4 Abs. 4, § 5 Abs. 2, § 7 Abs. 5, § 8 Abs. 3–6, § 10 |
 | `amtszeitEnde(wahldatum)` | § 7 Abs. 1 |
 | `mindestbeitrag(jahr, beschluesse)`, `beitragGueltig(betrag, jahr)` | § 5 |
+| `spendeHindernis(buchung, kategorie, storniert)` – Spende nur aus einer Einnahme, nicht aus Beiträgen | § 2 Abs. 2 a, § 5 Abs. 1 |
 
 Ändert die MV die Satzung, werden zuerst diese Funktionen und ihre Tests angepasst (Agent `satzung-pruefer`).
 

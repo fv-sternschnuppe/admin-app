@@ -3,8 +3,10 @@
 -- Sachspenden ohne Buchung mit Gegenstand, Wert, Wertermittlung, Herkunft und Nachweis (optional Datei unter spenden/ im
 -- Bucket belege, F47); anonyme Geldspenden ohne Spender (F48). Schreiben nur der Kassenwart (F45), lesen Vorstand und
 -- Administrator. Spenden sind unveränderlich bis auf das Storno mit Grund; im abgeschlossenen Jahr gesperrt (ADR 0022);
--- eine Einnahme mit Spenden lässt sich erst nach deren Storno stornieren.
--- Satzung: § 2 Abs. 4, § 3 Abs. 2
+-- eine Einnahme mit Spenden lässt sich erst nach deren Storno stornieren. Spenden sind neben Beiträgen eine eigene Art
+-- der Mittelbeschaffung (§ 2 Abs. 2 a; ein Betrag über dem Mindestbeitrag bleibt Beitrag, § 5 Abs. 1); „ideeller Bereich“
+-- folgt aus dem Steuerrecht (AO), nicht aus der Satzung.
+-- Satzung: § 2 Abs. 2 a, § 5 Abs. 1
 
 -- ---------------------------------------------------------------------------------------------------------------
 -- Tabellen
@@ -120,7 +122,7 @@ create trigger spender_nicht_leeren before truncate on public.spender
 
 -- Spende: Geld aus einer nicht stornierten Einnahme im ideellen Bereich (nicht Mitgliedsbeiträge), höchstens der noch
 -- nicht zugeordnete Betrag, Datum der Buchung; Sach nicht in der Zukunft, Datei vorhanden; nie im abgeschlossenen Jahr
--- Satzung: § 2 Abs. 4, § 3 Abs. 2
+-- Satzung: § 2 Abs. 2 a, § 5 Abs. 1
 create function intern.spende_pruefen() returns trigger
   language plpgsql security definer set search_path = '' as $$
 declare
@@ -272,7 +274,7 @@ create function public.spender_loeschen(spender uuid) returns void
   language sql security invoker set search_path = '' as $$ select intern.spender_loeschen(spender) $$;
 
 -- Spende erfassen: Geld aus Einnahme (buchung, betrag; Spender leer = anonym) oder Sach (Spender, Datum, Angaben)
--- Satzung: § 2 Abs. 4
+-- Satzung: § 2 Abs. 2 a
 create function intern.spende_erfassen(art text, spender uuid, buchung uuid, betrag bigint, datum date, gegenstand text, wertermittlung text,
   herkunft text, nachweis text, nachweis_pfad text, verzicht_bestaetigung boolean) returns uuid
   language plpgsql security definer set search_path = '' as $$
@@ -298,7 +300,8 @@ create function public.spende_erfassen(art text, spender uuid default null, buch
   language sql security invoker set search_path = '' as $$
   select intern.spende_erfassen(art, spender, buchung, betrag, datum, gegenstand, wertermittlung, herkunft, nachweis, nachweis_pfad, verzicht_bestaetigung) $$;
 
--- Spende stornieren (mit Grund); danach lässt sich die Einnahme neu zuordnen bzw. stornieren
+-- Spende stornieren (mit Grund): Korrektur der Zuordnung, keine Rückzahlung (§ 4 Abs. 5); danach lässt sich die
+-- Einnahme neu zuordnen bzw. stornieren
 create function intern.spende_stornieren(spende uuid, grund text) returns void
   language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_variable

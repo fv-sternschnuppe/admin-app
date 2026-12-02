@@ -128,6 +128,14 @@ Spender anlegen oder Mitglied wählen; am Mitglied „Spenden“; an der Buchung
 - **Ändern einer Spende** gibt es nicht: falsche Spenden werden storniert und neu erfasst (Verlauf bleibt); ab S2 verhindern
   ausgestellte Bestätigungen das Storno.
 - **Abgeschlossenes Jahr:** Spenden eines Jahres sollten vor dem Jahresabschluss zugeordnet sein; danach sind sie fest.
+- **Storno einer Spende** korrigiert nur die Zuordnung, es ist keine Rückzahlung (§ 4 Abs. 5); eine Rückzahlung bei
+  entfallenem Zweck bleibt Konzept Kap. 9 Nr. 26.
+- **Satzungsbezug:** Spenden sind neben Beiträgen eine eigene Art der Mittelbeschaffung (§ 2 Abs. 2 a), ein Betrag über
+  dem Mindestbeitrag bleibt Beitrag (§ 5 Abs. 1); „ideeller Bereich“ ist steuerlich (AO).
+- **Offen für S1b/S2:** Eine Zweckbindung aus Spende (ADR 0021) hängt an der Einnahme, nicht an der Spende. Ist eine
+  Einnahme geteilt, soll die Bindung künftig auf die Spende verweisen bzw. höchstens ihren Anteil binden – Entscheidung mit
+  S2; bis dahin kein Vorgriff. Die gemeinsame Prüfung „spendenfähige Einnahme“ steht in beiden Migrationen und lässt sich
+  später in eine Funktion ziehen.
 - JS: `js/regeln/spenden.js` (zulässig, offener Teil, Eingänge ohne Spender, Summen je Jahr und Spender, Name, Anschrift
   vollständig), `js/daten/spenden.js` (laden, Spender und Sachspende prüfen, anlegen, ändern, löschen, Geld- und
   Sachspende erfassen, stornieren).
