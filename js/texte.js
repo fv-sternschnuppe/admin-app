@@ -1084,7 +1084,7 @@ export const Texte = {
     titel: 'Kasse',
     laedt: 'Kasse wird geladen …',
     ladeFehler: 'Kasse konnte nicht geladen werden. Bitte später erneut versuchen.',
-    reiter: { buchungen: 'Buchungen', auslagen: 'Auslagen', zweck: 'Zweckbindungen', konten: 'Konten & Kategorien' },
+    reiter: { buchungen: 'Buchungen', auslagen: 'Auslagen', zweck: 'Zweckbindungen', jahr: 'Jahresrechnung', konten: 'Konten & Kategorien' },
     /** @param {number} n */
     offen: n => `${n} offen`,
     erfassen: 'Buchung erfassen',
@@ -1282,6 +1282,151 @@ export const Texte = {
         recht: 'Einstellen dürfen Kassenwart, Vorsitz, Stellvertretung und Administrator.',
       },
       gespeichert: 'Buchungsbudget gespeichert.',
+    },
+    // Jahresrechnung und Abschluss (K6b, Mockup K6, ADR 0022)
+    jahr: {
+      laedt: 'Jahresrechnung wird geladen …',
+      jahrWahl: 'Geschäftsjahr',
+      /** @param {number} j */
+      jahrOption: j => `${j} (01.01.–31.12., § 1 Abs. 4)`,
+      offen: 'offen – Buchungen noch möglich',
+      laufend: 'läuft noch',
+      /** @param {string} am */
+      abgeschlossenAm: am => `abgeschlossen am ${am}`,
+      csv: 'CSV',
+      drucken: 'Drucken / PDF',
+      abschliessen: 'Jahr abschließen …',
+      kacheln: {
+        einnahmen: 'Einnahmen', ausgaben: 'Ausgaben',
+        /** @param {number} j */
+        ergebnis: j => `Ergebnis ${j}`,
+        /** @param {string} b */
+        davonWirtschaftlich: b => `davon wirtsch. Geschäftsbetrieb ${b}`,
+        alleBelegt: 'alle mit Beleg',
+        /** @param {number} n */
+        belegeFehlen: n => n === 1 ? '1 ohne Beleg' : `${n} ohne Beleg`,
+        /** @param {string} e @param {string} g */
+        endbestand: (e, g) => `Endbestand ${e} · gebunden ${g}`,
+        endbestandKurz: 'Endbestand',
+      },
+      bestaende: {
+        titel: '1 · Bestände',
+        spalten: { konto: 'Konto', anfang: 'Anfang', einnahmen: 'Einnahmen', ausgaben: 'Ausgaben', umbuchungen: 'Umbuchungen', ende: 'Ende 31.12.' },
+        /** @param {string} d */
+        anfangAm: d => `Anfang ${d}`,
+        gesamt: 'Gesamt',
+        keine: 'Kein Konto war in diesem Jahr eingerichtet.',
+      },
+      bereiche: {
+        titel: '2 · Einnahmen und Ausgaben nach Bereichen',
+        spalten: { bereich: 'Bereich · Kategorie', einnahmen: 'Einnahmen', ausgaben: 'Ausgaben', ergebnis: 'Ergebnis' },
+        gesamt: 'Gesamt',
+        /** @param {string} b */
+        hinweis: b => `Einnahmen im wirtschaftlichen Geschäftsbetrieb ${b} – die Besteuerungsgrenze liegt bei 50.000 € (§ 64 Abs. 3 AO; Hinweis, mit dem Steuerberater prüfen). Stornos mindern die Seite der stornierten Buchung, Rücklastschriften die Beitragseinnahmen; Umbuchungen zählen in keinem Bereich. Ein Storno aus dem Folgejahr steht in dessen Rechnung.`,
+      },
+      gebunden: {
+        /** @param {number} j */
+        titel: j => `3 · Gebundene Mittel zum 31.12.${j}`,
+        spalten: { bezeichnung: 'Zweckbindung', herkunft: 'Herkunft', rest: 'Rest 31.12.' },
+        /** @param {string} d */
+        beschluss: d => `Beschluss ${d} (Rücklage)`,
+        /** @param {string} n */
+        spende: n => `Spende ${n}`,
+        summe: 'Gebundene Mittel',
+        frei: 'Frei verfügbar (Endbestand − gebunden)',
+        /** @param {string} b */
+        freiKurz: b => `frei verfügbar ${b}`,
+        keine: 'Zum 31.12. waren keine Mittel gebunden.',
+      },
+      druck: {
+        /** @param {number} j */
+        titel: j => `Jahresrechnung ${j} (Einnahmen-Überschuss-Rechnung)`,
+        /** @param {number} j @param {string} stand */
+        unterzeile: (j, stand) => `Geschäftsjahr 01.01.–31.12.${j} (§ 1 Abs. 4) · aufgestellt vom Vorstand (§ 7 Abs. 2) · ${stand} · Beträge in Euro`,
+        /** @param {string} am */
+        standAbgeschlossen: am => `Stand: abgeschlossen am ${am}`,
+        /** @param {string} am */
+        standOffen: am => `Stand: ${am}, noch nicht abgeschlossen`,
+        kassenwart: 'Ort, Datum · Kassenwart',
+        pruefer: 'Geprüft (Kassenprüfer, § 9 Abs. 1)',
+      },
+      csvHinweis: 'Die CSV enthält Namen der Gegenparteien – nur für Vorstand und Kassenprüfung, nicht weitergeben und nach der Prüfung löschen.',
+      csvKopf: ['Nummer', 'Datum', 'Konto', 'Art', 'Betrag', 'Kategorie', 'Bereich', 'Gegenpartei', 'Text', 'Storno von', 'Storno-Grund', 'Belege'],
+      csvArten: { einnahme: 'Einnahme', ausgabe: 'Ausgabe', umbuchung: 'Umbuchung', storno: 'Storno' },
+      /** @param {number} j */
+      csvDatei: j => `kasse-${j}-buchungen.csv`,
+      mobilHinweis: 'Für die Mitgliederversammlung; Abschluss und CSV am Computer.',
+      /** @param {number} j @param {string} am @param {string} wer */
+      gesperrt: (j, am, wer) => `Geschäftsjahr ${j} abgeschlossen am ${am} von ${wer}.`,
+      gesperrtText: 'Buchungen mit Datum in diesem Jahr lassen sich nicht mehr erfassen oder ändern; Fehler im laufenden Jahr stornieren.',
+      gesperrtMarke: 'abgeschlossen',
+      /** @param {string} ab */
+      datumGesperrt: ab => `Das Geschäftsjahr ist abgeschlossen – bitte ein Datum ab ${ab}.`,
+      hindernis: {
+        laufend: 'Das Jahr läuft noch – abschließen ab dem 01.01. des Folgejahres.',
+        vorErstem: 'Vor dem ersten Stichtag eines Kontos gibt es nichts abzuschließen.',
+        /** @param {number} j */
+        vorjahr: j => `Erst das Geschäftsjahr ${j} abschließen.`,
+      },
+      dialog: {
+        /** @param {number} j */
+        titel: j => `Geschäftsjahr ${j} abschließen`,
+        laedt: 'Prüfliste wird geladen …',
+        ladeFehler: 'Prüfliste konnte nicht geladen werden.',
+        alleBelegt: 'Alle Ausgaben haben einen Beleg.',
+        /** @param {number} n */
+        belegeFehlen: n => `${n === 1 ? 'Eine Ausgabe hat' : `${n} Ausgaben haben`} keinen Beleg – erst Beleg oder Eigenbeleg nachreichen.`,
+        keinRueckzug: 'Kein Beleg wartet auf die Freigabe zum Zurückziehen.',
+        /** @param {number} n */
+        rueckzug: n => `${n === 1 ? 'Ein Beleg wartet' : `${n} Belege warten`} auf die Freigabe zum Zurückziehen – erst entscheiden.`,
+        keineAuslagen: 'Keine offenen Auslagen aus dem Jahr.',
+        /** @param {number} n */
+        auslagen: n => `${n === 1 ? 'Ein Antrag' : `${n} Anträge`} auf Auslagenersatz aus dem Jahr noch nicht erstattet (Hinweis: die Erstattung bucht im Folgejahr).`,
+        keineLaeufe: 'Kein offener Beitragslauf aus dem Jahr.',
+        /** @param {number} n */
+        laeufe: n => `${n === 1 ? 'Ein Beitragslauf' : `${n} Beitragsläufe`} aus dem Jahr noch nicht gutgeschrieben.`,
+        /** @param {string} konto */
+        bestand: konto => konto === 'bar' ? 'Barkasse gezählt am 31.12.' : 'Girokonto laut Kontoauszug 31.12.',
+        /** @param {string} bez */
+        bestandAnders: bez => `${bez} am 31.12.`,
+        /** @param {string} betrag */
+        passt: betrag => `stimmt mit der Kasse überein (${betrag}) ✓`,
+        /** @param {string} betrag */
+        abweichung: betrag => `weicht von der Kasse ab (${betrag}) – erst die Abweichung buchen`,
+        fehlt: 'Bitte den Betrag in Euro eingeben.',
+        warnung: 'Danach sind Buchungen mit Datum im Jahr gesperrt – auch Belege anhängen und Zuordnungen zu Zweckbindungen. Fehler werden im Folgejahr storniert. Die Endbestände werden Anfangsbestände des Folgejahres.',
+        knopf: 'Abschließen',
+        /** @param {number} j */
+        fertig: j => `Geschäftsjahr ${j} abgeschlossen.`,
+      },
+      oeffnen: {
+        beantragen: 'Wiederöffnen beantragen …',
+        /** @param {number} j */
+        titel: j => `Geschäftsjahr ${j} wieder öffnen`,
+        grund: 'Grund',
+        grundHilfe: 'Was muss korrigiert werden? Ohne Namen; Vorsitz oder Stellvertretung geben frei (F39).',
+        knopf: 'Beantragen',
+        /** @param {string} am @param {string} wer */
+        beantragt: (am, wer) => `Wiederöffnen beantragt am ${am} von ${wer}`,
+        zuruecknehmen: 'Antrag zurücknehmen',
+        freigeben: 'Freigeben – Jahr wieder öffnen',
+        ablehnen: 'Ablehnen',
+        selbst: 'Freigeben müssen Vorsitz oder Stellvertretung.',
+        nurLetztes: 'Wieder öffnen lässt sich nur das letzte abgeschlossene Jahr.',
+        regel: 'Wiederöffnen: nur mit Grund, beantragt vom Kassenwart und freigegeben von Vorsitz oder Stellvertretung; nur solange die Kassenprüfung des Jahres noch nicht abgeschlossen ist (F39).',
+        /** @param {number} j */
+        beantragtMeldung: j => `Wiederöffnen von ${j} beantragt.`,
+        zurueckMeldung: 'Antrag entfernt.',
+        /** @param {number} j */
+        freigegebenMeldung: j => `Geschäftsjahr ${j} ist wieder offen.`,
+      },
+      fehler: {
+        recht: 'Dafür fehlt die Berechtigung.',
+        pruefung: 'Die Datenbank hat abgelehnt – bitte Prüfliste und Endbestände prüfen.',
+        doppelt: 'Das ist schon erledigt.',
+        fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.',
+      },
+      ladeFehler: 'Jahresrechnung konnte nicht geladen werden.',
     },
     zweck: {
       anlegen: 'Zweckbindung anlegen',

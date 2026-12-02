@@ -178,3 +178,19 @@ gesperrten Jahr beim Buchen abgelehnt; mobil nur lesen und drucken.
 - JS: `js/regeln/jahresabschluss.js` (Datum gesperrt, offen ab, abschließbar, wiederöffnen möglich, Summen),
   `js/daten/jahresabschluss.js` (laden, Offenes und Prüfliste, Endbestände prüfen, abschließen, wiederöffnen, CSV mit
   Schutz vor Formeln in Tabellenkalkulationen).
+
+## Nachtrag K6b (Umsetzung)
+
+- Oberfläche nach Mockup K6 unter `#/kasse/jahresrechnung` (Reiter „Jahresrechnung“): Jahr wählen (Standard: Vorjahr),
+  Stand offen/abgeschlossen, Kacheln, Bestände, Bereiche, gebundene Mittel; CSV (nur am Computer) mit Hinweis zum
+  Umgang; Druckansicht über den Browser mit Vereinsname, Stand und Unterschriftszeilen (Kassenwart, Kassenprüfer).
+- „Jahr abschließen …“ nur für den Kassenwart, wenn das Jahr abschließbar ist; die Prüfliste sperrt bei fehlenden Belegen
+  und offenem Rückzug, offene Auslagen und Läufe sind Hinweise; die Endbestände werden eingegeben und vor dem Senden mit
+  der Rechnung verglichen.
+- Wiederöffnen: Kassenwart beantragt (letztes abgeschlossenes Jahr) und nimmt zurück; Vorsitz oder Stellvertretung geben
+  frei oder lehnen ab – nicht, wer beantragt hat.
+- Buchungen: Hinweis und Schloss an Buchungen abgeschlossener Jahre (ohne „Beleg fehlt“), Belege dort nicht mehr
+  nachreichen oder zurückziehen; Datum im abgeschlossenen Jahr beim Buchen, Umbuchen und Stornieren schon in der App
+  abgelehnt.
+- Mobil (Mockup S5): Ergebnis, Endbestand, Bereiche und gebundene Mittel als Karten; Drucken möglich, Abschluss und CSV
+  am Computer.
