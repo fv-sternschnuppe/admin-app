@@ -24,6 +24,7 @@ import { AuslageSeite, AuslagenSeite } from './auslagen.jsx';
 import { BudgetHinweis, BudgetUebersicht } from './buchungsbudget.jsx';
 import { AusZweckbindung, FreiKachel, restVon, ZweckbindungenSeite, ZweckbindungSeite } from './zweckbindungen.jsx';
 import { AbschlussHinweis, datumSperre, JahresrechnungSeite, useAbschluesse } from './jahresabschluss.jsx';
+import { KassenpruefungSeite, PruefungAnBuchung, RueckfragenHinweis } from './kassenpruefung.jsx';
 import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
@@ -44,6 +45,7 @@ export function Kasse({ unter }) {
   if (unter === 'auslagen') return <AuslagenSeite />;
   if (unter === 'zweckbindungen') return <ZweckbindungenSeite />;
   if (unter === 'jahresrechnung') return <JahresrechnungSeite />;
+  if (unter === 'pruefung') return <KassenpruefungSeite />;
   const zb = unter?.match(/^zweckbindung\/([^/]+)$/);
   if (zb) return <ZweckbindungSeite key={zb[1]} id={zb[1]} />;
   const au = unter?.match(/^auslage\/([^/]+)$/);
@@ -56,7 +58,7 @@ export function Kasse({ unter }) {
   return <BuchungenSeite />;
 }
 
-/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b), „Zweckbindungen“ (K5b), „Jahresrechnung“ (K6b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'zweck' | 'jahr' | 'konten' }} props */
+/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b), „Zweckbindungen“ (K5b), „Jahresrechnung“ (K6b), „Kassenprüfung“ (K7b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'zweck' | 'jahr' | 'pruefung' | 'konten' }} props */
 export function Reiter({ aktiv }) {
   const [offen, setOffen] = useState(/** @type {number | null} */ (null));
   useEffect(() => {
@@ -69,6 +71,7 @@ export function Reiter({ aktiv }) {
       <a href={adresse('kasse/auslagen')} aria-current={aktiv === 'auslagen' ? 'page' : undefined}>{K.reiter.auslagen}{offen ? <span class="zahl">{K.offen(offen)}</span> : null}</a>
       <a href={adresse('kasse/zweckbindungen')} aria-current={aktiv === 'zweck' ? 'page' : undefined}>{K.reiter.zweck}</a>
       <a href={adresse('kasse/jahresrechnung')} aria-current={aktiv === 'jahr' ? 'page' : undefined}>{K.reiter.jahr}</a>
+      <a href={adresse('kasse/pruefung')} aria-current={aktiv === 'pruefung' ? 'page' : undefined}>{K.reiter.pruefung}</a>
       <a href={adresse('kasse/konten')} aria-current={aktiv === 'konten' ? 'page' : undefined}>{K.reiter.konten}</a>
     </nav>
   );
@@ -198,6 +201,7 @@ function BuchungenSeite() {
       {kopf}
       <Meldung m={meldung} />
       <AbschlussHinweis jahr={jahr} a={abschluss} />
+      {zu && <RueckfragenHinweis jahr={jahr} buchungen={d.buchungen} />}
       <Einrichten konten={d.konten} />
       {jahr === geschaeftsjahr(heute()) && <BudgetHinweis />}
       <Kacheln d={d} jahr={jahr} />
@@ -495,6 +499,7 @@ function BuchungSeite({ id }) {
           {b.zahlung_id && <p><a href={adresse('beitraege/zahlungen')}>{Texte.zahlungen.titel} → {Texte.zahlungen.reiter.zahlungen}</a></p>}
         </section>
       </div>
+      <PruefungAnBuchung buchung={b} abgeschlossen={abschluss?.abgeschlossen} meldung={setMeldung} />
       {storno && <StornoDialog b={b} abgeschlossen={abschluss?.abgeschlossen} fertig={neu => { setStorno(false); if (neu) { setMeldung({ ok: true, text: K.storno.erledigt }); laden(); } }} />}
     </>
   );

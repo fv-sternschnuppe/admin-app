@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abschliessen, beantworten, ladeOffeneRueckfragen, ladePruefung, pruefeText, punktSetzen, vermerken } from '../../js/daten/kassenpruefung.js';
+import { abschliessen, beantworten, ladeOffeneRueckfragen, ladePruefung, ladeVermerke, pruefeText, punktSetzen, vermerken } from '../../js/daten/kassenpruefung.js';
 import { abdeckung, abschlussHindernis, jeBuchung, offenePunkte, stand, vermerkHindernis, zaehle } from '../../js/regeln/kassenpruefung.js';
 
 /** @param {Partial<import('../../js/regeln/kassenpruefung.js').Vermerk>} x */
@@ -93,6 +93,14 @@ describe('Kassenprüfung laden und schreiben', () => {
     expect((await ladePruefung(client({}), 2027))).toEqual({ pruefung: undefined, vermerke: [] });
     expect(await ladePruefung(client({ pruefvermerke: { error: { code: '42501' } } }), 2027)).toBeNull();
     expect(await ladePruefung(client({ pruefvermerke: { data: [], count: 3 } }), 2027)).toBeNull();
+  });
+
+  it('Vermerke einer Buchung mit Mitgliedern der Auslage', async () => {
+    const c = client({ pruefvermerke: { data: [{ ...v({}), nr: '3' }] }, auslagen: { data: [{ fuer_mitglied_id: null, eingereicht_von_mitglied: 'm-david' }] } });
+    expect(await ladeVermerke(c, 'b1')).toEqual({ vermerke: [v({ nr: 3 })], auslage: [null, 'm-david'] });
+    expect(c.aufrufe).toContainEqual(['auslagen', 'eq', 'buchung_id', 'b1']);
+    expect(await ladeVermerke(client({}), 'b1')).toEqual({ vermerke: [], auslage: [] });
+    expect(await ladeVermerke(client({ auslagen: { error: { code: '42501' } } }), 'b1')).toBeNull();
   });
 
   it('offene Rückfragen: letzter Vermerk je Buchung ist eine Rückfrage', async () => {

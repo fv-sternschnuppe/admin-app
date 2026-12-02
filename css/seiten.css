@@ -420,3 +420,20 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
   .kacheln.jahr-schmal { display: grid; }
   .box.jahresrechnung { display: none; }
 }
+
+/* Kassenprüfung (K7b, Mockup K7) */
+.pruefung-boxen { margin-bottom: var(--abstand-4); align-items: start; }
+.punkte { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--abstand-2); font-size: var(--text-s); }
+.punkte li { display: grid; grid-template-columns: 1fr auto; gap: var(--abstand-2); align-items: start; }
+.punkt-wahl { display: flex; gap: var(--abstand-2); align-items: flex-start; }
+.punkt-wahl input { margin-top: .2rem; }
+input.kurz { max-width: 10rem; }
+.optionen.spalte { display: grid; gap: var(--abstand-2); }
+.pruefung-buchung { margin-top: var(--abstand-4); display: grid; gap: var(--abstand-3); }
+.verlauf-pv { display: grid; gap: var(--abstand-3); }
+.verlauf-pv .eintrag { border-left: 3px solid var(--farbe-rand); padding-left: var(--abstand-3); font-size: var(--text-s); }
+.verlauf-pv .eintrag.rueckfrage { border-color: var(--farbe-warnung); }
+.verlauf-pv .eintrag.antwort { border-color: var(--farbe-info); }
+.verlauf-pv .eintrag.geprueft { border-color: var(--farbe-ok); }
+.vermerk-form { display: grid; gap: var(--abstand-3); }
+.marke svg.i { width: .9rem; height: .9rem; vertical-align: -2px; margin-right: .2rem; }

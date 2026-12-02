@@ -128,3 +128,16 @@ unveränderlichen Daten.
   brauchen eine eigene Funktion mit Ausnahme in den `*_unveraenderlich`-Triggern (wie bei Buchungen und
   Jahresabschlüssen). Prüfvermerke werden mit ihrer Buchung gelöscht, nicht nach eigener Frist.
 - JS: `js/regeln/kassenpruefung.js`, `js/daten/kassenpruefung.js`.
+
+## Nachtrag K7b (Umsetzung)
+
+- Oberfläche nach Mockup K7 unter `#/kasse/pruefung` (Reiter „Kassenprüfung“): Jahr wählen (nur abgeschlossene,
+  Standard das letzte), Stand der Prüfung, Kacheln, Prüfpunkte zum Abhaken (Kassenprüfer), Stichprobe „Ausgaben ab“ mit
+  Abdeckung und Filter, Tabelle mit Prüfstand und „Geprüft“ bzw. „Antworten …“.
+- An der Buchung: Verlauf der Vermerke; der Kassenprüfer setzt „geprüft“ oder eine Rückfrage (Hinweis, wenn die Buchung
+  ihn selbst betrifft oder das Jahr noch offen ist); der Kassenwart antwortet.
+- Bei den Buchungen eines abgeschlossenen Jahres sieht der Kassenwart „Kassenprüfung …: n Rückfragen offen“.
+- Prüfung abschließen mit Prüfliste (offene Rückfrage und offener Antrag auf Wiederöffnen sperren), Ergebnis,
+  Feststellungen und Empfehlung zur Entlastung des Vorstands (Auslegung Konzept Kap. 9 Nr. 1).
+- Prüfbericht als Druckansicht aus den Daten; vor dem Abschluss als „Entwurf“ gekennzeichnet. Rolle `darfPruefen`
+  (Schriftwart) in `js/daten/rolle.js`.

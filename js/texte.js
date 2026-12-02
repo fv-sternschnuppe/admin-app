@@ -1084,7 +1084,7 @@ export const Texte = {
     titel: 'Kasse',
     laedt: 'Kasse wird geladen …',
     ladeFehler: 'Kasse konnte nicht geladen werden. Bitte später erneut versuchen.',
-    reiter: { buchungen: 'Buchungen', auslagen: 'Auslagen', zweck: 'Zweckbindungen', jahr: 'Jahresrechnung', konten: 'Konten & Kategorien' },
+    reiter: { buchungen: 'Buchungen', auslagen: 'Auslagen', zweck: 'Zweckbindungen', jahr: 'Jahresrechnung', pruefung: 'Kassenprüfung', konten: 'Konten & Kategorien' },
     /** @param {number} n */
     offen: n => `${n} offen`,
     erfassen: 'Buchung erfassen',
@@ -1282,6 +1282,150 @@ export const Texte = {
         recht: 'Einstellen dürfen Kassenwart, Vorsitz, Stellvertretung und Administrator.',
       },
       gespeichert: 'Buchungsbudget gespeichert.',
+    },
+    // Kassenprüfung (K7b, Mockup K7, ADR 0023)
+    pruefung: {
+      laedt: 'Kassenprüfung wird geladen …',
+      ladeFehler: 'Kassenprüfung konnte nicht geladen werden.',
+      keinJahr: 'Geprüft wird ein abgeschlossenes Geschäftsjahr (F42). Noch ist kein Jahr abgeschlossen – siehe „Jahresrechnung“.',
+      jahrWahl: 'Geschäftsjahr',
+      /** @param {number} j @param {string} am */
+      jahrOption: (j, am) => `${j} · abgeschlossen am ${am}`,
+      nichtBegonnen: 'Prüfung noch nicht begonnen',
+      /** @param {string} am @param {string} wer */
+      laeuft: (am, wer) => `Prüfung läuft seit ${am} – ${wer}`,
+      /** @param {string} am */
+      abgeschlossen: am => `Prüfung abgeschlossen am ${am}`,
+      bericht: 'Prüfbericht drucken',
+      abschliessen: 'Prüfung abschließen …',
+      kacheln: {
+        geprueft: 'Geprüft',
+        /** @param {number} g @param {number} n */
+        gepruefVon: (g, n) => `${g} von ${n}`,
+        /** @param {string} ab @param {number} g @param {number} n */
+        abdeckung: (ab, g, n) => `Ausgaben ab ${ab}: ${g} von ${n} geprüft`,
+        rueckfragen: 'Rückfragen',
+        /** @param {number} o @param {number} b */
+        rueckfragenText: (o, b) => `${o} offen beim Kassenwart · ${b} beantwortet`,
+        punkte: 'Prüfpunkte',
+        /** @param {number} e */
+        punkteWert: e => `${e} von 4`,
+      },
+      punkteTitel: 'Prüfpunkte',
+      punkte: {
+        bestaende: 'Bestände 31.12. mit Kontoauszug und Kassenzählung abgeglichen',
+        belege: 'Belege der Stichprobe vollständig und zur Buchung passend',
+        zweckbindungen: 'Zweckbindungen und Rücklagen nachvollzogen (§ 2 Abs. 4)',
+        satzungszweck: 'Ausgaben satzungsgemäß (§ 2, § 3 Abs. 2) und Beschlüsse vorhanden',
+      },
+      stichprobe: 'Stichprobe',
+      ausgabenAb: 'Ausgaben ab',
+      stichprobeHilfe: 'Zeigt die Abdeckung der Ausgaben ab dem Betrag; welche Buchungen Sie prüfen, wählen Sie selbst (F43). Geprüft heißt: Beleg gesehen, Betrag, Datum und Kategorie stimmen.',
+      anzeigen: 'Anzeigen',
+      filter: { alle: 'alle Buchungen', ungeprueft: 'ungeprüft', geprueft: 'geprüft', rueckfrage: 'mit Rückfrage', ausgaben: 'Ausgaben ab Betrag' },
+      spalten: { nr: 'Nr.', datum: 'Datum', text: 'Gegenpartei · Text', kategorie: 'Kategorie', betrag: 'Betrag', stand: 'Prüfung', aktion: 'Aktion' },
+      stand: { ungeprueft: '–', geprueft: 'geprüft', rueckfrage: 'Rückfrage offen', beantwortet: 'beantwortet' },
+      gepruefKnopf: 'Geprüft',
+      antwortenKnopf: 'Antworten …',
+      keine: 'Keine Buchungen für diese Auswahl.',
+      mobilTitel: 'Rückfragen der Kassenprüfung',
+      mobilKeine: 'Keine Rückfragen.',
+      mobilHinweis: 'Prüfen und Bericht am Computer.',
+      /** @param {string} wer @param {string} am */
+      von: (wer, am) => `${wer} · ${am}`,
+      /** @param {string} t */
+      antwortKurz: t => `Antwort: ${t}`,
+      // Hinweis bei den Buchungen (Kassenwart)
+      /** @param {number} j @param {number} n */
+      offenHinweis: (j, n) => `Kassenprüfung ${j}: ${n === 1 ? '1 Rückfrage' : `${n} Rückfragen`} offen.`,
+      zurPruefung: 'Zur Kassenprüfung',
+      // an der Buchung
+      anBuchung: 'Kassenprüfung',
+      keineVermerke: 'Noch kein Prüfvermerk.',
+      arten: { geprueft: 'Geprüft', rueckfrage: 'Rückfrage', antwort: 'Antwort' },
+      vermerk: 'Vermerk',
+      vermerkArten: { geprueft: 'Geprüft, ohne Beanstandung', rueckfrage: 'Rückfrage an den Kassenwart' },
+      text: 'Text',
+      rueckfrageText: 'Rückfrage',
+      textHilfe: 'Sieht der ganze Vorstand; ohne Angaben über Kinder.',
+      speichern: 'Vermerk speichern',
+      vermerkHinweis: 'Offen, bis der Kassenwart antwortet; danach setzen Sie „geprüft“ oder fragen erneut. Fehler korrigiert der Kassenwart per Storno im laufenden Jahr.',
+      hindernis: {
+        offen: 'Geprüft wird erst nach dem Abschluss des Geschäftsjahres (F42).',
+        geprueft: 'Die Kassenprüfung dieses Jahres ist abgeschlossen.',
+        ohneMitglied: 'Prüfen nur mit eigenem Mitglied.',
+        eigene: 'Diese Buchung betrifft Sie selbst – prüfen Sie sie nicht (Vier-Augen-Prinzip).',
+      },
+      textFehler: { fehlt: 'Bitte einen Text angeben.', lang: 'Höchstens 500 Zeichen.', format: 'Bitte ohne Zeilenumbrüche.' },
+      /** @param {string} nr */
+      antwortTitel: nr => `Rückfrage zu ${nr} beantworten`,
+      antwort: 'Antwort',
+      antwortSenden: 'Antwort senden',
+      gespeichert: 'Vermerk gespeichert.',
+      beantwortet: 'Antwort gesendet.',
+      // Abschluss
+      dialog: {
+        /** @param {number} j */
+        titel: j => `Kassenprüfung ${j} abschließen`,
+        /** @param {number} g @param {number} n */
+        geprueft: (g, n) => `${g} von ${n} Buchungen geprüft.`,
+        keineOffen: 'Keine Rückfrage mehr offen.',
+        /** @param {number} n */
+        offen: n => `${n === 1 ? 'Eine Rückfrage ist' : `${n} Rückfragen sind`} noch offen – erst klären.`,
+        antrag: 'Ein Antrag auf Wiederöffnen des Jahres ist offen – erst klären.',
+        alleePunkte: 'Alle Prüfpunkte abgehakt.',
+        /** @param {string} p */
+        punkteOffen: p => `Prüfpunkte offen: ${p} (Hinweis).`,
+        ergebnis: 'Ergebnis',
+        ergebnisse: { ordnungsgemaess: 'Kasse ordnungsgemäß geführt – keine Beanstandungen', mit_feststellungen: 'Ordnungsgemäß mit Feststellungen', nicht_ordnungsgemaess: 'Nicht ordnungsgemäß' },
+        feststellungen: 'Feststellungen',
+        feststellungenHilfe: 'Für den Bericht; Pflicht außer bei „ordnungsgemäß“. Ohne Angaben über Kinder.',
+        entlastung: 'Ich empfehle der Mitgliederversammlung die Entlastung des Vorstands (§ 9 Abs. 1).',
+        warnung: 'Danach sind die Prüfvermerke fest, und das Jahr lässt sich nicht mehr wieder öffnen (F39, F44). Der Prüfbericht steht zum Drucken bereit.',
+        knopf: 'Prüfung abschließen',
+        fertig: 'Kassenprüfung abgeschlossen.',
+        fehler: { ergebnis: 'Bitte ein Ergebnis wählen.', feststellungen: 'Bitte die Feststellungen angeben.' },
+      },
+      // Prüfbericht (Druck)
+      druck: {
+        /** @param {number} j */
+        titel: j => `Bericht des Kassenprüfers über das Geschäftsjahr ${j}`,
+        /** @param {string} wer @param {string} zeit */
+        unterzeile: (wer, zeit) => `für die Mitgliederversammlung (§ 9 Abs. 1) · Kassenprüfer: ${wer} (Schriftwart und Kassenprüfer, § 7 Abs. 1 d) · ${zeit}`,
+        /** @param {string} von @param {string} bis */
+        zeitraum: (von, bis) => `Prüfung vom ${von} bis ${bis}`,
+        entwurf: 'Entwurf – die Prüfung ist noch nicht abgeschlossen.',
+        umfang: '1. Umfang der Prüfung',
+        /** @param {number} j @param {string} e @param {string} a @param {string} r */
+        rechnung: (j, e, a, r) => `Jahresrechnung ${j}: Einnahmen ${e}, Ausgaben ${a}, Ergebnis ${r}`,
+        /** @param {number} g @param {number} n @param {string} ab @param {number} ag @param {number} an */
+        stichprobe: (g, n, ab, ag, an) => `${g} von ${n} Buchungen geprüft, darunter ${ag} von ${an} Ausgaben ab ${ab}, mit Belegen`,
+        bestaende: '2. Bestände zum 31.12.',
+        spalten: { konto: 'Konto', kasse: 'laut Kasse', nachweis: 'laut Nachweis' },
+        /** @param {string} betrag */
+        nachweis: betrag => `${betrag} (beim Abschluss des Jahres bestätigt)`,
+        feststellungen: '3. Feststellungen',
+        keineFeststellungen: 'Keine.',
+        /** @param {string} nr @param {string} frage @param {string} antwort */
+        frage: (nr, frage, antwort) => `${nr}: ${frage}${antwort ? ` – ${antwort}` : ''}`,
+        ergebnis: '4. Ergebnis',
+        ergebnisse: {
+          ordnungsgemaess: 'Die Kasse wurde ordnungsgemäß geführt; es gab keine Beanstandungen.',
+          mit_feststellungen: 'Die Kasse wurde ordnungsgemäß geführt; die Feststellungen sind oben genannt.',
+          nicht_ordnungsgemaess: 'Die Kasse wurde nicht ordnungsgemäß geführt; siehe Feststellungen.',
+        },
+        entlastung: 'Ich empfehle der Mitgliederversammlung die Entlastung des Vorstands.',
+        keineEntlastung: 'Eine Entlastung des Vorstands empfehle ich nicht.',
+        ort: 'Ort, Datum',
+        /** @param {string} wer */
+        pruefer: wer => `${wer}, Kassenprüfer`,
+      },
+      fehler: {
+        recht: 'Dafür fehlt die Berechtigung.',
+        pruefung: 'Die Datenbank hat abgelehnt – bitte Stand und Eingaben prüfen.',
+        doppelt: 'Das ist schon erledigt.',
+        fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.',
+      },
     },
     // Jahresrechnung und Abschluss (K6b, Mockup K6, ADR 0022)
     jahr: {

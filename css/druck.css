@@ -21,4 +21,10 @@
   .tabelle.jr { background: #fff; color: #111; }
   .tabelle.jr th, .tabelle.jr td { padding: 3pt 6pt; border-color: #ccc; }
   .tabelle.jr thead th, .tabelle.jr tr.zw th, .tabelle.jr tr.zw td { background: #f1f1f4; color: #111; }
+  /* Prüfbericht (K7b) */
+  .pruefbericht h2 { font-size: 12pt; margin: 10pt 0 4pt; }
+  .pruefbericht ul { margin: 2pt 0; padding-left: 14pt; }
+  .pruefbericht .feststellungen-text { white-space: pre-line; }
+  .ergebnis-kasten { border: 1px solid #999; padding: 6pt 8pt; }
+  .ergebnis-kasten p { margin: 0 0 3pt; }
 }

@@ -120,6 +120,16 @@ export function darfBuchen(r) {
 }
 
 /**
+ * Ist die Rolle der Kassenprüfer (Schriftwart und Kassenprüfer in einer Person, F41)? Vermerke, Prüfpunkte, Abschluss der
+ * Prüfung (ADR 0023) – nur Anzeige; die Datenbank erzwingt es.
+ * Satzung: § 7 Abs. 1 d
+ * @param {Rolle | null} r
+ */
+export function darfPruefen(r) {
+  return !!r && r.art === 'vorstand' && r.amt === 'schriftwart';
+}
+
+/**
  * Darf die Rolle die Datei eines freigegeben zurückgezogenen Belegs löschen? Kassenwart, Vorsitz, Stellvertretung
  * (Lösch-Policy, ADR 0019) – nur Anzeige.
  * @param {Rolle | null} r

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { darfBeitraege, darfBelegdateiLoeschen, darfBuchen, darfRueckzugFreigeben, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, darfBelegdateiLoeschen, darfBuchen, darfPruefen, darfRueckzugFreigeben, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -145,6 +145,13 @@ describe('ladeRolle', () => {
     expect(darfBelegdateiLoeschen(v('schriftwart'))).toBe(false);
     expect(darfBelegdateiLoeschen(null)).toBe(false);
   });
+  it('darfPruefen: nur der Schriftwart und Kassenprüfer (F41)', () => {
+    expect(darfPruefen({ art: 'vorstand', name: '', vorname: '', amt: 'schriftwart', admin: false })).toBe(true);
+    expect(darfPruefen({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: true })).toBe(false);
+    expect(darfPruefen({ art: 'admin', name: '', vorname: '' })).toBe(false);
+    expect(darfPruefen(null)).toBe(false);
+  });
+
   it('darfBuchen: nur der Kassenwart, keine Vertretung (F29)', () => {
     expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: false })).toBe(true);
     expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz', admin: true })).toBe(false);
