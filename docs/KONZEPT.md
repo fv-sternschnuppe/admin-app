@@ -267,6 +267,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
 | Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
 | Zweckbindungen (ADR 0021) | 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. der letzten Verwendung, wie die Buchungen; offene Bindungen nie | Löschung (D2) |
+| Kassenprüfungen und Prüfvermerke (ADR 0023) | Prüfung 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses; Vermerke mit ihrer Buchung (10 Jahre ab Ende des Buchungsjahres); wer vermerkt, gefragt, geantwortet, abgeschlossen hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Jahresabschlüsse (ADR 0022) | 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); der Stand der Rechnung enthält keine Gegenparteien; wer abgeschlossen, beantragt, freigegeben hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
 | Zuwendungsbestätigungen (Doppel) | nach EStDV § 50 – wird mit S2 geprüft | Löschung |
@@ -319,7 +320,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 | Mitglieder: bearbeiten, aufnehmen | ✅ | ✅ | ✅ | Kontaktdaten | – |
 | Beiträge, SEPA | ✅ (Vertretung; Mindestbeitrag nach MV-Beschluss, Storno; Mandate nur mit gekürzter IBAN, keine Lastschriftläufe) | ✅ (nicht für sich selbst: Ermäßigung, Storno; Zahlungen auch die eigene; eigene Mahnung nur der Kassenwart); Lastschrift-Mandate, IBAN der Mitglieder und SEPA-Läufe **nur der Kassenwart** (ADR 0017) | lesen; Beitrag laut Antrag wird mit der Aushändigung übernommen (B2c) | nur eigene (D4) | – |
 | Mindestbeitrag (Betrag, gültig ab) lesen | ✅ | ✅ | ✅ | ✅ (auch ohne Anmeldung, Formular „Mitglied werden“) | ✅ |
-| Buchungen, Belege | lesen | ✅ | lesen + Prüfvermerk | – | – |
+| Buchungen, Belege | lesen | ✅ + Rückfragen der Kassenprüfung beantworten | lesen + Prüfvermerk (nicht zu Buchungen, die ihn betreffen) | – | – |
 | Auslagen freigeben | ✅ (nicht eigene) | ✅ (nicht eigene) | ✅ (nicht eigene) | einreichen | – |
 | Spenden, Zuwendungsbestätigungen | lesen | ✅ | lesen | nur eigene | – |
 | Förderwünsche | ✅ | ✅ | ✅ | – | einreichen, eigene sehen |
@@ -510,6 +511,9 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 1. **Kassenprüfer im Vorstand** (§ 7 Abs. 1d): Der Schriftwart ist zugleich Kassenprüfer und damit Teil des Vorstands,
    der geprüft und entlastet wird. Die App bildet das so ab (Lesezugriff + Prüfvermerke); unabhängige Kassenprüfer
    wären üblicher. *Entschieden (F41):* Kassenprüfer ist das Vorstandsamt Schriftwart, keine Prüfer außerhalb.
+   *Auslegung zu § 9 Abs. 1:* Die Empfehlung im Prüfbericht gilt der Entlastung des Vorstands; die Mitgliederversammlung
+   entscheidet über die Entlastung des Vorstands und die des Kassenprüfers gesondert. Der Prüfer prüft keine Buchungen,
+   die ihn selbst betreffen (eigener Beitrag, eigene Auslage – ADR 0023) – *zur Bestätigung durch den Vorstand.*
 2. **Unterschiedliche Bezugsgrößen für ⅔-Mehrheiten:** „anwesende Personen“ (§ 5 Abs. 2), „anwesende
    Stimmberechtigte“ (§ 8 Abs. 6), „anwesende Mitglieder“ (§ 10 Abs. 1). Die App rechnet je Beschlussart mit der
    jeweiligen Bezugsgröße und zeigt sie an.
@@ -642,7 +646,7 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F37 | Frist der zeitnahen Mittelverwendung (§ 55 Abs. 1 Nr. 5 AO) | vorerst ausgeblendet, bis der Steuerberater die Freigrenze von 45.000 € Einnahmen bestätigt; einschaltbar (Mockup K5, ADR 0021; 2026-12-02) |
 | F38 | Wer schließt ein Geschäftsjahr ab? | der Kassenwart allein, nach Prüfliste und bestätigten Endbeständen (Mockup K6; 2026-12-02) |
 | F39 | Abgeschlossenes Jahr wieder öffnen | nur mit Grund, beantragt vom Kassenwart, freigegeben von Vorsitz oder Stellvertretung, und nur solange die Kassenprüfung des Jahres nicht abgeschlossen ist (Mockup K6; 2026-12-02) |
-| F40 | Abschluss vor oder nach der Kassenprüfung | vorher – die Kassenprüfer prüfen einen festen Stand (Mockup K6; 2026-12-02) |
+| F40 | Abschluss vor oder nach der Kassenprüfung | vorher – der Kassenprüfer prüft einen festen Stand (Mockup K6; 2026-12-02) |
 | F41 | Wer ist Kassenprüfer? (Kap. 9 Nr. 1) | das Vorstandsamt Schriftwart (§ 7 Abs. 1 d) – keine Prüfer außerhalb des Vorstands; die App gibt dem Amt die Prüfrechte (Mockup K7; 2026-12-02) |
 | F42 | Prüfvermerke wann? | nur für abgeschlossene Geschäftsjahre (nach F40), keine Zwischenprüfung in der App (Mockup K7; 2026-12-02) |
 | F43 | Stichprobe der Kassenprüfung | wählt der Prüfer frei, mit Filter „Ausgaben ab Betrag“; keine Zufallsauswahl durch die App (Mockup K7; 2026-12-02) |
