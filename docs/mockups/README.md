@@ -582,3 +582,23 @@ dokumentiert (F46); Nachweis als Beschreibung, optional mit Datei (F47); anonyme
 | S4 | **Spender ansehen**: Anschrift, Spenden je Jahr | ![](s1-s4-spender-hell.png) | ![](s1-s4-spender-dunkel.png) |
 | S5 | **Spender anlegen**: Mitglied oder extern (Person, Organisation) | ![](s1-s5-anlegen-hell.png) | ![](s1-s5-anlegen-dunkel.png) |
 | S6 | **Mobil**: Spenden lesen (Vorsitz) | ![](s1-s6-mobil-hell.png) | ![](s1-s6-mobil-dunkel.png) |
+
+## S2 – Zuwendungsbestätigungen
+
+Quelle: [`s2-zuwendungsbestaetigungen.html`](s2-zuwendungsbestaetigungen.html). Spenden 2027, ausgestellt im Januar 2028;
+Namen, Finanzamt und Steuernummer fiktiv. Konzept 2.4, ADR 0024; Satzung § 2 Abs. 1; amtliche Muster (BMF, § 50 EStDV),
+§ 63 Abs. 5 AO. Vorschläge zur Freigabe und offene Entscheidungen (Unterschrift, Mitgliedsbeiträge, Steuerberater,
+Aufbewahrung) stehen oben im Mockup; die Technik entscheidet eine ADR.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Spenden → Bestätigungen**: offene und ausgestellte Bestätigungen je Jahr, Hinweise (Kassenwart) | ![](s2-s1-uebersicht-hell.png) | ![](s2-s1-uebersicht-dunkel.png) |
+| S2 | **Bestätigung erstellen**: Zuwendungen wählen, Einzel- oder Sammelbestätigung, Nummer | ![](s2-s2-erstellen-hell.png) | ![](s2-s2-erstellen-dunkel.png) |
+| S3 | **Einzelbestätigung** Geldzuwendung A4 | ![](s2-s3-einzel-hell.png) | – |
+| S4 | **Sammelbestätigung** A4, Seite 1 | ![](s2-s4-sammel-hell.png) | – |
+| S5 | **Anlage zur Sammelbestätigung** A4 | ![](s2-s5-anlage-hell.png) | – |
+| S6 | **Bestätigung über Sachzuwendungen** A4 | ![](s2-s6-sach-hell.png) | – |
+| S7 | **Spender ansehen**: ausgestellte Bestätigungen, Doppel, Storno | ![](s2-s7-spender-hell.png) | ![](s2-s7-spender-dunkel.png) |
+| S8 | **Einstellungen → Verein**: Angaben zur Steuerbegünstigung | ![](s2-s8-einstellungen-hell.png) | ![](s2-s8-einstellungen-dunkel.png) |
+| S9 | **Hinweisblatt** vereinfachter Nachweis bis 300 € A4 | ![](s2-s9-hinweisblatt-hell.png) | – |
+| S10 | **Mobil**: Bestätigungen lesen (Vorsitz) | ![](s2-s10-mobil-hell.png) | ![](s2-s10-mobil-dunkel.png) |
