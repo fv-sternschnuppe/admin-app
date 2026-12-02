@@ -96,6 +96,19 @@ Abs. 4).
 | Löschfrist | Buchungen 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO), der Name in der Gegenpartei bleibt als Teil des Buchungssatzes bis dahin (Art. 17 Abs. 3 lit. b DSGVO); Belege (Datei und Zeile) 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 AO), falsche Dateien vorher per „Beleg zurückziehen“ (Vier-Augen-Prinzip, Datei gelöscht, Platzhalter mit Grund bleibt); `erfasst_von_mitglied`, `hochgeladen_von_mitglied` und die Personen beim Zurückziehen mit dem Mitglied geleert (D2); bis zur Sicherung (D3) bleibt das Papieroriginal maßgeblich; Auslagen: erstattet 8 Jahre ab Ende des Kalenderjahres der Erstattung, abgelehnt oder zurückgezogen 1 Jahr (Datei sofort gelöscht), IBAN mit Erstattung, Ablehnung oder Rückzug gelöscht (im Änderungsprotokoll nur gekürzt; der Kontoinhaber steht dort bis zur Löschung des Protokolls, D2); Zweckbindungen 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. letzten Verwendung, offene nie (D2); Jahresabschlüsse 10 Jahre ab Ende des Kalenderjahres des Abschlusses, die Personen (abgeschlossen, beantragt, freigegeben von) vorher mit dem Mitglied geleert (D2); Kassenprüfungen 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses, Prüfvermerke mit ihrer Buchung; Personen mit dem Mitglied geleert (D2) |
 | Tabellen | `konten`, `kategorien`, `buchungen`, `belege`; Speicherbereich `belege` (Supabase Storage, privat); `intern.buchungsnummern` (Zähler, keine Personendaten); `auslagen`, `auslage_konten` (IBAN, nur Kassenwart); `zweckbindungen`, `zweckbindung_verwendungen` (Sicht `zweckbindungen_stand`); `jahresabschluesse` (Funktion `jahresrechnung`); `kassenpruefungen`, `pruefvermerke` |
 
+### 4d. Spender und Spenden (S1, ADR 0024)
+
+| | |
+|---|---|
+| Zweck | Spenden nachweisen (Mittelverwendung, Zweckbindung) und Zuwendungsbestätigungen vorbereiten (S2) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. c DSGVO (Aufzeichnungs- und Nachweispflichten § 63 Abs. 3 und 5, § 147 AO, § 50 EStDV, auch für Zuwendungsbestätigungen) |
+| Herkunft und Information | Name und Anschrift meist aus der Überweisung (Kontoauszug) bzw. vom Spender; Information externer Spender nach Art. 14 DSGVO über die öffentliche Datenschutzerklärung (`#/datenschutz`, Abschnitt „Spenden“) und mit der Zuwendungsbestätigung (S2); ohne Anschrift ist eine Benachrichtigung unmöglich (Art. 14 Abs. 5 lit. b) |
+| Betroffene | Spender (Mitglieder sowie Personen und Firmen, die keine Mitglieder sind), Vorstandsmitglieder (wer erfasst hat) |
+| Daten | Spender: bei Mitgliedern nur die Verknüpfung; extern Art (Person/Organisation), Vor- und Nachname bzw. Organisation, Anschrift (nur für eine Bestätigung nötig), Hinweis (≤ 200 Zeichen) – keine E-Mail, kein Telefon, keine Bankdaten, keine Angaben über Kinder; Spenden: Art (Geld/Sach), Betrag bzw. Wert, Datum, Bezug zur Buchung, bei Sachspenden Gegenstand, Wertermittlung, Herkunft, Nachweis (Text, optional Datei unter `spenden/` im Speicherbereich `belege`), Verzicht auf eine Bestätigung, Storno mit Grund, wer und wann erfasst bzw. storniert hat; anonyme Spenden ohne Spender |
+| Empfänger | Vorstand und Administrator (lesen); erfassen nur der Kassenwart (F45); Supabase als Auftragsverarbeiter |
+| Löschfrist | Spenden und ihr Nachweis (auch die Datei) 10 Jahre ab Ende des Kalenderjahres der Spende (wie die Buchungen); nicht zugeordnete Dateien unter `spenden/` (abgebrochenes Erfassen) bei der Bereinigung (D2); externe Spender 10 Jahre nach ihrer letzten Spende, ohne Spende nach 1 Jahr; bei Mitgliedern folgt die Anonymisierung dem Mitglied (D2); wer angelegt, erfasst, storniert hat, wird mit dem Mitglied geleert |
+| Tabellen | `spender`, `spenden`; Dateien `belege/spenden/` |
+
 ### 5. Änderungsprotokoll
 
 | | |

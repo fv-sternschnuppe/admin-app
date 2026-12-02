@@ -1,6 +1,6 @@
 # ADR 0024: Spender und Spenden – Geldspenden aus Buchungen, Sachspenden mit Wertermittlung
 
-- **Status:** Vorschlag (2026-12-02) – Entscheidungen zum Mockup S1 offen
+- **Status:** Angenommen (2026-12-02; Entscheidungen F45–F48 zum Mockup S1)
 - **Datum:** 2026-12-02
 - **Bezug:** [ADR 0018](0018-kasse-buchungen.md) (Buchungen, Gegenpartei), [ADR 0019](0019-belege.md),
   [ADR 0021](0021-zweckbindung.md), [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0011](0011-aenderungsprotokoll.md),
@@ -105,9 +105,39 @@ Spender anlegen oder Mitglied wählen; am Mitglied „Spenden“; an der Buchung
 ## Datenschutz & Sicherheit
 
 - **Neue Personendaten:** Name und Anschrift externer Spender (Art. 6 Abs. 1 lit. c DSGVO – steuerliche Nachweis- und
-  Aufbewahrungspflichten; lit. b bei Wunsch nach Bestätigung); bei Mitgliedern nur die Verknüpfung. Keine E-Mail, kein
+  Aufbewahrungspflichten, auch für Bestätigungen, § 50 EStDV); bei Mitgliedern nur die Verknüpfung. Keine E-Mail, kein
   Telefon, keine Bankdaten, keine Angaben über Kinder.
 - **Rechte in der Datenbank:** RLS, Funktionen mit Amtsprüfung, pgTAP je Rolle (Zugriff und Ablehnung).
 - **Löschfrist:** Spenden wie die Buchungen 10 Jahre ab Ende des Kalenderjahres; externe Spender 10 Jahre nach der
   letzten Spende (bzw. der letzten Bestätigung, S2), dann Löschung; Spender ohne Spende nach 1 Jahr. Bei Mitgliedern
   folgt die Anonymisierung dem Mitglied (D2), die Verknüpfung bleibt bis zum Ende der Frist der Spende.
+
+## Nachtrag S1a (Umsetzung)
+
+- Entschieden (Konzept F45–F48): nur der Kassenwart schreibt; Sachspenden nur dokumentiert; Nachweis als Beschreibung,
+  optional Datei unter `spenden/<Jahr>/<uuid>` im Bucket `belege` (hochladen nur Kassenwart, löschen nur solange keine
+  Spende darauf verweist); anonyme Geldspenden erlaubt (Sachspenden immer mit Spender).
+- Migration `spenden`: Tabellen `spender` (Mitglied je höchstens einmal; Prüfbedingungen für Person/Organisation und
+  Anschrift ganz oder gar nicht; Mitglied und Art fest) und `spenden` (Prüfbedingungen je Art); Hilfsfunktionen
+  `intern.einnahme_gespendet` (nur intern), `intern.spende_nachweis` (Lösch-Policy); Trigger `spender_pruefen`,
+  `spenden_pruefen` (Einnahme im ideellen Bereich, nicht Beiträge, nicht storniert, höchstens offener Betrag, Datum der
+  Buchung; Sachspende nicht in der Zukunft, Datei vorhanden; nicht im abgeschlossenen Jahr), `spenden_unveraenderlich`
+  (nur Storno mit Kennzeichen, nicht im abgeschlossenen Jahr), `buchungen_spenden` (kein Storno einer Einnahme mit
+  Spenden); Funktionen `spender_anlegen`, `spender_aendern` (beim Mitglied nur der Hinweis), `spender_loeschen` (nur ohne
+  Spenden), `spende_erfassen`, `spende_stornieren`.
+- **Ändern einer Spende** gibt es nicht: falsche Spenden werden storniert und neu erfasst (Verlauf bleibt); ab S2 verhindern
+  ausgestellte Bestätigungen das Storno.
+- **Abgeschlossenes Jahr:** Spenden eines Jahres sollten vor dem Jahresabschluss zugeordnet sein; danach sind sie fest.
+- **Storno einer Spende** korrigiert nur die Zuordnung, es ist keine Rückzahlung (§ 4 Abs. 5); eine Rückzahlung bei
+  entfallenem Zweck bleibt Konzept Kap. 9 Nr. 26.
+- **Satzungsbezug:** Spenden sind neben Beiträgen eine eigene Art der Mittelbeschaffung (§ 2 Abs. 2 a), ein Betrag über
+  dem Mindestbeitrag bleibt Beitrag (§ 5 Abs. 1); „ideeller Bereich“ ist steuerlich (AO).
+- **Information externer Spender (Art. 14 DSGVO):** öffentliche Datenschutzerklärung (Abschnitt „Spenden“ mit Herkunft der
+  Daten) und Hinweis auf der Zuwendungsbestätigung (S2); Freitexte in der Oberfläche mit „ohne Angaben über Kinder“ (S1b).
+- **Offen für S1b/S2:** Eine Zweckbindung aus Spende (ADR 0021) hängt an der Einnahme, nicht an der Spende. Ist eine
+  Einnahme geteilt, soll die Bindung künftig auf die Spende verweisen bzw. höchstens ihren Anteil binden – Entscheidung mit
+  S2; bis dahin kein Vorgriff. Die gemeinsame Prüfung „spendenfähige Einnahme“ steht in beiden Migrationen und lässt sich
+  später in eine Funktion ziehen.
+- JS: `js/regeln/spenden.js` (zulässig, offener Teil, Eingänge ohne Spender, Summen je Jahr und Spender, Name, Anschrift
+  vollständig), `js/daten/spenden.js` (laden, Spender und Sachspende prüfen, anlegen, ändern, löschen, Geld- und
+  Sachspende erfassen, stornieren).

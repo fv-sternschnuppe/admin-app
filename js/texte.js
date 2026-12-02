@@ -2284,6 +2284,13 @@ export const Texte = {
           ],
         },
         {
+          titel: 'Spenden',
+          absaetze: [
+            'Für Spenden speichern wir den Spender – bei Mitgliedern nur den Verweis auf das Mitglied, sonst Name bzw. Firma und Anschrift (die Anschrift nur für eine Zuwendungsbestätigung) –, Betrag bzw. Wert, Datum und bei Sachspenden Gegenstand, Wertermittlung und Nachweis (Beschreibung, ggf. Foto oder Rechnung). Keine E-Mail, kein Telefon, keine Bankdaten. Name und Anschrift stammen aus Ihrer Überweisung (Kontoauszug des Vereins) oder von Ihnen selbst. Rechtsgrundlage ist Art. 6 Abs. 1 lit. c DSGVO (Aufzeichnungs- und Nachweispflichten der Abgabenordnung und der Einkommensteuer-Durchführungsverordnung, auch für Zuwendungsbestätigungen). Anonyme Spenden (z. B. Spendendose) speichern wir ohne Namen.',
+            'Die Angaben sehen die Vorstandsmitglieder und der technische Administrator; erfasst werden sie vom Kassenwart, gespeichert bei Supabase als Auftragsverarbeiter (siehe oben). Spenden und ihre Nachweise bewahren wir wie die Buchungen 10 Jahre ab Ende des Jahres der Spende auf, Spender, die keine Mitglieder sind, bis 10 Jahre nach ihrer letzten Spende; ein Spender ohne Spende wird nach einem Jahr gelöscht. Spender, die keine Mitglieder sind, finden diese Hinweise öffentlich unter „Datenschutz“ und mit der Zuwendungsbestätigung.',
+          ],
+        },
+        {
           titel: 'Deine Rechte',
           absaetze: [
             'Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit (Art. 15 bis 20 DSGVO, Satzung § 11 Abs. 2). Wende dich dazu an den Vorstand (E-Mail oben).',

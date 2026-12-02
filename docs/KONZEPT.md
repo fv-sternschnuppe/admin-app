@@ -168,9 +168,12 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   (Nachvollziehbarkeit). Der Kassenwart schließt vor der Kassenprüfung ab (F38, F40); Wiederöffnen nur mit Freigabe
   durch Vorsitz oder Stellvertretung, solange die Kassenprüfung offen ist (F39).
 
-### 2.4 Spenden & Zuwendungsbestätigungen
+### 2.4 Spenden & Zuwendungsbestätigungen (§ 2 Abs. 2 a, § 2 Abs. 4)
 
-- Spende = Einnahme-Buchung mit Spender (Mitglied oder externe Person/Firma), Art (Geld/Sach), ggf. Zweckbindung.
+- **Geldspende** = gebuchte Einnahme im ideellen Bereich (nicht Mitgliedsbeiträge, § 5 Abs. 1) mit Spender (Mitglied oder
+  externe Person/Firma), auch auf mehrere Spender verteilt; **anonym** ohne Spender (Spendendose, F48), ggf.
+  Zweckbindung (ADR 0021). **Sachspende** mit Gegenstand, Wert, Wertermittlung, Herkunft und Nachweis – nur dokumentiert,
+  nicht gebucht (F46, F47). Erfassen nur der Kassenwart (F45; ADR 0024).
 - **Zuwendungsbestätigung** nach amtlichem Muster (Einzel- und Sammelbestätigung), fortlaufende Nummer, Doppel bleibt
   gespeichert. Grundlage sind die Angaben aus dem Freistellungsbescheid bzw. dem Feststellungsbescheid nach § 60a AO
   (Finanzamt, Datum, Steuernummer) – in den Vereinseinstellungen gepflegt.
@@ -267,6 +270,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
 | Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
 | Zweckbindungen (ADR 0021) | 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. der letzten Verwendung, wie die Buchungen; offene Bindungen nie | Löschung (D2) |
+| Spenden und Spender (ADR 0024) | Spenden und ihr Nachweis (auch die Datei) 10 Jahre ab Ende des Kalenderjahres der Spende, wie die Buchungen; nicht zugeordnete Dateien unter `spenden/` bei der Bereinigung; externe Spender 10 Jahre nach der letzten Spende, ohne Spende 1 Jahr; bei Mitgliedern folgt die Anonymisierung dem Mitglied (die Spender-Zeile vorher behandeln); wer angelegt, erfasst, storniert hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Kassenprüfungen und Prüfvermerke (ADR 0023) | Prüfung 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses; Vermerke mit ihrer Buchung (10 Jahre ab Ende des Buchungsjahres); wer vermerkt, gefragt, geantwortet, abgeschlossen hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Jahresabschlüsse (ADR 0022) | 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); der Stand der Rechnung enthält keine Gegenparteien; wer abgeschlossen, beantragt, freigegeben hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
@@ -386,6 +390,7 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
 | `ergebnis(beschlussart, stimmen, anwesende)` – je Art die richtige Bezugsgröße und Mehrheit | § 4 Abs. 4, § 5 Abs. 2, § 7 Abs. 5, § 8 Abs. 3–6, § 10 |
 | `amtszeitEnde(wahldatum)` | § 7 Abs. 1 |
 | `mindestbeitrag(jahr, beschluesse)`, `beitragGueltig(betrag, jahr)` | § 5 |
+| `spendeHindernis(buchung, kategorie, storniert)` – Spende nur aus einer Einnahme, nicht aus Beiträgen | § 2 Abs. 2 a, § 5 Abs. 1 |
 
 Ändert die MV die Satzung, werden zuerst diese Funktionen und ihre Tests angepasst (Agent `satzung-pruefer`).
 
