@@ -27,6 +27,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0020](0020-auslagenersatz.md) | Auslagenersatz: Antrag, Freigabe durch ein anderes Vorstandsmitglied, Erstattung | Angenommen |
 | [0021](0021-zweckbindung.md) | Zweckbindung: gebundene Mittel aus Spenden und Beschlüssen | Angenommen |
 | [0022](0022-jahresabschluss.md) | Jahresabschluss: Jahresrechnung, Sperre des Geschäftsjahres, Wiederöffnen mit Freigabe | Angenommen |
+| [0023](0023-kassenpruefung.md) | Kassenprüfung: Prüfvermerke, Rückfragen, Prüfpunkte, Abschluss der Prüfung | Angenommen |
 
 ## Vorlage
 

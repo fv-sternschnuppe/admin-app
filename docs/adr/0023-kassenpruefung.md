@@ -1,0 +1,107 @@
+# ADR 0023: Kassenprüfung – Prüfvermerke, Rückfragen, Prüfpunkte und Abschluss der Prüfung
+
+- **Status:** Angenommen (2026-12-02)
+- **Datum:** 2026-12-02
+- **Bezug:** [ADR 0022](0022-jahresabschluss.md) (Abschluss, Wiederöffnen), [ADR 0018](0018-kasse-buchungen.md),
+  [ADR 0006](0006-berechtigungen-aemter-rls.md), [ADR 0011](0011-aenderungsprotokoll.md), Mockup
+  [K7](../mockups/k7-kassenpruefung.html), Konzept 2.3, Kap. 10 F39–F44, Satzung § 7 Abs. 1 d, § 9 Abs. 1
+
+## Kontext
+
+Der Kassenprüfer ist zugleich Schriftwart und damit Vorstand (§ 7 Abs. 1 d, F41). Die Mitgliederversammlung nimmt seinen
+Bericht entgegen und entlastet den Vorstand (§ 9 Abs. 1). Die Roadmap verlangt für K7 Prüfvermerke an Buchungen und einen
+Prüfbericht für die Mitgliederversammlung. Entschieden mit dem Mockup K7: geprüft wird nur ein abgeschlossenes Jahr
+(F40, F42), die Stichprobe wählt der Prüfer frei mit dem Filter „Ausgaben ab Betrag“ (F43), eine abgeschlossene Prüfung
+lässt sich nicht wieder öffnen (F44) – und damit auch das Jahr nicht mehr (F39).
+
+## Entscheidung
+
+### Tabelle `kassenpruefungen` (eine je Geschäftsjahr; RLS, pgTAP, Trigger `protokoll`)
+
+| Spalte | Inhalt |
+|---|---|
+| `jahr` | `smallint` Primärschlüssel – das geprüfte Geschäftsjahr |
+| `begonnen_am`, `begonnen_von_mitglied` | setzt die Datenbank beim ersten Vermerk oder Prüfpunkt |
+| `punkt_bestaende`, `punkt_belege`, `punkt_zweckbindungen`, `punkt_satzungszweck` | `timestamptz` – Prüfpunkt erledigt am (leer = offen); abhaken und zurücknehmen, solange die Prüfung offen ist |
+| `abgeschlossen_am`, `abgeschlossen_von_mitglied` | Abschluss der Prüfung |
+| `ergebnis` | `ordnungsgemaess` \| `mit_feststellungen` \| `nicht_ordnungsgemaess` |
+| `feststellungen` | `text` (≤ 2000 Zeichen), Pflicht außer bei `ordnungsgemaess`; ohne Angaben über Kinder |
+| `entlastung_empfohlen` | `boolean` – Empfehlung an die Mitgliederversammlung (§ 9 Abs. 1) |
+
+Abschluss, Ergebnis und Empfehlung zusammen gesetzt oder alle leer. Nach dem Abschluss unveränderlich (Trigger).
+
+### Tabelle `pruefvermerke` (nur anhängen; RLS, pgTAP, Trigger `protokoll`)
+
+| Spalte | Inhalt |
+|---|---|
+| `id` | `uuid` |
+| `buchung_id` | `uuid references buchungen on delete restrict` |
+| `art` | `geprueft` \| `rueckfrage` (Kassenprüfer) \| `antwort` (Kassenwart) |
+| `text` | `text` (1–500 Zeichen), Pflicht bei Rückfrage und Antwort, bei `geprueft` optional |
+| `antwort_auf` | `uuid references pruefvermerke` – nur bei `antwort`: die zuletzt offene Rückfrage dieser Buchung |
+| `erstellt_am`, `erstellt_von_mitglied` | setzt die Datenbank |
+
+- **Stand einer Buchung** = letzter Vermerk: `geprueft`, `rueckfrage` (offen) oder `antwort` (beantwortet – der Prüfer
+  setzt danach „geprüft“ oder fragt erneut). Verlauf statt Ändern: kein `update`, kein `delete`.
+- Vermerke nur für Buchungen eines **abgeschlossenen** Jahres, solange dessen Prüfung **offen** ist (F42, F44).
+- Der Prüfer vermerkt keine Buchung, die er selbst erfasst hat (Vier-Augen-Prinzip in der Datenbank).
+
+### Funktionen und Regeln
+
+- `pruefvermerk_setzen(buchung, art, text)` – nur Kassenprüfer (Amt Schriftwart); legt die Prüfung des Jahres an, falls
+  nötig.
+- `rueckfrage_beantworten(rueckfrage, text)` – nur Kassenwart; nur die letzte, noch offene Rückfrage einer Buchung.
+- `pruefpunkt_setzen(jahr, punkt, erledigt)` – nur Kassenprüfer.
+- `pruefung_abschliessen(jahr, ergebnis, feststellungen, entlastung_empfohlen)` – nur Kassenprüfer; das Jahr ist
+  abgeschlossen, **keine Rückfrage offen**; offene Prüfpunkte sind nur ein Hinweis (Oberfläche).
+- **Wiederöffnen** (ADR 0022): `jahr_oeffnen_beantragen` und `jahr_oeffnen_freigeben` lehnen ab, sobald die Prüfung des
+  Jahres abgeschlossen ist (F39, F44). Wird ein Jahr vor dem Prüfungsabschluss wieder geöffnet, bleiben die Vermerke
+  stehen; neue sind erst nach dem erneuten Abschluss möglich.
+- Alle Funktionen `security definer` in `intern` mit `search_path = ''` und Amtsprüfung, Wrapper `security invoker` nur
+  für `authenticated`; keine Schreib-Policies, `service_role` ohne Schreibrecht, kein `truncate`.
+- Regeln als reine Funktionen in `js/regeln/kassenpruefung.js` (Stand je Buchung, offene Rückfragen, geprüft und
+  Abdeckung der Stichprobe, Vermerk möglich, Prüfung abschließbar) mit Unit-Tests, in der Datenbank wiederholt.
+
+### Rechte
+
+- **Lesen** (`kassenpruefungen`, `pruefvermerke`): Vorstand und Administrator – der Kassenwart sieht Rückfragen, der
+  Vorstand den Stand vor der Mitgliederversammlung.
+- **Schreiben** nur über die Funktionen: Kassenprüfer (Vermerke, Prüfpunkte, Abschluss), Kassenwart (Antworten).
+
+### Prüfbericht
+
+Druckansicht in der App (wie Jahresrechnung, ADR 0022): Umfang (geprüfte Buchungen, Ausgaben ab Betrag, Prüfpunkte),
+Bestände aus dem gespeicherten Stand der Jahresrechnung, Feststellungen aus Rückfragen und Antworten sowie dem Text des
+Prüfers, Ergebnis, Empfehlung zur Entlastung, Unterschriftszeile. Kein eigener Speicher – der Bericht entsteht aus den
+unveränderlichen Daten.
+
+### Umsetzung (geteilt, Roadmap)
+
+- **K7a:** Tabellen, Funktionen, Trigger, Policies, pgTAP, Sperre des Wiederöffnens; `js/regeln/kassenpruefung.js`,
+  `js/daten/kassenpruefung.js`.
+- **K7b:** Oberfläche nach Mockup K7, Prüfbericht, E2E.
+
+## Begründung
+
+- **Anhängen statt Ändern:** Vermerke und Antworten sind Teil der Nachweise für die Entlastung; der Verlauf bleibt
+  vollständig.
+- **Nur abgeschlossene Jahre:** Geprüft wird ein fester Stand (F40); keine Vermerke zu Buchungen, die sich noch ändern.
+- **Prüfung je Jahr als eigene Zeile:** Prüfpunkte, Ergebnis und Empfehlung gehören zum Jahr, nicht zu einer Buchung;
+  der Abschluss sperrt das Wiederöffnen.
+- **Keine Zufallsauswahl:** Die Auswahl ist Sache des Prüfers (F43); die App zeigt die Abdeckung.
+
+## Konsequenzen
+
+- `audit_log_lesen` nimmt `kassenpruefungen` und `pruefvermerke` in die Vorstandsgruppe auf.
+- `intern.jahr_oeffnen_beantragen` und `intern.jahr_oeffnen_freigeben` werden neu definiert (Sperre nach der Prüfung).
+- Verarbeitungsverzeichnis (Kasse) und Konzept 3.3 (Löschfrist) werden mit K7a ergänzt.
+
+## Datenschutz & Sicherheit
+
+- **Personendaten:** wer vermerkt, gefragt, geantwortet, abgeschlossen hat (Mitglied); Freitexte (Rückfragen, Antworten,
+  Feststellungen) mit Hinweis „ohne Angaben über Kinder“ und ohne unnötige Namen – die Gegenpartei steht schon an der
+  Buchung.
+- **Rechte in der Datenbank:** RLS, Amtsprüfung, Vier-Augen-Prinzip (keine Vermerke zu eigenen Buchungen), pgTAP je Rolle
+  (Zugriff und Ablehnung), Unveränderlichkeit per Trigger.
+- **Löschfrist:** 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses, wie die Buchungen; Personen werden mit
+  dem Mitglied geleert (D2).

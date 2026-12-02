@@ -102,7 +102,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | K5b 🎨 ✅ | Zweckbindung: Oberfläche | nach Mockup [K5](mockups/k5-zweckbindung.html): Reiter „Zweckbindungen“ mit gebunden/frei verfügbar, Bindung anlegen, ansehen, Ausgabe zuordnen, auflösen; „aus Zweckbindung“ beim Buchen | Zweckgebundene Spende → „gebunden“ sinkt bei passender Ausgabe |
 | K6a ✅ | Jahresabschluss: Datenbank | ADR 0022: `jahresabschluesse` (Stand der Rechnung, Wiederöffnen mit Antrag und Freigabe), Funktionen `jahresrechnung`, abschließen (Kassenwart, Endbestände bestätigt, Belege vollständig), wiederöffnen (Freigabe Vorsitz/Stellvertretung); Sperre für Buchungen, Belege, Zweckbindungen, Konten im abgeschlossenen Jahr; `js/regeln/jahresabschluss.js`, `js/daten/jahresabschluss.js` (CSV) | pgTAP: Buchung, Zahlung, Beleg mit Datum im abgeschlossenen Jahr abgelehnt, Storno im offenen Jahr möglich; abschließen nur Kassenwart mit passenden Endbeständen; Wiederöffnen nicht durch den Antragsteller |
 | K6b 🎨 ✅ | Jahresabschluss: Oberfläche | nach Mockup [K6](mockups/k6-jahresrechnung.html): Reiter „Jahresrechnung“ mit Beständen, Bereichen, gebundenen Mitteln; CSV, Druckansicht A4; Jahr abschließen mit Prüfliste; Wiederöffnen; Hinweis an gesperrten Buchungen | Jahresrechnung 2027 mit Testdaten drucken; gesperrte Buchung lässt sich nicht ändern |
-| K7 | Kassenprüfung | Prüfvermerke an Buchungen, Prüfbericht für die MV | Als Schriftwart anmelden, Vermerk setzen, Bericht drucken |
+| K7a | Kassenprüfung: Datenbank | ADR 0023: `kassenpruefungen` (je Jahr: Prüfpunkte, Ergebnis, Empfehlung zur Entlastung), `pruefvermerke` (geprüft, Rückfrage, Antwort – nur anhängen); Funktionen für Kassenprüfer und Kassenwart; kein Wiederöffnen nach der Prüfung; `js/regeln/kassenpruefung.js`, `js/daten/kassenpruefung.js` | pgTAP: Vermerke nur Kassenprüfer, nur im abgeschlossenen Jahr, nicht zu eigenen Buchungen; Antwort nur Kassenwart; Abschluss nur ohne offene Rückfrage; danach kein Wiederöffnen |
+| K7b 🎨 | Kassenprüfung: Oberfläche | nach Mockup [K7](mockups/k7-kassenpruefung.html): Reiter „Kassenprüfung“, Vermerk an der Buchung, Rückfragen beantworten, Prüfung abschließen, Prüfbericht drucken | Als Schriftwart anmelden, Vermerk setzen, Bericht drucken |
 
 ---
 
@@ -171,6 +172,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-12-01: M3 geteilt in M3a (Datenbank) und M3b (Oberfläche).
 - 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
+- 2026-12-02: K7 geteilt in K7a (Datenbank, ADR 0023) und K7b (Oberfläche, Mockup K7).
 - 2026-12-02: K6 geteilt in K6a (Datenbank, ADR 0022) und K6b (Oberfläche, Mockup K6); Entscheidungen F38–F40 zum Mockup K6.
 - 2026-12-02: K5 geteilt in K5a (Datenbank, ADR 0021) und K5b (Oberfläche, Mockup K5).
 - 2026-12-02: K4 geteilt in K4a (Datenbank, ADR 0020) und K4b (Oberfläche); Entscheidungen F32–F34 zum Mockup K4.
