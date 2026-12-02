@@ -504,3 +504,17 @@ Vertretung); Zahlungen zum Beitrag werden automatisch gebucht; nur Girokonto und
 | S7 | **Nur lesen** (Schriftwart/Kassenprüfer, Vorsitz): gleiche Liste ohne Knöpfe | ![](k1-s7-lesen-hell.png) | ![](k1-s7-lesen-dunkel.png) |
 | S8 | **Mobil**: Kontostände, „Buchung erfassen“, letzte Buchungen als Karten | ![](k1-s8-mobil-hell.png) | ![](k1-s8-mobil-dunkel.png) |
 
+
+## K4 – Auslagenersatz
+
+Quelle: [`k4-auslagen.html`](k4-auslagen.html). Stichtag 10.02.2027, fiktive Daten, Test-IBAN. Satzung § 7 Abs. 8
+(Ersatz der Auslagen nach Vorlage der Belege), § 3; Konzept 2.3 und Kap. 4. Vorschläge zur Freigabe und offene
+Entscheidungen (Helfer, Art der Erstattung, wer freigibt) stehen oben im Mockup; Technik entscheidet eine ADR.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Kasse → Auslagen** (Kassenwart): offene Anträge mit Stand, eigener Antrag und erfasster Helfer-Antrag nur durch andere freizugeben, „Erstatten …“ bei freigegebenen | ![](k4-s1-auslagen-hell.png) | ![](k4-s1-auslagen-dunkel.png) |
+| S2 | **Auslage einreichen**: für mich oder eine andere Person, Datum, Betrag, bezahlt bei, wofür, Kategorie als Vorschlag, Beleg Pflicht mit Vorschau, Erstattung per Überweisung (IBAN nur Kassenwart, danach gelöscht) oder bar | ![](k4-s2-einreichen-hell.png) | ![](k4-s2-einreichen-dunkel.png) |
+| S3 | **Antrag ansehen und freigeben** (Vorsitz): Beleg, Ablauf Eingereicht → Freigabe → Erstattung, „Ablehnen …“ mit Grund | ![](k4-s3-freigabe-hell.png) | ![](k4-s3-freigabe-dunkel.png) |
+| S4 | **Erstatten** (Kassenwart): Konto, Datum, Kategorie; bucht eine Ausgabe mit dem Beleg aus dem Antrag, IBAN wird gelöscht | ![](k4-s4-erstatten-hell.png) | ![](k4-s4-erstatten-dunkel.png) |
+| S5 | **Mobil: Meine Auslagen** mit Stand (freigegeben, abgelehnt mit Grund) | ![](k4-s5-mobil-hell.png) | ![](k4-s5-mobil-dunkel.png) |
