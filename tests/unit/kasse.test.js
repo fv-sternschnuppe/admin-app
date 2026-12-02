@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barkasseGedeckt, buchungsnummer, geschaeftsjahr, kontostand, seite, stornoHindernis, storniert, summen,
+  barkasseGedeckt, buchungsnummer, geschaeftsjahr, kategoriePasst, kontostand, seite, stornoHindernis, storniert, summen,
 } from '../../js/regeln/kasse.js';
 import {
-  buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoSpeichern, ladeKasse, passendeKategorien, pruefeBuchung, stornieren, umbuchen,
+  buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoEinrichten, kontoSpeichern, ladeKasse, passendeKategorien, pruefeBuchung, stornieren, umbuchen,
 } from '../../js/daten/kasse.js';
 
 /** @param {Partial<import('../../js/regeln/kasse.js').BuchungKurz>} x */
@@ -44,6 +44,11 @@ describe('Kontostand und Summen', () => {
     expect(seite(b({ art: 'storno', betrag: -100, storno_von: 'x' }))).toBe('einnahme');
     expect(seite(liste[3])).toBeNull();
     expect(seite(b({ art: 'storno', betrag: 100, umbuchung_id: 'u', kategorie_id: null }))).toBeNull();
+    // Rücklastschrift mindert die Beitragseinnahmen (netto)
+    expect(seite(b({ art: 'ausgabe', betrag: -1400, lastschrift_id: 'l' }))).toBe('einnahme');
+    const bereiche = new Map(/** @type {[string, import('../../js/regeln/kasse.js').Bereich][]} */ ([['beitraege', 'ideell']]));
+    const s = summen([b({ betrag: 14400, kategorie_id: 'beitraege' }), b({ art: 'ausgabe', betrag: -1400, kategorie_id: 'beitraege', lastschrift_id: 'l' })], bereiche);
+    expect(s.jeKategorie.get('beitraege')).toEqual({ einnahmen: 13000, ausgaben: 0 });
   });
   it('Summen ohne Umbuchungen, Storno mindert die Ausgaben', () => {
     const bereiche = new Map(/** @type {[string, import('../../js/regeln/kasse.js').Bereich][]} */ ([['kita', 'ideell'], ['spenden', 'ideell'], ['verkauf', 'wirtschaftlich'], ['einkauf', 'wirtschaftlich']]));
@@ -74,6 +79,7 @@ describe('Kontostand und Summen', () => {
     expect(stornoHindernis(alt, [alt, spaeter])).toBe('storniert');
     expect(kontostand(GIRO, [alt, spaeter], '2026-12-31')).toBe(102000 - 500);
     expect(stornoHindernis(b({ zahlung_id: 'z' }), [])).toBe('zahlung');
+    expect(stornoHindernis(b({ art: 'ausgabe', betrag: -1, lastschrift_id: 'l' }), [])).toBe('ruecklastschrift');
     expect(stornoHindernis(liste[4], [...liste, b({ id: '8', art: 'storno', betrag: 6000, umbuchung_id: 'v', kategorie_id: null, storno_von: '4' })])).toBe('storniert');
     expect(stornoHindernis(liste[4], liste)).toBeNull();
   });
@@ -107,7 +113,7 @@ function client(antwort) {
   };
 }
 
-const KONTEN = [{ id: 'giro', art: /** @type {const} */ ('giro'), bezeichnung: 'Girokonto', anfangsbestand: 0, stichtag: '2027-01-01', hinweis: null }];
+const KONTEN = [{ id: 'giro', art: /** @type {const} */ ('giro'), bezeichnung: 'Girokonto', anfangsbestand: 0, stichtag: '2027-01-01', hinweis: null, eingerichtet_am: '2027-01-01T10:00:00Z' }];
 const KATEGORIEN = [
   { id: 'kita', name: 'Anschaffungen für die Kita', bereich: /** @type {const} */ ('ideell'), richtung: /** @type {const} */ ('ausgabe'), schluessel: null, aktiv: true },
   { id: 'veranst', name: 'Veranstaltungen', bereich: /** @type {const} */ ('zweckbetrieb'), richtung: /** @type {const} */ ('beide'), schluessel: null, aktiv: true },
@@ -139,6 +145,10 @@ describe('Daten der Kasse', () => {
     expect(pruefeBuchung({ ...f, datum: '' }, k)).toEqual({ datum: 'fehlt' });
     expect(passendeKategorien(KATEGORIEN, true).map(x => x.id)).toEqual(['veranst']);
     expect(passendeKategorien(KATEGORIEN, false).map(x => x.id)).toEqual(['kita', 'veranst']);
+    // Mitgliedsbeiträge („beide“ für Rücklastschriften) nur bei Einnahmen anbieten (§ 4 Abs. 5)
+    const beitraege = { id: 'mb', name: 'Mitgliedsbeiträge', bereich: /** @type {const} */ ('ideell'), richtung: /** @type {const} */ ('beide'), schluessel: 'mitgliedsbeitraege', aktiv: true };
+    expect(passendeKategorien([beitraege], true).map(x => x.id)).toEqual(['mb']);
+    expect(passendeKategorien([beitraege], false)).toEqual([]);
   });
   it('buchen, umbuchen, stornieren über Funktionen', async () => {
     const c = client({ buchen: { data: 'b1' }, umbuchen: { data: 'u1' }, buchung_stornieren: { error: { code: '23514' } } });
@@ -152,6 +162,19 @@ describe('Daten der Kasse', () => {
     expect(c.aufrufe).toContainEqual(['rpc', 'buchung_stornieren', { buchung: 'b1', grund: 'x', datum: '2026-12-31' }]);
     expect(await stornieren({ from: () => null }, 'b1', 'x')).toEqual({ fehler: 'fehler' });
     expect(await buchen(client({ buchen: { data: 'b2' } }), { einnahme: true, datum: '2027-02-09', konto: 'giro', betrag: 'x', kategorie: 'k', gegenpartei: 'g', text: 't' })).toEqual({ id: 'b2' });
+  });
+  it('Kategorie passt (§ 4 Abs. 5: keine Ausgabe in Mitgliedsbeiträge von Hand)', () => {
+    expect(kategoriePasst({ aktiv: true, richtung: 'beide', schluessel: 'mitgliedsbeitraege' }, true)).toBe(true);
+    expect(kategoriePasst({ aktiv: true, richtung: 'beide', schluessel: 'mitgliedsbeitraege' }, false)).toBe(false);
+    expect(kategoriePasst({ aktiv: true, richtung: 'beide', schluessel: null }, false)).toBe(true);
+    expect(kategoriePasst({ aktiv: false, richtung: 'beide', schluessel: null }, false)).toBe(false);
+  });
+  it('Konto einrichten', async () => {
+    const c = client({});
+    expect(await kontoEinrichten(c, 'giro', { anfangsbestand: 102000, stichtag: '2027-01-01' })).toBe(true);
+    expect(c.aufrufe).toContainEqual(['rpc', 'konto_einrichten', { konto: 'giro', anfangsbestand: 102000, stichtag: '2027-01-01' }]);
+    expect(await kontoEinrichten(client({ konto_einrichten: { error: { code: '23514' } } }), 'giro', { anfangsbestand: 0, stichtag: '2027-01-01' })).toEqual({ fehler: 'pruefung' });
+    expect(await kontoEinrichten({ from: () => null }, 'giro', { anfangsbestand: 0, stichtag: '2027-01-01' })).toEqual({ fehler: 'fehler' });
   });
   it('Konten und Kategorien pflegen', async () => {
     expect(await kontoSpeichern(client({ konten: { data: [{ id: 'giro' }] } }), 'giro', { anfangsbestand: 1 })).toBe(true);

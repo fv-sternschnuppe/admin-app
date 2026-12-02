@@ -124,7 +124,9 @@ test('Einzug gutgeschrieben und Lauf verwerfen', async ({ page }) => {
   expect(geschrieben).toContainEqual({ ziel: 'lastschriftlauf_gutschreiben', inhalt: { lauf: 'l-1', am: '2027-03-02' } });
 
   await box.getByRole('button', { name: 'Lauf verwerfen' }).click();
-  await page.getByRole('dialog', { name: 'Lauf verwerfen' }).getByRole('button', { name: 'Lauf verwerfen' }).click();
+  const verwerfen = page.getByRole('dialog', { name: 'Lauf verwerfen' });
+  await verwerfen.getByRole('button', { name: 'Lauf verwerfen' }).click();
+  await expect(verwerfen).toBeHidden();
   expect(geschrieben).toContainEqual({ ziel: 'lastschriftlauf_verwerfen', inhalt: { lauf: 'l-1' } });
 });
 

@@ -237,3 +237,30 @@ entsteht zuerst, die Buchung folgt ihr; `zahlungen` bleibt unverändert).
   Buchungen lässt sich nicht löschen (Fremdschlüssel), nur ausblenden.
 - Regeln in `js/regeln/kasse.js` (Geschäftsjahr, Nummer, Kontostand, Seite und Summen, Storno, Barkasse), Datenzugriff in
   `js/daten/kasse.js`; Oberfläche K1b, automatische Buchungen K1c.
+
+## Nachtrag K1c (Umsetzung)
+
+- **Konto einrichten:** Automatisch gebucht wird erst, wenn der Kassenwart das Konto eingerichtet hat
+  (`konten.eingerichtet_am`, Funktion `konto_einrichten(konto, anfangsbestand, stichtag)`, einmalig). Die Einrichtung
+  bucht Zahlungen, gutgeschriebene Läufe und Rücklastschriften ab dem Stichtag nach (Erfasser: der Kassenwart). Sonst
+  hätte die erste Zahlung des Vorsitzes Anfangsbestand und Stichtag (0, Tag der Migration) festgeschrieben. Konten mit
+  Buchungen gelten bei der Migration als eingerichtet.
+- **Trigger `zahlungen_buchen`** (`security definer`, ohne Ausführungsrecht für angemeldete Personen) bucht nur
+  Zahlungen mit Art `ueberweisung` bzw. `bar`: beim Anlegen die Einnahme, beim Storno die Gegenbuchung **zum Datum der
+  stornierten Buchung** (eine Fehleingabe bleibt im richtigen Geschäftsjahr; die Jahressperre folgt mit K6) mit dem
+  Storno-Grund der Zahlung (ohne Steuerzeichen). Reicht die Barkasse für das Storno einer Barzahlung nicht, lehnt die
+  Datenbank das ganze Storno ab (Meldung im Zahlungsdialog).
+- **„Einzug gutgeschrieben“** und **Rücklastschrift**: `intern.lastschriftlauf_gutschreiben` und
+  `intern.ruecklastschrift_erfassen` (ADR 0017) neu angelegt (`create or replace`) mit der Sammelbuchung bzw. der
+  Ausgabe am Ende; Rechte und Prüfungen unverändert. Eine Rücklastschrift-Buchung wird nicht einzeln storniert (sie
+  folgt der Rückgabe), die Sammelbuchung schon (z. B. falsches Datum: stornieren, richtig neu buchen).
+- **Kategorie „Mitgliedsbeiträge“** hat die Richtung „beides“: Rücklastschriften buchen als Ausgabe dort und **mindern
+  die Beitragseinnahmen** (netto wie das Storno einer Zahlung; Regel `seite`). Von Hand bucht der Kassenwart dort keine
+  Ausgabe (keine Rückzahlung von Beiträgen, § 4 Abs. 5 – `intern.buchen` und Regel `kategoriePasst`). Die Prüfung
+  `kategorie_pruefen` erlaubt dafür das Erweitern einer Richtung auf „beides“; Kategorien der App behalten sonst
+  Bereich und Richtung immer.
+- **Gegenpartei** ist der Name des Mitglieds (`intern.mitglied_name`, ohne Anschrift), auch bei der Rücklastschrift –
+  nicht der Kontoinhaber des Mandats; der Text nennt das Beitragsjahr (`MM/JJJJ–MM/JJJJ`) und die Zahlart. Der
+  Rückgabecode steht nicht in der Buchung (wohl aber, wie seit ADR 0017, im Storno-Grund der Zahlung).
+- **`service_role`** hat keine Schreibrechte mehr auf `zahlungen` – sonst schrieben Edge Functions über den Trigger in
+  die Kasse.

@@ -3,8 +3,8 @@ import { angemeldet, mitgliederNachbilden, SUPABASE, vereinNachbilden } from './
 
 /** Beispiel wie Mockup K1 (fiktiv, Stichtag 10.02.2027) */
 const KONTEN = [
-  { id: 'giro', art: 'giro', bezeichnung: 'Girokonto', anfangsbestand: 102000, stichtag: '2027-01-01', hinweis: null },
-  { id: 'bar', art: 'bar', bezeichnung: 'Barkasse', anfangsbestand: 4110, stichtag: '2027-01-01', hinweis: 'verwahrt vom Kassenwart' },
+  { id: 'giro', art: 'giro', bezeichnung: 'Girokonto', anfangsbestand: 102000, stichtag: '2027-01-01', hinweis: null, eingerichtet_am: '2027-01-01T10:00:00Z' },
+  { id: 'bar', art: 'bar', bezeichnung: 'Barkasse', anfangsbestand: 4110, stichtag: '2027-01-01', hinweis: 'verwahrt vom Kassenwart', eingerichtet_am: '2027-01-01T10:00:00Z' },
 ];
 /** @param {string} id @param {string} name @param {string} bereich @param {string} richtung @param {string | null} [schluessel] */
 const kat = (id, name, bereich, richtung, schluessel = null) => ({ id, name, bereich, richtung, schluessel, aktiv: true });
@@ -32,12 +32,14 @@ const BUCHUNGEN = [
 /**
  * Tabellen und Funktionen der Kasse nachbilden; liefert die geschriebenen Anfragen.
  * @param {import('@playwright/test').Page} page
+ * @param {any[]} [zusatz] weitere Buchungen
+ * @param {any[]} [konten] statt KONTEN
  */
-async function kasseNachbilden(page) {
+async function kasseNachbilden(page, zusatz = [], konten = KONTEN) {
   /** @type {{ ziel: string, methode: string, inhalt: any }[]} */
   const geschrieben = [];
-  const buchungen = [...BUCHUNGEN];
-  for (const [t, daten] of /** @type {[string, any[]][]} */ ([['konten', KONTEN], ['kategorien', KATEGORIEN]])) {
+  const buchungen = [...zusatz, ...BUCHUNGEN];
+  for (const [t, daten] of /** @type {[string, any[]][]} */ ([['konten', konten], ['kategorien', KATEGORIEN]])) {
     await page.route(`${SUPABASE}/rest/v1/${t}*`, route => {
       const req = route.request();
       if (req.method() === 'GET') return route.fulfill({ json: daten });
@@ -221,4 +223,40 @@ test('Mobil: Kontostände und Buchungen als Karten (S8)', async ({ page }) => {
   await expect(page.getByRole("button", { name: "Buchung erfassen" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Umbuchung" })).toBeHidden();
   await expect(page.locator('#kasse-bereich')).toBeHidden();
+});
+
+test('Buchungen aus Zahlung und Beitragslauf: Herkunft, Storno nur über die Zahlung (S6)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  await kasseNachbilden(page, [
+    buchung({ id: 'bz', nummer: '2027-0016', datum: '2027-02-10', betrag: 2400, kategorie_id: 'k-beitraege', gegenpartei: 'Emil Regenbogen', text: 'Mitgliedsbeitrag 02/2027–01/2028 · Überweisung', mitglied_id: 'm-emil', zahlung_id: 'z1' }),
+    buchung({ id: 'bl', nummer: '2027-0010', datum: '2027-02-01', betrag: 14400, kategorie_id: 'k-beitraege', gegenpartei: 'Beitragslauf 02/2027', text: 'Sammellastschrift · 6 Beiträge', lauf_id: 'l1' }),
+  ]);
+  await page.goto('./#/kasse');
+  const tabelle = page.locator('table.buchungen');
+  await expect(tabelle.getByRole('row', { name: /^2027-0016 / })).toContainText('aus Zahlung');
+  await expect(tabelle.getByRole('row', { name: /^2027-0010 / })).toContainText('aus Beitragslauf');
+  await page.goto('./#/kasse/buchung/bz');
+  await expect(page.getByText(/Storno über Beiträge → Zahlungen/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stornieren …' })).toHaveCount(0);
+  await page.goto('./#/kasse/buchung/bl');
+  await expect(page.getByText(/Sammelbuchung aus dem Beitragslauf/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stornieren …' })).toBeVisible();
+});
+
+test('Konto einrichten: Hinweis, Einrichten bucht nach (K1c)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  const geschrieben = await kasseNachbilden(page, [], [{ ...KONTEN[0], anfangsbestand: 0, stichtag: '2027-02-10', eingerichtet_am: null }, KONTEN[1]]);
+  await page.goto('./#/kasse');
+  await expect(page.getByRole('status').filter({ hasText: 'Noch nicht eingerichtet: Girokonto' })).toBeVisible();
+  await page.getByRole('link', { name: 'Einrichten' }).click();
+  await page.getByRole('button', { name: 'Einrichten: Girokonto' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Konto einrichten' });
+  await expect(dialog).toContainText('bucht die App erfasste Zahlungen');
+  await dialog.getByLabel('Anfangsbestand').fill('1020');
+  await dialog.getByLabel('Stichtag').fill('2027-01-01');
+  await dialog.getByRole('button', { name: 'Einrichten' }).click();
+  await expect(dialog).toBeHidden();
+  expect(geschrieben).toContainEqual({ ziel: 'konto_einrichten', methode: 'POST', inhalt: { konto: 'giro', anfangsbestand: 102000, stichtag: '2027-01-01' } });
 });
