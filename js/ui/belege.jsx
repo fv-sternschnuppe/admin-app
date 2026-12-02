@@ -178,9 +178,9 @@ export function belegWahlFehler(liste, bestaetigt, pflicht) {
 /**
  * Belege einer Buchung (Buchungsansicht, Mockup K1 S4 „Beleg“): Vorschau bzw. Herunterladen, „Beleg fehlt“,
  * nachreichen, zurückziehen.
- * @param {{ buchung: Buchung, meldung: (m: { ok: boolean, text: string }) => void }} props
+ * @param {{ buchung: Buchung, meldung: (m: { ok: boolean, text: string }) => void, gesperrt?: boolean }} props gesperrt: Jahr abgeschlossen (K6b)
  */
-export function BelegeAnBuchung({ buchung, meldung }) {
+export function BelegeAnBuchung({ buchung, meldung, gesperrt = false }) {
   const [belege, setBelege] = useState(/** @type {Beleg[] | null | 'laedt'} */ ('laedt'));
   const [dialog, setDialog] = useState(/** @type {{ art: 'nachreichen' } | { art: 'rueckzug' | 'freigeben', beleg: Beleg } | null} */ (null));
   const [dateiReste, setDateiReste] = useState(/** @type {string[]} */ ([]));
@@ -198,7 +198,7 @@ export function BelegeAnBuchung({ buchung, meldung }) {
     });
   };
   useEffect(laden, [buchung.id]);
-  const kassenwart = darfBuchen(rolle.value);
+  const kassenwart = darfBuchen(rolle.value) && !gesperrt;
   if (belege === 'laedt') return <span class="leise">{B.laedt}</span>;
   if (belege === null) return <span class="fehlertext"><Icon name="warnung" />{B.fehler.laden}</span>;
   const R = B.rueckzug;

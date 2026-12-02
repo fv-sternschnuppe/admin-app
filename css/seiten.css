@@ -399,3 +399,24 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
 .frist.bald { color: var(--farbe-warnung); font-weight: 600; }
 .box .tabelle { width: 100%; }
 .box .tabelle .knopf.klein { white-space: nowrap; }
+
+/* Jahresrechnung (K6b, Mockup K6) */
+.nur-drucken { display: none; }
+.box.jahresrechnung { margin-bottom: var(--abstand-4); display: grid; gap: var(--abstand-3); }
+.tabelle-rahmen { overflow-x: auto; }
+.tabelle.jr { border: 0; border-radius: 0; }
+.tabelle.jr th, .tabelle.jr td { padding: .5rem .75rem; }
+.tabelle.jr tbody th { font-weight: 600; }
+.tabelle.jr tr.zw th, .tabelle.jr tr.zw td { font-weight: 700; background: var(--farbe-flaeche-2); }
+.tabelle.jr td.ein { padding-left: var(--abstand-6); }
+.tabelle.jr .summe th { font-weight: 700; border-top: 2px solid var(--farbe-text); }
+.tabelle.jr .summe td { border-top: 2px solid var(--farbe-text); }
+.jahr-stand { align-self: end; margin-bottom: .5rem; }
+.jahr-oeffnen { display: grid; gap: var(--abstand-2); justify-items: start; margin-bottom: var(--abstand-4); }
+.kacheln.jahr-schmal { display: none; }
+@media screen and (max-width: 48rem) {
+  .kacheln.jahr-breit { display: none; }
+  .werkzeugleiste.jahr-werkzeug { display: flex; }
+  .kacheln.jahr-schmal { display: grid; }
+  .box.jahresrechnung { display: none; }
+}

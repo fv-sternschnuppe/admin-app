@@ -23,6 +23,7 @@ import { rolle } from './core.js';
 import { AuslageSeite, AuslagenSeite } from './auslagen.jsx';
 import { BudgetHinweis, BudgetUebersicht } from './buchungsbudget.jsx';
 import { AusZweckbindung, FreiKachel, restVon, ZweckbindungenSeite, ZweckbindungSeite } from './zweckbindungen.jsx';
+import { AbschlussHinweis, datumSperre, JahresrechnungSeite, useAbschluesse } from './jahresabschluss.jsx';
 import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
@@ -42,6 +43,7 @@ export function Kasse({ unter }) {
   if (unter === 'konten') return <KontenSeite />;
   if (unter === 'auslagen') return <AuslagenSeite />;
   if (unter === 'zweckbindungen') return <ZweckbindungenSeite />;
+  if (unter === 'jahresrechnung') return <JahresrechnungSeite />;
   const zb = unter?.match(/^zweckbindung\/([^/]+)$/);
   if (zb) return <ZweckbindungSeite key={zb[1]} id={zb[1]} />;
   const au = unter?.match(/^auslage\/([^/]+)$/);
@@ -54,7 +56,7 @@ export function Kasse({ unter }) {
   return <BuchungenSeite />;
 }
 
-/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b), „Zweckbindungen“ (K5b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'zweck' | 'konten' }} props */
+/** Reiter der Kasse; „Auslagen“ mit Zahl offener Anträge (K4b), „Zweckbindungen“ (K5b), „Jahresrechnung“ (K6b) @param {{ aktiv: 'buchungen' | 'auslagen' | 'zweck' | 'jahr' | 'konten' }} props */
 export function Reiter({ aktiv }) {
   const [offen, setOffen] = useState(/** @type {number | null} */ (null));
   useEffect(() => {
@@ -66,6 +68,7 @@ export function Reiter({ aktiv }) {
       <a href={adresse('kasse')} aria-current={aktiv === 'buchungen' ? 'page' : undefined}>{K.reiter.buchungen}</a>
       <a href={adresse('kasse/auslagen')} aria-current={aktiv === 'auslagen' ? 'page' : undefined}>{K.reiter.auslagen}{offen ? <span class="zahl">{K.offen(offen)}</span> : null}</a>
       <a href={adresse('kasse/zweckbindungen')} aria-current={aktiv === 'zweck' ? 'page' : undefined}>{K.reiter.zweck}</a>
+      <a href={adresse('kasse/jahresrechnung')} aria-current={aktiv === 'jahr' ? 'page' : undefined}>{K.reiter.jahr}</a>
       <a href={adresse('kasse/konten')} aria-current={aktiv === 'konten' ? 'page' : undefined}>{K.reiter.konten}</a>
     </nav>
   );
@@ -126,16 +129,17 @@ function Einrichten({ konten }) {
 
 /**
  * Hinweis zur Herkunft bzw. zum Storno einer Buchung; „Beleg fehlt“ bei Ausgaben ohne gültigen Beleg (nicht storniert).
- * @param {{ b: Buchung, alle: Buchung[], belege?: Map<string, { rueckzug_freigegeben_am: string | null }[]> }} props
+ * @param {{ b: Buchung, alle: Buchung[], belege?: Map<string, { rueckzug_freigegeben_am: string | null }[]>, zu?: boolean }} props zu: Jahr abgeschlossen
  */
-function Herkunft({ b, alle, belege }) {
+function Herkunft({ b, alle, belege, zu }) {
   if (b.art === 'storno') {
     const o = alle.find(x => x.id === b.storno_von);
-    return <span class="herkunft">{o ? K.stornoZu(o.nummer) : K.detail.arten.storno}</span>;
+    return <>{zu && <span class="marke info"><Icon name="schloss" />{K.jahr.gesperrtMarke}</span>}<span class="herkunft">{o ? K.stornoZu(o.nummer) : K.detail.arten.storno}</span></>;
   }
   return <>
+    {zu && <span class="marke info"><Icon name="schloss" />{K.jahr.gesperrtMarke}</span>}
     {storniert(b, alle) && <span class="marke">{K.storniert}</span>}
-    {belege && !storniert(b, alle) && belegFehlt(b, belege.get(b.id) ?? []) && <span class="marke warn">{K.belege.fehlt}</span>}
+    {belege && !zu && !storniert(b, alle) && belegFehlt(b, belege.get(b.id) ?? []) && <span class="marke warn">{K.belege.fehlt}</span>}
     {b.zahlung_id && <span class="herkunft">{K.ausZahlung}</span>}
     {b.lauf_id && <span class="herkunft">{K.ausLauf}</span>}
     {b.lastschrift_id && <span class="herkunft">{K.ausRuecklastschrift}</span>}
@@ -151,6 +155,8 @@ function BuchungenSeite() {
   const [meldung, setMeldung] = useState(/** @type {{ ok: boolean, text: string } | null} */ (null));
   const [neu, setNeu] = useState(/** @type {string | null} */ (null));
   const [nachHinweis, setNachHinweis] = useState(/** @type {string | null} */ (null));
+  const [abschluss] = useAbschluesse();
+  const zu = abschluss?.abgeschlossen.includes(jahr) ?? false;
   const darf = darfBuchen(rolle.value);
   useEffect(() => {
     if (!neu || !d || d === 'laedt') return;
@@ -191,6 +197,7 @@ function BuchungenSeite() {
     <>
       {kopf}
       <Meldung m={meldung} />
+      <AbschlussHinweis jahr={jahr} a={abschluss} />
       <Einrichten konten={d.konten} />
       {jahr === geschaeftsjahr(heute()) && <BudgetHinweis />}
       <Kacheln d={d} jahr={jahr} />
@@ -227,7 +234,7 @@ function BuchungenSeite() {
                 <td>{b.kategorie_id ? <>{katName.get(b.kategorie_id)}<small>{K.bereiche[/** @type {import('../regeln/kasse.js').Bereich} */ (bereichJe.get(b.kategorie_id))]}</small></> : <span class="leise">–</span>}</td>
                 <td>{kontoKurz.get(b.konto_id)}</td>
                 <td class={b.betrag < 0 ? 'betrag minus' : 'betrag plus'}>{mitVorzeichen(b.betrag)}</td>
-                <td class="grund"><Herkunft b={b} alle={alle} belege={d.belege} /></td>
+                <td class="grund"><Herkunft b={b} alle={alle} belege={d.belege} zu={zu} /></td>
               </tr>
             ))}
             <tr class="summe"><td colSpan={5}>{K.summe(zeilen.length, euro(s.einnahmen), euro(s.ausgaben))}</td><td class="betrag">{mitVorzeichen(saldo)}</td><td /></tr>
@@ -238,7 +245,7 @@ function BuchungenSeite() {
             <li class="mkarte" key={b.id}>
               <span class="oben"><a class="name" href={adresse(`kasse/buchung/${b.id}`)}>{b.gegenpartei ?? K.umbuchungText}</a><b class={b.betrag < 0 ? 'betrag minus' : 'betrag plus'}>{mitVorzeichen(b.betrag)}</b></span>
               <span class="unterzeile">{datumKurz(b.datum)} · {kontoKurz.get(b.konto_id)}{b.kategorie_id ? ` · ${katName.get(b.kategorie_id)}` : ''}</span>
-              <span><Herkunft b={b} alle={alle} belege={d.belege} /></span>
+              <span><Herkunft b={b} alle={alle} belege={d.belege} zu={zu} /></span>
             </li>
           ))}
         </ul>
@@ -246,17 +253,17 @@ function BuchungenSeite() {
       </>}
       <p class="leise klein-text">{K.hinweis}</p>
       {!darf && <p class="leise klein-text">{K.nurLesen}</p>}
-      {dialog === 'buchung' && <BuchungDialog d={d} fertig={(id, hinweis) => { setDialog(null); if (id) { setNachHinweis(hinweis ?? null); setNeu(id); setJahr(geschaeftsjahr(heute())); laden(); } }} />}
-      {dialog === 'umbuchung' && <UmbuchungDialog d={d} fertig={ok => { setDialog(null); if (ok) { setMeldung({ ok: true, text: K.dialog.gebuchtKurz }); laden(); } }} />}
+      {dialog === 'buchung' && <BuchungDialog d={d} abgeschlossen={abschluss?.abgeschlossen} fertig={(id, hinweis) => { setDialog(null); if (id) { setNachHinweis(hinweis ?? null); setNeu(id); setJahr(geschaeftsjahr(heute())); laden(); } }} />}
+      {dialog === 'umbuchung' && <UmbuchungDialog d={d} abgeschlossen={abschluss?.abgeschlossen} fertig={ok => { setDialog(null); if (ok) { setMeldung({ ok: true, text: K.dialog.gebuchtKurz }); laden(); } }} />}
     </>
   );
 }
 
 /**
  * Buchung erfassen (Mockup K1, S2): Einnahme oder Ausgabe; „Umbuchung“ wechselt in den Umbuchungsdialog.
- * @param {{ d: Daten, fertig: (id: string | null, hinweis?: string) => void }} props
+ * @param {{ d: Daten, abgeschlossen?: number[], fertig: (id: string | null, hinweis?: string) => void }} props abgeschlossen: Jahre (K6b)
  */
-function BuchungDialog({ d, fertig }) {
+function BuchungDialog({ d, abgeschlossen, fertig }) {
   const D = K.dialog;
   const h = heute();
   const [f, setF] = useState(/** @type {import('../daten/kasse.js').BuchungFormular} */ ({
@@ -269,10 +276,11 @@ function BuchungDialog({ d, fertig }) {
   const [gezeigt, setGezeigt] = useState(false);
   const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
   const [sendet, setSendet] = useState(false);
-  if (umbuchung) return <UmbuchungDialog d={d} fertig={ok => fertig(ok ? '' : null)} />;
+  if (umbuchung) return <UmbuchungDialog d={d} abgeschlossen={abgeschlossen} fertig={ok => fertig(ok ? '' : null)} />;
   const p = pruefeBuchung(f, { heute: h, konten: d.konten, kategorien: d.kategorien });
   const wahlFehler = belegWahlFehler(liste, bestaetigt, !f.einnahme);
-  const ok = Object.keys(p).length === 0 && !wahlFehler;
+  const sperre = datumSperre(f.datum, abgeschlossen);
+  const ok = Object.keys(p).length === 0 && !wahlFehler && !sperre;
   const kat = d.kategorien.find(k => k.id === f.kategorie);
   const zweckMoeglich = !f.einnahme && (kat?.bereich === 'ideell' || kat?.bereich === 'zweckbetrieb');
   /** @param {Partial<typeof f>} x */
@@ -313,7 +321,7 @@ function BuchungDialog({ d, fertig }) {
         </div>
       </fieldset>
       <div class="grid2">
-        <Feld id="buchung-datum" label={D.datum} hilfe={D.datumHilfe} fehler={fehlerText('datum')}>
+        <Feld id="buchung-datum" label={D.datum} hilfe={D.datumHilfe} fehler={fehlerText('datum') ?? (gezeigt && sperre ? sperre : undefined)}>
           <input id="buchung-datum" type="date" max={h} value={f.datum} onInput={e => setze({ datum: e.currentTarget.value })} />
         </Feld>
         <Feld id="buchung-konto" label={D.konto} fehler={fehlerText('konto')}>
@@ -361,9 +369,9 @@ function Feld({ id, label, hilfe, fehler, children }) {
 
 /**
  * Umbuchung zwischen den Konten (Mockup K1, S3).
- * @param {{ d: Daten, fertig: (ok: boolean) => void }} props
+ * @param {{ d: Daten, abgeschlossen?: number[], fertig: (ok: boolean) => void }} props
  */
-function UmbuchungDialog({ d, fertig }) {
+function UmbuchungDialog({ d, abgeschlossen, fertig }) {
   const D = K.dialog;
   const h = heute();
   const bar = d.konten.find(k => k.art === 'bar');
@@ -383,7 +391,8 @@ function UmbuchungDialog({ d, fertig }) {
   const datumFehler = !datum ? 'fehlt' : !/^\d{4}-\d{2}-\d{2}$/.test(datum) ? 'format' : datum > h ? 'zukunft' : datum < stichtag ? 'vorStichtag' : null;
   const kontoFehler = von === nach ? 'gleich' : null;
   const betragFehler = !betrag.trim() ? 'fehlt' : cent === null || cent <= 0 ? 'format' : null;
-  const ok = !datumFehler && !kontoFehler && !betragFehler;
+  const sperre = datumSperre(datum, abgeschlossen);
+  const ok = !datumFehler && !sperre && !kontoFehler && !betragFehler;
   const stand = (/** @type {Konto | undefined} */ k) => k ? (d.staende.get(k.id) ?? k.anfangsbestand) : 0;
   return (
     <Dialog titel={D.arten.umbuchung} id="umbuchung-titel" knopf={D.umbuchungSpeichern} fehler={fehler} sendet={sendet} fertig={fertig}
@@ -403,7 +412,7 @@ function UmbuchungDialog({ d, fertig }) {
         <Feld id="umbuchung-nach" label={D.nach}>
           <select id="umbuchung-nach" value={nach} onChange={e => setNach(e.currentTarget.value)}>{d.konten.map(k => <option value={k.id} key={k.id}>{k.bezeichnung}</option>)}</select>
         </Feld>
-        <Feld id="umbuchung-datum" label={D.datum} fehler={gezeigt && datumFehler ? D.fehler.datum[datumFehler] : undefined}>
+        <Feld id="umbuchung-datum" label={D.datum} fehler={gezeigt && datumFehler ? D.fehler.datum[datumFehler] : gezeigt && sperre ? sperre : undefined}>
           <input id="umbuchung-datum" type="date" max={h} value={datum} onInput={e => setDatum(e.currentTarget.value)} />
         </Feld>
         <Feld id="umbuchung-betrag" label={D.betrag} hilfe={D.betragHilfe} fehler={gezeigt && betragFehler ? D.fehler.betrag[betragFehler] : undefined}>
@@ -426,6 +435,7 @@ function BuchungSeite({ id }) {
   const [namen, setNamen] = useState(/** @type {Map<string, string>} */ (new Map()));
   const [storno, setStorno] = useState(false);
   const [meldung, setMeldung] = useState(/** @type {{ ok: boolean, text: string } | null} */ (null));
+  const [abschluss] = useAbschluesse();
   const laden = () => {
     const client = supabase();
     if (!client) { setD(null); return; }
@@ -450,6 +460,7 @@ function BuchungSeite({ id }) {
   const gegen = d.gruppe.find(x => x.storno_von === b.id);
   const hindernis = stornoHindernis(b, d.gruppe);
   const darf = darfBuchen(rolle.value);
+  const zu = abschluss?.abgeschlossen.includes(b.jahr) ?? false;
   return (
     <>
       {pfad(b.nummer)}
@@ -458,6 +469,7 @@ function BuchungSeite({ id }) {
         {darf && hindernis === null && <button type="button" class="knopf sekundaer" onClick={() => setStorno(true)}><Icon name="storno" />{D.stornieren}</button>}
       </div>
       <Meldung m={meldung} />
+      <AbschlussHinweis jahr={b.jahr} a={abschluss} />
       <div class="grid2">
         <section class="box" aria-labelledby="buchung-art">
           <h2 id="buchung-art">{D.arten[b.art]}</h2>
@@ -468,7 +480,7 @@ function BuchungSeite({ id }) {
             {b.gegenpartei && <><dt>{D.gegenpartei}</dt><dd>{b.gegenpartei}</dd></>}
             <dt>{D.text}</dt><dd>{b.text}</dd>
             {kat && <><dt>{D.kategorie}</dt><dd>{kat.name}<span class="unterzeile">{K.bereiche[kat.bereich]}</span></dd></>}
-            <dt>{D.beleg}</dt><dd><BelegeAnBuchung buchung={b} meldung={setMeldung} /></dd>
+            <dt>{D.beleg}</dt><dd><BelegeAnBuchung buchung={b} meldung={setMeldung} gesperrt={zu} /></dd>
             {original && <><dt>{D.herkunft}</dt><dd><a href={adresse(`kasse/buchung/${original.id}`)}>{D.stornoVon(original.nummer)}</a></dd></>}
             {b.storno_grund && <><dt>{D.grund}</dt><dd>{b.storno_grund}</dd></>}
             {gegen && <><dt>{K.storniert}</dt><dd><a href={adresse(`kasse/buchung/${gegen.id}`)}>{D.storniertDurch(gegen.nummer)}</a></dd></>}
@@ -483,20 +495,21 @@ function BuchungSeite({ id }) {
           {b.zahlung_id && <p><a href={adresse('beitraege/zahlungen')}>{Texte.zahlungen.titel} → {Texte.zahlungen.reiter.zahlungen}</a></p>}
         </section>
       </div>
-      {storno && <StornoDialog b={b} fertig={neu => { setStorno(false); if (neu) { setMeldung({ ok: true, text: K.storno.erledigt }); laden(); } }} />}
+      {storno && <StornoDialog b={b} abgeschlossen={abschluss?.abgeschlossen} fertig={neu => { setStorno(false); if (neu) { setMeldung({ ok: true, text: K.storno.erledigt }); laden(); } }} />}
     </>
   );
 }
 
-/** Buchung stornieren (Mockup K1, S4) @param {{ b: Buchung, fertig: (ok: boolean) => void }} props */
-function StornoDialog({ b, fertig }) {
+/** Buchung stornieren (Mockup K1, S4); im abgeschlossenen Jahr nur mit Datum im offenen Jahr (K6b) @param {{ b: Buchung, abgeschlossen?: number[], fertig: (ok: boolean) => void }} props */
+function StornoDialog({ b, abgeschlossen, fertig }) {
   const S = K.storno;
   const h = heute();
   const [grund, setGrund] = useState('');
   const [datum, setDatum] = useState(h);
   const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
   const [sendet, setSendet] = useState(false);
-  const ok = grund.trim().length > 0 && grund.trim().length <= 200 && /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum >= b.datum && datum <= h;
+  const sperre = datumSperre(datum, abgeschlossen);
+  const ok = grund.trim().length > 0 && grund.trim().length <= 200 && /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum >= b.datum && datum <= h && !sperre;
   return (
     <Dialog titel={S.titel(b.nummer)} id="storno-titel" knopf={S.knopf} fehler={fehler} sendet={sendet} gesperrt={!ok} fertig={fertig}
       absenden={async () => {
@@ -514,6 +527,7 @@ function StornoDialog({ b, fertig }) {
       <DFeld id="storno-datum" label={S.datum} pflicht hilfe={S.datumHilfe}>
         <input id="storno-datum" type="date" min={b.datum} max={h} aria-describedby="storno-datum-hilfe" value={datum} onInput={e => setDatum(e.currentTarget.value)} />
       </DFeld>
+      {sperre && <span class="fehlertext" role="alert"><Icon name="warnung" />{sperre}</span>}
       {b.umbuchung_id && <p class="klein-text">{S.umbuchung}</p>}
       <p class="vorschau klein-text">{S.danach(mitVorzeichen(-b.betrag), datumKurz(datum || h))}</p>
     </Dialog>
