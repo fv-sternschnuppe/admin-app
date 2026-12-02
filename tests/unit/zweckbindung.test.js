@@ -158,3 +158,29 @@ describe('Zweckbindungen laden und schreiben', () => {
     expect(await fristSpeichern(client({ verein_intern: { error: { code: 'x' } } }), true)).toEqual({ fehler: 'fehler' });
   });
 });
+
+describe('Daten für die Oberfläche (K5b)', () => {
+  it('laden mit Kontoständen, Kategorien, Buchungen und Ämtern; abgeschnitten oder Fehler: null', async () => {
+    const { ladeZweckDaten } = await import('../../js/daten/zweckbindung.js');
+    const c = client({ kontostaende: { data: [{ stand: '128450' }, { stand: 8620 }] }, buchungen: { data: [], count: 0 } });
+    const d = await ladeZweckDaten(c, '2027-02-10');
+    expect(d?.kontostaende).toBe(137070);
+    expect(c.aufrufe).toContainEqual(['buchungen', 'gte', 'datum', '2024-01-01']);
+    expect(await ladeZweckDaten(client({ buchungen: { data: [], count: 3 } }), '2027-02-10')).toBeNull();
+    expect(await ladeZweckDaten(client({ aemter: { error: { code: '42501' } } }), '2027-02-10')).toBeNull();
+  });
+  it('Vorstand am Tag, bindbarer Betrag einer Spende, offener Teil einer Ausgabe', async () => {
+    const { vorstandAm, spendeBindbar, ausgabeOffen } = await import('../../js/daten/zweckbindung.js');
+    const aemter = [{ mitglied_id: 'a', von: '2026-01-01', bis: null }, { mitglied_id: 'a', von: '2026-01-01', bis: null }, { mitglied_id: 'b', von: '2026-01-01', bis: '2027-01-31' }, { mitglied_id: 'c', von: '2027-03-01', bis: null }];
+    expect(vorstandAm(aemter, '2027-01-15')).toBe(2);
+    expect(vorstandAm(aemter, '2027-02-10')).toBe(1);
+    const spende = { id: 'b11', nummer: '2027-0011', datum: '2027-02-03', betrag: 15000, art: 'einnahme', kategorie_id: 'k', gegenpartei: 'X', text: 'Y', storno_von: null };
+    const z = (/** @type {any} */ x) => ({ buchung_id: 'b11', aufgeloest_am: 't', aufloesung_grund: 'entfallen', verwendet: 4000, ...x });
+    expect(spendeBindbar(spende, [])).toBe(15000);
+    expect(spendeBindbar(spende, [z({ aufgeloest_am: null })])).toBeNull();
+    expect(spendeBindbar(spende, [z({}), z({ aufloesung_grund: 'fehler' })])).toBe(11000);
+    const ausgabe = { ...spende, id: 'b14', betrag: -21400, art: 'ausgabe' };
+    expect(ausgabeOffen(ausgabe, [{ id: 'v', zweckbindung_id: 'z', buchung_id: 'b14', betrag: 1400, zugeordnet_am: '', zugeordnet_von_mitglied: '', geloest_am: null, geloest_von_mitglied: null, loesung_grund: null },
+      { id: 'w', zweckbindung_id: 'z', buchung_id: 'b14', betrag: 9, zugeordnet_am: '', zugeordnet_von_mitglied: '', geloest_am: 't', geloest_von_mitglied: 'x', loesung_grund: 'x' }])).toBe(20000);
+  });
+});
