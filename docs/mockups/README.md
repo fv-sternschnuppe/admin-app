@@ -540,12 +540,14 @@ ausgeblendet, einschaltbar (F37).
 
 Quelle: [`k6-jahresrechnung.html`](k6-jahresrechnung.html). Geschäftsjahr 2027, abgeschlossen im Januar 2028, fiktive
 Daten. Satzung § 1 Abs. 4, § 7 Abs. 2, § 8, § 9; Konzept 2.3. Vorschläge zur Freigabe und offene Entscheidungen stehen
-oben im Mockup; die Sperre in der Datenbank entscheidet eine ADR.
+oben im Mockup; die Sperre in der Datenbank entscheidet eine ADR. **Entschieden:** der Kassenwart schließt allein ab
+(F38); Wiederöffnen nur mit Grund und Freigabe durch Vorsitz oder Stellvertretung, solange die Kassenprüfung offen ist
+(F39); Abschluss vor der Kassenprüfung (F40).
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|
 | S1 | **Kasse → Jahresrechnung**: Bestände je Konto, Einnahmen und Ausgaben je Bereich und Kategorie, gebundene Mittel; CSV, Drucken, Jahr abschließen | ![](k6-s1-jahresrechnung-hell.png) | ![](k6-s1-jahresrechnung-dunkel.png) |
 | S2 | **Jahr abschließen**: Prüfliste, Endbestände laut Kontoauszug und gezählter Barkasse bestätigen | ![](k6-s2-abschliessen-hell.png) | ![](k6-s2-abschliessen-dunkel.png) |
-| S3 | **Abgeschlossenes Jahr**: Hinweis, Buchungen gesperrt, Datum im Jahr abgelehnt; Vorschlag Wiederöffnen | ![](k6-s3-abgeschlossen-hell.png) | ![](k6-s3-abgeschlossen-dunkel.png) |
+| S3 | **Abgeschlossenes Jahr**: Hinweis, Buchungen gesperrt, Datum im Jahr abgelehnt; Wiederöffnen (F39) | ![](k6-s3-abgeschlossen-hell.png) | ![](k6-s3-abgeschlossen-dunkel.png) |
 | S4 | **Druckansicht A4**: Jahresrechnung für die Mitgliederversammlung | ![](k6-s4-druck-hell.png) | – |
 | S5 | **Mobil**: Jahresrechnung lesen (Vorsitz) | ![](k6-s5-mobil-hell.png) | ![](k6-s5-mobil-dunkel.png) |

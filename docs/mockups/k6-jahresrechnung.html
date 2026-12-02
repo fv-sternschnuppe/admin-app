@@ -524,7 +524,7 @@ tr.storniert td.ohne-strich { text-decoration: none; }
   <h1>Mockup K6 – Jahresrechnung &amp; Abschluss</h1>
   <p>Statischer Entwurf ohne Funktion, Rahmen und Farben aus G2, Kasse aus K1–K5. Alle Namen und Zahlen fiktiv (Geschäftsjahr 2027, abgeschlossen im Januar 2028). Neu ist <b>gestrichelt umrandet</b>. Satzung § 1 Abs. 4 (Geschäftsjahr = Kalenderjahr), § 7 Abs. 2 (Kassenwart, Jahresrechnung), § 9 (Kassenprüfung), § 8 (Mitgliederversammlung nimmt die Rechnung entgegen); Konzept 2.3. Technik (Sperre in der Datenbank) entscheidet eine ADR.</p>
   <p><b>Vorschläge zur Freigabe:</b> (1) Neuer Reiter <b>„Jahresrechnung“</b>: <b>Bestände</b> je Konto (Anfang, Einnahmen, Ausgaben, Umbuchungen, Ende), <b>Einnahmen und Ausgaben je steuerlichem Bereich und Kategorie</b> mit Ergebnis, <b>gebundene Mittel</b> zum 31.12. und frei verfügbar. (2) <b>Drucken/PDF</b> (A4 über den Browser) und <b>CSV</b> (alle Buchungen des Jahres mit Nummer, Datum, Konto, Betrag, Kategorie, Bereich, Gegenpartei, Text, Storno – ohne Belegdateien). (3) <b>Jahr abschließen</b> durch den Kassenwart mit Prüfliste (Belege, offene Auslagen, Beitragslauf) und <b>bestätigten Endbeständen</b> (Kontoauszug, gezählte Barkasse; Abweichung erst buchen). (4) Danach <b>gesperrt in der Datenbank</b>: keine Buchung, kein Beleg, keine Zuordnung mit Datum im Jahr; Fehler werden im Folgejahr storniert. (5) <b>Hinweis</b> auf die Besteuerungsgrenze im wirtschaftlichen Geschäftsbetrieb (§ 64 Abs. 3 AO). (6) Vorstand und Kassenprüfer lesen die Jahresrechnung. Umsetzung voraussichtlich <b>K6a</b> Datenbank (ADR: Sperre, Abschluss), <b>K6b</b> Oberfläche.</p>
-  <p><b>Zur Entscheidung:</b> (a) Abschließen allein durch den Kassenwart – oder mit Bestätigung durch Vorsitz/Stellvertretung? (b) Wiederöffnen eines abgeschlossenen Jahres erlauben (mit Grund und Vier-Augen-Prinzip, nur bis zur Kassenprüfung) – oder nie? (c) Abschluss vor oder erst nach der Kassenprüfung (K7)?</p>
+  <p><b>Entschieden (2026-12-02):</b> (a) Der <b>Kassenwart</b> schließt allein ab (F38). (b) <b>Wiederöffnen</b> nur mit Grund, beantragt vom Kassenwart und freigegeben von Vorsitz oder Stellvertretung, und nur solange die Kassenprüfung des Jahres nicht abgeschlossen ist (F39). (c) Abschluss <b>vor der Kassenprüfung</b> – die Kassenprüfer prüfen einen festen Stand (F40).</p>
 </div>
 <section class="screen desktop" id="s1-jahresrechnung">
   <span class="titel-mockup">S1 · Kasse → Jahresrechnung: Bestände, Bereiche, gebundene Mittel (Kassenwart, Jahr offen)</span>
@@ -668,7 +668,7 @@ tr.storniert td.ohne-strich { text-decoration: none; }
         <h2>Buchung erfassen</h2>
         <div class="feld"><label>Datum <span class="pflicht">*</span></label><input class="fehler" value="30.12.2027"><span class="fehlertext"><svg class="i"><use href="#i-warnung"/></svg>Das Geschäftsjahr 2027 ist abgeschlossen – bitte ein Datum ab 01.01.2028.</span></div>
       </div>
-      <p class="hinweis-klein">Wiederöffnen (Vorschlag): nur mit Grund, beantragt vom Kassenwart und freigegeben von Vorsitz oder Stellvertretung; vor der Mitgliederversammlung nur, solange die Kassenprüfung (K7) noch nicht abgeschlossen ist.</p>
+      <p class="hinweis-klein">Wiederöffnen (F39): nur mit Grund, beantragt vom Kassenwart und freigegeben von Vorsitz oder Stellvertretung; nur solange die Kassenprüfung des Jahres (K7) noch nicht abgeschlossen ist.</p>
     </main>
   </div>
 </section>

@@ -165,7 +165,8 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Kassenprüfung** (§ 9): Der Schriftwart ist laut Satzung zugleich Kassenprüfer. Er bekommt Lesezugriff auf alle
   Buchungen und Belege und kann Prüfvermerke setzen (Stichprobe, Bemerkung, Prüfbericht für die MV).
 - **Abschluss eines Jahres:** gebuchte Jahre lassen sich sperren; Korrekturen danach nur als Storno-/Gegenbuchung
-  (Nachvollziehbarkeit).
+  (Nachvollziehbarkeit). Der Kassenwart schließt vor der Kassenprüfung ab (F38, F40); Wiederöffnen nur mit Freigabe
+  durch Vorsitz oder Stellvertretung, solange die Kassenprüfung offen ist (F39).
 
 ### 2.4 Spenden & Zuwendungsbestätigungen
 
@@ -634,6 +635,9 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F35 | Wer pflegt Zweckbindungen? | nur der Kassenwart (anlegen, zuordnen, lösen, auflösen); der Vorstand liest (Mockup K5, ADR 0021; 2026-12-02) |
 | F36 | Ausgabe einer Zweckbindung zuordnen | schon beim Buchen („aus Zweckbindung“) und nachträglich in der Bindung (Mockup K5; 2026-12-02) |
 | F37 | Frist der zeitnahen Mittelverwendung (§ 55 Abs. 1 Nr. 5 AO) | vorerst ausgeblendet, bis der Steuerberater die Freigrenze von 45.000 € Einnahmen bestätigt; einschaltbar (Mockup K5, ADR 0021; 2026-12-02) |
+| F38 | Wer schließt ein Geschäftsjahr ab? | der Kassenwart allein, nach Prüfliste und bestätigten Endbeständen (Mockup K6; 2026-12-02) |
+| F39 | Abgeschlossenes Jahr wieder öffnen | nur mit Grund, beantragt vom Kassenwart, freigegeben von Vorsitz oder Stellvertretung, und nur solange die Kassenprüfung des Jahres nicht abgeschlossen ist (Mockup K6; 2026-12-02) |
+| F40 | Abschluss vor oder nach der Kassenprüfung | vorher – die Kassenprüfer prüfen einen festen Stand (Mockup K6; 2026-12-02) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
