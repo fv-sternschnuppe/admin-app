@@ -556,7 +556,8 @@ oben im Mockup; die Sperre in der Datenbank entscheidet eine ADR. **Entschieden:
 
 Quelle: [`k7-kassenpruefung.html`](k7-kassenpruefung.html). Geschäftsjahr 2027, geprüft im Februar 2028, fiktive Daten.
 Satzung § 7 Abs. 1 d, § 9 Abs. 1; Konzept 2.3, F39, F40. **Entschieden:** Kassenprüfer ist das Vorstandsamt Schriftwart
-(F41). Vorschläge zur Freigabe und offene Entscheidungen stehen oben im Mockup; die Technik entscheidet eine ADR.
+(F41); Prüfvermerke nur für abgeschlossene Jahre (F42); Stichprobe frei mit Filter „Ausgaben ab Betrag“ (F43); abgeschlossene
+Prüfung nicht wieder öffnen (F44). Vorschläge zur Freigabe und offene Entscheidungen stehen oben im Mockup; die Technik entscheidet eine ADR.
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|

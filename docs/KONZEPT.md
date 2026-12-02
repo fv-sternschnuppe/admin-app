@@ -644,6 +644,9 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F39 | Abgeschlossenes Jahr wieder öffnen | nur mit Grund, beantragt vom Kassenwart, freigegeben von Vorsitz oder Stellvertretung, und nur solange die Kassenprüfung des Jahres nicht abgeschlossen ist (Mockup K6; 2026-12-02) |
 | F40 | Abschluss vor oder nach der Kassenprüfung | vorher – die Kassenprüfer prüfen einen festen Stand (Mockup K6; 2026-12-02) |
 | F41 | Wer ist Kassenprüfer? (Kap. 9 Nr. 1) | das Vorstandsamt Schriftwart (§ 7 Abs. 1 d) – keine Prüfer außerhalb des Vorstands; die App gibt dem Amt die Prüfrechte (Mockup K7; 2026-12-02) |
+| F42 | Prüfvermerke wann? | nur für abgeschlossene Geschäftsjahre (nach F40), keine Zwischenprüfung in der App (Mockup K7; 2026-12-02) |
+| F43 | Stichprobe der Kassenprüfung | wählt der Prüfer frei, mit Filter „Ausgaben ab Betrag“; keine Zufallsauswahl durch die App (Mockup K7; 2026-12-02) |
+| F44 | Abgeschlossene Kassenprüfung wieder öffnen | nie – der Bericht ist der Mitgliederversammlung vorgelegt; damit endet auch das Wiederöffnen des Jahres (F39) (Mockup K7; 2026-12-02) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
