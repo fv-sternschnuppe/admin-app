@@ -24,6 +24,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0017](0017-lastschrift.md) | SEPA-Lastschrift: Mandate, Online-Mandat, Lastschriftläufe | Angenommen |
 | [0018](0018-kasse-buchungen.md) | Kasse: Konten und Buchungen | Angenommen |
 | [0019](0019-belege.md) | Belege in einem privaten Storage-Bucket | Angenommen |
+| [0020](0020-auslagenersatz.md) | Auslagenersatz: Antrag, Freigabe durch ein anderes Vorstandsmitglied, Erstattung | Vorgeschlagen |
 
 ## Vorlage
 
