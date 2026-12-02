@@ -509,7 +509,7 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 
 1. **Kassenprüfer im Vorstand** (§ 7 Abs. 1d): Der Schriftwart ist zugleich Kassenprüfer und damit Teil des Vorstands,
    der geprüft und entlastet wird. Die App bildet das so ab (Lesezugriff + Prüfvermerke); unabhängige Kassenprüfer
-   wären üblicher.
+   wären üblicher. *Entschieden (F41):* Kassenprüfer ist das Vorstandsamt Schriftwart, keine Prüfer außerhalb.
 2. **Unterschiedliche Bezugsgrößen für ⅔-Mehrheiten:** „anwesende Personen“ (§ 5 Abs. 2), „anwesende
    Stimmberechtigte“ (§ 8 Abs. 6), „anwesende Mitglieder“ (§ 10 Abs. 1). Die App rechnet je Beschlussart mit der
    jeweiligen Bezugsgröße und zeigt sie an.
@@ -643,6 +643,10 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F38 | Wer schließt ein Geschäftsjahr ab? | der Kassenwart allein, nach Prüfliste und bestätigten Endbeständen (Mockup K6; 2026-12-02) |
 | F39 | Abgeschlossenes Jahr wieder öffnen | nur mit Grund, beantragt vom Kassenwart, freigegeben von Vorsitz oder Stellvertretung, und nur solange die Kassenprüfung des Jahres nicht abgeschlossen ist (Mockup K6; 2026-12-02) |
 | F40 | Abschluss vor oder nach der Kassenprüfung | vorher – die Kassenprüfer prüfen einen festen Stand (Mockup K6; 2026-12-02) |
+| F41 | Wer ist Kassenprüfer? (Kap. 9 Nr. 1) | das Vorstandsamt Schriftwart (§ 7 Abs. 1 d) – keine Prüfer außerhalb des Vorstands; die App gibt dem Amt die Prüfrechte (Mockup K7; 2026-12-02) |
+| F42 | Prüfvermerke wann? | nur für abgeschlossene Geschäftsjahre (nach F40), keine Zwischenprüfung in der App (Mockup K7; 2026-12-02) |
+| F43 | Stichprobe der Kassenprüfung | wählt der Prüfer frei, mit Filter „Ausgaben ab Betrag“; keine Zufallsauswahl durch die App (Mockup K7; 2026-12-02) |
+| F44 | Abgeschlossene Kassenprüfung wieder öffnen | nie – der Bericht ist der Mitgliederversammlung vorgelegt; damit endet auch das Wiederöffnen des Jahres (F39) (Mockup K7; 2026-12-02) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

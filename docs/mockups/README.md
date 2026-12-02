@@ -551,3 +551,19 @@ oben im Mockup; die Sperre in der Datenbank entscheidet eine ADR. **Entschieden:
 | S3 | **Abgeschlossenes Jahr**: Hinweis, Buchungen gesperrt, Datum im Jahr abgelehnt; Wiederöffnen (F39) | ![](k6-s3-abgeschlossen-hell.png) | ![](k6-s3-abgeschlossen-dunkel.png) |
 | S4 | **Druckansicht A4**: Jahresrechnung für die Mitgliederversammlung | ![](k6-s4-druck-hell.png) | – |
 | S5 | **Mobil**: Jahresrechnung lesen (Vorsitz) | ![](k6-s5-mobil-hell.png) | ![](k6-s5-mobil-dunkel.png) |
+
+## K7 – Kassenprüfung
+
+Quelle: [`k7-kassenpruefung.html`](k7-kassenpruefung.html). Geschäftsjahr 2027, geprüft im Februar 2028, fiktive Daten.
+Satzung § 7 Abs. 1 d, § 9 Abs. 1; Konzept 2.3, F39, F40. **Entschieden:** Kassenprüfer ist das Vorstandsamt Schriftwart
+(F41); Prüfvermerke nur für abgeschlossene Jahre (F42); Stichprobe frei mit Filter „Ausgaben ab Betrag“ (F43); abgeschlossene
+Prüfung nicht wieder öffnen (F44). Vorschläge zur Freigabe und offene Entscheidungen stehen oben im Mockup; die Technik entscheidet eine ADR.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Kasse → Kassenprüfung**: Fortschritt, Prüfpunkte, Stichprobe „Ausgaben ab“, Prüfstand je Buchung (Kassenprüfer) | ![](k7-s1-pruefung-hell.png) | ![](k7-s1-pruefung-dunkel.png) |
+| S2 | **Buchung mit Prüfvermerk**: geprüft oder Rückfrage an den Kassenwart | ![](k7-s2-vermerk-hell.png) | ![](k7-s2-vermerk-dunkel.png) |
+| S3 | **Kassenwart**: offene Rückfrage bei den Buchungen, Antwort | ![](k7-s3-antworten-hell.png) | ![](k7-s3-antworten-dunkel.png) |
+| S4 | **Prüfung abschließen**: Ergebnis, Feststellungen, Empfehlung zur Entlastung | ![](k7-s4-abschliessen-hell.png) | ![](k7-s4-abschliessen-dunkel.png) |
+| S5 | **Prüfbericht A4** für die Mitgliederversammlung | ![](k7-s5-bericht-hell.png) | – |
+| S6 | **Mobil**: Rückfragen beantworten (Kassenwart) | ![](k7-s6-mobil-hell.png) | ![](k7-s6-mobil-dunkel.png) |
