@@ -81,14 +81,29 @@ end $$;
 create trigger belege_pruefen before insert on public.belege
   for each row execute function intern.beleg_pruefen();
 
--- Unveränderlich – nur die Spalten des Zurückziehens ändern die Funktionen dafür (Kennzeichen in der Transaktion);
--- kein Löschen, kein Leeren, auch nicht im SQL Editor. Die Löschung nach Fristablauf bekommt mit D2 eine eigene Funktion.
+-- Unveränderlich – nur die Spalten des Zurückziehens ändern die Funktionen dafür (Kennzeichen in der Transaktion), und
+-- auch dann nur in den erlaubten Übergängen (Antrag, Rücknahme, Freigabe durch eine andere Person) – so gilt das
+-- Vier-Augen-Prinzip auch im SQL Editor. Kein Löschen, kein Leeren. Die Löschung nach Fristablauf und das Leeren der
+-- Personen bei der Anonymisierung bekommen mit D2 eigene Wege.
 create function intern.beleg_unveraenderlich() returns trigger
   language plpgsql set search_path = '' as $$
 begin
   if tg_op = 'UPDATE' and current_setting('intern.beleg_rueckzug', true) = 'an'
      and (new.id, new.buchung_id, new.pfad, new.typ, new.groesse, new.sha256, new.art, new.hochgeladen_am, new.hochgeladen_von_mitglied)
-         is not distinct from (old.id, old.buchung_id, old.pfad, old.typ, old.groesse, old.sha256, old.art, old.hochgeladen_am, old.hochgeladen_von_mitglied) then
+         is not distinct from (old.id, old.buchung_id, old.pfad, old.typ, old.groesse, old.sha256, old.art, old.hochgeladen_am, old.hochgeladen_von_mitglied)
+     and (
+       -- Antrag
+       (old.rueckzug_beantragt_am is null and new.rueckzug_beantragt_am is not null and new.rueckzug_grund is not null
+        and new.rueckzug_beantragt_von is not null and new.rueckzug_freigegeben_am is null and new.rueckzug_freigegeben_von is null)
+       -- Rücknahme (nur vor der Freigabe)
+       or (old.rueckzug_beantragt_am is not null and old.rueckzug_freigegeben_am is null and new.rueckzug_beantragt_am is null
+           and new.rueckzug_grund is null and new.rueckzug_beantragt_von is null and new.rueckzug_freigegeben_am is null)
+       -- Freigabe durch eine andere Person
+       or (old.rueckzug_beantragt_am is not null and old.rueckzug_freigegeben_am is null
+           and (new.rueckzug_grund, new.rueckzug_beantragt_am, new.rueckzug_beantragt_von)
+               is not distinct from (old.rueckzug_grund, old.rueckzug_beantragt_am, old.rueckzug_beantragt_von)
+           and new.rueckzug_freigegeben_am is not null and new.rueckzug_freigegeben_von is not null
+           and new.rueckzug_freigegeben_von is distinct from old.rueckzug_beantragt_von)) then
     return new;
   end if;
   raise exception 'Belege werden nicht geändert oder gelöscht – falsche Dateien zurückziehen.' using errcode = '42501';
@@ -257,7 +272,7 @@ create trigger protokoll after insert or update or delete on public.belege
 create policy belege_lesen on storage.objects for select to authenticated
   using (bucket_id = 'belege' and ((select intern.ist_vorstand()) or (select intern.ist_admin())));
 create policy belege_hochladen on storage.objects for insert to authenticated
-  with check (bucket_id = 'belege' and (select intern.hat_amt('kassenwart'))
+  with check (bucket_id = 'belege' and (select intern.hat_amt('kassenwart')) and not intern.beleg_zugeordnet(name)
               and name ~ '^[0-9]{4}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|pdf)$');
 create policy belege_loeschen on storage.objects for delete to authenticated
   using (bucket_id = 'belege' and (
