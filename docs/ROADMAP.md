@@ -111,7 +111,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| S1 | Spender & Spenden | Spender (Mitglied oder extern), Spende aus Buchung, Sachspende mit Wertermittlung | Spende erfassen, beim Spender sichtbar |
+| S1a | Spender & Spenden: Datenbank | ADR 0024: `spender` (Mitglied verknüpft oder extern mit Name und Anschrift), `spenden` (Geld aus Einnahme, auch geteilt; Sach mit Wertermittlung; anonym möglich; Storno mit Grund); Funktionen; kein Storno einer Einnahme mit Spenden; `js/regeln/spenden.js`, `js/daten/spenden.js` | pgTAP: Spende nicht über die Einnahme, nicht aus Mitgliedsbeiträgen; nur berechtigte Ämter schreiben; Sachspende ohne Buchung |
+| S1b 🎨 | Spender & Spenden: Oberfläche | nach Mockup [S1](mockups/s1-spenden.html): Bereich „Spenden“ mit Liste, offenen Spendeneingängen, Spende erfassen, Spender ansehen und anlegen; Spenden am Mitglied | Spende erfassen, beim Spender sichtbar |
 | S2 🎨 | Zuwendungsbestätigungen | Finanzamt und Bescheid in den nicht öffentlichen Vereinsdaten; Einzel- und Sammelbestätigung nach amtlichem Muster, laufende Nummer, Doppel gespeichert, Vereinfachter Nachweis ≤ 300 € | Bestätigung als PDF; Nummer läuft weiter |
 | F1 🎨 | Förderwünsche | Wunsch erfassen, Status, Beschlussverweis, Kategorie nach § 2 Abs. 2 | Wunsch „Bewegungsbaustelle“ bis „beschlossen“ |
 | F2 | Umsetzung & Mittelverwendung | Projekt mit Budget, Ausgaben/Weiterleitung an den Träger zuordnen, Abrechnung, Übersicht für den Jahresbericht | Projekt abrechnen, Übersicht zeigt Verwendung |
@@ -172,6 +173,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-12-01: M3 geteilt in M3a (Datenbank) und M3b (Oberfläche).
 - 2026-12-01: M2 geteilt in M2a (Datenbank) und M2b (Oberfläche).
 - 2026-12-01: Ansicht „Verlauf“ aus G6 nach M2 verschoben (braucht die Detailseite des Mitglieds).
+- 2026-12-02: S1 geteilt in S1a (Datenbank, ADR 0024) und S1b (Oberfläche, Mockup S1).
 - 2026-12-02: K7 geteilt in K7a (Datenbank, ADR 0023) und K7b (Oberfläche, Mockup K7).
 - 2026-12-02: K6 geteilt in K6a (Datenbank, ADR 0022) und K6b (Oberfläche, Mockup K6); Entscheidungen F38–F40 zum Mockup K6.
 - 2026-12-02: K5 geteilt in K5a (Datenbank, ADR 0021) und K5b (Oberfläche, Mockup K5).
