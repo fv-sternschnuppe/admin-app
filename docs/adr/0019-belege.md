@@ -189,3 +189,24 @@ Ausgaben ohne Beleg; Druckvorlage Eigenbeleg.
   Zielgröße, Pfad, Prüfsumme, Hoch- und Herunterladen (fester Typ), Entfernen, Zurückziehen. Das Neukodieren mit
   `<canvas>` folgt in der Oberfläche (K2b).
 
+## Nachtrag K2b (Umsetzung)
+
+- **Pflicht bei Ausgaben** ist eingeschaltet: `intern.buchen` lehnt eine Ausgabe ohne Beleg ab (Migration
+  `belegpflicht`); Einnahmen, Umbuchungen, Gegenbuchungen und automatische Buchungen bleiben ohne Beleg möglich.
+- **Dialog „Buchung erfassen“ und „Beleg nachreichen“:** „Foto aufnehmen“ und „Datei wählen“; Bilder werden mit
+  `createImageBitmap` (Ausrichtung übernommen) und `<canvas>` neu als JPEG kodiert, PDF unverändert; Vorschau mit
+  Bestätigung, je Datei „ist ein Eigenbeleg“. Hochgeladen wird erst beim Speichern; scheitert die Buchung, entfernt die
+  App die Dateien wieder.
+- **Anzeige:** Fotos als Vorschaubild (`blob:`), PDF zum **Herunterladen** statt eingebetteter Vorschau – deshalb kein
+  `frame-src blob:`; die CSP hat `img-src … blob:` und `object-src 'none'`. Signierte URLs werden nicht gebraucht.
+- **„Beleg fehlt“** in der Liste und der Buchungsansicht nach `belegFehlt` (nicht bei stornierten Buchungen);
+  „Zurückziehen …“ und „Antrag zurücknehmen“ für den Kassenwart, „Freigeben …“ nur für Vorsitz und Stellvertretung,
+  wenn sie nicht selbst beantragt haben (`darfRueckzugFreigeben`, nur Anzeige).
+- **Liegengebliebene Dateien:** Bei freigegeben zurückgezogenen Belegen prüft die App beim Laden, ob die Datei noch im
+  Speicher liegt (`dateiVorhanden`), und bietet Kassenwart, Vorsitz und Stellvertretung „Datei löschen“ an. Scheitert
+  das Aufräumen nach einem Fehler beim Buchen, meldet die App es; Dateien ohne Beleg findet die Abfrage in SUPABASE.md
+  (Löschung nach Frist mit D2). PDFs werden nicht verändert – ihre Metadaten (z. B. Autor) bleiben; der Hinweis an der
+  Upload-Stelle bittet, sie ohne solche Angaben zu speichern. Fotos über 30 MB lehnt die App vor dem Neukodieren ab.
+- **Eigenbeleg:** Druckvorlage `#/kasse/eigenbeleg` (leer) bzw. `#/kasse/buchung/<id>/eigenbeleg` (mit Nummer,
+  Datum, Betrag, Konto, Empfänger, Zweck); Grund, Ort/Datum und Unterschriften von Hand.
+

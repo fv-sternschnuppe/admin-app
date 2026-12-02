@@ -126,9 +126,15 @@ describe('Daten der Kasse', () => {
     const d = await ladeKasse(c, 2027);
     expect(d?.staende.get('giro')).toBe(1234);
     expect(d?.spaetereStornos).toEqual([]);
+    expect(d?.belege.size).toBe(0);
+    const mit = await ladeKasse(client({ belege: { data: [{ buchung_id: 'b1', rueckzug_freigegeben_am: null }, { buchung_id: 'b1', rueckzug_freigegeben_am: '2027-03-01T10:00:00Z' }], count: 2 } }), 2027);
+    expect(mit?.belege.get('b1')).toHaveLength(2);
     expect(c.aufrufe).toContainEqual(['buchungen', 'eq', 'jahr', 2027]);
     expect(c.aufrufe).toContainEqual(['buchungen', 'gt', 'jahr', 2027]);
+    expect(c.aufrufe).toContainEqual(['belege', 'eq', 'buchungen.jahr', 2027]);
     expect(await ladeKasse(client({ buchungen: { data: [], count: 5 } }), 2027)).toBeNull();
+    expect(await ladeKasse(client({ belege: { data: [], count: 3 } }), 2027)).toBeNull();
+    expect(await ladeKasse(client({ belege: { error: { code: '42501' } } }), 2027)).toBeNull();
     expect(await ladeKasse(client({ konten: { error: { code: '42501' } } }), 2027)).toBeNull();
   });
   it('Buchung prüfen', () => {

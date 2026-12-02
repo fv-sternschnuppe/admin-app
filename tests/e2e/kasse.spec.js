@@ -28,14 +28,26 @@ const BUCHUNGEN = [
   buchung({ id: 'b08', nummer: '2027-0008', datum: '2027-01-20', betrag: 4000, kategorie_id: 'k-spenden', gegenpartei: 'Emil Regenbogen', text: 'Spende' }),
   buchung({ id: 'b15', nummer: '2027-0015', datum: '2027-01-25', betrag: -4000, art: 'storno', kategorie_id: 'k-spenden', gegenpartei: 'Emil Regenbogen', text: 'Storno zu 2027-0008', storno_von: 'b08', storno_grund: 'doppelt erfasst' }),
 ];
+/** Kleinstes PNG (1×1, weiß) und PDF – Beispieldateien für Belege */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==', 'base64');
+const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
+/** @param {Partial<Record<string, any>>} x */
+const beleg = x => ({
+  id: 'bl1', buchung_id: 'b14', pfad: '2027/00000000-0000-4000-8000-000000000001.jpg', typ: 'image/jpeg', groesse: 312000, sha256: 'a'.repeat(64), art: 'beleg',
+  hochgeladen_am: '2027-02-09T18:00:00Z', hochgeladen_von_mitglied: 'm-carla', rueckzug_grund: null, rueckzug_beantragt_am: null, rueckzug_beantragt_von: null,
+  rueckzug_freigegeben_am: null, rueckzug_freigegeben_von: null, ...x,
+});
+const BELEGE = [beleg({})];
 
 /**
- * Tabellen und Funktionen der Kasse nachbilden; liefert die geschriebenen Anfragen.
+ * Tabellen, Funktionen und Speicher der Kasse nachbilden; liefert die geschriebenen Anfragen.
  * @param {import('@playwright/test').Page} page
  * @param {any[]} [zusatz] weitere Buchungen
  * @param {any[]} [konten] statt KONTEN
+ * @param {any[]} [belege] statt BELEGE
+ * @param {string[]} [liegt] Dateinamen, die nach dem Zurückziehen noch im Speicher liegen
  */
-async function kasseNachbilden(page, zusatz = [], konten = KONTEN) {
+async function kasseNachbilden(page, zusatz = [], konten = KONTEN, belege = BELEGE, liegt = /** @type {string[]} */ ([])) {
   /** @type {{ ziel: string, methode: string, inhalt: any }[]} */
   const geschrieben = [];
   const buchungen = [...zusatz, ...BUCHUNGEN];
@@ -57,11 +69,35 @@ async function kasseNachbilden(page, zusatz = [], konten = KONTEN) {
     if (stornoVon) { const ids = stornoVon.slice(4, -1).split(','); return route.fulfill({ json: buchungen.filter(b => b.storno_von && ids.includes(b.storno_von)) }); }
     return route.fulfill({ json: buchungen });
   });
+  await page.route(`${SUPABASE}/rest/v1/belege*`, route => {
+    const ids = new URL(route.request().url()).searchParams.get('buchung_id');
+    return route.fulfill({ json: ids ? belege.filter(b => ids.slice(4, -1).split(',').includes(b.buchung_id)) : belege.map(b => ({ ...b, buchungen: { jahr: 2027 } })) });
+  });
+  await page.route(`${SUPABASE}/storage/v1/object/list/belege`, route => {
+    const name = route.request().postDataJSON().search;
+    return route.fulfill({ json: liegt.includes(name) ? [{ name }] : [] });
+  });
+  await page.route(`${SUPABASE}/storage/v1/object/belege**`, route => {
+    const req = route.request();
+    const pfad = new URL(req.url()).pathname.split('/object/belege/')[1] ?? '';
+    if (req.method() === 'GET') return route.fulfill({ body: pfad.endsWith('.pdf') ? PDF : PNG, contentType: 'text/html' });
+    if (req.method() === 'DELETE') {
+      const inhalt = req.postDataJSON();
+      geschrieben.push({ ziel: 'speicher', methode: 'DELETE', inhalt });
+      return route.fulfill({ json: inhalt.prefixes.map((/** @type {string} */ name) => ({ name })) });
+    }
+    // Upload als multipart/form-data: Typ des Dateiteils (übernimmt der Speicher als mimetype)
+    const typ = req.postDataBuffer()?.toString('latin1').match(/Content-Type: ([^\r\n]+)/i)?.[1];
+    geschrieben.push({ ziel: 'speicher', methode: req.method(), inhalt: { pfad, typ } });
+    return route.fulfill({ json: { Key: `belege/${pfad}` } });
+  });
   await page.route(`${SUPABASE}/rest/v1/rpc/*`, route => {
     const name = new URL(route.request().url()).pathname.split('/').pop() ?? '';
     const inhalt = route.request().postDataJSON();
     geschrieben.push({ ziel: name, methode: 'POST', inhalt });
     if (name === 'buchen') buchungen.unshift(buchung({ id: 'neu', nummer: '2027-0016', datum: inhalt.datum, betrag: inhalt.betrag, art: 'ausgabe', kategorie_id: inhalt.kategorie, gegenpartei: inhalt.gegenpartei, text: inhalt.text }));
+    if (name === 'beleg_rueckzug_freigeben') return route.fulfill({ json: belege.find(b => b.id === inhalt.beleg)?.pfad ?? '' });
+    if (name.startsWith('beleg_')) return route.fulfill({ status: 204 });
     return route.fulfill({ json: 'neu' });
   });
   return geschrieben;
@@ -117,10 +153,24 @@ test('Buchung erfassen: Prüfung, Kategorie nach Richtung, Nummer für den Beleg
   await dialog.getByLabel('Text').fill('Bausteine für die Igelgruppe');
   await dialog.getByLabel('Kategorie').selectOption({ label: 'Anschaffungen für die Kita' });
   await expect(dialog.getByText('Bereich: ideeller Bereich')).toBeVisible();
-  await expect(dialog.getByText(/Beleg anhängen folgt mit K2/)).toBeVisible();
+  // Ausgabe nur mit Beleg (K2b): Foto wählen, Vorschau bestätigen
+  await dialog.getByRole('button', { name: 'Buchung speichern' }).click();
+  await expect(dialog.getByText('Bitte einen Beleg anhängen – ohne Quittung einen Eigenbeleg.')).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Vorlage Eigenbeleg' })).toHaveAttribute('href', '#/kasse/eigenbeleg');
+  await dialog.getByLabel('Datei wählen').setInputFiles({ name: 'IMG_2041 Quittung.png', mimeType: 'image/png', buffer: PNG });
+  await expect(dialog.getByRole('img', { name: 'Vorschau Beleg 1' })).toBeVisible();
+  await expect(dialog.getByText(/^Foto, 1 KB$/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Buchung speichern' }).click();
+  await expect(dialog.getByText('Bitte die Vorschau prüfen und bestätigen.')).toBeVisible();
+  await dialog.getByLabel(/Vorschau geprüft/).check();
   await dialog.getByRole('button', { name: 'Buchung speichern' }).click();
   await expect(dialog).toBeHidden();
-  expect(geschrieben).toContainEqual({ ziel: 'buchen', methode: 'POST', inhalt: { datum: '2027-02-09', konto: 'giro', betrag: -21400, kategorie: 'k-kita', gegenpartei: 'Spielzeugkiste Wildeshausen', text: 'Bausteine für die Igelgruppe', belege: [] } });
+  const hoch = geschrieben.find(g => g.ziel === 'speicher');
+  expect(hoch?.inhalt.pfad).toMatch(/^2027\/[0-9a-f-]{36}\.jpg$/);
+  expect(hoch?.inhalt.typ).toBe('image/jpeg');
+  const b = geschrieben.find(g => g.ziel === 'buchen')?.inhalt;
+  expect(b).toMatchObject({ datum: '2027-02-09', konto: 'giro', betrag: -21400, kategorie: 'k-kita', gegenpartei: 'Spielzeugkiste Wildeshausen', text: 'Bausteine für die Igelgruppe' });
+  expect(b.belege).toEqual([{ pfad: hoch?.inhalt.pfad, sha256: expect.stringMatching(/^[0-9a-f]{64}$/), art: 'beleg' }]);
   await expect(page.getByRole('status').filter({ hasText: 'Gebucht als 2027-0016' })).toBeVisible();
   // Einnahme: andere Kategorien
   await page.getByRole('button', { name: 'Buchung erfassen' }).first().click();
@@ -259,4 +309,96 @@ test('Konto einrichten: Hinweis, Einrichten bucht nach (K1c)', async ({ page }) 
   await dialog.getByRole('button', { name: 'Einrichten' }).click();
   await expect(dialog).toBeHidden();
   expect(geschrieben).toContainEqual({ ziel: 'konto_einrichten', methode: 'POST', inhalt: { konto: 'giro', anfangsbestand: 102000, stichtag: '2027-01-01' } });
+});
+
+test('Belege: „Beleg fehlt“, ansehen, nachreichen als PDF, Zurückziehen beantragen (K2b)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  const geschrieben = await kasseNachbilden(page);
+  await page.goto('./#/kasse');
+  const tabelle = page.locator('table.buchungen');
+  await expect(tabelle.getByRole('row', { name: /2027-0012/ })).toContainText('Beleg fehlt');
+  await expect(tabelle.getByRole('row', { name: /2027-0009/ })).toContainText('Beleg fehlt');
+  await expect(tabelle.getByRole('row', { name: /2027-0014/ })).not.toContainText('Beleg fehlt');
+  await expect(tabelle.getByRole('row', { name: /2027-0013/ })).not.toContainText('Beleg fehlt');
+  // Beleg ansehen und Zurückziehen beantragen
+  await page.goto('./#/kasse/buchung/b14');
+  await expect(page.getByRole('img', { name: 'Vorschau Beleg 1' })).toBeVisible();
+  await expect(page.getByText('Beleg · Foto, 305 KB')).toBeVisible();
+  await page.getByRole('button', { name: 'Zurückziehen …' }).click();
+  const rz = page.getByRole('dialog', { name: 'Beleg zurückziehen' });
+  await expect(rz.getByRole('button', { name: 'Beantragen' })).toBeDisabled();
+  await rz.getByLabel('Grund').fill('falsches Foto');
+  await rz.getByRole('button', { name: 'Beantragen' }).click();
+  await expect(rz).toBeHidden();
+  expect(geschrieben).toContainEqual({ ziel: 'beleg_rueckzug_beantragen', methode: 'POST', inhalt: { beleg: 'bl1', grund: 'falsches Foto' } });
+  await expect(page.getByRole('status').filter({ hasText: 'Zurückziehen beantragt.' })).toBeVisible();
+  // nachreichen als PDF
+  await page.goto('./#/kasse/buchung/b12');
+  await expect(page.locator('.belege-an-buchung')).toContainText('Beleg fehlt');
+  await page.getByRole('button', { name: 'Beleg nachreichen …' }).click();
+  const nr = page.getByRole('dialog', { name: 'Beleg zu 2027-0012 nachreichen' });
+  await nr.getByLabel('Datei wählen').setInputFiles({ name: 'rechnung.pdf', mimeType: 'application/pdf', buffer: PDF });
+  await expect(nr.getByText(/^PDF, 1 KB$/)).toBeVisible();
+  await nr.getByLabel(/ist ein Eigenbeleg/).check();
+  await nr.getByLabel(/Vorschau geprüft/).check();
+  await nr.getByRole('button', { name: 'Anhängen' }).click();
+  await expect(nr).toBeHidden();
+  const anh = geschrieben.find(g => g.ziel === 'beleg_anhaengen')?.inhalt;
+  expect(anh).toMatchObject({ buchung: 'b12', art: 'eigenbeleg' });
+  expect(anh.pfad).toMatch(/^2027\/[0-9a-f-]{36}\.pdf$/);
+  expect(geschrieben.find(g => g.ziel === 'speicher' && g.methode === 'POST')?.inhalt).toMatchObject({ pfad: anh.pfad, typ: 'application/pdf' });
+  // Datei mit falschem Typ
+  await page.getByRole('button', { name: 'Beleg nachreichen …' }).click();
+  await page.getByRole('dialog', { name: /nachreichen/ }).getByLabel('Datei wählen').setInputFiles({ name: 'seite.html', mimeType: 'image/png', buffer: Buffer.from('<html>') });
+  await expect(page.getByRole('dialog', { name: /nachreichen/ }).getByText('Nur Fotos (JPEG, PNG, WebP, HEIC) oder PDF.')).toBeVisible();
+});
+
+test('Belege: Vorsitz gibt das Zurückziehen frei, Datei wird gelöscht (K2b)', async ({ page }) => {
+  await angemeldet(page, 'anna.beispiel@example.org', 'vorsitz');
+  await mitgliederNachbilden(page);
+  const geschrieben = await kasseNachbilden(page, [], KONTEN, [beleg({ rueckzug_grund: 'falsches Foto', rueckzug_beantragt_am: '2027-02-10T09:00:00Z', rueckzug_beantragt_von: 'm-carla' })]);
+  await page.goto('./#/kasse/buchung/b14');
+  await expect(page.getByText(/Zurückziehen beantragt am 10.02.2027: „falsches Foto“/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Beleg nachreichen …' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Antrag zurücknehmen' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Freigeben …' }).click();
+  const d = page.getByRole('dialog', { name: 'Zurückziehen freigeben' });
+  await d.getByRole('button', { name: 'Freigeben und Datei löschen' }).click();
+  await expect(d).toBeHidden();
+  expect(geschrieben).toContainEqual({ ziel: 'beleg_rueckzug_freigeben', methode: 'POST', inhalt: { beleg: 'bl1' } });
+  expect(geschrieben).toContainEqual({ ziel: 'speicher', methode: 'DELETE', inhalt: { prefixes: ['2027/00000000-0000-4000-8000-000000000001.jpg'] } });
+  await expect(page.getByRole('status').filter({ hasText: 'Freigegeben, Datei gelöscht.' })).toBeVisible();
+});
+
+test('Belege: Kassenwart sieht eigenen Antrag ohne Freigabe; Eigenbeleg zum Drucken (K2b)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  const geschrieben = await kasseNachbilden(page, [], KONTEN, [beleg({ rueckzug_grund: 'falsches Foto', rueckzug_beantragt_am: '2027-02-10T09:00:00Z', rueckzug_beantragt_von: 'm-carla' })]);
+  await page.goto('./#/kasse/buchung/b14');
+  await expect(page.getByRole('button', { name: 'Freigeben …' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Antrag zurücknehmen' }).click();
+  await expect.poll(() => geschrieben.some(g => g.ziel === 'beleg_rueckzug_zuruecknehmen')).toBe(true);
+  await page.goto('./#/kasse/buchung/b12/eigenbeleg');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eigenbeleg');
+  await expect(page.getByRole('row', { name: /Buchungsnummer/ })).toContainText('2027-0012');
+  await expect(page.getByRole('row', { name: /Betrag/ })).toContainText('18,40 €');
+  await expect(page.getByRole('row', { name: /Bezahlt über/ })).toContainText('Barkasse');
+  await expect(page.getByRole('row', { name: /Warum fehlt/ })).toBeVisible();
+  await page.goto('./#/kasse/eigenbeleg');
+  await expect(page.getByRole('row', { name: /Buchungsnummer/ })).not.toContainText('2027');
+});
+
+test('Belege: zurückgezogen, Datei liegt noch – erneut löschen (K2b)', async ({ page }) => {
+  await angemeldet(page, 'anna.beispiel@example.org', 'vorsitz');
+  await mitgliederNachbilden(page);
+  const frei = { rueckzug_grund: 'falsches Foto', rueckzug_beantragt_am: '2027-02-10T09:00:00Z', rueckzug_beantragt_von: 'm-carla', rueckzug_freigegeben_am: '2027-02-10T10:00:00Z', rueckzug_freigegeben_von: 'm-anna' };
+  const geschrieben = await kasseNachbilden(page, [], KONTEN, [beleg(frei)], ['00000000-0000-4000-8000-000000000001.jpg']);
+  await page.goto('./#/kasse/buchung/b14');
+  await expect(page.getByText(/zurückgezogen am 10.02.2027: „falsches Foto“/)).toBeVisible();
+  await expect(page.locator('.belege-an-buchung')).toContainText('Beleg fehlt');
+  await page.getByRole('button', { name: 'Datei löschen' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Freigegeben, Datei gelöscht.' })).toBeVisible();
+  expect(geschrieben).toContainEqual({ ziel: 'speicher', methode: 'DELETE', inhalt: { prefixes: ['2027/00000000-0000-4000-8000-000000000001.jpg'] } });
+  await expect(page.getByRole('button', { name: 'Datei löschen' })).toHaveCount(0);
 });

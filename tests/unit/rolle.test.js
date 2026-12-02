@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { darfBeitraege, darfBuchen, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, darfBelegdateiLoeschen, darfBuchen, darfRueckzugFreigeben, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -131,6 +131,20 @@ describe('ladeRolle', () => {
     expect(darfMandate(null)).toBe(false);
   });
 
+  it('darfRueckzugFreigeben: Vorsitz und Stellvertretung, nicht wer beantragt hat (ADR 0019)', () => {
+    const v = (/** @type {any} */ amt, mitgliedId = 'm1') => ({ art: /** @type {const} */ ('vorstand'), name: '', vorname: '', amt, admin: false, mitgliedId });
+    expect(darfRueckzugFreigeben(v('vorsitz'), 'm2')).toBe(true);
+    expect(darfRueckzugFreigeben(v('stv_vorsitz'), 'm2')).toBe(true);
+    expect(darfRueckzugFreigeben(v('vorsitz'), 'm1')).toBe(false);
+    expect(darfRueckzugFreigeben(v('kassenwart'), 'm2')).toBe(false);
+    expect(darfRueckzugFreigeben(v('schriftwart'), 'm2')).toBe(false);
+    expect(darfRueckzugFreigeben(v('vorsitz'), null)).toBe(false);
+    expect(darfRueckzugFreigeben({ art: 'admin', name: '', vorname: '' }, 'm2')).toBe(false);
+    expect(darfBelegdateiLoeschen(v('kassenwart'))).toBe(true);
+    expect(darfBelegdateiLoeschen(v('stv_vorsitz'))).toBe(true);
+    expect(darfBelegdateiLoeschen(v('schriftwart'))).toBe(false);
+    expect(darfBelegdateiLoeschen(null)).toBe(false);
+  });
   it('darfBuchen: nur der Kassenwart, keine Vertretung (F29)', () => {
     expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: false })).toBe(true);
     expect(darfBuchen({ art: 'vorstand', name: '', vorname: '', amt: 'vorsitz', admin: true })).toBe(false);

@@ -80,6 +80,9 @@ select lives_ok($$ select public.buchen(intern.heute(), (select giro from k), -2
 select results_eq($$ select typ, groesse, art, hochgeladen_von_mitglied::text from public.belege $$,
   $$ values ('image/jpeg', 1001, 'beleg', '10000000-0000-4000-8000-000000000003') $$, 'Typ und Größe aus den Metadaten der Datei');
 select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), 'X', 'Y', pg_temp.beleg(9)) $$, '23514', null, 'Datei muss im Speicher liegen');
+select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), 'X', 'Y') $$, '23514', 'Ausgaben brauchen einen Beleg – ohne Quittung einen Eigenbeleg.', 'Ausgabe ohne Beleg abgelehnt (K2b)');
+select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), 'X', 'Y', '[]') $$, '23514', null, 'leere Liste zählt nicht');
+select lives_ok($$ select public.buchen(intern.heute(), (select giro from k), 100, (select id from public.kategorien where name = 'Spenden'), 'X', 'Y') $$, 'Einnahme ohne Beleg erlaubt');
 select is((select count(*)::int from public.buchungen where betrag = -100), 0, '… dann auch keine Buchung');
 select throws_ok($$ select public.buchen(intern.heute(), (select giro from k), -100, (select kita from k), 'X', 'Y', pg_temp.beleg(1)) $$, '23505', null, 'Datei nicht doppelt zuordnen');
 select lives_ok($$ select public.beleg_anhaengen((select id from public.buchungen limit 1), pg_temp.pfad(2, 'pdf'), repeat('b', 64), 'eigenbeleg') $$, 'Eigenbeleg nachreichen');

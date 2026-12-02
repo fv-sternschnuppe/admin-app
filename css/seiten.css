@@ -368,3 +368,19 @@ fieldset.feld legend { font-weight: 600; font-size: var(--text-s); padding: 0; m
   .konten-kacheln { grid-template-columns: 1fr 1fr; }
   .konten-kacheln .nur-breit, .seitentitel .knoepfe-leiste.nur-breit { display: none; }
 }
+
+/* Belege (K2b, ADR 0019) */
+.dialog-inhalt fieldset.beleg-wahl { border: 0; padding: 0; margin: 0; }
+.beleg-wahl legend { font-weight: 600; margin-bottom: var(--abstand-1); }
+.beleg-wahl .knoepfe-leiste { margin: var(--abstand-2) 0; flex-wrap: wrap; }
+.beleg-wahl .kasten-info { margin: var(--abstand-2) 0 0; }
+.beleg-wahl .bestaetigen { margin-top: var(--abstand-2); }
+.belege-liste { list-style: none; padding: 0; margin: var(--abstand-2) 0; display: grid; gap: var(--abstand-3); }
+.belege-liste li { display: flex; gap: var(--abstand-3); align-items: flex-start; }
+.belege-liste img { width: 5rem; height: 5rem; object-fit: cover; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); display: block; }
+.beleg-pdf, .beleg-platz { display: inline-flex; gap: var(--abstand-1); align-items: center; width: 5rem; min-height: 5rem; flex: none; justify-content: center; text-align: center; border: 1px solid var(--farbe-rand); border-radius: var(--radius-klein); font-size: var(--text-s); }
+.beleg-angaben { display: grid; gap: var(--abstand-1); min-width: 0; }
+.beleg-angaben .knoepfe-leiste { flex-wrap: wrap; }
+.belege-an-buchung { display: grid; gap: var(--abstand-2); justify-items: start; }
+.eigenbeleg-felder th { width: 14rem; font-weight: 600; }
+.eigenbeleg-felder td { height: 2.2em; }
