@@ -567,3 +567,18 @@ Prüfung nicht wieder öffnen (F44). Vorschläge zur Freigabe und offene Entsche
 | S4 | **Prüfung abschließen**: Ergebnis, Feststellungen, Empfehlung zur Entlastung | ![](k7-s4-abschliessen-hell.png) | ![](k7-s4-abschliessen-dunkel.png) |
 | S5 | **Prüfbericht A4** für die Mitgliederversammlung | ![](k7-s5-bericht-hell.png) | – |
 | S6 | **Mobil**: Rückfragen beantworten (Kassenwart) | ![](k7-s6-mobil-hell.png) | ![](k7-s6-mobil-dunkel.png) |
+
+## S1 – Spender & Spenden
+
+Quelle: [`s1-spenden.html`](s1-spenden.html). Geschäftsjahr 2027, fiktive Daten. Konzept 2.4, ADR 0024; Satzung § 2 Abs. 4,
+§ 3 Abs. 2. Vorschläge zur Freigabe stehen oben im Mockup. **Entschieden:** nur der Kassenwart erfasst (F45); Sachspenden nur
+dokumentiert (F46); Nachweis als Beschreibung, optional mit Datei (F47); anonyme Spenden erlaubt (F48).
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Spenden**: Kacheln Geld/Sach/Spender, Spendeneingänge ohne Spender, Liste (Kassenwart) | ![](s1-s1-spenden-hell.png) | ![](s1-s1-spenden-dunkel.png) |
+| S2 | **Spender zuordnen**: Spende aus einer Einnahme, ganz oder geteilt | ![](s1-s2-zuordnen-hell.png) | ![](s1-s2-zuordnen-dunkel.png) |
+| S3 | **Sachspende erfassen**: Gegenstand, Wert, Wertermittlung, Herkunft, Nachweis | ![](s1-s3-sachspende-hell.png) | ![](s1-s3-sachspende-dunkel.png) |
+| S4 | **Spender ansehen**: Anschrift, Spenden je Jahr | ![](s1-s4-spender-hell.png) | ![](s1-s4-spender-dunkel.png) |
+| S5 | **Spender anlegen**: Mitglied oder extern (Person, Organisation) | ![](s1-s5-anlegen-hell.png) | ![](s1-s5-anlegen-dunkel.png) |
+| S6 | **Mobil**: Spenden lesen (Vorsitz) | ![](s1-s6-mobil-hell.png) | ![](s1-s6-mobil-dunkel.png) |
