@@ -73,7 +73,7 @@ export async function belegVorbereiten(datei) {
  * @param {any} client
  * @param {number} jahr Geschäftsjahr der Buchung (Pfad)
  * @param {Gewaehlt[]} liste
- * @param {'' | 'auslagen/'} [praefix] auslagen/ für Anträge auf Auslagenersatz (K4b)
+ * @param {'' | 'auslagen/' | 'spenden/'} [praefix] auslagen/ für Anträge auf Auslagenersatz (K4b), spenden/ für Nachweise von Sachspenden (S1b)
  * @returns {Promise<{ belege: Hochgeladen[] } | { fehler: string }>}
  */
 export async function belegeHochladen(client, jahr, liste, praefix = '') {

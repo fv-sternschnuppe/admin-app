@@ -25,7 +25,7 @@ export const BILD_QUALITAET = 0.8;
 /** Bucket im Speicher */
 const BUCKET = 'belege';
 /** Pfad wie in der Datenbank: [auslagen/]<Jahr>/<uuid>.jpg|pdf (auslagen/: Belege zu Anträgen auf Auslagenersatz, K4a) */
-export const PFAD_MUSTER = /^(auslagen\/)?[0-9]{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|pdf)$/;
+export const PFAD_MUSTER = /^(auslagen\/|spenden\/)?[0-9]{4}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|pdf)$/;
 const SPALTEN = 'id, buchung_id, pfad, typ, groesse, sha256, art, hochgeladen_am, hochgeladen_von_mitglied, rueckzug_grund, rueckzug_beantragt_am, rueckzug_beantragt_von, rueckzug_freigegeben_am, rueckzug_freigegeben_von';
 
 /**
@@ -74,7 +74,7 @@ export function zielGroesse(breite, hoehe, max = BILD_MAX_SEITE) {
  * @param {number} jahr
  * @param {string} uuid aus crypto.randomUUID()
  * @param {BelegTyp} typ
- * @param {'' | 'auslagen/'} [praefix] auslagen/ für Belege zu Anträgen auf Auslagenersatz
+ * @param {'' | 'auslagen/' | 'spenden/'} [praefix] auslagen/ für Belege zu Anträgen auf Auslagenersatz, spenden/ für Nachweise von Sachspenden
  */
 export function belegPfad(jahr, uuid, typ, praefix = '') {
   const pfad = `${praefix}${jahr}/${uuid.toLowerCase()}.${typ === 'application/pdf' ? 'pdf' : 'jpg'}`;

@@ -138,6 +138,17 @@ Spender anlegen oder Mitglied wählen; am Mitglied „Spenden“; an der Buchung
   Einnahme geteilt, soll die Bindung künftig auf die Spende verweisen bzw. höchstens ihren Anteil binden – Entscheidung mit
   S2; bis dahin kein Vorgriff. Die gemeinsame Prüfung „spendenfähige Einnahme“ steht in beiden Migrationen und lässt sich
   später in eine Funktion ziehen.
+
+## Nachtrag S1b (Umsetzung)
+
+- Bereich „Spenden“ (`#/spenden`, `#/spenden/spender[/<id>]`) nach Mockup S1; Spenden am Mitglied, „Spende“ an der
+  Einnahme. Keine Migration.
+- Auswahl des Spenders: ohne Suche die bekannten Spender, mit Suche auch Mitglieder ohne Spender-Eintrag; wird ein
+  solches Mitglied gewählt, legt die App es beim Speichern als Spender an (`spender_anlegen`).
+- „anonym“ erfasst den ganzen offenen Teil der Einnahme als anonyme Geldspende.
+- Datei zur Sachspende über die Belegwahl (höchstens eine; Bild neu als JPEG ohne Metadaten) unter `spenden/<Jahr>/`;
+  scheitert das Speichern der Spende, wird die Datei wieder entfernt.
+- Spendeneingänge und Erfassen nur am Computer; mobil lesen.
 - JS: `js/regeln/spenden.js` (zulässig, offener Teil, Eingänge ohne Spender, Summen je Jahr und Spender, Name, Anschrift
   vollständig), `js/daten/spenden.js` (laden, Spender und Sachspende prüfen, anlegen, ändern, löschen, Geld- und
   Sachspende erfassen, stornieren).

@@ -11,6 +11,11 @@ describe('routeAus', () => {
     expect(routeAus('#/kasse/')).toEqual({ seite: 'bereich', id: 'kasse' });
   });
 
+  it('erkennt Unterseiten der Spenden (S1b)', () => {
+    expect(routeAus('#/spenden/spender')).toEqual({ seite: 'bereich', id: 'spenden', unter: 'spender' });
+    expect(routeAus('#/spenden/spender/s2')).toEqual({ seite: 'bereich', id: 'spenden', unter: 'spender/s2' });
+  });
+
   it('erkennt die Seiten außerhalb der Bereiche', () => {
     expect(routeAus('#/anmelden')).toEqual({ seite: 'anmelden' });
     expect(routeAus('#/anmelden/gesendet')).toEqual({ seite: 'gesendet' });

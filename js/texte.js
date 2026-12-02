@@ -1950,6 +1950,147 @@ export const Texte = {
       fehler: 'Speichern fehlgeschlagen. Bitte später erneut versuchen.',
     },
   },
+  // Spender und Spenden (S1b, Mockup S1, ADR 0024)
+  spenden: {
+    titel: 'Spenden',
+    laedt: 'Spenden werden geladen …',
+    ladeFehler: 'Spenden konnten nicht geladen werden. Bitte später erneut versuchen.',
+    reiter: { spenden: 'Spenden', spender: 'Spender' },
+    jahr: 'Jahr',
+    sachErfassen: 'Sachspende erfassen',
+    spenderAnlegen: 'Spender anlegen',
+    kacheln: {
+      geld: 'Geldspenden', sach: 'Sachspenden', spender: 'Spender',
+      /** @param {number} n @param {string} anonym */
+      geldText: (n, anonym) => `${n === 1 ? '1 Spende' : `${n} Spenden`} · davon anonym ${anonym}`,
+      /** @param {number} n */
+      sachText: n => `${n === 1 ? '1 Sachspende' : `${n} Sachspenden`} (Wert)`,
+      /** @param {number} n */
+      spenderText: n => `davon ${n} Mitglieder`,
+    },
+    eingaenge: {
+      /** @param {number} n */
+      titel: n => `${n === 1 ? '1 Spendeneingang' : `${n} Spendeneingänge`} ohne Spender`,
+      /** @param {string} gegenpartei @param {string} kategorie */
+      unter: (gegenpartei, kategorie) => `Gegenpartei „${gegenpartei}“ · Kategorie ${kategorie}`,
+      /** @param {string} betrag */
+      offen: betrag => `noch offen ${betrag}`,
+      zuordnen: 'Spender zuordnen …',
+      anonym: 'anonym',
+      hinweis: 'Einnahmen im ideellen Bereich (nicht Mitgliedsbeiträge), die noch keinem Spender zugeordnet sind. Anonyme Spenden (Spendendose) bekommen keine Bestätigung.',
+    },
+    spalten: { datum: 'Datum', spender: 'Spender', art: 'Art', betrag: 'Betrag / Wert', herkunft: 'Herkunft', aktion: 'Aktion' },
+    arten: { geld: 'Geld', sach: 'Sach' },
+    anonym: 'anonym',
+    mitglied: 'Mitglied',
+    extern: 'extern',
+    /** @param {string} nr */
+    buchung: nr => `Buchung ${nr}`,
+    storniert: 'storniert',
+    keine: 'Keine Spenden in diesem Jahr.',
+    hinweis: 'Zuwendungsbestätigungen folgen mit S2. Geldspenden kommen aus der Kasse (Kassenwart bucht die Einnahme); Sachspenden laufen nicht über die Kasse.',
+    nurLesen: 'Spenden und Spender erfasst der Kassenwart (F45).',
+    mobilHinweis: 'Erfassen am Computer (Kassenwart).',
+    stornieren: 'Stornieren …',
+    wertermittlungen: { rechnung: 'Rechnung (neu gekauft)', marktpreis: 'Marktpreis (vergleichbare Angebote)', gutachten: 'Gutachten' },
+    wertermittlungKurz: { rechnung: 'Rechnung', marktpreis: 'Marktpreis', gutachten: 'Gutachten' },
+    herkuenfte: { privat: 'Privatvermögen', betrieb: 'Betriebsvermögen (Entnahmewert)' },
+    zuordnen: {
+      /** @param {string} nr */
+      titel: nr => `Spende aus Einnahme ${nr}`,
+      einnahme: 'Einnahme',
+      /** @param {string} betrag @param {string} datum @param {string} gegenpartei @param {string} kategorie */
+      zeile: (betrag, datum, gegenpartei, kategorie) => `${betrag} · ${datum} · Gegenpartei „${gegenpartei}“ · ${kategorie}`,
+      spender: 'Spender',
+      suche: 'Spender suchen',
+      sucheHilfe: 'Mitglieder und bekannte Spender; ein neuer Spender braucht Name und – für die Bestätigung – Anschrift.',
+      keinTreffer: 'Kein Treffer.',
+      neu: '+ neuen Spender anlegen …',
+      betrag: 'Betrag',
+      /** @param {string} offen */
+      betragHilfe: offen => `höchstens ${offen}; kleiner, wenn mehrere Spender zusammen überwiesen haben`,
+      verzicht: 'Spender wünscht keine Bestätigung',
+      zweck: 'Zweckgebunden (z. B. „für das Sommerfest“)? Danach unter Kasse → Zweckbindungen anlegen.',
+      knopf: 'Spende speichern',
+      fertig: 'Spende gespeichert.',
+      anonymFertig: 'Als anonyme Spende gespeichert.',
+      fehler: { spender: 'Bitte einen Spender wählen.', betrag: 'Betrag in Euro über 0, höchstens der offene Betrag.' },
+    },
+    sach: {
+      titel: 'Sachspende erfassen',
+      spender: 'Spender', datum: 'Übergeben am', gegenstand: 'Gegenstand', gegenstandHilfe: 'Bezeichnung, Alter, Zustand – keine Angaben über Kinder',
+      wert: 'Wert', wertHilfe: 'gemeiner Wert (Marktwert) am Tag der Übergabe', wertermittlung: 'Wertermittlung', waehlen: 'bitte wählen',
+      herkunft: 'Herkunft', nachweis: 'Nachweis', nachweisHilfe: 'Wie der Wert ermittelt wurde; optional eine Datei (Foto, Rechnung) anhängen.',
+      knopf: 'Sachspende speichern', fertig: 'Sachspende gespeichert.',
+      fehler: {
+        spender: { fehlt: 'Bitte einen Spender wählen.' },
+        datum: { fehlt: 'Bitte das Datum angeben.', format: 'Datum ungültig.', zukunft: 'Nicht in der Zukunft.' },
+        gegenstand: { fehlt: 'Bitte den Gegenstand beschreiben.', lang: 'Höchstens 200 Zeichen.', format: 'Bitte ohne Zeilenumbrüche.' },
+        wert: { fehlt: 'Bitte den Wert angeben.', format: 'Betrag in Euro über 0.' },
+        wertermittlung: { fehlt: 'Bitte wählen.' },
+        herkunft: { fehlt: 'Bitte wählen.' },
+        nachweis: { fehlt: 'Bitte beschreiben, wie der Wert ermittelt wurde.', lang: 'Höchstens 300 Zeichen.', format: 'Bitte ohne Zeilenumbrüche.' },
+      },
+    },
+    spender: {
+      anlegenTitel: 'Spender anlegen', aendernTitel: 'Spender bearbeiten',
+      ist: 'Spender ist', von: { mitglied: 'ein Mitglied', natuerlich: 'extern: Person', juristisch: 'extern: Organisation' },
+      mitglied: 'Mitglied', mitgliedWaehlen: 'Mitglied wählen',
+      vorname: 'Vorname', nachname: 'Nachname', organisation: 'Name der Organisation',
+      strasse: 'Straße und Hausnummer', plz: 'PLZ', ort: 'Ort',
+      anschriftHilfe: 'Anschrift nur nötig, wenn eine Zuwendungsbestätigung ausgestellt wird. Keine E-Mail, kein Telefon, keine Bankdaten.',
+      hinweis: 'Hinweis', hinweisHilfe: 'z. B. „möchte keine Bestätigung“ – ohne Angaben über Kinder',
+      mitgliedHinweis: 'Name und Anschrift kommen aus den Mitgliedsdaten.',
+      knopf: 'Spender anlegen', speichern: 'Speichern',
+      angelegt: 'Spender angelegt.', gespeichert: 'Spender gespeichert.', geloescht: 'Spender gelöscht.',
+      fehler: {
+        mitglied: 'Bitte ein Mitglied wählen.', fehlt: 'Bitte ausfüllen.', lang: 'Zu lang.', format: 'Bitte prüfen.',
+        doppelt: 'Dieses Mitglied ist schon Spender.',
+      },
+    },
+    liste: {
+      spalten: { name: 'Spender', art: 'Art', anschrift: 'Anschrift', summe: 'Spenden' },
+      /** @param {number} j @param {string} b */
+      summe: (j, b) => `${j}: ${b}`,
+      vollstaendig: 'vollständig', fehlt: 'fehlt',
+      keine: 'Noch keine Spender.',
+    },
+    detail: {
+      zurueck: 'Spender',
+      spender: 'Spender', art: 'Art', anschrift: 'Anschrift', hinweis: 'Hinweis', angelegt: 'Angelegt',
+      organisation: 'Organisation', person: 'Person',
+      /** @param {string} art */
+      mitgliedArt: art => `${art} · Mitglied`,
+      /** @param {string} art */
+      externArt: art => `${art} · extern (kein Mitglied)`,
+      /** @param {string} am @param {string} wer */
+      angelegtVon: (am, wer) => `${am} von ${wer}`,
+      spenden: 'Spenden',
+      jahrSpalten: { jahr: 'Jahr', geld: 'Geld', sach: 'Sach', bestaetigung: 'Bestätigung' },
+      folgtS2: 'folgt mit S2',
+      bearbeiten: 'Bearbeiten', loeschen: 'Löschen', zumMitglied: 'Zum Mitglied',
+      unbekannt: 'Diesen Spender gibt es nicht (mehr).',
+      keineSpenden: 'Noch keine Spenden.',
+    },
+    storno: {
+      /** @param {string} wer */
+      titel: wer => `Spende von ${wer} stornieren`,
+      grund: 'Grund', grundHilfe: 'z. B. „falscher Spender“ – danach lässt sich die Einnahme neu zuordnen.',
+      knopf: 'Stornieren', fertig: 'Spende storniert.',
+    },
+    amMitglied: {
+      titel: 'Spenden',
+      /** @param {number} j @param {string} g @param {string} s */
+      jahr: (j, g, s) => `${j}: Geld ${g} · Sach ${s}`,
+      zumSpender: 'Zum Spender',
+    },
+    anBuchung: {
+      titel: 'Spende',
+      /** @param {string} wer @param {string} betrag */
+      von: (wer, betrag) => `${wer} · ${betrag}`,
+    },
+    fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Das gibt es schon.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
+  },
   beitraege: {
     titel: 'Beiträge',
     pfad: 'Verein',
