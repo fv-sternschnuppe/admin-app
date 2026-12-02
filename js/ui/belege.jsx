@@ -73,13 +73,14 @@ export async function belegVorbereiten(datei) {
  * @param {any} client
  * @param {number} jahr Geschäftsjahr der Buchung (Pfad)
  * @param {Gewaehlt[]} liste
+ * @param {'' | 'auslagen/'} [praefix] auslagen/ für Anträge auf Auslagenersatz (K4b)
  * @returns {Promise<{ belege: Hochgeladen[] } | { fehler: string }>}
  */
-export async function belegeHochladen(client, jahr, liste) {
+export async function belegeHochladen(client, jahr, liste, praefix = '') {
   /** @type {Hochgeladen[]} */
   const fertig = [];
   for (const g of liste) {
-    const pfad = belegPfad(jahr, crypto.randomUUID(), g.typ);
+    const pfad = belegPfad(jahr, crypto.randomUUID(), g.typ, praefix);
     const e = await hochladen(client, pfad, g.blob, g.typ);
     if (e !== true) {
       const rest = await aufraeumen(client, fertig);
@@ -260,9 +261,9 @@ export function BelegeAnBuchung({ buchung, meldung }) {
 
 /**
  * Vorschau (Foto) bzw. Herunterladen (PDF) eines Belegs; die Datei kommt immer mit dem Typ aus der Tabelle.
- * @param {{ b: Beleg, name: string, nr: number }} props
+ * @param {{ b: Pick<Beleg, 'pfad' | 'typ'>, name: string, nr: number }} props
  */
-function BelegDatei({ b, name, nr }) {
+export function BelegDatei({ b, name, nr }) {
   const [url, setUrl] = useState(/** @type {string | null | 'laedt'} */ ('laedt'));
   useEffect(() => {
     const client = supabase();

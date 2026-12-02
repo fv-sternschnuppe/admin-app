@@ -183,3 +183,14 @@ erstattet werden kann – jeweils mit Verweis `Satzung: § 7 Abs. 8`.
   Erstattung des Antrags zu (nicht per `buchen` oder `beleg_anhaengen`); eingereicht wird nur eine selbst hochgeladene
   Datei (`owner_id`); Freigabe und Ablehnung auch im SQL Editor nur durch eine Person mit aktuellem Vorstandsamt.
   Auslegungen zu Helfern und Eigenbeleg stehen im Konzept Kap. 9 Nr. 23 und 24 zur Bestätigung durch den Vorstand.
+
+## Nachtrag K4b (Umsetzung)
+
+- Oberfläche nach Mockup K4: Reiter „Auslagen“ (`#/kasse/auslagen`, Zahl offener Anträge), Antrag `#/kasse/auslage/<id>`
+  mit Ablauf, Freigeben/Ablehnen nur bei `darfEntscheiden`, Zurückziehen nur für die erfassende Person, Erstatten nur
+  für den Kassenwart (danach die Buchung). Einreichen „für mich“, „für ein Mitglied (Helfer)“ oder „für eine andere
+  Person“; genau ein Beleg (mehrere Seiten als ein PDF), hochgeladen unter `auslagen/`; scheitert das Einreichen, entfernt
+  die App die Datei wieder. Die vollständige IBAN lädt nur der Erstatten-Dialog des Kassenwarts.
+- In der Spalte „Für“ steht „eigener Antrag“ (aus Sicht der angemeldeten Person) bzw. „selbst eingereicht“ statt des
+  Amts wie im Mockup (das Amt braucht eine weitere Abfrage; die Angabe ist für die Freigabe nicht nötig).
+- Information nach Art. 13 DSGVO für Helfer: Abschnitt „Auslagenersatz“ in der Datenschutzerklärung der App.

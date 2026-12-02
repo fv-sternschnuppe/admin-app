@@ -148,3 +148,31 @@ describe('Auslagen laden und schreiben', () => {
     expect(await ablehnen(client({ auslage_ablehnen: { error: { code: '42501' } } }), 'a1', 'x')).toEqual({ fehler: 'recht' });
   });
 });
+
+describe('Auslagen: Daten der Kasse und offene Anträge', () => {
+  it('laden mit Konten und Kategorien; Fehler: null', async () => {
+    const { ladeAuslagenDaten, offeneAuslagen } = await import('../../js/daten/auslagen.js');
+    const d = await ladeAuslagenDaten(client({ auslagen: { data: [] }, konten: { data: [{ id: 'giro' }] }, kategorien: { data: [] } }));
+    expect(d?.konten).toEqual([{ id: 'giro' }]);
+    expect(await ladeAuslagenDaten(client({ kategorien: { error: { code: '42501' } } }))).toBeNull();
+    expect(await ladeAuslagenDaten(client({ auslagen: { error: { code: '42501' } } }))).toBeNull();
+    const c = client({ auslagen: { count: 2 } });
+    expect(await offeneAuslagen(c)).toBe(2);
+    expect(c.aufrufe).toContainEqual(['auslagen', 'is', 'freigegeben_am', null]);
+    expect(await offeneAuslagen(client({ auslagen: { error: { code: '42501' } } }))).toBeNull();
+  });
+});
+
+describe('Mitglieder zur Auswahl', () => {
+  it('nur Name, nur aktuelle, sortiert; Fehler: leer', async () => {
+    const { ladeMitgliederKurz } = await import('../../js/daten/auslagen.js');
+    const c = client({ mitglieder: { data: [
+      { id: 'm2', art: 'natuerlich', vorname: 'Sonja', nachname: 'Sonnenschein', organisation: null, ausgetreten_am: null },
+      { id: 'm1', art: 'juristisch', vorname: null, nachname: null, organisation: 'Bäckerei Krümel GmbH', ausgetreten_am: null },
+      { id: 'm3', art: 'natuerlich', vorname: 'Rita', nachname: 'Regenschirm', organisation: null, ausgetreten_am: '2026-11-25' },
+    ] } });
+    expect(await ladeMitgliederKurz(c, '2027-02-10')).toEqual([{ id: 'm1', name: 'Bäckerei Krümel GmbH' }, { id: 'm2', name: 'Sonja Sonnenschein' }]);
+    expect(c.aufrufe[0]).toEqual(['mitglieder', 'select', 'id, art, vorname, nachname, organisation, ausgetreten_am']);
+    expect(await ladeMitgliederKurz(client({ mitglieder: { error: { code: '42501' } } }), '2027-02-10')).toEqual([]);
+  });
+});
