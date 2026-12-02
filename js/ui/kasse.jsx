@@ -18,6 +18,7 @@ import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
 import { rolle } from './core.js';
+import { BudgetHinweis, BudgetUebersicht } from './buchungsbudget.jsx';
 import { aufraeumen, BelegeAnBuchung, belegeHochladen, BelegWahl, belegWahlFehler, EigenbelegSeite } from './belege.jsx';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
@@ -172,6 +173,7 @@ function BuchungenSeite() {
       {kopf}
       <Meldung m={meldung} />
       <Einrichten konten={d.konten} />
+      {jahr === geschaeftsjahr(heute()) && <BudgetHinweis />}
       <Kacheln d={d} jahr={jahr} />
       {darf && <button type="button" class="knopf primaer breit nur-schmal" onClick={() => setDialog('buchung')}><Icon name="plus" />{K.erfassen}</button>}
       <div class="werkzeugleiste nicht-drucken">
@@ -556,6 +558,7 @@ function KontenSeite() {
         {darf && <div class="knoepfe-reihe"><button type="button" class="knopf sekundaer klein" onClick={() => setKategorie('neu')}><Icon name="plus" />{K.kategorieAnlegen}</button></div>}
         <p class="hinweis-klein">{K.kategorienHinweis}</p>
       </section>
+      <BudgetUebersicht />
       {!darf && <p class="leise klein-text">{K.nurLesen}</p>}
       {konto && <KontoDialog k={konto} fertig={ok => { setKonto(null); if (ok) { setMeldung(null); laden(); } }} />}
       {kategorie && <KategorieDialog k={kategorie === 'neu' ? null : kategorie} fertig={ok => { setKategorie(null); if (ok) { setMeldung(null); laden(); } }} />}

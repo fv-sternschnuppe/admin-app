@@ -124,7 +124,11 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Buchungsbudget:** Die App zählt die Buchungen je Monat (aus dem Kontoauszug-Import und den geplanten Einzügen)
   und warnt, wenn ein Monat die freie Anzahl (einstellbar, derzeit 50) zu überschreiten droht – mit Vorschlag,
   Einzugsmonate zu verschieben. Ob eine Sammellastschrift als *eine* Buchung oder je Posten zählt, hängt von der Bank
-  ab und ist einstellbar.
+  ab und ist einstellbar. *Umgesetzt (K3a):* Bis zum Kontoauszug-Import zählt die App die Buchungen des Girokontos
+  laut Kasse (ohne Gegenbuchungen und stornierte), schätzt die übrigen Buchungen künftiger Monate aus dem Schnitt der
+  letzten drei Monate und plant die Einzüge (Lastschrift = aktives Mandat, sonst je Mitglied eine Buchung) für zwölf
+  Monate; Warnung ab 90 % bzw. über dem Budget, Vorschlag mit Überweisern in einen späteren Monat mit Platz.
+  Einstellungen in `verein_intern` (Kassenwart, Vorsitz, Stellvertretung, Administrator).
 - **Bank (geplant): Deutsche Skatbank, „TrumpfKonto Vereine“.** Laut Website (Stand 01.11.2026, noch nicht
   bestätigt): 50 Buchungen je Monat frei, jede weitere 0,10 €; Lastschriften und Sammelbuchungen zählen mit;
   Lastschriftvereinbarung 1 € je Monat; erstes Konto für **eingetragene** Vereine kostenlos, sonst 7,50 € je Monat.
