@@ -153,8 +153,9 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 
 - **Belege** als Datei (Foto/PDF) an der Buchung, Pflichtfeld für Ausgaben; ohne Beleg ein Eigenbeleg (Vorlage zum
   Unterschreiben). Privater Bucket, Bilder im Browser verkleinert und ohne Metadaten, unveränderlich (ADR 0019).
-- **Zweckbindung:** zweckgebundene Spenden (§ 2 Abs. 4) und beschlossene Projekte binden Mittel; die App zeigt
-  „frei verfügbar“ vs. „gebunden“.
+- **Zweckbindung:** zweckbezogene Spenden (vom Spender bestimmter Zweck; § 2 Abs. 4 nimmt sie von der Hoheit des
+  Trägers aus) und Beschlüsse des Vorstands (Projektrücklage) binden Mittel; die App zeigt „frei verfügbar“ vs.
+  „gebunden“, Ausgaben verbrauchen die Bindung ganz oder teilweise (ADR 0021, F35–F37).
 - **Kontoauszug-Import** (CSV der Bank) mit Zuordnungsvorschlägen (Mitglied anhand IBAN/Verwendungszweck).
 - **Auslagenersatz** (§ 7 Abs. 8): Antrag mit Beleg → Freigabe durch ein *anderes* Vorstandsmitglied →
   Erstattungsbuchung. Kein Ersatz ohne Beleg. Helfer ohne Konto über einen erfassten Papierantrag (F32), Erstattung
@@ -264,6 +265,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Stammdaten nach Austritt | Telefon, Volljährigkeit, Ansprechperson und E-Mail: beim Austritt leeren; Name und Anschrift bis Ende der steuerlichen Aufbewahrungsfrist der zugehörigen Buchungen | Anonymisierung (Name → „Ehemaliges Mitglied #123“, Anschrift entfernt; Verlauf des Mitglieds gelöscht) |
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
 | Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
+| Zweckbindungen (ADR 0021) | 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. der letzten Verwendung, wie die Buchungen; offene Bindungen nie | Löschung (D2) |
 | Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
 | Zuwendungsbestätigungen (Doppel) | nach EStDV § 50 – wird mit S2 geprüft | Löschung |
 | Konten und Kategorien | dauerhaft (keine Personendaten; Hinweis an der Barkasse nur mit Amt) | – |
@@ -554,7 +556,9 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 16. **Ausschluss im Umlaufverfahren** (§ 7 Abs. 7): „wenn alle Vorstandsmitglieder dem Gegenstand der
     Beschlussfassung zustimmen“ lässt sich als Zustimmung zum Verfahren (dann gilt die Zweidrittelmehrheit) oder als
     Einstimmigkeit in der Sache lesen (dann wäre ein Ausschluss im Umlauf nur einstimmig möglich). Die App folgt
-    bisher der ersten Lesart (Kap. 2.6). *Vom Vorstand zu entscheiden (F21).*
+    bisher der ersten Lesart (Kap. 2.6). *Vom Vorstand zu entscheiden (F21).* Für Zweckbindungen aus einem
+    Umlaufbeschluss (ADR 0021) verlangt die App die Zustimmung aller Vorstandsmitglieder in der Sache – das erfüllt beide
+    Lesarten.
 17. **Ausschluss eines Vorstandsmitglieds** (§ 4 Abs. 4, § 7 Abs. 5): Ob das betroffene Vorstandsmitglied mitstimmt,
     regelt die Satzung nicht. Die App zählt die eingetragenen Stimmen. *Vom Vorstand zu entscheiden (F22).*
 18. **Verschobener Einzugsmonat** (§ 5 Abs. 3, Kap. 2.2): Fällig ist der Beitrag zu Beginn des Beitragsjahres. Verschiebt
@@ -580,6 +584,12 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 24. **Eigenbeleg als „Vorlage der Belege“** (§ 7 Abs. 8): Fehlt die Quittung (verloren, Automat), akzeptiert die App
     einen unterschriebenen Eigenbeleg (ADR 0019). *Auslegung:* Ein begründeter Eigenbeleg genügt, die Freigabe durch ein
     anderes Vorstandsmitglied prüft ihn – zur Bestätigung durch den Vorstand.
+25. **Freigrenze der zeitnahen Mittelverwendung** (§ 55 Abs. 1 Nr. 5 Satz 4 AO; F37): Bei jährlichen Einnahmen bis
+    45.000 € gilt die Frist nicht. Die App blendet „verwenden bis“ deshalb vorerst aus; der Kassenwart schaltet es ein,
+    falls der Verein darüber liegt – *mit dem Steuerberater zu klären*.
+26. **Umwidmung zweckbezogener Spenden** (§ 2 Abs. 4, § 3 Abs. 2; ADR 0021): Entfällt der Zweck, verwendet der Verein den
+    Rest nur mit Zustimmung des Spenders anders (umwidmen, frei verwenden) oder zahlt ihn zurück; die App hält Datum
+    und Form der Zustimmung fest – *mit dem Steuerberater zu klären*, ob eine Rückzahlung nötig ist.
 
 
 ---
