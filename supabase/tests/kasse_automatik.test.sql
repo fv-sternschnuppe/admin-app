@@ -50,7 +50,7 @@ select is((select richtung from public.kategorien where schluessel = 'mitgliedsb
 select ok(not has_table_privilege('service_role', 'public.zahlungen', 'INSERT') and not has_table_privilege('service_role', 'public.zahlungen', 'UPDATE')
   and not has_table_privilege('service_role', 'public.buchungen', 'INSERT'), 'Edge Functions schreiben weder Zahlungen noch Buchungen');
 select ok(has_function_privilege('authenticated', f, 'EXECUTE') and not has_function_privilege('anon', f, 'EXECUTE'), 'Rechte erhalten: ' || f)
-  from unnest(array['intern.lastschriftlauf_gutschreiben(uuid,date)', 'intern.ruecklastschrift_erfassen(uuid,date,text)', 'intern.buchen(date,uuid,bigint,uuid,text,text)']) f;
+  from unnest(array['intern.lastschriftlauf_gutschreiben(uuid,date)', 'intern.ruecklastschrift_erfassen(uuid,date,text)', 'intern.buchen(date,uuid,bigint,uuid,text,text,jsonb)']) f;
 select throws_ok($$ update public.kategorien set richtung = 'einnahme' where schluessel = 'mitgliedsbeitraege' $$, '23514', null, 'Richtung der Mitgliedsbeiträge fest');
 select lives_ok($$ update public.kategorien set richtung = 'beide' where name = 'Spenden' $$, 'Erweitern auf „beides“ erlaubt');
 

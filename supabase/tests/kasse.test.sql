@@ -59,7 +59,7 @@ select ok(not has_table_privilege('authenticated', 'intern.buchungsnummern', 'SE
 select ok(not has_function_privilege('authenticated', f, 'EXECUTE'), 'Triggerfunktion ohne Ausführungsrecht: ' || f)
   from unnest(array['intern.buchung_pruefen()', 'intern.buchung_unveraenderlich()', 'intern.konto_pruefen()', 'intern.kategorie_pruefen()', 'intern.naechste_buchungsnummer(smallint)']) f;
 select function_privs_are('public', f, a, 'anon', array[]::text[], 'anon ohne ' || f)
-  from (values ('buchen', array['date', 'uuid', 'bigint', 'uuid', 'text', 'text']), ('umbuchen', array['uuid', 'uuid', 'date', 'bigint', 'text']),
+  from (values ('buchen', array['date', 'uuid', 'bigint', 'uuid', 'text', 'text', 'jsonb']), ('umbuchen', array['uuid', 'uuid', 'date', 'bigint', 'text']),
                ('buchung_stornieren', array['uuid', 'text', 'date'])) x(f, a);
 select is((select count(*)::int from public.konten), 2, 'genau zwei Konten');
 select is((select count(*)::int from public.kategorien), 11, 'Kategorien vorbelegt');
@@ -139,7 +139,7 @@ select is(intern.naechste_buchungsnummer(2031::smallint), '2031-10000', 'fünfst
 -- auch im SQL Editor (postgres) unveränderlich
 select throws_ok($$ update public.buchungen set betrag = 1 where art = 'ausgabe' $$, '42501', null, 'postgres ändert keine Buchung');
 select throws_ok($$ delete from public.buchungen $$, '42501', null, 'postgres löscht keine Buchung');
-select throws_ok($$ truncate public.buchungen $$, '42501', null, 'postgres leert die Buchungen nicht');
+select throws_ok($$ truncate public.buchungen cascade $$, '42501', null, 'postgres leert die Buchungen nicht');
 select throws_ok($$ truncate public.konten cascade $$, '42501', null, 'auch nicht über cascade');
 select throws_ok($$ update public.konten set art = 'bar' where art = 'giro' $$, '23514', null, 'Art eines Kontos fest (auch postgres)');
 

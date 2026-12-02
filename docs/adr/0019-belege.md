@@ -1,6 +1,6 @@
 # ADR 0019: Belege – Dateien zur Buchung in einem privaten Storage-Bucket
 
-- **Status:** Vorgeschlagen (2026-12-02)
+- **Status:** Angenommen (2026-12-02)
 - **Datum:** 2026-12-02
 - **Bezug:** [ADR 0018](0018-kasse-buchungen.md) (Buchungen, unveränderlich, buchen nur Kassenwart),
   [ADR 0002](0002-supabase-backend.md) (Supabase), [ADR 0011](0011-aenderungsprotokoll.md),
@@ -165,3 +165,22 @@ Ausgaben ohne Beleg; Druckvorlage Eigenbeleg.
 - **Verarbeitungsverzeichnis** (4c Kasse: Belegdateien, Tabelle und Bucket, Frist, Zurückziehen), Konzept 3.3 (Frist
   Belege) und 5.4 (Abruf als Blob, signierte URL höchstens 60 s) sowie SUPABASE.md (verwaiste Dateien, Sicherung)
   werden mit K2a ergänzt; Dienstleister unverändert (Supabase Storage unter dem bestehenden AVV).
+
+## Nachtrag K2a (Umsetzung)
+
+- **Pflicht bei Ausgaben** schaltet K2b mit der Oberfläche ein (`intern.buchen` prüft sie dann); bis dahin könnte die
+  App sonst keine Ausgaben buchen. `buchen` hat den neuen Parameter `belege` (Liste `{pfad, sha256, art}`, höchstens
+  10), die alte Fassung ohne Parameter ist entfernt.
+- **Zurückziehen:** Die Datenbank kann Dateien im Speicher nicht selbst löschen (Supabase verbietet `delete` auf
+  `storage.objects` per SQL, damit keine verwaisten Dateien entstehen). Die Freigabe (`beleg_rueckzug_freigeben`) gibt
+  daher den Pfad zurück, und die App löscht die Datei sofort über die Storage-API; die Lösch-Policy erlaubt das nach der
+  Freigabe Vorsitz, Stellvertretung und Kassenwart. Bleibt die Datei durch einen Fehler liegen, zeigt die App das an
+  (erneut löschen); SUPABASE.md nennt die Abfrage dafür. Einen offenen Antrag nimmt der Kassenwart mit
+  `beleg_rueckzug_zuruecknehmen` zurück.
+- **Typ und Größe** übernimmt der Trigger `belege_pruefen` aus `storage.objects.metadata`; die Datei muss im Bucket
+  liegen. Die Speicher-API lehnt andere Typen (z. B. HTML) und das Überschreiben ab; geprüft auch gegen die laufende
+  Storage-API.
+- **Regeln:** `belegPflicht`, `belegFehlt` in `js/regeln/kasse.js`; `js/daten/belege.js` mit Byte-Prüfung,
+  Zielgröße, Pfad, Prüfsumme, Hoch- und Herunterladen (fester Typ), Entfernen, Zurückziehen. Das Neukodieren mit
+  `<canvas>` folgt in der Oberfläche (K2b).
+

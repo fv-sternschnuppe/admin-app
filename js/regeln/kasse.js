@@ -135,3 +135,19 @@ export function barkasseGedeckt(konto, buchungen, neu) {
  */
 export const kategoriePasst = (k, einnahme) =>
   k.aktiv && (k.richtung === 'beide' || (k.richtung === 'einnahme') === einnahme) && (einnahme || k.schluessel !== 'mitgliedsbeitraege');
+
+/**
+ * Braucht eine Buchung einen Beleg? Ausgaben von Hand ja (Konzept 2.3, ADR 0019); nicht Umbuchungen, Gegenbuchungen
+ * und automatische Buchungen (Zahlung, Lauf, Rücklastschrift – die belegt der Kontoauszug).
+ * Satzung: § 7 Abs. 2
+ * @param {Pick<BuchungKurz, 'art' | 'zahlung_id'> & { lauf_id?: string | null, lastschrift_id?: string | null }} b
+ */
+export const belegPflicht = b => b.art === 'ausgabe' && !b.zahlung_id && !b.lauf_id && !b.lastschrift_id;
+
+/**
+ * Fehlt der Beleg? Pflicht und kein gültiger (nicht freigegeben zurückgezogener) Beleg.
+ * Satzung: § 7 Abs. 2
+ * @param {Parameters<typeof belegPflicht>[0]} b
+ * @param {{ rueckzug_freigegeben_am: string | null }[]} belege der Buchung
+ */
+export const belegFehlt = (b, belege) => belegPflicht(b) && !belege.some(x => x.rueckzug_freigegeben_am === null);

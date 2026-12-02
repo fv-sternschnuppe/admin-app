@@ -120,7 +120,7 @@ test('Buchung erfassen: Prüfung, Kategorie nach Richtung, Nummer für den Beleg
   await expect(dialog.getByText(/Beleg anhängen folgt mit K2/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Buchung speichern' }).click();
   await expect(dialog).toBeHidden();
-  expect(geschrieben).toContainEqual({ ziel: 'buchen', methode: 'POST', inhalt: { datum: '2027-02-09', konto: 'giro', betrag: -21400, kategorie: 'k-kita', gegenpartei: 'Spielzeugkiste Wildeshausen', text: 'Bausteine für die Igelgruppe' } });
+  expect(geschrieben).toContainEqual({ ziel: 'buchen', methode: 'POST', inhalt: { datum: '2027-02-09', konto: 'giro', betrag: -21400, kategorie: 'k-kita', gegenpartei: 'Spielzeugkiste Wildeshausen', text: 'Bausteine für die Igelgruppe', belege: [] } });
   await expect(page.getByRole('status').filter({ hasText: 'Gebucht als 2027-0016' })).toBeVisible();
   // Einnahme: andere Kategorien
   await page.getByRole('button', { name: 'Buchung erfassen' }).first().click();
