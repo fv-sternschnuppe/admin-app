@@ -16,7 +16,9 @@ Organisationen die Ansprechperson, Anschrift, E-Mail-Adresse, Telefon, „vollj�
 Tätigkeit für den Verein (§ 4 Abs. 9), die festgestellten Beiträge je Beitragsjahr und Ihre Zahlungen darauf (Datum, Betrag, Art), bei Rückstand unsere Mahnungen (Datum, Form, Frist, offener Betrag), bei Lastschrift das Mandat
 mit Kontoinhaber und IBAN – beim Online-Antrag mit Zeitpunkt und Fassung des Mandatstexts, ohne IP-Adresse – sowie die Vorabinformationen zum Einzug – die vollständige IBAN sieht nur der Kassenwart)
 sowie Angaben zu Beiträgen, Spenden und Ämtern und – bei Ende der Mitgliedschaft – Eingang und Form Ihrer Kündigung,
-bei einem Ausschluss Datum, Form und Stimmen des Vorstandsbeschlusses (ohne Gründe). Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
+bei einem Ausschluss Datum, Form und Stimmen des Vorstandsbeschlusses (ohne Gründe); wenn Sie als Vorstandsmitglied oder
+Helfer Auslagen für den Verein haben, Ihren Antrag auf Ersatz mit Beleg, Freigabe und Erstattung (bei Überweisung Ihre IBAN –
+sieht nur der Kassenwart und wird nach der Erstattung gelöscht; § 7 Abs. 8). Zweck ist die Verwaltung der Mitgliedschaft, der Einzug der Beiträge,
 Zuwendungsbestätigungen und die Einladung zu Mitgliederversammlungen (Satzung §§ 4, 5, 8, 11).
 Über Kinder speichern wir keine Daten.
 

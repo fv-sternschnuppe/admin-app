@@ -1,6 +1,6 @@
 # ADR 0020: Auslagenersatz – Antrag mit Beleg, Freigabe durch ein anderes Vorstandsmitglied, Erstattung als Buchung
 
-- **Status:** Vorgeschlagen (2026-12-02)
+- **Status:** Angenommen (2026-12-02)
 - **Datum:** 2026-12-02
 - **Bezug:** Mockup [K4](../mockups/k4-auslagen.html) (freigegeben, Entscheidungen F32–F34),
   [ADR 0018](0018-kasse-buchungen.md) (Buchungen, buchen nur Kassenwart), [ADR 0019](0019-belege.md) (Belege, Bucket),
@@ -162,3 +162,24 @@ erstattet werden kann – jeweils mit Verweis `Satzung: § 7 Abs. 8`.
   durch Mitglieder ohne Amt und anon (abgelehnt) sowie durch jedes andere Amt (erlaubt).
 - **Kein `service_role`-Schreiben** auf `auslagen`, `auslage_konten` (wie Buchungen); keine Policy für `anon`.
 - **Verarbeitungsverzeichnis** 4c um Auslagen ergänzt (mit K4a).
+
+## Nachtrag K4a (Umsetzung)
+
+- Migration `auslagen`: Tabellen, Trigger `auslagen_pruefen` (Datei im Speicher, nicht schon Beleg, Datum, Kategorie
+  einer Ausgabe; erfassende Person aus dem Konto) und `auslagen_unveraenderlich` (nur Freigabe/Ablehnung durch eine
+  andere Person mit Mitglied, Rückzug, Erstattung mit genau dem Betrag – Kennzeichen in der Transaktion wie ADR 0019),
+  Funktionen `auslage_einreichen`, `auslage_zurueckziehen` und `auslage_ablehnen` (liefern den Pfad, die App löscht die
+  Datei), `auslage_freigeben`, `auslage_erstatten` (bucht über `intern.buchen`, Gegenpartei „<Name> (Auslagenersatz)“
+  mit höchstens 53 Zeichen Name).
+- Speicher: Policy `belege_auslage_hochladen` (Vorstand mit Mitglied, Präfix `auslagen/`); `belege_loeschen` ersetzt –
+  Kassenwart löscht unzugeordnete Dateien nur ohne Präfix, eigene Datei ohne Antrag die hochladende Person
+  (`owner_id`), Dateien abgelehnter bzw. zurückgezogener Anträge die erfassende bzw. ablehnende Person und der
+  Kassenwart (`intern.auslage_datei_loeschbar`). `belege.pfad` erlaubt das Präfix.
+- `intern.protokollieren` kürzt die IBAN auch für `auslage_konten`; `audit_log_lesen` um `auslagen` (Vorstand) und
+  `auslage_konten` (Kassenwart) ergänzt.
+- JS: `js/regeln/auslagen.js` (Stand, wer entscheidet, zurückzieht, erstattet; Gegenpartei), `js/daten/auslagen.js`
+  (laden, prüfen, einreichen, zurückziehen, freigeben, ablehnen, erstatten, IBAN laden); `belegPfad` mit Präfix.
+- Aus den Prüfungen (Datenschutz, Satzung): Belege mit Pfad `auslagen/` ordnet `intern.beleg_pruefen` nur bei der
+  Erstattung des Antrags zu (nicht per `buchen` oder `beleg_anhaengen`); eingereicht wird nur eine selbst hochgeladene
+  Datei (`owner_id`); Freigabe und Ablehnung auch im SQL Editor nur durch eine Person mit aktuellem Vorstandsamt.
+  Auslegungen zu Helfern und Eigenbeleg stehen im Konzept Kap. 9 Nr. 23 und 24 zur Bestätigung durch den Vorstand.
