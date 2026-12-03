@@ -8,11 +8,12 @@
 import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import { euro } from '../daten/beitraege.js';
+import { ladeNamen } from '../daten/mitglieder.js';
 import { darfBuchen } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { ladeZahlungsdaten } from '../daten/zahlungen.js';
 import {
-  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, ladeBestaetigung, ladeBuchungsnummern, ladeUnterzeichner, ladeZuwendung, pruefeBescheid,
+  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, bestaetigungStornieren, ladeBestaetigung, ladeBuchungsnummern, ladeUnterzeichner, ladeZuwendung, pruefeBescheid,
 } from '../daten/zuwendung.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
 import { geschaeftsjahr } from '../regeln/kasse.js';
@@ -39,7 +40,7 @@ const erstellt = signal(/** @type {string | null} */ (null));
 /** @typedef {NonNullable<Awaited<ReturnType<typeof ladeZuwendung>>>} ZDaten */
 
 /** Bescheide, Bestätigungen und Posten laden */
-function useZuwendung() {
+export function useZuwendung() {
   const [z, setZ] = useState(/** @type {ZDaten | null | 'laedt'} */ ('laedt'));
   const laden = () => { const c = supabase(); if (!c) { setZ(null); return; } ladeZuwendung(c).then(setZ); };
   useEffect(laden, []);
@@ -89,7 +90,11 @@ export function Bestaetigungen() {
   const [jahr, setJahr] = useState(geschaeftsjahr(heute()));
   const [dialog, setDialog] = useState(/** @type {Spender | null} */ (null));
   const kassenwart = darfBuchen(rolle.value);
-  const kopf = <><div class="seitentitel"><h1>{Texte.spenden.titel}</h1></div><Reiter aktiv="bestaetigungen" /></>;
+  const kopf = <>
+    <div class="seitentitel"><h1>{Texte.spenden.titel}</h1>
+      <a class="knopf sekundaer nur-breit" href={adresse('spenden/hinweisblatt')}><Icon name="drucken" />{Z.hinweisblatt.knopf}</a></div>
+    <Reiter aktiv="bestaetigungen" />
+  </>;
   if (d === 'laedt' || z === 'laedt') return <>{kopf}<p class="leise" role="status">{Z.laedt}</p></>;
   if (d === null || z === null) return <>{kopf}<div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{Z.ladeFehler}</span></div></>;
   const bestaetigt = bestaetigteIds(z.posten).spenden;
@@ -449,5 +454,121 @@ function BescheidDialog({ bescheid: b, neu, fertig }) {
       {feld('ort', T.ort)}
       {neu && <p class="leise klein-text">{T.neuHinweis}</p>}
     </Dialog>
+  );
+}
+
+/**
+ * Zuwendungsbestätigungen am Spender (Mockup S2, S7): Doppel ansehen, stornieren (Kassenwart).
+ * @param {{ spender: string, z: ZDaten, laden: () => void, meldung: (m: { ok: boolean, text: string }) => void }} props
+ */
+export function BestaetigungenAmSpender({ spender, z, laden, meldung }) {
+  const A = Z.amSpender;
+  const liste = z.bestaetigungen.filter(b => b.spender_id === spender);
+  const [namen, setNamen] = useState(/** @type {Map<string, string>} */ (new Map()));
+  const [storno, setStorno] = useState(/** @type {Bestaetigung | null} */ (null));
+  const kassenwart = darfBuchen(rolle.value);
+  const ids = [...new Set(liste.flatMap(b => (b.ausgestellt_von_mitglied ? [b.ausgestellt_von_mitglied] : [])))].join(',');
+  useEffect(() => { const c = supabase(); if (c && ids) ladeNamen(c, ids.split(',')).then(setNamen); }, [ids]);
+  /** @param {Bestaetigung} b */
+  const posten = b => z.posten.filter(p => p.bestaetigung_id === b.id);
+  return (
+    <section class="box" aria-labelledby="bestaetigungen-am-spender"><h2 id="bestaetigungen-am-spender"><Icon name="beleg" />{A.titel}</h2>
+      {liste.length === 0 ? <p class="leise">{A.keine}</p> : <div class="tabelle-rahmen"><table class="tabelle bestaetigungen-liste">
+        <thead><tr><th scope="col">{A.spalten.nummer}</th><th scope="col">{A.spalten.art}</th><th scope="col">{A.spalten.zeitraum}</th>
+          <th scope="col" class="betrag">{A.spalten.betrag}</th><th scope="col">{A.spalten.ausgestellt}</th><th scope="col"><span class="unsichtbar">{A.spalten.aktion}</span></th></tr></thead>
+        <tbody>{liste.map(b => {
+          const p = posten(b);
+          const zahl = b.art === 'sach' ? Z.anzahl(0, p.length) : Z.anzahl(p.length, 0);
+          const aus = A.ausgestellt(datumKurz(b.ausgestellt_am), b.ausgestellt_von_mitglied ? namen.get(b.ausgestellt_von_mitglied) ?? '' : '');
+          return (
+            <tr key={b.id} class={b.storniert_am ? 'storniert' : undefined}>
+              <td class="nummer">{b.storniert_am ? <s>{b.nummer}</s> : b.nummer}</td>
+              <td>{A.art(Z.stand.arten[b.art], zahl)}{b.storniert_am && <span class="unterzeile">{A.storniertAm(datumKurz(b.storniert_am), b.storno_grund ?? '')}</span>}</td>
+              <td>{b.art === 'sammel' || !p[0] ? b.jahr : datumKurz(p[0].datum)}</td>
+              <td class="betrag">{b.storniert_am ? <s>{euro(b.betrag)}</s> : euro(b.betrag)}</td>
+              <td>{aus}</td>
+              <td>{b.storniert_am ? <span class="marke">{Z.stand.storniert}</span> : <span class="knoepfe-leiste">
+                <a class="knopf sekundaer klein" href={adresse(`spenden/bestaetigung/${b.id}/doppel`)}><Icon name="drucken" />{Z.doppel}</a>
+                {kassenwart && <button type="button" class="knopf sekundaer klein" onClick={() => setStorno(b)}><Icon name="storno" />{A.stornieren}</button>}
+              </span>}</td>
+            </tr>
+          );
+        })}</tbody>
+      </table></div>}
+      <p class="leise klein-text">{A.hinweis}</p>
+      {storno && <StornoDialog b={storno} fertig={ok => { setStorno(null); if (ok) { meldung({ ok: true, text: Z.storno.fertig }); laden(); } }} />}
+    </section>
+  );
+}
+
+/** Bestätigung stornieren (mit Grund) @param {{ b: Bestaetigung, fertig: (ok: boolean) => void }} props */
+function StornoDialog({ b, fertig }) {
+  const T = Z.storno;
+  const [grund, setGrund] = useState('');
+  const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
+  const [sendet, setSendet] = useState(false);
+  const ok = grund.trim().length > 0 && grund.trim().length <= 200;
+  return (
+    <Dialog titel={T.titel(b.nummer)} id="bestaetigung-storno-titel" knopf={T.knopf} fehler={fehler} sendet={sendet} gesperrt={!ok} fertig={() => fertig(false)}
+      absenden={async () => {
+        const c = supabase();
+        if (!c || !ok) return;
+        setSendet(true);
+        const e = await bestaetigungStornieren(c, b.id, grund);
+        setSendet(false);
+        if ('id' in e) fertig(true); else setFehler(Z.fehler[e.fehler]);
+      }}>
+      <dl class="dialog-zeilen"><dt>{T.bestaetigung}</dt><dd><b>{b.nummer}</b> · {Z.stand.arten[b.art]} · {euro(b.betrag)} · {datumKurz(b.ausgestellt_am)}</dd></dl>
+      <p class="leise klein-text">{T.text}</p>
+      <DFeld id="bestaetigung-storno-grund" label={T.grund} pflicht hilfe={T.grundHilfe}>
+        <textarea id="bestaetigung-storno-grund" maxLength={200} aria-describedby="bestaetigung-storno-grund-hilfe" value={grund} onInput={e => setGrund(e.currentTarget.value)} />
+      </DFeld>
+    </Dialog>
+  );
+}
+
+/** Hinweisblatt vereinfachter Nachweis bis 300 € (Mockup S2, S9): aus dem gültigen Bescheid, ohne Personendaten */
+export function Hinweisblatt() {
+  const H = Z.hinweisblatt;
+  const [z] = useZuwendung();
+  const zurueck = <a class="knopf sekundaer" href={adresse('spenden/bestaetigungen')}>{Z.druck.zurueck}</a>;
+  if (z === 'laedt') return <p class="leise" role="status">{Z.laedt}</p>;
+  if (z === null) return <div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{Z.ladeFehler}</span></div>;
+  const b = bescheidAm(z.bescheide, heute());
+  const st = bescheidStand(b, heute());
+  if (!b || st.stand === 'fehlt' || st.stand === 'abgelaufen') {
+    return <><div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{H.ohneBescheid}</span></div>{zurueck}</>;
+  }
+  const v = vereinStatus.value.zustand === 'verbunden' ? vereinStatus.value.verein : null;
+  const vereinName = v?.name ?? Texte.verein;
+  const anschrift = v ? [v.strasse, `${v.plz} ${v.ort}`] : Texte.rechtliches.anschriftErsatz;
+  return (
+    <>
+      <div class="nicht-drucken knoepfe-leiste">
+        {zurueck}
+        <button type="button" class="knopf primaer" onClick={() => window.print()}><Icon name="drucken" />{Z.druck.drucken}</button>
+        <span class="leise klein-text">{H.hinweis}</span>
+      </div>
+      <article class="brief hinweisblatt" aria-label={H.titel}>
+        <header class="briefkopf">
+          <span class="brief-logo"><b>{vereinName}</b></span>
+          <span class="brief-anschrift">{anschrift[0]}<br />{anschrift[1]}</span>
+        </header>
+        <h1>{H.titel}</h1>
+        <p>{H.einleitung}</p>
+        <dl class="bank">
+          <dt>{H.empfaenger}</dt><dd>{vereinName}, {anschrift[0]}, {anschrift[1]}</dd>
+          <dt>{H.zweck}</dt><dd>{H.zweckText(b.zweck)}</dd>
+          <dt>{H.beguenstigung}</dt><dd>{b.art === 'freistellung'
+            ? H.freistellung(b.zweck, b.finanzamt, b.steuernummer, datumKurz(b.datum), b.veranlagungszeitraum ?? '')
+            : H.feststellung(b.finanzamt, b.steuernummer, datumKurz(b.datum))}</dd>
+          <dt>{H.art}</dt><dd>{H.artText}</dd>
+        </dl>
+        <p>{H.verwendung(b.zweck)}</p>
+        <h2>{H.soTitel}</h2>
+        <p>{H.so}</p>
+        <p class="leise klein-text">{H.stand(datumKurz(heute()))}</p>
+      </article>
+    </>
   );
 }

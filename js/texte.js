@@ -2067,7 +2067,6 @@ export const Texte = {
       angelegtVon: (am, wer) => `${am} von ${wer}`,
       spenden: 'Spenden',
       jahrSpalten: { jahr: 'Jahr', geld: 'Geld', sach: 'Sach', bestaetigung: 'Bestätigung' },
-      folgtS2: 'unter „Bestätigungen“',
       bearbeiten: 'Bearbeiten', loeschen: 'Löschen', zumMitglied: 'Zum Mitglied',
       unbekannt: 'Diesen Spender gibt es nicht (mehr).',
       keineSpenden: 'Noch keine Spenden.',
@@ -2261,6 +2260,51 @@ export const Texte = {
         neuHinweis: 'Ein neuer Bescheid gilt für künftige Bestätigungen; ausgestellte behalten ihren Bescheid.',
         fehler: { fehlt: 'Bitte ausfüllen.', lang: 'Zu lang.', format: 'Ungültiges Format.', zukunft: 'Nicht in der Zukunft.' },
       },
+    },
+    amSpender: {
+      titel: 'Zuwendungsbestätigungen',
+      spalten: { nummer: 'Nummer', art: 'Art', zeitraum: 'Zeitraum / Tag', betrag: 'Betrag', ausgestellt: 'Ausgestellt', aktion: 'Aktion' },
+      /** @param {string} art @param {string} anzahl */
+      art: (art, anzahl) => `${art} · ${anzahl}`,
+      /** @param {string} am @param {string} wer */
+      ausgestellt: (am, wer) => (wer ? `${am} · ${wer}` : am),
+      /** @param {string} am @param {string} grund */
+      storniertAm: (am, grund) => `storniert ${am}: ${grund}`,
+      keine: 'Noch keine Bestätigung ausgestellt.',
+      stornieren: 'Stornieren …',
+      hinweis: 'Stornieren mit Grund; die Zuwendungen sind danach wieder offen. Eine Spende mit Bestätigung lässt sich erst nach dem Storno der Bestätigung stornieren. Nummern werden nie wiederverwendet. Ein Doppel trägt den Vermerk „Doppel“.',
+      anschriftHinweis: 'Eine geänderte Anschrift gilt nur für neue Bestätigungen; Doppel bleiben wie ausgestellt.',
+      keineNr: '–',
+    },
+    storno: {
+      /** @param {string} nr */
+      titel: nr => `Zuwendungsbestätigung ${nr} stornieren?`,
+      bestaetigung: 'Bestätigung',
+      text: 'Nur bei Fehlern (falscher Betrag, falsche Anschrift, falsche Zuwendungen). Die Nummer bleibt belegt, das Doppel mit Vermerk „storniert“ erhalten; die Zuwendungen sind danach wieder offen und lassen sich neu bestätigen. Bitte den Spender bitten, die alte Bestätigung zu vernichten.',
+      grund: 'Grund', grundHilfe: 'höchstens 200 Zeichen, z. B. „Betrag falsch, ersetzt durch neue Bestätigung“',
+      knopf: 'Stornieren',
+      fertig: 'Bestätigung storniert. Die Zuwendungen sind wieder offen.',
+    },
+    hinweisblatt: {
+      knopf: 'Hinweisblatt bis 300 €',
+      titel: 'Hinweis für Spenden und Mitgliedsbeiträge bis 300 €',
+      einleitung: 'Für Zuwendungen bis 300 € genügt dem Finanzamt als Nachweis der Kontoauszug bzw. die Buchungsbestätigung Ihrer Bank zusammen mit diesem Beleg (§ 50 Abs. 4 EStDV). Auf Wunsch stellen wir Ihnen trotzdem eine Zuwendungsbestätigung aus.',
+      empfaenger: 'Empfänger', zweck: 'Steuerbegünstigter Zweck', beguenstigung: 'Steuerbegünstigung', art: 'Art der Zuwendung',
+      artText: 'Spende oder Mitgliedsbeitrag – wie im Verwendungszweck der Überweisung angegeben',
+      /** @param {string} zweck */
+      zweckText: zweck => `Förderung ${zweck}`,
+      /** @param {string} fa @param {string} stnr @param {string} datum */
+      feststellung: (fa, stnr, datum) => `Die Einhaltung der satzungsmäßigen Voraussetzungen nach den §§ 51, 59, 60 und 61 AO wurde vom ${fa}, StNr. ${stnr}, mit Bescheid vom ${datum} nach § 60a AO gesondert festgestellt.`,
+      /** @param {string} zweck @param {string} fa @param {string} stnr @param {string} datum @param {string} vz */
+      freistellung: (zweck, fa, stnr, datum, vz) => `Wir sind wegen Förderung ${zweck} nach dem Freistellungsbescheid bzw. nach der Anlage zum Körperschaftsteuerbescheid des ${fa}, StNr. ${stnr}, vom ${datum} für den letzten Veranlagungszeitraum ${vz} nach § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes von der Körperschaftsteuer und nach § 3 Nr. 6 des Gewerbesteuergesetzes von der Gewerbesteuer befreit.`,
+      /** @param {string} zweck */
+      verwendung: zweck => `Es wird bestätigt, dass die Zuwendung nur zur Förderung ${zweck} verwendet wird.`,
+      soTitel: 'So nutzen Sie den vereinfachten Nachweis',
+      so: 'Bewahren Sie diesen Beleg zusammen mit dem Kontoauszug auf, auf dem Name und Kontonummer bzw. IBAN von Ihnen und dem Verein sowie Betrag und Buchungstag stehen. Bei Bareinzahlungen und Beträgen über 300 € erhalten Sie von uns eine Zuwendungsbestätigung.',
+      /** @param {string} datum */
+      stand: datum => `Stand der Angaben: ${datum}.`,
+      ohneBescheid: 'Ohne gültigen Bescheid gibt es kein Hinweisblatt – bitte den Bescheid unter Einstellungen → Verein erfassen.',
+      hinweis: 'Ohne Namen und Beträge – zum Auslegen oder Mitschicken; über „Drucken“ bzw. „Als PDF speichern“ des Browsers.',
     },
     fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Eine dieser Zuwendungen ist schon bestätigt.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
   },

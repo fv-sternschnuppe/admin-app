@@ -16,6 +16,7 @@ const BUCHUNGEN = [
 ];
 const MITGLIEDER = [
   { id: 'm-emil', art: 'natuerlich', vorname: 'Emil', nachname: 'Regenbogen', organisation: null, strasse: 'Regenbogenweg 7', plz: '27793', ort: 'Wildeshausen' },
+  { id: 'm-carla', art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null, strasse: 'Regenbogenweg 9', plz: '27793', ort: 'Wildeshausen' },
   { id: 'm-ben', art: 'natuerlich', vorname: 'Ben', nachname: 'Muster', organisation: null, strasse: 'Regenbogenweg 5', plz: '27793', ort: 'Wildeshausen' },
 ];
 /** @param {Partial<Record<string, any>>} x */
@@ -266,5 +267,60 @@ test('Vorsitz: Steuerbegünstigung nur lesen, Bestätigung nur als Doppel ohne D
   await expect(box.getByRole('button')).toHaveCount(0);
   await page.goto('./#/spenden/bestaetigung/z2');
   await expect(page.locator('article.a4 .doppel')).toHaveText('Doppel');
+  await expect(page.getByRole('button', { name: 'Drucken' })).toHaveCount(0);
+});
+
+test('Bestätigungen am Spender: Nummer je Jahr, Doppel, stornieren mit Grund (S7)', async ({ page }) => {
+  await angemeldet(page);
+  const alt = { ...EINZEL, id: 'z0', nummer: '2027-003', spender_id: 's-holger', jahr: 2026, betrag: 10000, ausgestellt_am: '2027-01-11' };
+  const aufrufe = await nachbilden(page, { bestaetigungen: [SAMMEL, SACH, alt] });
+  await page.goto('./#/spenden/spender/s-holger');
+  await expect(page.getByText('Eine geänderte Anschrift gilt nur für neue Bestätigungen')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Spenden' }).getByRole('row', { name: /^2027 / })).toContainText('Nr. 2028-003');
+  const box = page.getByRole('region', { name: 'Zuwendungsbestätigungen' });
+  await expect(box.locator('tbody tr')).toHaveCount(2);
+  const zeile = box.getByRole('row', { name: /2028-003/ });
+  await expect(zeile).toContainText('Sammelbestätigung · 2 Geldzuwendungen');
+  await expect(zeile).toContainText('10.01.2028 · Carla Kasse');
+  await expect(zeile.getByRole('link', { name: 'Doppel' })).toHaveAttribute('href', '#/spenden/bestaetigung/z3/doppel');
+  const storniert = box.getByRole('row', { name: /2027-003/ });
+  await expect(storniert).toContainText('storniert 09.01.2028: Betrag falsch');
+  await expect(storniert.getByRole('button')).toHaveCount(0);
+  await zeile.getByRole('button', { name: 'Stornieren …' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Zuwendungsbestätigung 2028-003 stornieren?' });
+  await expect(dialog.getByRole('button', { name: 'Stornieren' })).toBeDisabled();
+  await dialog.getByLabel('Grund').fill('Anschrift falsch');
+  await dialog.getByRole('button', { name: 'Stornieren' }).click();
+  await expect(page.getByText('Bestätigung storniert. Die Zuwendungen sind wieder offen.')).toBeVisible();
+  expect(aufrufe).toEqual([{ name: 'bestaetigung_stornieren', inhalt: { bestaetigung: 'z3', grund: 'Anschrift falsch' } }]);
+});
+
+test('Vorsitz am Spender: Doppel ja, Stornieren nein', async ({ page }) => {
+  await angemeldet(page, 'anna.beispiel@example.org', 'vorsitz');
+  await nachbilden(page, { bestaetigungen: [SAMMEL] });
+  await page.goto('./#/spenden/spender/s-holger');
+  const box = page.getByRole('region', { name: 'Zuwendungsbestätigungen' });
+  await expect(box.getByRole('link', { name: 'Doppel' })).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Stornieren …' })).toHaveCount(0);
+});
+
+test('Hinweisblatt bis 300 € aus dem gültigen Bescheid, ohne Bescheid nicht (S9)', async ({ page }) => {
+  await angemeldet(page);
+  await nachbilden(page);
+  await page.goto('./#/spenden/bestaetigungen');
+  await page.getByRole('link', { name: 'Hinweisblatt bis 300 €' }).click();
+  const blatt = page.getByRole('article', { name: 'Hinweis für Spenden und Mitgliedsbeiträge bis 300 €' });
+  await expect(blatt).toContainText('§ 50 Abs. 4 EStDV');
+  await expect(blatt).toContainText('Förderung der Erziehung und Bildung (§ 52 Abs. 2 Satz 1 Nr. 7 AO)');
+  await expect(blatt).toContainText('vom Finanzamt Beispielstadt, StNr. 00/000/00000, mit Bescheid vom 15.03.2027 nach § 60a AO gesondert festgestellt');
+  await expect(blatt).toContainText('Stand der Angaben: 10.01.2028.');
+  await expect(page.getByRole('button', { name: 'Drucken' })).toBeVisible();
+});
+
+test('Hinweisblatt ohne gültigen Bescheid', async ({ page }) => {
+  await angemeldet(page);
+  await nachbilden(page, { bescheide: [{ ...BESCHEID, datum: '2024-03-15' }] });
+  await page.goto('./#/spenden/hinweisblatt');
+  await expect(page.getByText('Ohne gültigen Bescheid gibt es kein Hinweisblatt')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Drucken' })).toHaveCount(0);
 });

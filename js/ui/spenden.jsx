@@ -25,7 +25,7 @@ import { aufraeumen, belegeHochladen, BelegWahl, belegWahlFehler } from './beleg
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Meldung } from './kasse.jsx';
-import { BestaetigungDruck, Bestaetigungen } from './zuwendung.jsx';
+import { BestaetigungDruck, Bestaetigungen, BestaetigungenAmSpender, Hinweisblatt, useZuwendung } from './zuwendung.jsx';
 
 const S = Texte.spenden;
 const heute = () => datumIso(new Date());
@@ -70,6 +70,7 @@ export function Reiter({ aktiv }) {
 export function Spenden({ unter }) {
   if (unter === 'spender') return <SpenderListe />;
   if (unter === 'bestaetigungen') return <Bestaetigungen />;
+  if (unter === 'hinweisblatt') return <Hinweisblatt />;
   const b = unter?.match(/^bestaetigung\/([^/]+)(\/doppel)?$/);
   if (b) return <BestaetigungDruck key={unter} id={b[1]} doppel={!!b[2]} />;
   const m = unter?.match(/^spender\/([^/]+)$/);
@@ -492,6 +493,7 @@ function SpenderListe() {
 /** Spender ansehen (Mockup S1, S4) @param {{ id: string }} props */
 function SpenderSeite({ id }) {
   const [d, laden] = useSpenden();
+  const [z, ladenZ] = useZuwendung();
   const [wer, setWer] = useState('');
   const [dialog, setDialog] = useState(false);
   const [meldung, setMeldung] = useState(/** @type {{ ok: boolean, text: string } | null} */ (null));
@@ -516,6 +518,11 @@ function SpenderSeite({ id }) {
     if ('id' in e) location.hash = adresse('spenden/spender'); else setMeldung({ ok: false, text: S.fehler[e.fehler] });
   };
   const artText = (q.art === 'juristisch' ? D.organisation : D.person);
+  /** Gültige Bestätigungen eines Jahres @param {number} jahr */
+  const nummern = jahr => {
+    const nr = z && z !== 'laedt' ? z.bestaetigungen.filter(b => b.spender_id === s.id && b.jahr === jahr && !b.storniert_am) : [];
+    return nr.length ? nr.map(b => <span class="marke ok" key={b.id}>{Texte.zuwendung.stand.nr(b.nummer)}</span>) : <span class="leise">{Texte.zuwendung.amSpender.keineNr}</span>;
+  };
   return (
     <>
       {pfad(name(d, s.id))}
@@ -532,17 +539,18 @@ function SpenderSeite({ id }) {
           <dt>{D.anschrift}</dt><dd>{q.strasse ? <>{q.strasse}<br />{q.plz} {q.ort}</> : <span class="leise">{S.liste.fehlt}</span>}</dd>
           <dt>{D.hinweis}</dt><dd>{s.hinweis ?? <span class="leise">–</span>}</dd>
           <dt>{D.angelegt}</dt><dd>{D.angelegtVon(datumKurz(datumIso(new Date(s.angelegt_am))), wer)}</dd>
-        </dl></section>
+        </dl><p class="leise klein-text">{Texte.zuwendung.amSpender.anschriftHinweis}</p></section>
         <section class="box" aria-labelledby="spender-spenden"><h2 id="spender-spenden">{D.spenden}</h2>
           {spenden.length === 0 ? <p class="leise">{D.keineSpenden}</p> : <>
             <table class="tabelle"><thead><tr>{Object.entries(D.jahrSpalten).map(([k, t]) => <th scope="col" key={k} class={k === 'geld' || k === 'sach' ? 'betrag' : undefined}>{t}</th>)}</tr></thead>
-              <tbody>{jeJahr(d.spenden, s.id).map(j => <tr key={j.jahr}><td>{j.jahr}</td><td class="betrag">{j.geld ? euro(j.geld) : '–'}</td><td class="betrag">{j.sach ? euro(j.sach) : '–'}</td><td class="leise">{D.folgtS2}</td></tr>)}</tbody></table>
+              <tbody>{jeJahr(d.spenden, s.id).map(j => <tr key={j.jahr}><td>{j.jahr}</td><td class="betrag">{j.geld ? euro(j.geld) : '–'}</td><td class="betrag">{j.sach ? euro(j.sach) : '–'}</td><td>{nummern(j.jahr)}</td></tr>)}</tbody></table>
             <table class="tabelle"><thead><tr><th scope="col">{S.spalten.datum}</th><th scope="col">{S.spalten.art}</th><th scope="col" class="betrag">{S.spalten.betrag}</th></tr></thead>
               <tbody>{spenden.map(x => <tr key={x.id} class={x.storniert_am ? 'storniert' : undefined}><td>{datumKurz(x.datum)}</td>
                 <td>{S.arten[x.art]}{x.art === 'sach' ? ` · ${x.gegenstand}` : ''}{x.storniert_am && <> <span class="marke">{S.storniert}</span></>}</td><td class="betrag">{euro(x.betrag)}</td></tr>)}</tbody></table>
           </>}
         </section>
       </div>
+      {z && z !== 'laedt' && <BestaetigungenAmSpender spender={s.id} z={z} laden={ladenZ} meldung={setMeldung} />}
       {dialog && <SpenderDialog d={d} alt={s} fertig={ok => { setDialog(false); if (ok) { setMeldung({ ok: true, text: S.spender.gespeichert }); laden(); } }} />}
     </>
   );
