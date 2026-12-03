@@ -109,17 +109,17 @@ Abs. 4).
 | Löschfrist | Spenden und ihr Nachweis (auch die Datei) 10 Jahre ab Ende des Kalenderjahres der Spende (wie die Buchungen); nicht zugeordnete Dateien unter `spenden/` (abgebrochenes Erfassen) bei der Bereinigung (D2); externe Spender 10 Jahre nach ihrer letzten Spende, ohne Spende nach 1 Jahr; bei Mitgliedern folgt die Anonymisierung dem Mitglied (D2); wer angelegt, erfasst, storniert hat, wird mit dem Mitglied geleert; Zuwendungsbestätigungen mit Doppel und Posten (auch stornierte) 10 Jahre ab Ende des Kalenderjahres der Ausstellung (F52), das Doppel bleibt bis dahin auch bei der Anonymisierung unverändert (Art. 17 Abs. 3 lit. b DSGVO), der Spender lässt sich bis dahin nicht löschen |
 | Tabellen | `spender`, `spenden`; Dateien `belege/spenden/`; `steuerbescheide`, `zuwendungsbestaetigungen`, `zuwendungsbestaetigung_posten`; `intern.bestaetigung_nummern` (Zähler, keine Personendaten) |
 
-### 4e. Förderwünsche (F1, ADR 0026)
+### 4e. Förderwünsche und Projekte (F1, F2, ADR 0026, 0027)
 
 | | |
 |---|---|
 | Zweck | Förderwünsche der Kita und aus dem Verein beraten und beschließen (§ 2 Abs. 2, § 7 Abs. 5 und 7), Mittelverwendung nachweisen |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Vorstandsarbeit nach der Satzung) und lit. c (Nachweis der Mittelverwendung, § 63 Abs. 3 AO) |
-| Betroffene | Vorstandsmitglieder (wer erfasst und entschieden hat) |
-| Daten | Titel, Beschreibung, Kategorie, Herkunft (Kita oder Verein), Beträge, Stand, Beschluss (Datum, Verfahren, Stimmenzahlen ohne Namen, Fundstelle), Grund; wer erfasst und entschieden hat (Mitglied) – **keine Angaben über Kinder** (Hinweis an den Freitextfeldern; Kosten für einzelne Kinder anonym mit F3) |
-| Empfänger | Vorstand und Administrator (lesen); erfassen und Beschlüsse eintragen jedes Vorstandsmitglied (F53); Supabase als Auftragsverarbeiter |
-| Löschfrist | beschlossene Wünsche 10 Jahre ab Ende des Kalenderjahres des Beschlusses (mit F2 ab der Abrechnung); abgelehnte und zurückgezogene 2 Jahre ab Ende des Kalenderjahres der Entscheidung; offene nie (D2) |
-| Tabellen | `foerderwuensche` |
+| Betroffene | Vorstandsmitglieder (wer erfasst, entschieden, Ausgaben zugeordnet, umgesetzt gemeldet, abgerechnet oder zurückgenommen hat); Gegenparteien der zugeordneten Buchungen nur über die Kasse |
+| Daten | Titel, Beschreibung, Kategorie, Herkunft (Kita oder Verein), Beträge, Stand, Beschluss (Datum, Verfahren, Stimmenzahlen ohne Namen, Fundstelle), Grund; Projekt: Erhöhungen mit Beschluss, zugeordnete Ausgaben (Verweis auf die Buchung), umgesetzt mit kurzer Angabe, Kurzbericht der Abrechnung, Grund einer Rücknahme; wer erfasst und entschieden hat (Mitglied) – **keine Angaben über Kinder** (Hinweis an den Freitextfeldern; Kosten für einzelne Kinder anonym mit F3) |
+| Empfänger | Vorstand und Administrator (lesen); erfassen und Beschlüsse eintragen jedes Vorstandsmitglied (F53), Ausgaben zuordnen und abrechnen nur der Kassenwart (F57); Supabase als Auftragsverarbeiter |
+| Löschfrist | beschlossene Wünsche 10 Jahre ab Ende des Kalenderjahres des Beschlusses, Projekte mit Ausgaben und Erhöhungen ab der Abrechnung; abgelehnte und zurückgezogene 2 Jahre ab Ende des Kalenderjahres der Entscheidung; offene nie (D2) |
+| Tabellen | `foerderwuensche`, `projekt_ausgaben`, `projekt_erhoehungen` |
 
 ### 5. Änderungsprotokoll
 

@@ -211,7 +211,8 @@ select throws_ok($$ update public.foerderwuensche set stand = 'beratung', beratu
   '23514', 'Dieser Schritt ist nicht möglich (abgelehnt und zurückgezogen sind endgültig).', 'abgelehnt bleibt abgelehnt');
 select set_config('request.jwt.claims', '', true);
 select throws_ok($$ update public.foerderwuensche set titel = 'X' where id = pg_temp.w('ausflug') $$, '42501', null, 'ohne Konto keine Änderung');
-select throws_ok($$ truncate public.foerderwuensche $$, '42501', null, 'nicht leeren');
+-- mit F2 (ADR 0027) verweisen Projekt-Tabellen auf die Wünsche; auch mit cascade bleibt Leeren verboten
+select throws_ok($$ truncate public.foerderwuensche cascade $$, '42501', null, 'nicht leeren');
 
 select * from finish();
 rollback;

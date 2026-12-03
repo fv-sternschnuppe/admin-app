@@ -7,7 +7,7 @@ import { vorstandBeschlossen } from './vorstand.js';
 
 /**
  * @typedef {'weiterleitung' | 'material' | 'projekt'} Kategorie
- * @typedef {'eingereicht' | 'beratung' | 'beschlossen' | 'abgelehnt' | 'zurueckgezogen'} Stand
+ * @typedef {'eingereicht' | 'beratung' | 'beschlossen' | 'abgelehnt' | 'zurueckgezogen' | 'umgesetzt' | 'abgerechnet'} Stand
  * @typedef {'beratung' | 'beschluss' | 'zurueckziehen' | 'aendern' | 'loeschen' | 'korrigieren'} Schritt
  * @typedef {{ ja: number, nein: number, enthaltungen: number, stichentscheid: boolean }} Stimmen
  */
@@ -25,7 +25,9 @@ export const offen = stand => stand === 'eingereicht' || stand === 'beratung';
 
 /**
  * Mögliche Schritte je Stand: offen ändern, beraten, beschließen, zurückziehen; „eingereicht“ auch löschen
- * (Fehleingabe); nach einem Beschluss nur dessen Angaben korrigieren; abgelehnt und zurückgezogen sind endgültig (F55).
+ * (Fehleingabe); nach einem Beschluss nur dessen Angaben korrigieren (beim Projekt nur, solange es noch keine Ausgaben,
+ * Erhöhungen oder Zweckbindung hat – das prüft die Datenbank); abgelehnt und zurückgezogen sind endgültig (F55); umgesetzte
+ * und abgerechnete Projekte haben eigene Schritte (js/regeln/projekte.js).
  * Satzung: § 7 Abs. 2
  * @param {Stand} stand
  * @returns {Schritt[]}
@@ -72,13 +74,14 @@ export function beschlussHindernis(ergebnis, verfahren, s, vorstand) {
 export const beschlussfaehigFraglich = (s, vorstand) => (s.ja + s.nein + s.enthaltungen) * 2 <= vorstand;
 
 /**
- * Summe der beschlossenen Beträge eines Jahres (nach Tag des Beschlusses).
+ * Summe der beschlossenen Beträge eines Jahres (nach Tag des Beschlusses), auch umgesetzter und abgerechneter Projekte –
+ * ohne spätere Erhöhungen (die stehen am Projekt, js/regeln/projekte.js).
  * Satzung: § 2 Abs. 2
  * @param {{ stand: Stand, beschluss_am: string | null, betrag_beschlossen: number | null }[]} wuensche
  * @param {number} jahr
  */
 export const summeBeschlossen = (wuensche, jahr) =>
-  wuensche.filter(w => w.stand === 'beschlossen' && w.beschluss_am?.startsWith(`${jahr}-`)).reduce((s, w) => s + (w.betrag_beschlossen ?? 0), 0);
+  wuensche.filter(w => (w.stand === 'beschlossen' || w.stand === 'umgesetzt' || w.stand === 'abgerechnet') && w.beschluss_am?.startsWith(`${jahr}-`)).reduce((s, w) => s + (w.betrag_beschlossen ?? 0), 0);
 
 /**
  * Hinweis: Der beschlossene Betrag liegt über dem frei verfügbaren Geld. Nur ein Hinweis – ein Beschluss bindet noch
