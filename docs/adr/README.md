@@ -29,6 +29,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0022](0022-jahresabschluss.md) | Jahresabschluss: Jahresrechnung, Sperre des Geschäftsjahres, Wiederöffnen mit Freigabe | Angenommen |
 | [0023](0023-kassenpruefung.md) | Kassenprüfung: Prüfvermerke, Rückfragen, Prüfpunkte, Abschluss der Prüfung | Angenommen |
 | [0024](0024-spender-spenden.md) | Spender und Spenden: Geldspenden aus Buchungen, Sachspenden mit Wertermittlung | Angenommen |
+| [0025](0025-zuwendungsbestaetigungen.md) | Zuwendungsbestätigungen: Nummer, Doppel, Bescheid | Angenommen |
 
 ## Vorlage
 
