@@ -23,6 +23,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B5 | [SEPA-Lastschrift](b5-lastschrift.html) | freigegeben, umgesetzt (B5a–B5d) |
 | K1 | [Konten & Buchungen](k1-kasse.html) | freigegeben, umgesetzt (K1a–K1c) |
 | F1 | [Förderwünsche](f1-foerderwuensche.html) | freigegeben (ADR 0026) |
+| F2 | [Projekte und Mittelverwendung](f2-projekte.html) | freigegeben |
 
 ---
 
@@ -621,3 +622,23 @@ an den Träger mit dem Steuerberater bis F2 (F56). Umsetzung und Abrechnung folg
 | S4 | **Beschluss eintragen**: Sitzung (§ 7 Abs. 5) oder Umlauf (§ 7 Abs. 7), beschlossener Betrag | ![](f1-s4-beschluss-hell.png) | ![](f1-s4-beschluss-dunkel.png) |
 | S5 | **Alle Wünsche des Jahres**: beschlossen, abgelehnt, zurückgezogen, Summe | ![](f1-s5-alle-hell.png) | ![](f1-s5-alle-dunkel.png) |
 | S6 | **Mobil**: Förderwünsche lesen (Schriftwart) | ![](f1-s6-mobil-hell.png) | ![](f1-s6-mobil-dunkel.png) |
+
+## F2 – Projekte und Mittelverwendung
+
+Quelle: [`f2-projekte.html`](f2-projekte.html). Geschäftsjahr 2027, alle Projekte fiktiv. Konzept 2.5; Satzung § 2
+Abs. 2–4, § 3 Abs. 2, § 7 Abs. 5 und 7. Vorschläge zur Freigabe stehen oben im Mockup.
+**Entschieden (2026-12-03):** zuordnen und abrechnen nur der Kassenwart, „umgesetzt“ jedes Vorstandsmitglied (F57);
+Budget überschreiten nur mit Erhöhungsbeschluss (F58); Zweckbindung optional, eine je Projekt (F59); Abrechnung
+zurücknehmen durch ein anderes Vorstandsmitglied im offenen Jahr (F60); Nachweis bei der Weiterleitung weiter mit dem
+Steuerberater zu klären (F56). Teilhabe folgt mit F3.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Förderung → Projekte**: Kacheln, laufende Projekte mit Budget, ausgegeben, Rest, Stand | ![](f2-s1-projekte-hell.png) | ![](f2-s1-projekte-dunkel.png) |
+| S2 | **Projekt ansehen**: Ablauf, Budget mit Zweckbindung, zugeordnete Ausgaben, Beschluss, Verlauf | ![](f2-s2-projekt-hell.png) | ![](f2-s2-projekt-dunkel.png) |
+| S3 | **Ausgabe zuordnen**: Budget überschritten – nur mit Beschluss zur Erhöhung | ![](f2-s3-zuordnen-hell.png) | ![](f2-s3-zuordnen-dunkel.png) |
+| S4 | **Weiterleitung an den Träger** (§ 2 Abs. 2 a): Verwendungsbestätigung, Prüfliste | ![](f2-s4-weiterleitung-hell.png) | ![](f2-s4-weiterleitung-dunkel.png) |
+| S5 | **Projekt abrechnen**: Prüfliste, Rest wird frei, Kurzbericht | ![](f2-s5-abrechnen-hell.png) | ![](f2-s5-abrechnen-dunkel.png) |
+| S6 | **Mittelverwendung** je Jahr: nach Kategorie, Projekte, ohne Projekt | ![](f2-s6-mittelverwendung-hell.png) | ![](f2-s6-mittelverwendung-dunkel.png) |
+| S7 | **Druckansicht** Mittelverwendung für den Jahresbericht A4 | ![](f2-s7-druck-hell.png) | – |
+| S8 | **Mobil**: Projekte und Mittelverwendung lesen (Schriftwart) | ![](f2-s8-mobil-hell.png) | ![](f2-s8-mobil-dunkel.png) |
