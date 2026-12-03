@@ -42,12 +42,14 @@ Weiterleitung an den Träger nachweisen muss, klärt der Vorstand bis F2 mit dem
 | `entschieden_am` | `date` – Tag von Beschluss bzw. Zurückziehen (setzt die Datenbank) |
 | `erfasst_am`, `erfasst_von_mitglied`, `entschieden_von_mitglied` | setzt der Trigger aus dem Konto |
 
-- **Beschluss passt zum Ergebnis** (Prüfung in der Datenbank wie ADR 0021, Regel `beschlussGefasst`):
+- **Beschluss passt zum Ergebnis** (Prüfung in der Datenbank wie ADR 0021, Mehrheitsregel `vorstandBeschlossen` bzw.
+  `intern.vorstand_beschlossen`; der Umlauf ist für die Ablehnung erweitert):
   - *Sitzung* (§ 7 Abs. 5): `beschlossen` ⇔ einfache Mehrheit der gültigen Stimmen (Ja > Nein; bei Gleichstand
     `stichentscheid`); `abgelehnt` ⇔ keine Mehrheit. Enthaltungen sind ungültige Stimmen und zählen nicht;
     `ja + nein + enthaltungen` ≤ Zahl der Vorstandsmitglieder am Tag.
   - *Umlauf* (§ 7 Abs. 7): nur wenn **alle** Vorstandsmitglieder am Tag dem Ergebnis zustimmen (`ja_stimmen` = Zahl der
-    Vorstandsmitglieder, Nein und Enthaltungen 0, kein Stichentscheid) – das gilt für „beschlossen“ wie für „abgelehnt“.
+    Vorstandsmitglieder, Nein und Enthaltungen 0, kein Stichentscheid; sonst kein Beschluss) – das gilt für „beschlossen“
+    wie für „abgelehnt“. `ja_stimmen` heißt im Umlauf „Zustimmungen zum Ergebnis“ (Kommentar an der Spalte).
     Ein Umlauf ohne Zustimmung aller ist kein Beschluss; der Wunsch bleibt offen und geht in die Sitzung.
   - *Beschlussfähigkeit* (§ 7 Abs. 4: mehr als die Hälfte anwesend, sonst erneute Sitzung ohne Mindestzahl) prüft die
     App nicht – sie kennt Anwesenheit und Wiederholungssitzung erst mit V2. Die Oberfläche weist darauf hin, wenn
@@ -67,7 +69,7 @@ Weiterleitung an den Träger nachweisen muss, klärt der Vorstand bis F2 mit dem
 
 `js/regeln/foerderung.js` als reine Funktionen mit Unit-Tests und JSDoc „Satzung: § …“:
 Kategorien mit Absatz (§ 2 Abs. 2 a–c), nächste mögliche Stände, Wunsch änderbar, Beschluss passt zum Ergebnis
-(über `beschlussGefasst` aus `js/regeln/zweckbindung.js`), offen (eingereicht, Beratung), Summe beschlossen je Jahr
+(Sitzung über `vorstandBeschlossen` aus `js/regeln/vorstand.js`, Umlauf mit allen), offen (eingereicht, Beratung), Summe beschlossen je Jahr
 (nach `beschluss_am`), Hinweis „über frei verfügbar“. Die Datenbank wiederholt Übergänge, Änderbarkeit und Beschluss.
 
 ### Rechte
@@ -126,3 +128,21 @@ Stichentscheid oder Umlauf); zurückziehen mit Grund; mobil lesen.
   Mittelverwendung, wie die Buchungen; mit F2 ab der Abrechnung); abgelehnte und zurückgezogene 2 Jahre ab Ende des
   Kalenderjahres der Entscheidung; offene nie. Der Beschluss bleibt dauerhaft im Protokoll der Sitzung (Konzept 3.3).
   Löschung mit D2.
+
+## Nachtrag F1a (Umsetzung)
+
+- Migration `foerderwuensche`: Tabelle wie oben mit Prüfbedingungen je Stand (Beratung mit Datum, Beschluss vollständig
+  genau bei „beschlossen“ und „abgelehnt“, Umlauf ohne Nein, Enthaltungen und Stichentscheid, beschlossener Betrag, Grund,
+  entschieden am/von). Trigger `foerderwuensche_pruefen` (auch im SQL Editor): Person aus dem Konto, Übergänge, Angaben
+  nach der Entscheidung fest, Eingang und Beschluss nicht in der Zukunft, Beschluss passt zu den Stimmen
+  (`intern.foerderbeschluss_pruefen` mit `intern.vorstand_beschlossen` und `intern.vorstand_am`), löschen nur
+  „eingereicht“; kein `truncate`. Funktionen `foerderwunsch_speichern`, `_beratung`, `_beschluss` (eintragen bzw.
+  korrigieren; der Grund einer Ablehnung bleibt bei der Korrektur), `_zurueckziehen`, `_loeschen` mit
+  `intern.foerderung_recht()` (Vorstand mit eigenem Mitglied).
+- `entschieden_am` folgt bei einer Korrektur dem Tag des Beschlusses; `entschieden_von_mitglied` bleibt die Person des
+  ersten Eintrags. `erfasst_von_mitglied` und `entschieden_von_mitglied` sind Pflicht, solange der Wunsch aufbewahrt wird
+  (Konzept 3.3); ob D2 sie beim Löschen eines Mitglieds vorher leert, entscheidet D2 mit einer eigenen Migration.
+- Ein Umlauf mit Nein-Stimme, Enthaltung oder Stichentscheid wird abgelehnt, nicht stillschweigend bereinigt.
+- JS: `js/regeln/foerderung.js` (Kategorien, offen, Schritte, Beschluss-Hindernis, Hinweis Beschlussfähigkeit, Summe je
+  Jahr, über frei verfügbar), `js/daten/foerderung.js` (laden mit Ämtern, Wunsch und Beschluss prüfen, speichern,
+  Beratung, Beschluss, zurückziehen, löschen).
