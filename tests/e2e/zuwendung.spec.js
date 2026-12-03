@@ -255,3 +255,16 @@ test('Einstellungen → Verein: Steuerbegünstigung ansehen und neuen Bescheid e
     zweck: BESCHEID.zweck, ort: 'Wildeshausen',
   } }]);
 });
+
+test('Vorsitz: Steuerbegünstigung nur lesen, Bestätigung nur als Doppel ohne Drucken', async ({ page }) => {
+  await angemeldet(page, 'anna.beispiel@example.org', 'vorsitz');
+  await nachbilden(page);
+  await kontenNachbilden(page);
+  await page.goto('./#/einstellungen/verein');
+  const box = page.getByRole('region', { name: 'Steuerbegünstigung' });
+  await expect(box).toContainText('gültig bis 15.03.2030');
+  await expect(box.getByRole('button')).toHaveCount(0);
+  await page.goto('./#/spenden/bestaetigung/z2');
+  await expect(page.locator('article.a4 .doppel')).toHaveText('Doppel');
+  await expect(page.getByRole('button', { name: 'Drucken' })).toHaveCount(0);
+});

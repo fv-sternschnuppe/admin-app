@@ -2093,7 +2093,6 @@ export const Texte = {
   },
   // Zuwendungsbestätigungen (S2b, Mockup S2, ADR 0025)
   zuwendung: {
-    reiter: 'Bestätigungen',
     laedt: 'Bestätigungen werden geladen …',
     ladeFehler: 'Bestätigungen konnten nicht geladen werden. Bitte später erneut versuchen.',
     jahr: 'Zuwendungen aus',
@@ -2119,7 +2118,7 @@ export const Texte = {
       /** @param {string} anonym @param {number} verzicht @param {number} anschrift */
       ohneText: (anonym, verzicht, anschrift) => `anonym ${anonym} · ${verzicht} Verzicht · ${anschrift} Anschrift fehlt`,
     },
-    spalten: { spender: 'Spender', zuwendungen: 'Zuwendungen', summe: 'Summe', anschrift: 'Anschrift', stand: 'Stand', aktion: 'Aktion' },
+    spalten: { spender: 'Spender', summe: 'Summe', anschrift: 'Anschrift', stand: 'Stand', aktion: 'Aktion' },
     /** @param {number} jahr */
     zuwendungenJahr: jahr => `Zuwendungen ${jahr}`,
     /** @param {number} geld @param {number} sach */
@@ -2142,9 +2141,7 @@ export const Texte = {
     hinweis: anonym => `Anonyme Spenden (${anonym}) bekommen keine Bestätigung. Mehrere Geldzuwendungen eines Jahres fasst die App zu einer Sammelbestätigung zusammen; Sachzuwendungen werden einzeln bestätigt. Erstellen nur Kassenwart.`,
     nurLesen: 'Bestätigungen erstellt der Kassenwart; Sie sehen die Übersicht.',
     mobil: {
-      /** @param {number} jahr */
-      titel: jahr => `Bestätigungen ${jahr}`,
-      offen: 'offen', ausgestellt: 'ausgestellt',
+      offen: 'offen',
       hinweis: 'Erstellen und drucken am Computer (Kassenwart).',
     },
     dialog: {
@@ -2159,7 +2156,6 @@ export const Texte = {
       geld: 'Geld',
       /** @param {string} gegenstand */
       sach: gegenstand => `Sach · ${gegenstand}`,
-      beitrag: 'Mitgliedsbeitrag',
       /** @param {number} jahr @param {string} betrag */
       beitraege: (jahr, betrag) => `Mitgliedsbeiträge ${jahr} aufnehmen (gezahlt: ${betrag})`,
       beitraegeHilfe: 'nur auf Wunsch des Mitglieds (F50)',

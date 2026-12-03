@@ -5,19 +5,20 @@
  * aus js/regeln/zuwendung.js, die Datenbank prüft dasselbe und vergibt die Nummer.
  * Satzung: § 2 Abs. 1, § 2 Abs. 2 a, § 7 Abs. 1
  */
+import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
 import { euro } from '../daten/beitraege.js';
-import { ladeKasse } from '../daten/kasse.js';
-import { ladeVorstand } from '../daten/konten.js';
 import { darfBuchen } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { ladeZahlungsdaten } from '../daten/zahlungen.js';
-import { bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, ladeBestaetigung, ladeZuwendung, pruefeBescheid } from '../daten/zuwendung.js';
+import {
+  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, ladeBestaetigung, ladeBuchungsnummern, ladeUnterzeichner, ladeZuwendung, pruefeBescheid,
+} from '../daten/zuwendung.js';
 import { AMT_NAMEN } from '../regeln/aemter.js';
 import { geschaeftsjahr } from '../regeln/kasse.js';
 import { anschriftVollstaendig } from '../regeln/spenden.js';
 import {
-  beitragHindernis, bescheidAm, bescheidStand, bestaetigteIds, bestaetigungsArt, inWorten, spendeHindernis, UNTERZEICHNER, vereinfachterNachweis,
+  beitragHindernis, bescheidAm, bescheidStand, bestaetigteIds, bestaetigungsArt, inWorten, spendeHindernis, vereinfachterNachweis,
 } from '../regeln/zuwendung.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
@@ -29,6 +30,8 @@ import { name, Reiter, useSpenden } from './spenden.jsx';
 
 const Z = Texte.zuwendung;
 const heute = () => datumIso(new Date());
+/** Gerade erstellte Bestätigung: nur sie druckt der Kassenwart ohne Vermerk „Doppel“ (ADR 0025) */
+const erstellt = signal(/** @type {string | null} */ (null));
 /** @typedef {import('../daten/zuwendung.js').Bescheid} Bescheid */
 /** @typedef {import('../daten/zuwendung.js').Bestaetigung} Bestaetigung */
 /** @typedef {import('../daten/spenden.js').Spende} Spende */
@@ -84,10 +87,8 @@ export function Bestaetigungen() {
   const [d] = useSpenden();
   const [z, ladenZ] = useZuwendung();
   const [jahr, setJahr] = useState(geschaeftsjahr(heute()));
-  const [kasse, setKasse] = useState(/** @type {Awaited<ReturnType<typeof ladeKasse>>} */ (null));
   const [dialog, setDialog] = useState(/** @type {Spender | null} */ (null));
   const kassenwart = darfBuchen(rolle.value);
-  useEffect(() => { const c = supabase(); if (c) ladeKasse(c, jahr).then(setKasse); }, [jahr]);
   const kopf = <><div class="seitentitel"><h1>{Texte.spenden.titel}</h1></div><Reiter aktiv="bestaetigungen" /></>;
   if (d === 'laedt' || z === 'laedt') return <>{kopf}<p class="leise" role="status">{Z.laedt}</p></>;
   if (d === null || z === null) return <>{kopf}<div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{Z.ladeFehler}</span></div></>;
@@ -106,7 +107,6 @@ export function Bestaetigungen() {
   const anonymSumme = euro(anonym.reduce((a, x) => a + x.betrag, 0));
   const verzicht = zeilen.reduce((a, r) => a + r.verzicht.length, 0);
   const ohneAnschrift = zeilen.filter(r => r.stand === 'nichtMoeglich').length;
-  const nummer = new Map((kasse?.buchungen ?? []).map(b => [b.id, b.nummer]));
   /** @param {(typeof zeilen)[number]} r */
   const standZelle = r => {
     if (r.stand === 'offen') return <><span class="marke warn">{Z.stand.offen}</span><span class="unterzeile">{r.klein ? Z.stand.bis300 : r.art === 'gemischt' ? Z.stand.gemischt : Z.stand.arten[r.art]}</span></>;
@@ -164,20 +164,20 @@ export function Bestaetigungen() {
         <p class="leise klein-text nur-schmal">{Z.mobil.hinweis}</p>
         {!kassenwart && <p class="leise klein-text nur-breit">{Z.nurLesen}</p>}
       </>}
-      {dialog && <ErstellenDialog spender={dialog} name={name(d, dialog.id)} jahr={jahr} z={z} nummer={nummer}
+      {dialog && <ErstellenDialog spender={dialog} name={name(d, dialog.id)} jahr={jahr} z={z}
         anschrift={dialog.mitglied_id ? d.mitglieder.get(dialog.mitglied_id) : dialog}
         spenden={imJahr.filter(x => x.spender_id === dialog.id && spendeHindernis(x, bestaetigt) === null)}
-        fertig={id => { setDialog(null); if (id) { ladenZ(); location.hash = adresse(`spenden/bestaetigung/${id}`); } }} />}
+        fertig={id => { setDialog(null); if (id) { erstellt.value = id; ladenZ(); location.hash = adresse(`spenden/bestaetigung/${id}`); } }} />}
     </>
   );
 }
 
 /**
  * Bestätigung erstellen (Mockup S2, S2): Zuwendungen wählen, Beiträge auf Wunsch, Ausstellungstag, Unterschrift.
- * @param {{ spender: Spender, name: string, jahr: number, z: ZDaten, nummer: Map<string, string>, spenden: Spende[],
+ * @param {{ spender: Spender, name: string, jahr: number, z: ZDaten, spenden: Spende[],
  *   anschrift: { strasse: string | null, plz: string | null, ort: string | null } | undefined, fertig: (id: string | null) => void }} props
  */
-function ErstellenDialog({ spender, name: wer, jahr, z, nummer, spenden, anschrift, fertig }) {
+function ErstellenDialog({ spender, name: wer, jahr, z, spenden, anschrift, fertig }) {
   const D = Z.dialog;
   const geld = spenden.filter(s => s.art === 'geld');
   const [wahl, setWahl] = useState(() => new Set((geld.length ? geld : spenden.slice(0, 1)).map(s => s.id)));
@@ -185,27 +185,25 @@ function ErstellenDialog({ spender, name: wer, jahr, z, nummer, spenden, anschri
   const [mitBeitrag, setMitBeitrag] = useState(false);
   const [tag, setTag] = useState(heute());
   const [besetzt, setBesetzt] = useState(/** @type {{ amt: 'kassenwart' | 'vorsitz', name: string }[]} */ ([]));
+  const [nummer, setNummer] = useState(/** @type {Map<string, string>} */ (new Map()));
   const [unterzeichner, setUnterzeichner] = useState(/** @type {'kassenwart' | 'vorsitz'} */ ('kassenwart'));
   const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
   const [sendet, setSendet] = useState(false);
   useEffect(() => {
     const c = supabase();
     if (!c) return;
-    ladeVorstand(c, heute()).then(v => {
-      const liste = (v?.plaetze ?? []).flatMap(p => {
-        const amt = /** @type {'kassenwart' | 'vorsitz'} */ (p.amt);
-        return (/** @type {readonly string[]} */ (UNTERZEICHNER)).includes(p.amt) && p.besetzung ? [{ amt, name: p.besetzung.name }] : [];
-      }).sort((x, y) => UNTERZEICHNER.indexOf(x.amt) - UNTERZEICHNER.indexOf(y.amt));
-      setBesetzt(liste);
-      if (liste[0]) setUnterzeichner(liste[0].amt);
+    ladeUnterzeichner(c, heute()).then(liste => {
+      setBesetzt(liste ?? []);
+      if (liste?.[0]) setUnterzeichner(liste[0].amt);
     });
+    ladeBuchungsnummern(c, spenden.flatMap(s => (s.buchung_id ? [s.buchung_id] : []))).then(setNummer);
     if (spender.mitglied_id) {
       const bestaetigt = bestaetigteIds(z.posten).zahlungen;
       ladeZahlungsdaten(c, spender.mitglied_id).then(x => setBeitraege((x?.zahlungen ?? [])
         .filter(y => y.eingang_am.slice(0, 4) === String(jahr) && beitragHindernis(y, spender, bestaetigt) === null)
         .map(y => ({ id: y.id, eingang_am: y.eingang_am, betrag: Number(y.betrag) }))));
     }
-  }, [jahr, spender, z.posten]);
+  }, [jahr, spender, spenden, z.posten]);
   const gewaehlt = spenden.filter(s => wahl.has(s.id));
   const posten = [...gewaehlt.map(s => ({ art: s.art, datum: s.datum, betrag: s.betrag })),
     ...(mitBeitrag ? beitraege.map(b => ({ art: /** @type {const} */ ('beitrag'), datum: b.eingang_am, betrag: b.betrag })) : [])];
@@ -293,19 +291,22 @@ export function BestaetigungDruck({ id, doppel }) {
   const zeitraum = `${datumKurz(x.zeitraum.von)} – ${datumKurz(x.zeitraum.bis)}`;
   const zweck = /** @type {string} */ (x.bescheid.zweck);
   const frei = x.bescheid.art === 'freistellung';
-  const vermerk = doppel || !!b.storniert_am;
+  // ohne Vermerk nur direkt nach dem Erstellen und nur für den Kassenwart; sonst immer als Doppel
+  const original = !doppel && darfBuchen(rolle.value) && erstellt.value === b.id;
+  const alsDoppel = !original;
+  const vermerk = alsDoppel || !!b.storniert_am;
   const kopf = <>
     {vermerk && <div class="doppel" aria-hidden="true">{b.storniert_am ? Z.stand.storniert : P.doppel}</div>}
-    <div class="nr">{P.kopf[art]}<br /><b>{P.nr(x.nummer)}</b>{doppel && <><br />{P.doppel}</>}</div>
+    <div class="nr">{P.kopf[art]}<br /><b>{P.nr(x.nummer)}</b>{alsDoppel && <><br />{P.doppel}</>}</div>
   </>;
   return (
     <>
       <div class="nicht-drucken knoepfe-leiste">
         {zurueck}
-        <button type="button" class="knopf primaer" disabled={!!b.storniert_am} onClick={() => window.print()}><Icon name="drucken" />{P.drucken}</button>
+        {darfBuchen(rolle.value) && <button type="button" class="knopf primaer" disabled={!!b.storniert_am} onClick={() => window.print()}><Icon name="drucken" />{P.drucken}</button>}
       </div>
       {b.storniert_am && <div class="meldung fehler nicht-drucken" role="alert"><Icon name="warnung" /><span>{P.storniert(datumKurz(b.storniert_am), b.storno_grund ?? '')}</span></div>}
-      <p class="leise klein-text nicht-drucken">{doppel ? P.doppelHinweis : P.hinweis}</p>
+      <p class="leise klein-text nicht-drucken">{alsDoppel ? P.doppelHinweis : P.hinweis}</p>
       <article class="a4 zuwendung">
         {kopf}
         <div class="aussteller"><span class="feldbez">{P.aussteller}</span>{x.aussteller.name}<br />{x.aussteller.strasse}, {x.aussteller.plz} {x.aussteller.ort}</div>
@@ -365,7 +366,7 @@ export function SteuerBox() {
   const darf = darfBuchen(rolle.value);
   useEffect(() => {
     const c = supabase();
-    if (c) ladeVorstand(c, heute()).then(v => setKassenwart(v?.plaetze.find(p => p.amt === 'kassenwart')?.besetzung?.name ?? null));
+    if (c) ladeUnterzeichner(c, heute()).then(v => setKassenwart(v?.find(p => p.amt === 'kassenwart')?.name ?? null));
   }, []);
   if (z === 'laedt') return <section class="box"><h2>{T.titel}</h2><p class="leise" role="status">{Z.laedt}</p></section>;
   if (z === null) return <section class="box"><h2>{T.titel}</h2><div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{Z.ladeFehler}</span></div></section>;

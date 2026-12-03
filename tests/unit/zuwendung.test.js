@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, bestaetigungStornieren, ladeBestaetigung, ladeZuwendung, pruefeBescheid,
+  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, bestaetigungStornieren, ladeBestaetigung, ladeBuchungsnummern, ladeUnterzeichner, ladeZuwendung, pruefeBescheid,
 } from '../../js/daten/zuwendung.js';
 import {
   UNTERZEICHNER, beitragHindernis, bescheidAm, bescheidGueltigBis, bescheidStand, bestaetigteIds, bestaetigungsArt, inWorten, spendeHindernis,
@@ -141,6 +141,25 @@ describe('Zuwendungsbestätigungen laden und schreiben', () => {
     expect(await ladeZuwendung(client({}))).toEqual({ bescheide: [], bestaetigungen: [], posten: [] });
     expect(await ladeZuwendung(client({ zuwendungsbestaetigung_posten: { error: { code: '42501' } } }))).toBeNull();
     expect(await ladeZuwendung(client({ steuerbescheide: { data: [], count: 1 } }))).toBeNull();
+    // die Liste lädt kein Doppel (Name und Anschrift erst zum Drucken)
+    const c = client({});
+    await ladeZuwendung(c);
+    expect(String(c.aufrufe.find(x => x[0] === 'zuwendungsbestaetigungen' && x[1] === 'select')?.[2])).not.toMatch(/doppel/);
+  });
+
+  it('Unterzeichner am Tag und Buchungsnummern', async () => {
+    const c = client({ aemter: { data: [
+      { amt: 'vorsitz', mitglieder: { art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null } },
+      { amt: 'kassenwart', mitglieder: { art: 'natuerlich', vorname: 'Carla', nachname: 'Kasse', organisation: null } },
+      { amt: 'kassenwart', mitglieder: null },
+    ] } });
+    expect(await ladeUnterzeichner(c, '2028-01-10')).toEqual([{ amt: 'kassenwart', name: 'Carla Kasse' }, { amt: 'vorsitz', name: 'Anna Beispiel' }]);
+    expect(c.aufrufe).toContainEqual(['aemter', 'in', 'amt', ['kassenwart', 'vorsitz']]);
+    expect(String(c.aufrufe.find(x => x[1] === 'select')?.[2])).not.toMatch(/email/);
+    expect(await ladeUnterzeichner(client({ aemter: { error: { code: '42501' } } }), '2028-01-10')).toBeNull();
+    expect(await ladeBuchungsnummern(client({ buchungen: { data: [{ id: 'b1', nummer: '2027-0012' }] } }), ['b1'])).toEqual(new Map([['b1', '2027-0012']]));
+    expect(await ladeBuchungsnummern(client({ buchungen: { error: { code: '42501' } } }), ['b1'])).toEqual(new Map());
+    expect(await ladeBuchungsnummern(client({}), [])).toEqual(new Map());
   });
 
   it('eine Bestätigung mit Doppel laden', async () => {

@@ -3,7 +3,9 @@
  * korrigieren; Bestätigung erstellen und stornieren – nur Kassenwart (F49), über Funktionen der Datenbank, die auch die
  * Nummer vergibt und das Doppel zusammenstellt. Ohne DOM, getestet. Die Datenbank prüft dasselbe und die Rechte.
  */
+import { UNTERZEICHNER } from '../regeln/zuwendung.js';
 import { ergebnis } from './beitraege.js';
+import { namen } from './rolle.js';
 
 /**
  * @typedef {{ id: string, art: 'freistellung' | 'feststellung', finanzamt: string, steuernummer: string, datum: string,
@@ -61,6 +63,34 @@ export async function ladeBestaetigung(client, id) {
   const { data, error } = await client.from('zuwendungsbestaetigungen').select(`${BESTAETIGUNG}, doppel`).eq('id', id).maybeSingle();
   if (error) { console.warn('Bestätigung nicht geladen', error.code); return null; }
   return data ? { ...data, betrag: Number(data.betrag) } : 'fehlt';
+}
+
+/**
+ * Wer am Tag unterschreiben kann (F49): Kassenwart und Vorsitz mit Namen, sonst nichts aus der Besetzung; null bei Fehler.
+ * @param {Abfrage} client
+ * @param {string} tag
+ * @returns {Promise<{ amt: 'kassenwart' | 'vorsitz', name: string }[] | null>}
+ */
+export async function ladeUnterzeichner(client, tag) {
+  const { data, error } = await client.from('aemter').select('amt, mitglieder(art, vorname, nachname, organisation)')
+    .in('amt', [...UNTERZEICHNER]).lte('von', tag).or(`bis.is.null,bis.gte.${tag}`);
+  if (error) { console.warn('Unterzeichner nicht geladen', error.code); return null; }
+  return (data ?? []).filter((/** @type {any} */ a) => a.mitglieder && (/** @type {readonly string[]} */ (UNTERZEICHNER)).includes(a.amt))
+    .map((/** @type {any} */ a) => ({ amt: a.amt, name: namen(a.mitglieder).name }))
+    .sort((/** @type {any} */ a, /** @type {any} */ b) => UNTERZEICHNER.indexOf(a.amt) - UNTERZEICHNER.indexOf(b.amt));
+}
+
+/**
+ * Buchungsnummern zu Einnahmen (für die Auswahl im Erstellen-Dialog); leer bei Fehler.
+ * @param {Abfrage} client
+ * @param {string[]} ids
+ * @returns {Promise<Map<string, string>>}
+ */
+export async function ladeBuchungsnummern(client, ids) {
+  if (!ids.length) return new Map();
+  const { data, error } = await client.from('buchungen').select('id, nummer').in('id', ids);
+  if (error) { console.warn('Buchungsnummern nicht geladen', error.code); return new Map(); }
+  return new Map((data ?? []).map((/** @type {{ id: string, nummer: string }} */ b) => [b.id, b.nummer]));
 }
 
 /** Freitext prüfen @param {string} wert @param {number} max @param {boolean} pflicht @returns {'fehlt' | 'lang' | 'format' | undefined} */

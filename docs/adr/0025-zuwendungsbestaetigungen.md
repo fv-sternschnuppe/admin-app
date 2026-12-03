@@ -225,6 +225,9 @@ Spende. Keine Änderung in S2.
   Bescheid“ (die Datenbank lehnt die Korrektur ohnehin ab).
 - **Doppel nur zum Drucken:** Die Liste lädt Bestätigungen ohne `doppel`; `ladeBestaetigung` lädt das Doppel (Name und
   Anschrift) erst auf der Druckseite.
+- **Original nur einmal:** Ohne Vermerk „Doppel“ druckt nur der Kassenwart, und nur direkt nach dem Erstellen; jeder
+  spätere Aufruf zeigt die Bestätigung als Doppel. Andere Vorstandsmitglieder sehen sie nur an, ohne Druckknopf. Für den
+  Dialog lädt die App nur Namen von Kassenwart und Vorsitz und die Nummern der gewählten Einnahmen (Datenschutzprüfung).
 - **Druck:** Der Wortlaut folgt den amtlichen Mustern (BMF-Schreiben vom 7. 11. 2013, `muster = 'bmf-2013-11-07'`); für
   ein anderes Muster zeigt die App keine Vorlage. Die Vorlage füllt nur aus dem Doppel – spätere Änderungen an Spender,
   Verein oder Bescheid ändern eine ausgestellte Bestätigung nicht. Ein Doppel trägt den Vermerk „Doppel“, eine stornierte
