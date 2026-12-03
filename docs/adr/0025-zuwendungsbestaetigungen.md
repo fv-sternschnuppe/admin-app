@@ -180,3 +180,37 @@ Spende. Keine Änderung in S2.
 - **Rechte in der Datenbank:** RLS auf jeder Tabelle, Schreiben nur über Funktionen mit Amtsprüfung, pgTAP je Rolle
   (Zugriff und Ablehnung), Unveränderlichkeit per Trigger.
 - **Ausgabe:** nur Druck bzw. PDF im Browser des Kassenwarts; die App versendet nichts und legt keine Dateien ab.
+
+## Nachtrag S2a (Umsetzung)
+
+- Migration `zuwendungsbestaetigungen`: Tabellen `steuerbescheide`, `zuwendungsbestaetigungen`,
+  `zuwendungsbestaetigung_posten` (eindeutig je Spende bzw. Zahlung `where aktiv`) und der Zähler
+  `intern.bestaetigung_nummern` (wie `intern.buchungsnummern`, ohne Rechte); Hilfsfunktionen `intern.bescheid_gueltig_bis`,
+  `intern.bestaetigt_durch` (nur intern); Trigger `steuerbescheide_pruefen` (Zweck vorbelegt, nicht in der Zukunft,
+  korrigieren nur ohne Bestätigung), `zuwendungsbestaetigungen_unveraenderlich` und `…_posten_unveraenderlich` (nur mit
+  Kennzeichen `intern.zuwendung`; eine neue Bestätigung nur mit der Nummer, die der Zähler gerade vergeben hat; danach
+  nur das Storno bzw. Posten aktiv → inaktiv), `spenden_bestaetigt` und `zahlungen_bestaetigt` (kein Storno, keine
+  Rücklastschrift einer bestätigten Zuwendung; die Meldung nennt die Nummer); Funktionen `steuerbescheid_erfassen`,
+  `steuerbescheid_korrigieren`, `bestaetigung_erstellen` (Spender, Spenden, Zahlungen, Ausstellungsdatum, Unterzeichner),
+  `bestaetigung_stornieren`.
+- **Ausstellungsdatum:** nicht in der Zukunft, nicht vor der letzten Zuwendung und **nicht in einem Vorjahr** (strenger
+  als oben: die Nummer folgt dem Ausstellungsjahr, eine zurückdatierte Bestätigung käme sonst nachträglich in die Reihe
+  eines abgeschlossenen Jahres). Bescheid und Unterzeichner gelten am Ausstellungstag.
+- **Unterzeichner (F49):** Kassenwart bzw. vertretungsweise Vorsitz, Regel `unterzeichnerHindernis` in
+  `js/regeln/zuwendung.js` (Satzung § 7 Abs. 1). Hinweis der Satzungsprüfung: Gesetzliche Vertreter nach § 26 BGB sind
+  Vorsitz und stellv. Vorsitz (§ 7 Abs. 1); der Kassenwart unterschreibt als Vorstandsmitglied im Auftrag – ob dafür ein
+  Vorstandsbeschluss (Vollmacht) nötig ist und ob der stellv. Vorsitz zusätzlich unterschreiben soll, klärt der Vorstand
+  mit dem Steuerberater (F51). Bis dahin bleibt es bei F49.
+- **Zweck:** vorbelegt mit dem Satzungszweck (§ 2 Abs. 1); S2b warnt, wenn er davon abweicht. Ob die Weiterleitung an den
+  Träger (§ 2 Abs. 2 a, § 58 Nr. 1 AO) auf der Bestätigung stehen muss, gehört zur Prüfung durch den Steuerberater (F51).
+- **Lesen:** wie bei Spenden nur Vorstand und Administrator; „nur eigene“ für Mitglieder (Konzept Kap. 4) folgt mit D4,
+  bis dahin sieht ein Mitglied keine Bestätigung in der App.
+- **Änderungsprotokoll:** `intern.protokollieren('id')` speichert beim Erstellen die ganze Zeile, also auch das Doppel mit
+  Name und Anschrift (lesen nur Vorstand und Administrator, wie die Tabelle). Die Einträge haben keine `mitglied_id`; D2
+  findet sie über `datensatz_id` → `spender_id` und löscht sie mit dem Doppel nach der Frist (F52).
+- **Löschung (D2):** Die Trigger verbieten Ändern und Löschen ohne Ausnahme; D2 ergänzt in einer neuen Migration einen
+  eigenen Löschweg nach Ablauf der Frist. `unterzeichner_mitglied`, `ausgestellt_von_mitglied` und
+  `storniert_von_mitglied` haben bewusst keinen Fremdschlüssel (Name und Amt stehen im Doppel).
+- **Bewusst offen:** Der Kassenwart kann sich selbst eine Bestätigung ausstellen (auch über eigene Beiträge); ein
+  Vier-Augen-Prinzip sieht F49 nicht vor – Frage an den Vorstand. `service_role` darf wie bei Spenden lesen (keine Edge
+  Function braucht es; Schreiben ist entzogen). S2b lädt das Doppel möglichst erst zum Ansehen bzw. Drucken.
