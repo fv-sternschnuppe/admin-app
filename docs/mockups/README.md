@@ -587,8 +587,9 @@ dokumentiert (F46); Nachweis als Beschreibung, optional mit Datei (F47); anonyme
 
 Quelle: [`s2-zuwendungsbestaetigungen.html`](s2-zuwendungsbestaetigungen.html). Spenden 2027, ausgestellt im Januar 2028;
 Namen, Finanzamt und Steuernummer fiktiv. Konzept 2.4, ADR 0024; Satzung § 2 Abs. 1; amtliche Muster (BMF, § 50 EStDV),
-§ 63 Abs. 5 AO. Vorschläge zur Freigabe und offene Entscheidungen (Unterschrift, Mitgliedsbeiträge, Steuerberater,
-Aufbewahrung) stehen oben im Mockup; die Technik entscheidet eine ADR.
+§ 63 Abs. 5 AO. Vorschläge zur Freigabe stehen oben im Mockup; die Technik regelt ADR 0025. **Entschieden:** Unterschrift
+Kassenwart, vertretungsweise Vorsitz (F49); Mitgliedsbeiträge nur auf Wunsch (F50); Steuerberater prüft vor der ersten
+Bestätigung (F51); Doppel 10 Jahre aufbewahren (F52).
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|

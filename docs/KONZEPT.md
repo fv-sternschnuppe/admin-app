@@ -178,6 +178,9 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   gespeichert. Grundlage sind die Angaben aus dem Freistellungsbescheid bzw. dem Feststellungsbescheid nach § 60a AO
   (Finanzamt, Datum, Steuernummer) – in den Vereinseinstellungen gepflegt.
 - **Vereinfachter Nachweis** für Zuwendungen bis 300 € (Kontoauszug + Hinweisblatt) als Vorlage.
+- Umsetzung nach ADR 0025: Bescheide mit Verlauf, Nummer `JJJJ-NNN` je Ausstellungsjahr ohne Lücken, Doppel aus der
+  Datenbank, Storno mit Grund; erstellen nur der Kassenwart, Unterschrift Kassenwart bzw. vertretungsweise Vorsitz (F49),
+  Mitgliedsbeiträge nur auf Wunsch (F50), Prüfung durch den Steuerberater vor der ersten Bestätigung (F51).
 - Mitgliedsbeiträge sind bei Förderung von Erziehung und Bildung grundsätzlich bestätigungsfähig.
 
 > **Hinweis:** Die genauen steuerlichen Regeln (Muster, Wortlaut, Grenzen) werden im jeweiligen Schritt gegen die
@@ -274,7 +277,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Kassenprüfungen und Prüfvermerke (ADR 0023) | Prüfung 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses; Vermerke mit ihrer Buchung (10 Jahre ab Ende des Buchungsjahres); wer vermerkt, gefragt, geantwortet, abgeschlossen hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Jahresabschlüsse (ADR 0022) | 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); der Stand der Rechnung enthält keine Gegenparteien; wer abgeschlossen, beantragt, freigegeben hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Belege (Datei und Zeile; ADR 0019) | 8 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 3 und 4 AO); falsche Dateien vorher zurückziehen (Vier-Augen-Prinzip); Dateien ohne Beleg (abgebrochener Upload) nur bis zur Bereinigung | Löschung von Datei und Zeile (D2, eigene Funktion; Dateien ohne Beleg nach 30 Tagen) |
-| Zuwendungsbestätigungen (Doppel) | nach EStDV § 50 – wird mit S2 geprüft | Löschung |
+| Zuwendungsbestätigungen (Doppel und Posten; ADR 0025) | 10 Jahre ab Ende des Kalenderjahres der Ausstellung (§ 50 Abs. 7 EStDV, F52), stornierte ebenso; das Doppel bleibt bis dahin auch bei der Anonymisierung von Mitglied oder Spender unverändert; wer ausgestellt, unterschrieben, storniert hat, wird danach geleert | Löschung (D2) |
 | Konten und Kategorien | dauerhaft (keine Personendaten; Hinweis an der Barkasse nur mit Amt) | – |
 | Protokolle, Beschlüsse | dauerhaft (Vereinsgeschichte, Register) | – |
 | Ämter (wer hatte wann welches Amt) | dauerhaft wie Beschlüsse (Wahl, Entlastung) | – |
@@ -660,6 +663,10 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F46 | Sachspenden in der Kasse? | nur dokumentieren, nicht buchen – mit dem Steuerberater zu bestätigen (Mockup S1; 2026-12-02) |
 | F47 | Nachweis einer Sachspende | Beschreibung der Wertermittlung, optional eine Datei (Foto, Rechnung) im Bucket „belege“ (Mockup S1, ADR 0024; 2026-12-02) |
 | F48 | Anonyme Spenden | erlaubt (Spendendose, Kollekte), ohne Spender und ohne Bestätigung (Mockup S1, ADR 0024; 2026-12-02) |
+| F49 | Wer unterschreibt Zuwendungsbestätigungen? | der Kassenwart, vertretungsweise der Vorsitz; erstellt werden sie nur vom Kassenwart (Mockup S2, ADR 0025; 2026-12-03) |
+| F50 | Mitgliedsbeiträge bestätigen? | nur auf Wunsch, als Posten einer Einzel- oder Sammelbestätigung; bis 300 € genügt der Kontoauszug (Mockup S2, ADR 0025; 2026-12-03) |
+| F51 | Prüfung durch den Steuerberater | Wortlaut und Ablauf vor der ersten Bestätigung (Mockup S2, ADR 0025; 2026-12-03) |
+| F52 | Aufbewahrung der Doppel | 10 Jahre ab Ende des Kalenderjahres der Ausstellung (Mockup S2, ADR 0025; 2026-12-03) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
