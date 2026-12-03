@@ -22,7 +22,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B4 | [Mahnung](b4-mahnung.html) | umgesetzt (B4a/B4b) |
 | B5 | [SEPA-Lastschrift](b5-lastschrift.html) | freigegeben, umgesetzt (B5a–B5d) |
 | K1 | [Konten & Buchungen](k1-kasse.html) | freigegeben, umgesetzt (K1a–K1c) |
-| F1 | [Förderwünsche](f1-foerderwuensche.html) | zur Freigabe |
+| F1 | [Förderwünsche](f1-foerderwuensche.html) | freigegeben (ADR 0026) |
 
 ---
 
@@ -509,7 +509,7 @@ Vertretung); Zahlungen zum Beitrag werden automatisch gebucht; nur Girokonto und
 ## K4 – Auslagenersatz
 
 Quelle: [`k4-auslagen.html`](k4-auslagen.html). Stichtag 10.02.2027, fiktive Daten, Test-IBAN. Satzung § 7 Abs. 8
-(Ersatz der Auslagen nach Vorlage der Belege), § 3; Konzept 2.3 und Kap. 4. Vorschläge zur Freigabe stehen oben im Mockup.
+(Ersatz der Auslagen nach Vorlage der Belege), § 3; Konzept 2.3 und Kap. 4. Vorschläge zur Freigabe stehen oben im Mockup; die Technik regelt ADR 0026.
 **Entschieden:** Helfer über einen erfassten Papierantrag (F32), Erstattung per Überweisung oder bar (F33), Freigabe
 durch jedes andere Vorstandsmitglied (F34); Technik: ADR 0020.
 
