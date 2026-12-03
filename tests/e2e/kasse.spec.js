@@ -491,3 +491,43 @@ test('Buchen „aus Zweckbindung“ und Kachel „frei verfügbar“ (K5b, Mocku
   // 600,00 € gebucht, aus der Bindung höchstens der Rest 586,00 €
   expect(geschrieben).toContainEqual({ ziel: 'zweckbindung_zuordnen', methode: 'POST', inhalt: { zweckbindung: 'z-bau', buchung: 'neu', betrag: 58600 } });
 });
+
+test('Buchen „für Projekt“ und Verwendungsbestätigung nachreichen (F2c, Mockup F2)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  const geschrieben = await kasseNachbilden(page);
+  const w = { id: 'w-bau', titel: 'Bewegungsbaustelle für die Igelgruppe', kategorie: 'material', herkunft: 'kita', stand: 'beschlossen', beschluss_am: '2027-02-03', betrag_beschlossen: 80000 };
+  await page.route(`${SUPABASE}/rest/v1/foerderwuensche*`, route => route.fulfill({ json: [w] }));
+  await page.route(`${SUPABASE}/rest/v1/projekt_ausgaben*`, route => route.fulfill({ json: [{ id: 'a1', wunsch_id: 'w-bau', buchung_id: 'b14', betrag: 21400, geloest_am: null }] }));
+  await page.route(`${SUPABASE}/rest/v1/projekt_erhoehungen*`, route => route.fulfill({ json: [] }));
+  await page.goto('./#/kasse');
+  await page.getByRole('button', { name: 'Buchung erfassen' }).first().click();
+  const d = page.getByRole('dialog', { name: 'Buchung erfassen' });
+  await d.getByLabel('Betrag').fill('600');
+  await d.getByLabel('Gegenpartei').fill('Turnhallen-Bedarf Beispiel');
+  await d.getByLabel('Text').fill('Kletterbogen');
+  await expect(d.getByLabel('für Projekt')).toHaveCount(0);
+  await d.getByLabel('Kategorie').selectOption({ label: 'Anschaffungen für die Kita' });
+  await d.getByLabel('für Projekt').selectOption({ label: 'Bewegungsbaustelle für die Igelgruppe – Rest 586,00 €' });
+  await d.getByLabel('Datei wählen').setInputFiles({ name: 'q.png', mimeType: 'image/png', buffer: PNG });
+  await expect(d.getByLabel(/Verwendungsbestätigung des Trägers/)).toBeVisible();
+  await d.getByLabel(/Vorschau geprüft/).check();
+  await d.getByRole('button', { name: 'Buchung speichern' }).click();
+  await expect(d).toBeHidden();
+  // 600,00 € gebucht, dem Projekt höchstens der Rest 586,00 €
+  expect(geschrieben).toContainEqual({ ziel: 'projekt_zuordnen', methode: 'POST', inhalt: { wunsch: 'w-bau', buchung: 'neu', betrag: 58600 } });
+  expect(geschrieben.find(g => g.ziel === 'buchen')?.inhalt.belege[0].art).toBe('beleg');
+
+  // Verwendungsbestätigung des Trägers an einer Ausgabe nachreichen
+  await page.goto('./#/kasse/buchung/b14');
+  await page.getByRole('button', { name: 'Beleg nachreichen …' }).click();
+  const nr = page.getByRole('dialog', { name: 'Beleg zu 2027-0014 nachreichen' });
+  await nr.getByLabel('Datei wählen').setInputFiles({ name: 'bestaetigung.pdf', mimeType: 'application/pdf', buffer: PDF });
+  await nr.getByLabel(/ist ein Eigenbeleg/).check();
+  await nr.getByLabel(/ist die Verwendungsbestätigung des Trägers/).check();
+  await expect(nr.getByLabel(/ist ein Eigenbeleg/)).not.toBeChecked();
+  await nr.getByLabel(/Vorschau geprüft/).check();
+  await nr.getByRole('button', { name: 'Anhängen' }).click();
+  await expect(nr).toBeHidden();
+  expect(geschrieben.find(g => g.ziel === 'beleg_anhaengen')?.inhalt).toMatchObject({ buchung: 'b14', art: 'verwendungsbestaetigung' });
+});

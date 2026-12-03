@@ -22,6 +22,7 @@ import { gehe, rolle } from './core.js';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Meldung } from './kasse.jsx';
+import { MittelverwendungSeite } from './mittelverwendung.jsx';
 import { ProjektAnsicht, ProjekteSeite, Reiter, Status } from './projekte.jsx';
 
 const T = Texte.foerderung;
@@ -39,6 +40,7 @@ export function Foerderung({ unter }) {
   const w = unter?.match(/^wunsch\/([^/]+)$/);
   if (w) return <WunschSeite key={w[1]} id={w[1]} />;
   if (unter === 'projekte') return <ProjekteSeite />;
+  if (unter === 'mittelverwendung') return <MittelverwendungSeite />;
   return <WuenscheSeite />;
 }
 

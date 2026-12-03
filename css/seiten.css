@@ -535,6 +535,26 @@ dd.zeilen { white-space: pre-line; }
 .tabelle.projekte .fortschritt { margin-left: auto; }
 .tabelle.projekte .status { white-space: nowrap; }
 .kasten-warnung .knoepfe-leiste { display: flex; flex-wrap: wrap; gap: var(--abstand-2); margin-top: var(--abstand-2); }
+.pruefliste .knopf.klein { margin-top: var(--abstand-2); }
+/* Mittelverwendung (F2c, Mockup F2 S6, S7): Summen je Kategorie, Druckansicht A4 */
+.kat-summe { display: grid; grid-template-columns: 1fr auto; gap: var(--abstand-2) var(--abstand-6); font-size: var(--text-m); margin: var(--abstand-2) 0 var(--abstand-3); }
+.kat-summe b { font-variant-numeric: tabular-nums; text-align: right; }
+.raster.mittel { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.raster.mittel .box, .raster .spalte > .box { overflow-x: auto; }
+@media (max-width: 48rem) { .raster.mittel { grid-template-columns: 1fr; } }
+.kat-summe .gesamt { border-top: 2px solid var(--farbe-rand); padding-top: var(--abstand-2); font-weight: 700; }
+.a4.mittelverwendung { font-size: 13px; line-height: 1.45; }
+.a4.mittelverwendung h1 { font-size: 20px; margin: 28px 0 4px; }
+.a4.mittelverwendung h2 { font-size: 14px; margin: 18px 0 4px; }
+.a4 .klein2 { font-size: 11px; color: #444; }
+.a4 .kat { display: grid; grid-template-columns: 1fr 7rem; gap: 2px 12px; margin: 6px 0 12px; }
+.a4 .kat b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.a4 .kat .gesamt { border-top: 1px solid #333; padding-top: 4px; font-weight: 700; }
+.a4 .projekt { margin: 8px 0; font-size: 12.5px; break-inside: avoid; }
+.a4 .projekt b { font-size: 13px; }
+.a4 .projekt .zahlen { float: right; font-variant-numeric: tabular-nums; }
+.a4 .projekt p { margin: 2px 0 0; font-size: 12px; color: #333; white-space: pre-line; }
+.a4 .fuss { margin-top: 24px; }
 @media (max-width: 48rem) {
   .werkzeugleiste.foerder-werkzeug { display: flex; }
   .ablauf { grid-template-columns: 1fr; gap: .25rem; }

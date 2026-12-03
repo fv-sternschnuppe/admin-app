@@ -183,3 +183,15 @@ Beleg an der Buchung; mobil lesen.
   „Beschlossen“ umgesetzte und abgerechnete Projekte mit.
 - Die Verwendungsbestätigung des Trägers hochladen kommt mit F2c (Beleg-Art beim Nachreichen); bis dahin zeigt die
   Prüfliste sie als fehlend und das Abrechnen einer Weiterleitung bleibt gesperrt.
+
+## Nachtrag F2c (Mittelverwendung)
+
+- Die Druckansicht öffnet sich auf der Seite „Mittelverwendung“ (Knopf „Druckansicht“, zurück mit „Zurück“) statt unter
+  einer eigenen Adresse `…/druck`; gedruckt wird das gewählte Jahr. Mobil ist die Mittelverwendung ein Reiter wie am
+  Computer (statt der Summen unter der Projektliste wie im Mockup S8).
+- Die Verwendungsbestätigung des Trägers ist eine Beleg-Art: beim Nachreichen an einer Ausgabe bzw. beim Buchen „für
+  Projekt“ lässt sich eine Datei so kennzeichnen (statt „Eigenbeleg“). Die Prüfliste im Projekt verweist mit „Beleg
+  nachreichen“ auf die Buchung der Weiterleitung.
+- „für Projekt“ beim Buchen ordnet nach dem Buchen höchstens den Rest des Budgets zu; scheitert das, bleibt die Buchung
+  und ein Hinweis bittet, im Projekt zuzuordnen. Mit „für Projekt“ entfällt „aus Zweckbindung“ – die Zweckbindung des
+  Projekts verwendet die Datenbank zuerst.

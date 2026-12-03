@@ -34,6 +34,13 @@ const BUCHUNGEN = [
 const BELEGE = ['b14', 'b21', 'b31', 'b40'].map(b => ({ id: `l-${b}`, buchung_id: b, art: 'beleg', rueckzug_freigegeben_am: null }));
 const AEMTER = [['m-anna', 'vorsitz'], ['m-ben', 'stv_vorsitz'], ['m-carla', 'kassenwart'], ['m-david', 'schriftwart']].map(([mitglied_id, amt]) => ({ mitglied_id, amt, von: '2026-11-22', bis: null }));
 
+/** Mittelverwendung 2027 wie die Datenbank (`mittelverwendung(jahr)`) */
+const MITTEL = {
+  jahr: 2027, ideell: 207450, ideell_projekte: 202630, kategorien: { weiterleitung: 70000, material: 76390, projekt: 56240 },
+  projekte: PROJEKTE.map(p => ({ id: p.id, titel: p.titel, kategorie: p.kategorie, herkunft: p.herkunft, stand: p.stand, umgesetzt_am: p.umgesetzt_am,
+    abgerechnet_am: p.abgerechnet_am, bericht: p.bericht, ausgegeben: AUSGABEN.filter(a => a.wunsch_id === p.id).reduce((s, a) => s + a.betrag, 0) })),
+};
+
 /** Wert eines Filters aus der Adresse (`id=eq.x`, `id=in.(a,b)`) @param {URL} url @param {string} feld */
 function filter(url, feld) {
   const w = url.searchParams.get(feld);
@@ -91,6 +98,7 @@ async function projekteNachbilden(page, o = {}) {
     const name = new URL(route.request().url()).pathname.split('/').pop() ?? '';
     aufrufe.push({ name, inhalt: route.request().postDataJSON() });
     if (o.antwort) return route.fulfill(o.antwort);
+    if (name === 'mittelverwendung') return route.fulfill({ json: MITTEL });
     return route.fulfill({ status: 204 });
   });
   return aufrufe;
@@ -171,6 +179,7 @@ test('Projekt ansehen: Ablauf, Budget, Zweckbindung, Ausgaben; zuordnen mit Budg
   await expect(loesen.getByRole('button', { name: 'Lösen' })).toBeDisabled();
   await loesen.getByLabel('Grund').fill('falsches Projekt');
   await loesen.getByRole('button', { name: 'Lösen' }).click();
+  await expect(page.getByText('Die Zuordnung ist gelöst.')).toBeVisible();
   expect(aufrufe).toContainEqual({ name: 'projekt_loesen', inhalt: { ausgabe: 'a1', grund: 'falsches Projekt' } });
 });
 
@@ -201,6 +210,7 @@ test('Erhöhung im Umlauf, umgesetzt melden (Vorsitz ohne Kasse)', async ({ page
   await um.getByLabel('Umgesetzt am').fill('2027-05-08');
   await um.getByLabel('Was wurde umgesetzt?').fill('Baustelle aufgebaut');
   await um.getByRole('button', { name: 'Speichern' }).click();
+  await expect(page.getByText('Die Umsetzung ist eingetragen.')).toBeVisible();
   expect(aufrufe).toContainEqual({ name: 'projekt_umgesetzt', inhalt: { wunsch: 'w-bau', am: '2027-05-08', text: 'Baustelle aufgebaut' } });
 });
 
@@ -287,4 +297,42 @@ test('Mobil: Projekte als Karten lesen, keine Schaltflächen (Schriftwart, S8)',
   await page.goto('./#/foerderung/wunsch/w-bau');
   await expect(page.getByRole('heading', { name: 'Bewegungsbaustelle für die Igelgruppe', level: 1 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Erhöhung eintragen …' })).toBeHidden();
+});
+
+test('Mittelverwendung: Summen je Kategorie, Projekte, Druckansicht A4 (Vorsitz, S6, S7)', async ({ page }) => {
+  await angemeldet(page, 'anna.beispiel@example.org', 'vorsitz');
+  await mitgliederNachbilden(page);
+  const aufrufe = await projekteNachbilden(page);
+  await page.goto('./#/foerderung/projekte');
+  await page.getByRole('link', { name: 'Mittelverwendung' }).click();
+  const summen = page.locator('#mittel-summen').locator('..');
+  await expect(summen).toContainText('Für die Kita ausgegeben 2027');
+  await expect(summen.locator('.kat-summe')).toContainText('a · Weiterleitung an den Träger700,00 €');
+  await expect(summen.locator('.kat-summe')).toContainText('Ausgaben im ideellen Bereich ohne Projekt48,20 €');
+  await expect(summen.locator('.kat-summe')).toContainText('Summe2.074,50 €');
+  expect(aufrufe).toContainEqual({ name: 'mittelverwendung', inhalt: { jahr: 2027 } });
+  const projekte = page.locator('#mittel-projekte').locator('..');
+  await expect(projekte.getByRole('row', { name: /Wildpark/ })).toContainText('562,40 €');
+  await expect(projekte.getByRole('row', { name: /Wildpark/ })).toContainText('abgerechnet');
+
+  await page.getByRole('button', { name: 'Druckansicht' }).click();
+  const a4 = page.getByRole('article', { name: 'Mittelverwendung 2027' });
+  await expect(a4).toContainText('Nach Art der Förderung (§ 2 Abs. 2 und 3)');
+  await expect(a4).toContainText('sonstige Ausgaben im ideellen Bereich');
+  const wild = a4.locator('.projekt').filter({ hasText: 'Wildpark' });
+  await expect(wild).toContainText('beschlossen 600,00 € · verwendet 562,40 €');
+  await expect(wild).toContainText('c · Wunsch der Kita · Beschluss 03.03.2027 · abgerechnet 30.04.2027');
+  await expect(wild).toContainText('Gruppenrabatt');
+  await expect(a4.locator('.projekt').filter({ hasText: 'Leseecke' })).toContainText('Bestätigung des Trägers ausstehend');
+  await expect(a4.locator('.projekt').filter({ hasText: 'Sommerfest' })).toContainText('Umlaufbeschluss 08.01.2027 · in Umsetzung');
+  await page.getByRole('button', { name: 'Zurück' }).click();
+  await expect(page.locator('#mittel-summen')).toBeVisible();
+});
+
+test('Weiterleitung: Beleg nachreichen führt zur Buchung (Kassenwart, S4)', async ({ page }) => {
+  await angemeldet(page);
+  await mitgliederNachbilden(page);
+  await projekteNachbilden(page);
+  await page.goto('./#/foerderung/wunsch/w-lese');
+  await expect(page.getByRole('link', { name: 'Beleg nachreichen …' })).toHaveAttribute('href', '#/kasse/buchung/b31');
 });

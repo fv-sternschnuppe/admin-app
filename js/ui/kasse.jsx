@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { offeneAuslagen } from '../daten/auslagen.js';
 import { zuordnen } from '../daten/zweckbindung.js';
+import { zuordnen as projektZuordnen } from '../daten/projekte.js';
 import { centAus, euro } from '../daten/beitraege.js';
 import {
   buchen, kategorieAendern, kategorieAnlegen, kategorieLoeschen, kontoEinrichten, kontoSpeichern, ladeBuchung, ladeKasse, passendeKategorien, pruefeBuchung, stornieren,
@@ -22,6 +23,7 @@ import { datumIso, datumKurz } from '../zeit.js';
 import { rolle } from './core.js';
 import { AuslageSeite, AuslagenSeite } from './auslagen.jsx';
 import { BudgetHinweis, BudgetUebersicht } from './buchungsbudget.jsx';
+import { FuerProjekt } from './projekte.jsx';
 import { AusZweckbindung, FreiKachel, restVon, ZweckbindungenSeite, ZweckbindungSeite } from './zweckbindungen.jsx';
 import { AbschlussHinweis, datumSperre, JahresrechnungSeite, useAbschluesse } from './jahresabschluss.jsx';
 import { KassenpruefungSeite, PruefungAnBuchung, RueckfragenHinweis } from './kassenpruefung.jsx';
@@ -277,6 +279,7 @@ function BuchungDialog({ d, abgeschlossen, fertig }) {
   const [umbuchung, setUmbuchung] = useState(false);
   const [liste, setListe] = useState(/** @type {import('./belege.jsx').Gewaehlt[]} */ ([]));
   const [zweck, setZweck] = useState('');
+  const [projekt, setProjekt] = useState({ id: '', rest: 0 });
   const [bestaetigt, setBestaetigt] = useState(false);
   const [gezeigt, setGezeigt] = useState(false);
   const [fehler, setFehler] = useState(/** @type {string | null} */ (null));
@@ -309,7 +312,11 @@ function BuchungDialog({ d, abgeschlossen, fertig }) {
         const rest = 'id' in e || await aufraeumen(client, hoch.belege);
         // aus Zweckbindung (K5b): ganzer Betrag bzw. höchstens der Rest
         let hinweis;
-        if ('id' in e && zweck && zweckMoeglich) {
+        // für Projekt (F2c): höchstens der Rest des Budgets; die Zweckbindung des Projekts verwendet die Datenbank zuerst
+        if ('id' in e && projekt.id && zweckMoeglich) {
+          const z = await projektZuordnen(client, projekt.id, e.id, Math.min(centAus(f.betrag) ?? 0, projekt.rest));
+          if ('fehler' in z) hinweis = Texte.projekte.buchen.teilweise;
+        } else if ('id' in e && zweck && zweckMoeglich) {
           const z = await zuordnen(client, zweck, e.id, Math.min(centAus(f.betrag) ?? 0, await restVon(zweck)));
           if ('fehler' in z) hinweis = K.zweck.buchen.teilweise;
         }
@@ -351,9 +358,10 @@ function BuchungDialog({ d, abgeschlossen, fertig }) {
           })}
         </select>
       </Feld>
-      {zweckMoeglich && <AusZweckbindung wert={zweck} setze={setZweck} datum={f.datum} />}
+      {zweckMoeglich && <FuerProjekt wert={projekt.id} setze={(id, rest) => setProjekt({ id, rest })} datum={f.datum} />}
+      {zweckMoeglich && !projekt.id && <AusZweckbindung wert={zweck} setze={setZweck} datum={f.datum} />}
       <BelegWahl liste={liste} setListe={setListe} bestaetigt={bestaetigt} setBestaetigt={setBestaetigt} pflicht={!f.einnahme}
-        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse('kasse/eigenbeleg')} />
+        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse('kasse/eigenbeleg')} bestaetigung={!!projekt.id && zweckMoeglich} />
     </Dialog>
   );
 }
