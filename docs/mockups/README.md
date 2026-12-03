@@ -608,9 +608,10 @@ Bestätigung (F51); Doppel 10 Jahre aufbewahren (F52).
 ## F1 – Förderwünsche
 
 Quelle: [`f1-foerderwuensche.html`](f1-foerderwuensche.html). Geschäftsjahr 2027, alle Wünsche fiktiv. Konzept 2.5
-und Kap. 4 (Rechte); Satzung § 2 Abs. 2–5, § 7 Abs. 5 und 7. Vorschläge zur Freigabe und offene Entscheidungen
-(wer erfasst und beschließt, Betrag über dem frei verfügbaren Geld, Ablehnung endgültig, Weiterleitung an den Träger)
-stehen oben im Mockup. Umsetzung und Abrechnung folgen mit F2, Teilhabe mit F3, der Zugang der Kita mit F4.
+und Kap. 4 (Rechte); Satzung § 2 Abs. 2–5, § 7 Abs. 5 und 7. Vorschläge zur Freigabe stehen oben im Mockup.
+**Entschieden (2026-12-03):** jedes Vorstandsmitglied erfasst Wünsche und trägt Beschlüsse ein (F53); Betrag über dem
+frei verfügbaren Geld nur als Hinweis (F54); abgelehnt und zurückgezogen endgültig (F55); Nachweis bei der Weiterleitung
+an den Träger mit dem Steuerberater bis F2 (F56). Umsetzung und Abrechnung folgen mit F2, Teilhabe mit F3, der Zugang der Kita mit F4.
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|
