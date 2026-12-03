@@ -31,6 +31,7 @@ der den Status auf *Angenommen* setzt, freigegeben. 0001–0008 angenommen am 20
 | [0024](0024-spender-spenden.md) | Spender und Spenden: Geldspenden aus Buchungen, Sachspenden mit Wertermittlung | Angenommen |
 | [0025](0025-zuwendungsbestaetigungen.md) | Zuwendungsbestätigungen: Nummer, Doppel, Bescheid | Angenommen |
 | [0026](0026-foerderwuensche.md) | Förderwünsche: Stand, Beschluss des Vorstands, Rechte | Angenommen |
+| [0027](0027-projekte-mittelverwendung.md) | Projekte und Mittelverwendung: Budget, Ausgaben, Abrechnung | Angenommen |
 
 ## Vorlage
 
