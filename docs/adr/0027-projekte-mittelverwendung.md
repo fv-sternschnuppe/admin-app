@@ -152,3 +152,24 @@ Beleg an der Buchung; mobil lesen.
   (auch im SQL Editor), pgTAP je Rolle (Zugriff und Ablehnung).
 - **Löschfrist:** wie der Wunsch – 10 Jahre ab Ende des Kalenderjahres der Abrechnung (Nachweis der Mittelverwendung);
   Löschung mit D2.
+
+## Nachtrag F2a (Umsetzung)
+
+- Migration `projekte`: neue Spalten und Prüfbedingungen am Förderwunsch (Stand, umgesetzt, abgerechnet, Rücknahme,
+  Zweckbindung), `intern.foerderwunsch_pruefen` ersetzt (Übergänge bis „abgerechnet“, Prüfliste, Rücknahme nicht durch
+  die Person der Abrechnung, Jahressperre); Beleg-Art `verwendungsbestaetigung`; `projekt_ausgaben` und
+  `projekt_erhoehungen` mit Prüf- und Unveränderlich-Triggern, Sicht `projekte_stand` (Budget, ausgegeben, Rest),
+  Storno einer zugeordneten Ausgabe erst nach dem Lösen; Funktionen `projekt_zuordnen`, `_loesen`, `_umgesetzt`,
+  `_erhoehen`, `_erhoehung_loeschen`, `_binden`, `_abrechnen`, `_abrechnung_zuruecknehmen`, `mittelverwendung(jahr)`.
+- Eine Erhöhung ist unveränderlich; bei einem Tippfehler wird sie gelöscht (nur vor dem Abrechnen und nur, wenn das
+  Budget danach die Ausgaben deckt) und neu eingetragen. Eine Erhöhung vergrößert eine schon angelegte Zweckbindung
+  nicht – darüber hinaus Zugeordnetes zählt ohne Bindung.
+- Mittelverwendung: `ideell` (Ausgaben des ideellen Bereichs netto) und `ideell_projekte` (davon Projekten
+  zugeordnet); „ohne Projekt“ ist die Differenz. Zugeordnete Ausgaben des Zweckbetriebs zählen in den Kategorien mit.
+- Eine Erhöhung darf auch eine schon gebuchte Ausgabe nachträglich decken: Zugeordnet wird erst nach dem Beschluss
+  (die Datenbank lehnt vorher ab); maßgeblich ist das Budget beim Zuordnen.
+- Geld binden: höchstens der Betrag des ersten Beschlusses minus ausgegeben, weil die Bindung dessen Tag und Stimmen
+  übernimmt.
+- Abrechnen ohne zugeordnete Ausgabe ist möglich (gesponsert, entfallen); der Kurzbericht erklärt es. Bei einer
+  Weiterleitung genügt bis zur Klärung von F56 eine Verwendungsbestätigung an einer zugeordneten Ausgabe.
+- JS: `js/regeln/projekte.js`, `js/daten/projekte.js`; `summeBeschlossen` zählt umgesetzte und abgerechnete Projekte mit.

@@ -158,3 +158,9 @@ Stichentscheid oder Umlauf); zurückziehen mit Grund; mobil lesen.
   Vorstands am Tag vorbelegt, Nein und Enthaltungen entfallen.
 - Verlauf aus dem Änderungsprotokoll (`audit_log`, Tabelle `foerderwuensche`); Schaltflächen nur für Vorstandsmitglieder
   mit eigenem Mitglied (`darfFoerderung`) und nur am breiten Bildschirm, mobil lesen.
+
+## Nachtrag F2a (Projekte, ADR 0027)
+
+- Stände `umgesetzt` und `abgerechnet` mit neuer Migration (`projekte`); die Prüfung `intern.foerderwunsch_pruefen` ist
+  dort ersetzt. Die Beschlussangaben lassen sich nur noch korrigieren, solange das Projekt keine Ausgaben, Erhöhungen
+  oder Zweckbindung hat. Löschfrist beschlossener Wünsche: 10 Jahre ab der Abrechnung.
