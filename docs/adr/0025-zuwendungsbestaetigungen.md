@@ -233,3 +233,13 @@ Spende. Keine Änderung in S2.
   Verein oder Bescheid ändern eine ausgestellte Bestätigung nicht. Ein Doppel trägt den Vermerk „Doppel“, eine stornierte
   Bestätigung den Vermerk „storniert“ und lässt sich nicht drucken.
 - **Geteilt:** Bestätigungen am Spender mit Storno und das Hinweisblatt bis 300 € folgen mit S2c.
+
+## Nachtrag S2c (Oberfläche am Spender)
+
+- **Am Spender:** Liste der Bestätigungen mit Art, Zeitraum bzw. Tag, Betrag und wer ausgestellt hat; „Doppel“ für alle,
+  die die Bestätigung lesen dürfen (immer mit Vermerk), „Stornieren …“ nur für den Kassenwart. Eine stornierte
+  Bestätigung bleibt mit Datum und Grund sichtbar. In der Übersicht je Jahr steht die Nummer der gültigen Bestätigung.
+- **Storno:** Grund Pflicht (höchstens 200 Zeichen); danach sind die Zuwendungen wieder offen und erscheinen unter
+  „Bestätigungen“ zum neuen Erstellen.
+- **Hinweisblatt bis 300 €:** aus dem am Tag gültigen Bescheid und den Stammdaten des Vereins, ohne Namen und Beträge;
+  ohne gültigen Bescheid kein Hinweisblatt. Der Knopf steht im Reiter „Bestätigungen“.
