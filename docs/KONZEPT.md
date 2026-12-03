@@ -277,6 +277,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Buchungen (mit Gegenpartei; ADR 0018) | 10 Jahre ab Ende des Kalenderjahres (§ 147 Abs. 1, 3 und 4 AO); der Name in der Gegenpartei bleibt bis dahin | Löschung (D2, eigene Funktion – Buchungen sind sonst unveränderlich) |
 | Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
 | Zweckbindungen (ADR 0021) | 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. der letzten Verwendung, wie die Buchungen; offene Bindungen nie | Löschung (D2) |
+| Förderwünsche (ADR 0026) | beschlossene 10 Jahre ab Ende des Kalenderjahres des Beschlusses (Nachweis der Mittelverwendung; mit F2 ab der Abrechnung); abgelehnte und zurückgezogene 2 Jahre ab Ende des Kalenderjahres der Entscheidung; offene nie; wer erfasst und entschieden hat, bleibt bis dahin | Löschung (D2) |
 | Spenden und Spender (ADR 0024) | Spenden und ihr Nachweis (auch die Datei) 10 Jahre ab Ende des Kalenderjahres der Spende, wie die Buchungen; nicht zugeordnete Dateien unter `spenden/` bei der Bereinigung; externe Spender 10 Jahre nach der letzten Spende, ohne Spende 1 Jahr; bei Mitgliedern folgt die Anonymisierung dem Mitglied (die Spender-Zeile vorher behandeln); wer angelegt, erfasst, storniert hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Kassenprüfungen und Prüfvermerke (ADR 0023) | Prüfung 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses; Vermerke mit ihrer Buchung (10 Jahre ab Ende des Buchungsjahres); wer vermerkt, gefragt, geantwortet, abgeschlossen hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Jahresabschlüsse (ADR 0022) | 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); der Stand der Rechnung enthält keine Gegenparteien; wer abgeschlossen, beantragt, freigegeben hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
@@ -562,7 +563,9 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
 12. **Beschlussfähigkeit und Umlauf beim Ausschluss** (§ 7 Abs. 4 und 7): Die App prüft nicht, ob mehr als die Hälfte
     des Vorstands mitgestimmt hat bzw. alle dem Umlaufverfahren zugestimmt haben – das kommt mit den Sitzungen
     (Phase 6). Bis dahin trägt der Vorstand nur ordnungsgemäß gefasste Beschlüsse ein; der Dialog weist darauf hin.
-    *Entschieden (F17).*
+    *Entschieden (F17).* Gilt ebenso für Beschlüsse über Förderwünsche (ADR 0026): Hinweis, wenn nicht mehr als die
+    Hälfte der Vorstandsmitglieder am Tag abgestimmt hat (Anwesende ohne Stimme und die erneut einberufene Sitzung kennt
+    die App erst mit V2).
 13. **Kündigung per E-Mail** (§ 4 Abs. 3, „schriftlich“, vgl. Nr. 5): Die App nimmt Brief und E-Mail an.
     *Entschieden (F18):* Eine E-Mail genügt.
 14. **Späterer Wunschtermin bei der Kündigung** (F13): Die App setzt immer den frühestmöglichen Termin. Einen
@@ -575,8 +578,8 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
     Beschlussfassung zustimmen“ lässt sich als Zustimmung zum Verfahren (dann gilt die Zweidrittelmehrheit) oder als
     Einstimmigkeit in der Sache lesen (dann wäre ein Ausschluss im Umlauf nur einstimmig möglich). Die App folgt
     bisher der ersten Lesart (Kap. 2.6). *Vom Vorstand zu entscheiden (F21).* Für Zweckbindungen aus einem
-    Umlaufbeschluss (ADR 0021) verlangt die App die Zustimmung aller Vorstandsmitglieder in der Sache – das erfüllt beide
-    Lesarten.
+    Umlaufbeschluss (ADR 0021) und für Beschlüsse über Förderwünsche (ADR 0026) verlangt die App die Zustimmung aller
+    Vorstandsmitglieder in der Sache – bei Förderwünschen auch für eine Ablehnung; das erfüllt beide Lesarten.
 17. **Ausschluss eines Vorstandsmitglieds** (§ 4 Abs. 4, § 7 Abs. 5): Ob das betroffene Vorstandsmitglied mitstimmt,
     regelt die Satzung nicht. Die App zählt die eingetragenen Stimmen. *Vom Vorstand zu entscheiden (F22).*
 18. **Verschobener Einzugsmonat** (§ 5 Abs. 3, Kap. 2.2): Fällig ist der Beitrag zu Beginn des Beitragsjahres. Verschiebt
