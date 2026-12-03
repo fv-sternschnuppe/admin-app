@@ -201,6 +201,10 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   Beschluss am Wunsch (Sitzung mit Mehrheitsprüfung oder Umlauf mit allen, Fundstelle als Text bis V2), beschlossener
   Betrag als Obergrenze ohne Bindung von Geld (F54); pflegen darf jedes Vorstandsmitglied (F53); abgelehnt und
   zurückgezogen endgültig (F55).
+- Umsetzung nach ADR 0027: Projekt = beschlossener Wunsch, Budget = beschlossener Betrag plus Erhöhungen (nur mit
+  Beschluss, F58); Stand in Umsetzung → umgesetzt → abgerechnet; Ausgaben ganz oder teilweise zuordnen und abrechnen nur
+  der Kassenwart (F57), optional mit Zweckbindung (F59); Weiterleitung an den Träger mit Verwendungsbestätigung als Beleg
+  (F56); Abrechnung zurücknehmen durch ein anderes Vorstandsmitglied (F60); Mittelverwendung je Jahr nach § 2 Abs. 2.
 
 ### 2.6 Gremien (§§ 6–9)
 
@@ -677,11 +681,11 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F53 | Wer pflegt Förderwünsche? | jedes Vorstandsmitglied erfasst und ändert Wünsche und trägt Beschlüsse ein; die Kita erst mit F4 (Mockup F1, ADR 0026; 2026-12-03) |
 | F54 | Beschluss über dem frei verfügbaren Geld | nur Hinweis – ein Beschluss bindet noch kein Geld (Zweckbindung bzw. Projekt mit F2) (Mockup F1, ADR 0026; 2026-12-03) |
 | F55 | Abgelehnte und zurückgezogene Wünsche | endgültig; ein neuer Anlauf ist ein neuer Wunsch (Mockup F1, ADR 0026; 2026-12-03) |
-| F56 | Weiterleitung an den Träger (§ 2 Abs. 2 a, § 58 Nr. 1 AO) | Zweckangabe und Nachweis der Verwendung mit dem Steuerberater zu klären; bis dahin gilt die Verwendungsbestätigung des Trägers als Nachweis (Mockup F1, F2; 2026-12-03) |
-| F57 | Wer ordnet Ausgaben Projekten zu und rechnet ab? | nur der Kassenwart; „umgesetzt“ melden darf jedes Vorstandsmitglied (Mockup F2; 2026-12-03) |
-| F58 | Budget eines Projekts überschritten | nur mit Beschluss zur Erhöhung, keine Toleranz (Mockup F2; 2026-12-03) |
-| F59 | Projekt und Zweckbindung | optional, höchstens eine Zweckbindung je Projekt; Verwendung wird automatisch mitgebucht (Mockup F2; 2026-12-03) |
-| F60 | Abrechnung eines Projekts rückgängig | zurücknehmen mit Grund durch ein anderes Vorstandsmitglied, solange das Geschäftsjahr nicht abgeschlossen ist (Mockup F2; 2026-12-03) |
+| F56 | Weiterleitung an den Träger (§ 2 Abs. 2 a, § 58 Nr. 1 AO) | Zweckangabe und Nachweis der Verwendung mit dem Steuerberater zu klären; bis dahin gilt die Verwendungsbestätigung des Trägers als Nachweis (Mockup F1, F2, ADR 0027; 2026-12-03) |
+| F57 | Wer ordnet Ausgaben Projekten zu und rechnet ab? | nur der Kassenwart; „umgesetzt“ melden darf jedes Vorstandsmitglied (Mockup F2, ADR 0027; 2026-12-03) |
+| F58 | Budget eines Projekts überschritten | nur mit Beschluss zur Erhöhung, keine Toleranz (Mockup F2, ADR 0027; 2026-12-03) |
+| F59 | Projekt und Zweckbindung | optional, höchstens eine Zweckbindung je Projekt; Verwendung wird automatisch mitgebucht (Mockup F2, ADR 0027; 2026-12-03) |
+| F60 | Abrechnung eines Projekts rückgängig | zurücknehmen mit Grund durch ein anderes Vorstandsmitglied, solange das Geschäftsjahr nicht abgeschlossen ist (Mockup F2, ADR 0027; 2026-12-03) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
