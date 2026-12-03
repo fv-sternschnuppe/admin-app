@@ -142,6 +142,28 @@ export async function ladeZuordenbar(client, ab) {
 }
 
 /**
+ * Buchungen mit einer Verwendungsbestätigung des Trägers als Beleg (nicht zurückgezogen) – für den Hinweis
+ * „Bestätigung des Trägers fehlt“ in der Liste (F56).
+ * Satzung: § 2 Abs. 2 a
+ * @param {Abfrage} client
+ * @returns {Promise<Set<string> | null>}
+ */
+export async function ladeBestaetigt(client) {
+  const { data, error } = await client.from('belege').select('buchung_id').eq('art', 'verwendungsbestaetigung').is('rueckzug_freigegeben_am', null);
+  if (error) { console.warn('Belege nicht geladen', error.code); return null; }
+  return new Set((data ?? []).map((/** @type {{ buchung_id: string }} */ b) => b.buchung_id));
+}
+
+/**
+ * Fehlt einem umgesetzten Projekt der Kategorie a die Verwendungsbestätigung des Trägers?
+ * Satzung: § 2 Abs. 2 a
+ * @param {{ kategorie: string, stand: string, ausgaben: { buchung_id: string, geloest_am: string | null }[] }} p
+ * @param {Set<string>} bestaetigt
+ */
+export const bestaetigungFehlt = (p, bestaetigt) =>
+  p.kategorie === 'weiterleitung' && p.stand === 'umgesetzt' && !p.ausgaben.some(a => !a.geloest_am && bestaetigt.has(a.buchung_id));
+
+/**
  * Mittelverwendung eines Jahres aus der Datenbank (Cent als Zahl).
  * @param {Abfrage} client
  * @param {number} jahr

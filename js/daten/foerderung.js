@@ -67,7 +67,7 @@ export async function ladeFrei(client) {
  */
 
 /** Felder, die im Verlauf nicht erscheinen (technisch oder ohnehin sichtbar) */
-const OHNE = new Set(['id', 'erfasst_am', 'erfasst_von_mitglied', 'entschieden_am', 'entschieden_von_mitglied']);
+const OHNE = new Set(['id', 'erfasst_am', 'erfasst_von_mitglied', 'entschieden_am', 'entschieden_von_mitglied', 'umgesetzt_von_mitglied', 'abgerechnet_von_mitglied', 'ruecknahme_von_mitglied']);
 
 /**
  * Verlauf eines Wunsches aus dem Änderungsprotokoll (neueste zuerst; RLS: Vorstand), Namen der Ändernden nachgeladen.

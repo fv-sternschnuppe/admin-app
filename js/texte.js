@@ -2313,7 +2313,7 @@ export const Texte = {
     titel: 'Förderung',
     laedt: 'Förderwünsche werden geladen …',
     ladeFehler: 'Die Förderwünsche konnten nicht geladen werden. Bitte später erneut versuchen.',
-    reiter: { wuensche: 'Förderwünsche', projekte: 'Projekte (F2)', teilhabe: 'Teilhabe (F3)' },
+    reiter: { wuensche: 'Förderwünsche', projekte: 'Projekte', mittelverwendung: 'Mittelverwendung (F2c)', teilhabe: 'Teilhabe (F3)' },
     erfassen: 'Wunsch erfassen',
     kacheln: {
       offen: 'Offen',
@@ -2340,7 +2340,7 @@ export const Texte = {
       projekt: '§ 2 Abs. 2 c – pädagogische Projekte, Ausflüge, Veranstaltungen',
     },
     herkunft: { kita: 'Kita', verein: 'Verein' },
-    staende: { eingereicht: 'eingereicht', beratung: 'in Beratung', beschlossen: 'beschlossen', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen' },
+    staende: { eingereicht: 'eingereicht', beratung: 'in Beratung', beschlossen: 'beschlossen', abgelehnt: 'abgelehnt', zurueckgezogen: 'zurückgezogen', umgesetzt: 'umgesetzt', abgerechnet: 'abgerechnet' },
     /** @param {string} datum */
     sitzung: datum => `Sitzung ${datum}`,
     /** @param {string} datum */
@@ -2353,7 +2353,7 @@ export const Texte = {
     /** @param {number} jahr */
     summe: jahr => `Beschlossen ${jahr}`,
     keine: 'Keine Förderwünsche in dieser Auswahl.',
-    hinweis: 'Wünsche erfasst der Vorstand – auch die der Kita, bis die Kita-Leitung einen eigenen Zugang bekommt (F4). Umsetzung, Ausgaben und Abrechnung folgen mit F2.',
+    hinweis: 'Wünsche erfasst der Vorstand – auch die der Kita, bis die Kita-Leitung einen eigenen Zugang bekommt (F4). Ein beschlossener Wunsch ist ein Projekt: Ausgaben und Abrechnung unter „Projekte“.',
     hinweisEndgueltig: 'Abgelehnt und zurückgezogen mit Grund; beides lässt sich nicht rückgängig machen – ein neuer Anlauf ist ein neuer Wunsch.',
     nurLesen: 'Förderwünsche pflegt der Vorstand (F53).',
     mobilHinweis: 'Erfassen und Beschlüsse eintragen am Computer.',
@@ -2371,7 +2371,7 @@ export const Texte = {
       ablauf: 'Ablauf',
       ablaufSchritte: { eingereicht: 'eingereicht', beratung: 'in Beratung', entscheidung: 'beschlossen / abgelehnt', umgesetzt: 'umgesetzt', abgerechnet: 'abgerechnet' },
       beschlussVorstand: 'Beschluss des Vorstands',
-      mitF2: 'mit F2',
+      alsProjekt: 'als Projekt',
       wunsch: 'Wunsch',
       beschreibung: 'Beschreibung',
       keineBeschreibung: 'keine',
@@ -2397,8 +2397,7 @@ export const Texte = {
       erfasst: 'Erfasst',
       /** @param {string} datum @param {string} wer */
       amVon: (datum, wer) => (wer ? `${datum} von ${wer}` : datum),
-      infoOffen: 'Nach dem Beschluss: Anschaffung, Ausgaben und Abrechnung als Projekt (F2). Aus einer zweckgebundenen Spende lässt sich der Wunsch schon jetzt über Kasse → Zweckbindungen finanzieren.',
-      infoBeschlossen: 'Umsetzung, Ausgaben und Abrechnung folgen als Projekt mit F2. Geld binden lässt sich schon jetzt über Kasse → Zweckbindungen (Beschluss).',
+      infoOffen: 'Nach dem Beschluss wird der Wunsch zum Projekt: Ausgaben zuordnen, umgesetzt melden, abrechnen. Aus einer zweckgebundenen Spende lässt sich der Wunsch schon jetzt über Kasse → Zweckbindungen finanzieren.',
       verlauf: 'Verlauf',
       verlaufLeer: 'Noch keine Einträge.',
       aktionen: { angelegt: 'erfasst', geaendert: 'geändert', geloescht: 'gelöscht' },
@@ -2406,8 +2405,10 @@ export const Texte = {
         titel: 'Titel', beschreibung: 'Beschreibung', kategorie: 'Kategorie', herkunft: 'Von', eingereicht_am: 'Eingereicht am',
         betrag_geschaetzt: 'Geschätzter Betrag', stand: 'Stand', beratung_am: 'Sitzung', beschluss_am: 'Beschluss am', verfahren: 'Verfahren',
         ja_stimmen: 'Ja', nein_stimmen: 'Nein', enthaltungen: 'Enthaltungen', stichentscheid: 'Stichentscheid', fundstelle: 'Fundstelle',
-        betrag_beschlossen: 'Beschlossener Betrag', grund: 'Grund',
+        betrag_beschlossen: 'Beschlossener Betrag', grund: 'Grund', umgesetzt_am: 'Umgesetzt am', umgesetzt_text: 'Umsetzung', abgerechnet_am: 'Abgerechnet am',
+        bericht: 'Kurzbericht', ruecknahme_am: 'Abrechnung zurückgenommen am', ruecknahme_grund: 'Grund der Rücknahme', zweckbindung_id: 'Zweckbindung',
       },
+      gebunden: 'Geld gebunden',
       ja: 'ja', nein: 'nein',
       vorstand: 'Vorstand',
     },
@@ -2478,8 +2479,8 @@ export const Texte = {
       grund: 'Grund der Ablehnung',
       grundHilfe: 'höchstens 200 Zeichen, z. B. „Aufgabe des Trägers (§ 2 Abs. 5)“',
       /** @param {string} frei */
-      info: frei => `Umlauf (schriftlich): nur wenn alle Vorstandsmitglieder zustimmen (§ 7 Abs. 7). Ein abgelehnter Wunsch kann neu erfasst werden. Frei verfügbar sind derzeit ${frei} – ein Beschluss bindet noch kein Geld (Zweckbindung bzw. Projekt mit F2).`,
-      infoOhneFrei: 'Umlauf (schriftlich): nur wenn alle Vorstandsmitglieder zustimmen (§ 7 Abs. 7). Ein abgelehnter Wunsch kann neu erfasst werden. Ein Beschluss bindet noch kein Geld (Zweckbindung bzw. Projekt mit F2).',
+      info: frei => `Umlauf (schriftlich): nur wenn alle Vorstandsmitglieder zustimmen (§ 7 Abs. 7). Ein abgelehnter Wunsch kann neu erfasst werden. Frei verfügbar sind derzeit ${frei} – ein Beschluss bindet noch kein Geld – das geschieht im Projekt („Geld binden“).`,
+      infoOhneFrei: 'Umlauf (schriftlich): nur wenn alle Vorstandsmitglieder zustimmen (§ 7 Abs. 7). Ein abgelehnter Wunsch kann neu erfasst werden. Ein Beschluss bindet noch kein Geld – das geschieht im Projekt („Geld binden“).',
       /** @param {string} frei */
       ueberFrei: frei => `Der Betrag liegt über dem frei verfügbaren Geld (${frei}). Das ist nur ein Hinweis – vor der Umsetzung muss das Geld da sein.`,
       fehler: {
@@ -2512,6 +2513,214 @@ export const Texte = {
       text: 'Nur für Fehleingaben: Der Wunsch verschwindet aus der Liste; das Änderungsprotokoll bleibt. Einen echten Wunsch, der nicht mehr verfolgt wird, bitte zurückziehen.',
     },
     fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Das gibt es schon.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
+  },
+  projekte: {
+    laedt: 'Projekte werden geladen …',
+    ladeFehler: 'Die Projekte konnten nicht geladen werden. Bitte später erneut versuchen.',
+    pfad: 'Projekte',
+    inUmsetzung: 'in Umsetzung',
+    kacheln: {
+      laufend: 'In Umsetzung',
+      /** @param {string} budget @param {string} aus */
+      laufendText: (budget, aus) => `Budget ${budget} · ausgegeben ${aus}`,
+      /** @param {number} jahr */
+      abgerechnet: jahr => `Abgerechnet ${jahr}`,
+      /** @param {number} n @param {string} frei */
+      abgerechnetText: (n, frei) => `${n === 1 ? '1 Projekt' : `${n} Projekte`} · ${frei} wieder frei`,
+    },
+    filter: { laufend: 'Laufend', abgerechnet: 'Abgerechnet', alle: 'Alle' },
+    spalten: { projekt: 'Projekt', kategorie: 'Kategorie', beschluss: 'Beschluss', budget: 'Budget', ausgegeben: 'ausgegeben', rest: 'Rest', stand: 'Stand' },
+    /** @param {number} n */
+    ausgaben: n => (n === 1 ? '1 Ausgabe' : `${n} Ausgaben`),
+    mitBindung: 'Zweckbindung',
+    /** @param {string} datum */
+    abgerechnetAm: datum => `abgerechnet ${datum}`,
+    /** @param {number} ja @param {number} nein */
+    sitzung: (ja, nein) => `Sitzung · ${ja} : ${nein}`,
+    umlauf: 'Umlauf · alle',
+    /** @param {number} n */
+    erhoehungen: n => (n === 1 ? '+ 1 Erhöhung' : `+ ${n} Erhöhungen`),
+    bestaetigungFehlt: 'Bestätigung des Trägers fehlt',
+    summe: { laufend: 'Laufende Projekte', abgerechnet: 'Abgerechnete Projekte', alle: 'Summe' },
+    /** @param {string} aus @param {string} bud */
+    vonBudget: (aus, bud) => `${aus} von ${bud}`,
+    keine: 'Keine Projekte in dieser Auswahl.',
+    hinweis: 'Ein Projekt entsteht mit dem Beschluss über einen Förderwunsch; der beschlossene Betrag ist das Budget (Obergrenze). Ausgaben bucht der Kassenwart in der Kasse und ordnet sie hier zu.',
+    mobilHinweis: 'Zuordnen und abrechnen am Computer.',
+    nurLesen: 'Projekte pflegt der Vorstand; zuordnen, Geld binden und abrechnen der Kassenwart (F57).',
+    detail: {
+      unbekannt: 'Dieses Projekt gibt es nicht (mehr).',
+      umgesetzt: 'Umgesetzt …',
+      umgesetztKorrigieren: 'Umsetzung korrigieren …',
+      erhoehung: 'Erhöhung eintragen …',
+      binden: 'Geld binden …',
+      abrechnen: 'Abrechnen …',
+      zuruecknehmen: 'Abrechnung zurücknehmen …',
+      korrigieren: 'Beschluss korrigieren …',
+      zuordnen: 'Ausgabe zuordnen …',
+      ablauf: 'Ablauf',
+      schritte: { eingereicht: 'eingereicht', beschlossen: 'beschlossen', laeuft: 'in Umsetzung', umgesetzt: 'umgesetzt', abgerechnet: 'abgerechnet' },
+      datumMelden: 'Datum melden',
+      mitBericht: 'mit Bericht',
+      budget: 'Budget',
+      beschlossen: 'beschlossen',
+      mitErhoehung: 'mit Erhöhung',
+      ausgegeben: 'ausgegeben',
+      rest: 'Rest',
+      /** @param {string} rest */
+      bindung: rest => ` – Rest ${rest} gebunden (Kasse → Zweckbindungen)`,
+      zweckbindung: 'Zweckbindung',
+      bindungAufgeloest: ' – aufgelöst',
+      keineBindung: 'Kein Geld gebunden. „Geld binden“ legt eine Zweckbindung über den Rest an, damit es nicht anderweitig ausgegeben wird.',
+      ausgabenTitel: 'Ausgaben',
+      buchung: 'Buchung',
+      empfaenger: 'Empfänger / Text',
+      betrag: 'Betrag',
+      /** @param {string} gesamt */
+      vonGesamt: gesamt => `von ${gesamt}`,
+      loesen: 'Lösen',
+      /** @param {string} nr */
+      loesenLabel: nr => `Zuordnung von Buchung ${nr} lösen`,
+      summe: 'Summe',
+      keineAusgaben: 'Noch keine Ausgaben zugeordnet.',
+      ausgabenHinweis: 'Zuordnen und lösen: Kassenwart. Ausgaben mit Beleg an der Buchung (K3).',
+      beschlussTitel: 'Beschluss',
+      /** @param {string} geschaetzt */
+      geschaetzt: geschaetzt => ` (geschätzt ${geschaetzt})`,
+      erhoehungenTitel: 'Erhöhungen',
+      /** @param {string} betrag @param {string} wie */
+      erhoehungText: (betrag, wie) => `+ ${betrag} · ${wie}`,
+      erhoehungLoeschen: 'Löschen',
+      /** @param {string} datum */
+      erhoehungLoeschenLabel: datum => `Erhöhung vom ${datum} löschen`,
+      beschreibung: 'Beschreibung',
+      umgesetztTitel: 'Umgesetzt',
+      abrechnungTitel: 'Abrechnung',
+      /** @param {string} datum @param {string} wer */
+      amVon: (datum, wer) => (wer ? `${datum} von ${wer}` : datum),
+      /** @param {string} datum @param {string} grund */
+      zurueckgenommen: (datum, grund) => `Abrechnung am ${datum} zurückgenommen: ${grund}`,
+      pruefTitel: 'Vor dem Abrechnen',
+      /** @param {string} datum */
+      pUmgesetzt: datum => `umgesetzt gemeldet am ${datum}`,
+      pNichtUmgesetzt: 'noch nicht als umgesetzt gemeldet',
+      /** @param {number} n */
+      pBelege: n => (n === 0 ? 'keine Ausgaben zugeordnet – der Kurzbericht erklärt es' : `${n === 1 ? '1 Ausgabe' : `${n} Ausgaben`} zugeordnet, alle mit Beleg`),
+      pBelegeFehlen: 'Beleg fehlt an mindestens einer Ausgabe – an der Buchung nachreichen',
+      pBestaetigung: 'Verwendungsbestätigung des Trägers liegt vor',
+      pBestaetigungFehlt: 'Verwendungsbestätigung des Trägers – noch nicht hochgeladen',
+      pBindung: 'offene Zweckbindung wird aufgelöst (Zweck erfüllt)',
+      pKeineBindung: 'keine offene Zweckbindung – nichts aufzulösen',
+      weiterleitungFehlt: 'Zum Abrechnen fehlt die Verwendungsbestätigung des Trägers.',
+      weiterleitungText: 'Weitergeleitete Mittel muss der Träger für steuerbegünstigte Zwecke der Kita verwenden (§ 2 Abs. 2 a der Satzung, § 58 Nr. 1 AO). Die Bestätigung als Beleg an der Buchung der Weiterleitung hochladen. Wortlaut und Nachweis klärt der Vorstand mit dem Steuerberater (F56).',
+      zurBuchung: 'zur Buchung',
+    },
+    zuordnenDialog: {
+      titel: 'Ausgabe zuordnen',
+      knopf: 'Zuordnen',
+      projekt: 'Projekt',
+      /** @param {string} titel @param {string} rest */
+      projektText: (titel, rest) => `${titel} – Rest ${rest}`,
+      ausgabe: 'Ausgabe',
+      waehlen: 'bitte wählen',
+      /** @param {string} nr @param {string} datum @param {string} wer @param {string} offen @param {string} text */
+      option: (nr, datum, wer, offen, text) => [nr, datum, wer, offen, text].filter(Boolean).join(' · '),
+      ausgabeHilfe: 'Ausgaben im ideellen Bereich oder Zweckbetrieb ab dem Beschluss, noch nicht ganz zugeordnet; auch Auslagenersatz',
+      keine: 'Keine passende Ausgabe: Ausgaben ab dem Beschluss im ideellen Bereich oder Zweckbetrieb, die noch keinem Projekt ganz zugeordnet sind. Erst in der Kasse buchen.',
+      laedt: 'Ausgaben werden geladen …',
+      betrag: 'Betrag',
+      betragHilfe: 'auch ein Teil der Ausgabe',
+      fehler: {
+        betrag: 'Bitte einen Betrag über 0 angeben, z. B. 58,40.',
+        /** @param {string} offen */
+        ausgabe_rest: offen => `Höchstens ${offen} – der Rest der Ausgabe ist schon zugeordnet.`,
+        /** @param {string} mehr */
+        budget: mehr => `Das sind ${mehr} mehr als der Rest des Budgets.`,
+        ausgabe: 'Bitte eine Ausgabe wählen.',
+      },
+      ueberTitel: 'Budget überschritten.',
+      /** @param {string} rest */
+      ueberText: rest => `Mehr als beschlossen geht nur mit einem neuen Beschluss des Vorstands (Erhöhung, § 7 Abs. 5 bzw. 7). Entweder nur ${rest} zuordnen – der Rest der Ausgabe bleibt ohne Projekt – oder zuerst die Erhöhung eintragen.`,
+      /** @param {string} rest */
+      nurRest: rest => `Nur ${rest} zuordnen`,
+      erhoehung: 'Erhöhung eintragen …',
+      gespeichert: 'Die Ausgabe ist zugeordnet.',
+    },
+    loesenDialog: {
+      titel: 'Zuordnung lösen',
+      knopf: 'Lösen',
+      grund: 'Grund',
+      hilfe: 'höchstens 200 Zeichen, z. B. „falsches Projekt“. Die Buchung bleibt; eine Verwendung aus der Zweckbindung wird mit gelöst.',
+      gespeichert: 'Die Zuordnung ist gelöst.',
+    },
+    umgesetztDialog: {
+      titel: 'Umgesetzt melden',
+      titelKorrektur: 'Umsetzung korrigieren',
+      knopf: 'Speichern',
+      datum: 'Umgesetzt am',
+      text: 'Was wurde umgesetzt?',
+      textHilfe: 'optional, höchstens 200 Zeichen – keine Namen oder Angaben über einzelne Kinder',
+      fehler: {
+        datum: { fehlt: 'Bitte das Datum angeben.', format: 'Bitte ein gültiges Datum angeben.', zukunft: 'Das Datum liegt in der Zukunft.', frueh: 'Das Datum liegt vor dem Beschluss.' },
+        text: { lang: 'Höchstens 200 Zeichen.', format: 'Bitte ohne Steuerzeichen.' },
+      },
+      gespeichert: 'Die Umsetzung ist eingetragen.',
+    },
+    erhoehungDialog: {
+      titel: 'Erhöhung eintragen',
+      knopf: 'Erhöhung eintragen',
+      betrag: 'Zusätzlicher Betrag',
+      /** @param {string} budget */
+      betragHilfe: budget => `Budget bisher ${budget}`,
+      datum: 'Beschluss am',
+      /** @param {string} neu */
+      neuesBudget: neu => `Neues Budget: ${neu}`,
+      info: 'Mehr als beschlossen nur mit eigenem Beschluss des Vorstands: Sitzung mit einfacher Mehrheit (§ 7 Abs. 5) oder Umlauf, wenn alle zustimmen (§ 7 Abs. 7). Löschen lässt sich eine Erhöhung nur als Fehleingabe, solange das Budget die Ausgaben deckt.',
+      fehler: {
+        datum: { fehlt: 'Bitte das Datum angeben.', format: 'Bitte ein gültiges Datum angeben.', zukunft: 'Der Beschluss liegt in der Zukunft.', frueh: 'Der Beschluss liegt vor dem Beschluss über den Wunsch.' },
+        betrag: { fehlt: 'Bitte den Betrag angeben.', format: 'Bitte einen Betrag über 0 angeben, z. B. 100,00.' },
+        fundstelle: { format: 'Höchstens 200 Zeichen, ohne Steuerzeichen.' },
+      },
+      gespeichert: 'Die Erhöhung ist eingetragen.',
+    },
+    erhoehungLoeschenDialog: {
+      titel: 'Erhöhung löschen',
+      knopf: 'Löschen',
+      text: 'Nur für Fehleingaben: Das Budget sinkt um diesen Betrag; das geht nur, solange es die zugeordneten Ausgaben deckt. Das Änderungsprotokoll bleibt.',
+      gespeichert: 'Die Erhöhung ist gelöscht.',
+    },
+    bindenDialog: {
+      titel: 'Geld binden',
+      knopf: 'Binden',
+      /** @param {string} betrag */
+      text: betrag => `Legt eine Zweckbindung über ${betrag} an (beschlossener Betrag minus bisher ausgegeben). Zugeordnete Ausgaben werden zuerst aus ihr bezahlt; beim Abrechnen wird sie aufgelöst und der Rest wieder frei.`,
+      /** @param {string} frei */
+      ueberFrei: frei => `Frei verfügbar sind nur ${frei}. Binden geht trotzdem – das Geld fehlt dann an anderer Stelle.`,
+      gespeichert: 'Das Geld ist gebunden.',
+    },
+    abrechnenDialog: {
+      titel: 'Projekt abrechnen',
+      knopf: 'Abrechnen',
+      budget: 'Budget',
+      ausgegeben: 'ausgegeben',
+      frei: 'wird frei',
+      datum: 'Abgerechnet am',
+      bericht: 'Kurzbericht',
+      berichtHilfe: 'erscheint in der Mittelverwendung für den Jahresbericht – keine Namen oder Angaben über einzelne Kinder',
+      info: 'Nach dem Abrechnen lassen sich keine Ausgaben mehr zuordnen. Zurücknehmen kann ein anderes Vorstandsmitglied mit Grund, solange das Geschäftsjahr nicht abgeschlossen ist.',
+      fehler: {
+        datum: { fehlt: 'Bitte das Datum angeben.', format: 'Bitte ein gültiges Datum angeben.', zukunft: 'Das Datum liegt in der Zukunft.', frueh: 'Das Datum liegt vor der Umsetzung.' },
+        bericht: { fehlt: 'Bitte einen kurzen Bericht schreiben.', lang: 'Höchstens 1000 Zeichen.', format: 'Bitte ohne Steuerzeichen.' },
+      },
+      gespeichert: 'Das Projekt ist abgerechnet.',
+    },
+    zuruecknehmenDialog: {
+      titel: 'Abrechnung zurücknehmen',
+      knopf: 'Zurücknehmen',
+      grund: 'Grund',
+      hilfe: 'höchstens 200 Zeichen, z. B. „Rechnung kam nachträglich“. Das Projekt ist danach wieder umgesetzt; eine aufgelöste Zweckbindung bleibt aufgelöst.',
+      gespeichert: 'Die Abrechnung ist zurückgenommen.',
+    },
   },
   beitraege: {
     titel: 'Beiträge',

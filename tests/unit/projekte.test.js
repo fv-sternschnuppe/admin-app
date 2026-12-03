@@ -4,7 +4,7 @@ import {
 } from '../../js/regeln/projekte.js';
 import { summeBeschlossen } from '../../js/regeln/foerderung.js';
 import {
-  abrechnen, ausgabenMitBelegen, binden, erhoehen, erhoehungLoeschen, ladeMittelverwendung, ladeProjekt, ladeProjekte, ladeZuordenbar, loesen,
+  abrechnen, ausgabenMitBelegen, bestaetigungFehlt, binden, erhoehen, erhoehungLoeschen, ladeBestaetigt, ladeMittelverwendung, ladeProjekt, ladeProjekte, ladeZuordenbar, loesen,
   projekteAus, pruefeAbrechnung, pruefeErhoehung, pruefeGrund, pruefeUmgesetzt, umgesetzt, zuordnen, zuruecknehmen,
 } from '../../js/daten/projekte.js';
 
@@ -188,6 +188,20 @@ describe('Projekte laden und schreiben', () => {
     expect((/** @type {any[]} */ (await ladeZuordenbar(c, '2027-02-03'))).map(x => [x.id, x.offen, x.bereich])).toEqual([['b1', 2230, 'ideell']]);
     expect(c.aufrufe).toContainEqual(['buchungen', 'gte', 'datum', '2027-02-03']);
     expect(await ladeZuordenbar(client({ kategorien: { error: { code: 'x' } } }), '2027-02-03')).toBeNull();
+  });
+
+  it('Verwendungsbestätigung des Trägers vorhanden oder fehlt', async () => {
+    const c = client({ belege: { data: [{ buchung_id: 'b1' }] } });
+    const best = /** @type {Set<string>} */ (await ladeBestaetigt(c));
+    expect([...best]).toEqual(['b1']);
+    expect(c.aufrufe).toContainEqual(['belege', 'eq', 'art', 'verwendungsbestaetigung']);
+    expect(await ladeBestaetigt(client({ belege: { error: { code: 'x' } } }))).toBeNull();
+    const p = { kategorie: 'weiterleitung', stand: 'umgesetzt', ausgaben: [{ buchung_id: 'b1', geloest_am: null }] };
+    expect(bestaetigungFehlt(p, best)).toBe(false);
+    expect(bestaetigungFehlt(p, new Set())).toBe(true);
+    expect(bestaetigungFehlt({ ...p, ausgaben: [{ buchung_id: 'b1', geloest_am: '2027-03-01' }] }, best)).toBe(true);
+    expect(bestaetigungFehlt({ ...p, stand: 'beschlossen' }, new Set())).toBe(false);
+    expect(bestaetigungFehlt({ ...p, kategorie: 'material' }, new Set())).toBe(false);
   });
 
   it('Mittelverwendung', async () => {
