@@ -120,6 +120,16 @@ export function darfBuchen(r) {
 }
 
 /**
+ * Darf die Rolle Förderwünsche erfassen, ändern und Beschlüsse eintragen? Jedes Vorstandsmitglied mit eigenem Mitglied
+ * (F53, ADR 0026), nicht der Administrator ohne Amt – nur Anzeige; die Datenbank erzwingt es.
+ * Satzung: § 7 Abs. 2
+ * @param {Rolle | null} r
+ */
+export function darfFoerderung(r) {
+  return !!r && r.art === 'vorstand' && !!r.mitgliedId;
+}
+
+/**
  * Ist die Rolle der Kassenprüfer (Schriftwart und Kassenprüfer in einer Person, F41)? Vermerke, Prüfpunkte, Abschluss der
  * Prüfung (ADR 0023) – nur Anzeige; die Datenbank erzwingt es.
  * Satzung: § 7 Abs. 1 d

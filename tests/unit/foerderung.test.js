@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  vorstandAm, beratung, beschluss, ladeFoerderwuensche, loeschen, pruefeBeschluss, pruefeWunsch, speichern, zurueckziehen,
+  vorstandAm, beratung, beschluss, ladeFoerderwuensche, ladeFrei, ladeVerlauf, loeschen, pruefeBeschluss, pruefeWunsch, speichern, zurueckziehen,
 } from '../../js/daten/foerderung.js';
 import { KATEGORIEN, beschlussHindernis, beschlussfaehigFraglich, offen, schritte, summeBeschlossen, ueberFrei } from '../../js/regeln/foerderung.js';
 
@@ -169,5 +169,32 @@ describe('Förderwünsche laden und schreiben', () => {
     expect(c.aufrufe[6]).toEqual(['rpc', 'foerderwunsch_zurueckziehen', { wunsch: 'w3', grund: 'selbst beschafft' }]);
     expect(await loeschen(c, 'w4')).toEqual({ fehler: 'recht' });
     expect(await speichern({ from: () => null }, null, wf({}))).toEqual({ fehler: 'fehler' });
+  });
+
+  it('frei verfügbar: Kontostände ohne gebundene Rest-Beträge; ohne Daten null', async () => {
+    const c = client({
+      zweckbindungen: { data: [{ id: 'z1', aufgeloest_am: null }] }, zweckbindungen_stand: { data: [{ id: 'z1', verwendet: 1000, rest: 4000 }] },
+      kontostaende: { data: [{ stand: 10000 }, { stand: '2000' }] },
+    });
+    expect(await ladeFrei(c)).toBe(8000);
+    expect(await ladeFrei(client({ kontostaende: { error: { code: '42501' } } }))).toBeNull();
+    expect(await ladeFrei(client({ zweckbindungen: { error: { code: '42501' } } }))).toBeNull();
+  });
+
+  it('Verlauf: nur geänderte Felder ohne technische, Name der ändernden Person; Fehler: null', async () => {
+    const c = client({
+      audit_log: { data: [
+        { geaendert_am: '2027-01-20T18:00:00Z', aktion: 'geaendert', alt: { stand: 'eingereicht', entschieden_am: null }, neu: { stand: 'beratung', entschieden_am: null }, geaendert_von_mitglied: 'm-anna', rolle: 'authenticated' },
+        { geaendert_am: '2027-01-14T09:00:00Z', aktion: 'angelegt', alt: null, neu: { id: 'w1', titel: 'X' }, geaendert_von_mitglied: null, rolle: 'postgres' },
+      ] },
+      mitglieder: { data: [{ id: 'm-anna', art: 'natuerlich', vorname: 'Anna', nachname: 'Beispiel', organisation: null }] },
+    });
+    expect(await ladeVerlauf(c, 'w1')).toEqual([
+      { am: '2027-01-20T18:00:00Z', aktion: 'geaendert', rolle: 'authenticated', felder: [{ feld: 'stand', alt: 'eingereicht', neu: 'beratung' }], von: 'Anna Beispiel' },
+      { am: '2027-01-14T09:00:00Z', aktion: 'angelegt', rolle: 'postgres', felder: [], von: null },
+    ]);
+    expect(c.aufrufe).toContainEqual(['audit_log', 'eq', 'tabelle', 'foerderwuensche']);
+    expect(c.aufrufe).toContainEqual(['audit_log', 'eq', 'datensatz_id', 'w1']);
+    expect(await ladeVerlauf(client({ audit_log: { error: { code: '42501' } } }), 'w1')).toBeNull();
   });
 });

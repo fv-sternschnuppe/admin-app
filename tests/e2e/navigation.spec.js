@@ -21,10 +21,10 @@ test.describe('Desktop', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kasse');
     await navi.getByRole('link', { name: 'Spenden' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Spenden');
-    for (const [name, schritt] of [['Förderung', 'F1'], ['Vorstand & MV', 'V2']]) {
-      await navi.getByRole('link', { name }).click();
-      await expect(page.getByText(`kommt mit Schritt ${schritt}`)).toBeVisible();
-    }
+    await navi.getByRole('link', { name: 'Förderung' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Förderung');
+    await navi.getByRole('link', { name: 'Vorstand & MV' }).click();
+    await expect(page.getByText('kommt mit Schritt V2')).toBeVisible();
     await navi.getByRole('link', { name: 'Satzung' }).click();
     await expect(page.getByRole('link', { name: 'Satzung lesen' })).toHaveAttribute('href', /SATZUNG\.md$/);
   });
