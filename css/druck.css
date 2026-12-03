@@ -27,4 +27,8 @@
   .pruefbericht .feststellungen-text { white-space: pre-line; }
   .ergebnis-kasten { border: 1px solid #999; padding: 6pt 8pt; }
   .ergebnis-kasten p { margin: 0 0 3pt; }
+  /* Zuwendungsbestätigung (S2b): ein Blatt je Seite, Anlage der Sammelbestätigung auf Seite 2 */
+  .a4 { box-shadow: none; border-radius: 0; padding: 0; width: auto; min-height: 0; margin: 0; overflow: visible; }
+  .a4 + .a4 { break-before: page; }
+  .a4 .doppel { color: rgb(0 0 0 / .1); }
 }

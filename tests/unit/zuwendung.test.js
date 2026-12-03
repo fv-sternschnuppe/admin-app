@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, bestaetigungStornieren, ladeZuwendung, pruefeBescheid,
+  bescheidErfassen, bescheidKorrigieren, bestaetigungErstellen, bestaetigungStornieren, ladeBestaetigung, ladeZuwendung, pruefeBescheid,
 } from '../../js/daten/zuwendung.js';
 import {
   UNTERZEICHNER, beitragHindernis, bescheidAm, bescheidGueltigBis, bescheidStand, bestaetigteIds, bestaetigungsArt, inWorten, spendeHindernis,
@@ -141,6 +141,15 @@ describe('Zuwendungsbestätigungen laden und schreiben', () => {
     expect(await ladeZuwendung(client({}))).toEqual({ bescheide: [], bestaetigungen: [], posten: [] });
     expect(await ladeZuwendung(client({ zuwendungsbestaetigung_posten: { error: { code: '42501' } } }))).toBeNull();
     expect(await ladeZuwendung(client({ steuerbescheide: { data: [], count: 1 } }))).toBeNull();
+  });
+
+  it('eine Bestätigung mit Doppel laden', async () => {
+    const c = client({ zuwendungsbestaetigungen: { data: { id: 'z', betrag: '5000', doppel: { nummer: '2027-001' } } } });
+    expect(await ladeBestaetigung(c, 'z')).toEqual({ id: 'z', betrag: 5000, doppel: { nummer: '2027-001' } });
+    expect(c.aufrufe).toContainEqual(['zuwendungsbestaetigungen', 'eq', 'id', 'z']);
+    expect(String(c.aufrufe.find(a => a[1] === 'select')?.[2])).toMatch(/doppel$/);
+    expect(await ladeBestaetigung(client({}), 'z')).toBe('fehlt');
+    expect(await ladeBestaetigung(client({ zuwendungsbestaetigungen: { error: { code: '42501' } } }), 'z')).toBeNull();
   });
 
   it('Bescheid erfassen und korrigieren, Bestätigung erstellen und stornieren', async () => {

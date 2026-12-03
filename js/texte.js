@@ -1955,7 +1955,7 @@ export const Texte = {
     titel: 'Spenden',
     laedt: 'Spenden werden geladen …',
     ladeFehler: 'Spenden konnten nicht geladen werden. Bitte später erneut versuchen.',
-    reiter: { spenden: 'Spenden', spender: 'Spender' },
+    reiter: { spenden: 'Spenden', spender: 'Spender', bestaetigungen: 'Bestätigungen' },
     jahr: 'Jahr',
     sachErfassen: 'Sachspende erfassen',
     spenderAnlegen: 'Spender anlegen',
@@ -1988,7 +1988,7 @@ export const Texte = {
     buchung: nr => `Buchung ${nr}`,
     storniert: 'storniert',
     keine: 'Keine Spenden in diesem Jahr.',
-    hinweis: 'Zuwendungsbestätigungen folgen mit S2. Geldspenden kommen aus der Kasse (Kassenwart bucht die Einnahme); Sachspenden laufen nicht über die Kasse.',
+    hinweis: 'Zuwendungsbestätigungen unter „Bestätigungen“. Geldspenden kommen aus der Kasse (Kassenwart bucht die Einnahme); Sachspenden laufen nicht über die Kasse.',
     nurLesen: 'Spenden und Spender erfasst der Kassenwart (F45).',
     mobilHinweis: 'Erfassen am Computer (Kassenwart).',
     stornieren: 'Stornieren …',
@@ -2067,7 +2067,7 @@ export const Texte = {
       angelegtVon: (am, wer) => `${am} von ${wer}`,
       spenden: 'Spenden',
       jahrSpalten: { jahr: 'Jahr', geld: 'Geld', sach: 'Sach', bestaetigung: 'Bestätigung' },
-      folgtS2: 'folgt mit S2',
+      folgtS2: 'unter „Bestätigungen“',
       bearbeiten: 'Bearbeiten', loeschen: 'Löschen', zumMitglied: 'Zum Mitglied',
       unbekannt: 'Diesen Spender gibt es nicht (mehr).',
       keineSpenden: 'Noch keine Spenden.',
@@ -2090,6 +2090,183 @@ export const Texte = {
       von: (wer, betrag) => `${wer} · ${betrag}`,
     },
     fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Das gibt es schon.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
+  },
+  // Zuwendungsbestätigungen (S2b, Mockup S2, ADR 0025)
+  zuwendung: {
+    reiter: 'Bestätigungen',
+    laedt: 'Bestätigungen werden geladen …',
+    ladeFehler: 'Bestätigungen konnten nicht geladen werden. Bitte später erneut versuchen.',
+    jahr: 'Zuwendungen aus',
+    bescheidArten: { freistellung: 'Freistellungsbescheid bzw. Anlage zum KSt-Bescheid', feststellung: 'Feststellung nach § 60a AO' },
+    /** @param {string} art @param {string} datum @param {string} bis */
+    bescheid: (art, datum, bis) => `Bescheid: ${art} vom ${datum} · gültig für neue Bestätigungen bis ${bis}`,
+    /** @param {string} bis */
+    bescheidBald: bis => `Der Bescheid reicht nur noch bis ${bis} – bitte rechtzeitig den neuen Bescheid erfassen (Einstellungen → Verein).`,
+    /** @param {string} bis */
+    bescheidAbgelaufen: bis => `Der Bescheid reichte bis ${bis} (§ 63 Abs. 5 AO) – neue Bestätigungen erst mit dem neuen Bescheid (Einstellungen → Verein).`,
+    bescheidFehlt: 'Noch keine Angaben zur Steuerbegünstigung – ohne Bescheid keine Bestätigungen (Einstellungen → Verein).',
+    kacheln: {
+      offen: 'Offen zu bestätigen',
+      /** @param {number} n */
+      offenWert: n => `${n} Spender`,
+      /** @param {string} geld @param {string} sach */
+      offenText: (geld, sach) => `${geld} Geld · ${sach} Sach`,
+      /** @param {number} jahr */
+      ausgestellt: jahr => `Ausgestellt für ${jahr}`,
+      /** @param {string} nr @param {string} am */
+      zuletzt: (nr, am) => `zuletzt Nr. ${nr} am ${am}`,
+      ohne: 'Ohne Bestätigung',
+      /** @param {string} anonym @param {number} verzicht @param {number} anschrift */
+      ohneText: (anonym, verzicht, anschrift) => `anonym ${anonym} · ${verzicht} Verzicht · ${anschrift} Anschrift fehlt`,
+    },
+    spalten: { spender: 'Spender', zuwendungen: 'Zuwendungen', summe: 'Summe', anschrift: 'Anschrift', stand: 'Stand', aktion: 'Aktion' },
+    /** @param {number} jahr */
+    zuwendungenJahr: jahr => `Zuwendungen ${jahr}`,
+    /** @param {number} geld @param {number} sach */
+    anzahl: (geld, sach) => [geld ? `${geld} ${geld === 1 ? 'Geldzuwendung' : 'Geldzuwendungen'}` : '', sach ? `${sach} ${sach === 1 ? 'Sachzuwendung' : 'Sachzuwendungen'}` : ''].filter(Boolean).join(' · '),
+    vollstaendig: 'vollständig', fehlt: 'fehlt',
+    stand: {
+      offen: 'offen', keine: 'keine', nichtMoeglich: 'nicht möglich', storniert: 'storniert',
+      arten: { einzel: 'Einzelbestätigung', sammel: 'Sammelbestätigung', sach: 'Sachzuwendung (einzeln)' },
+      gemischt: 'Geld und Sach getrennt bestätigen',
+      bis300: 'bis 300 €: Kontoauszug genügt',
+      verzicht: 'Spender wünscht keine Bestätigung',
+      anschriftFehlt: 'erst Anschrift ergänzen',
+      /** @param {string} nr */
+      nr: nr => `Nr. ${nr}`,
+    },
+    artenKurz: { einzel: 'Einzelbestätigung', sammel: 'Sammelbestätigung', sach: 'Sachzuwendung' },
+    erstellen: 'Erstellen …', doppel: 'Doppel', anschrift: 'Anschrift',
+    keine: 'Keine Zuwendungen in diesem Jahr.',
+    /** @param {string} anonym */
+    hinweis: anonym => `Anonyme Spenden (${anonym}) bekommen keine Bestätigung. Mehrere Geldzuwendungen eines Jahres fasst die App zu einer Sammelbestätigung zusammen; Sachzuwendungen werden einzeln bestätigt. Erstellen nur Kassenwart.`,
+    nurLesen: 'Bestätigungen erstellt der Kassenwart; Sie sehen die Übersicht.',
+    mobil: {
+      /** @param {number} jahr */
+      titel: jahr => `Bestätigungen ${jahr}`,
+      offen: 'offen', ausgestellt: 'ausgestellt',
+      hinweis: 'Erstellen und drucken am Computer (Kassenwart).',
+    },
+    dialog: {
+      /** @param {string} name */
+      titel: name => `Zuwendungsbestätigung für ${name}`,
+      spender: 'Spender', jahr: 'Jahr',
+      /** @param {number} jahr */
+      jahrText: jahr => `${jahr} (Kalenderjahr der Zuwendungen)`,
+      zuwendungen: 'Zuwendungen',
+      /** @param {string} nr */
+      geldBuchung: nr => `Geld · Buchung ${nr}`,
+      geld: 'Geld',
+      /** @param {string} gegenstand */
+      sach: gegenstand => `Sach · ${gegenstand}`,
+      beitrag: 'Mitgliedsbeitrag',
+      /** @param {number} jahr @param {string} betrag */
+      beitraege: (jahr, betrag) => `Mitgliedsbeiträge ${jahr} aufnehmen (gezahlt: ${betrag})`,
+      beitraegeHilfe: 'nur auf Wunsch des Mitglieds (F50)',
+      /** @param {string} art @param {string} anzahl */
+      gesamt: (art, anzahl) => `${art} · ${anzahl}`,
+      auswahlHilfe: 'Alle offenen Geldzuwendungen des Jahres sind vorausgewählt; eine einzelne ergibt eine Einzelbestätigung.',
+      hindernis: { leer: 'Bitte mindestens eine Zuwendung wählen.', sach: 'Eine Sachzuwendung bekommt eine eigene Bestätigung.', jahr: 'Nur Zuwendungen eines Kalenderjahres.' },
+      ausgestelltAm: 'Ausgestellt am', nummer: 'Nummer',
+      /** @param {string} nr */
+      nummerWert: nr => `${nr} (nächste freie)`,
+      nummerHilfe: 'vergibt die App beim Erstellen',
+      datumFehler: { fehlt: 'Bitte ein Datum angeben.', zukunft: 'Nicht in der Zukunft.', vorjahr: 'Nicht in einem Vorjahr.', vorZuwendung: 'Nicht vor der letzten Zuwendung.', bescheid: 'Am Ausstellungstag gilt kein Bescheid (§ 63 Abs. 5 AO).' },
+      unterzeichner: 'Unterschrift',
+      /** @param {string} amt @param {string} name */
+      unterzeichnerOption: (amt, name) => `${amt} (${name})`,
+      unterzeichnerHilfe: 'Kassenwart, vertretungsweise Vorsitz (F49); unterschrieben wird von Hand auf dem Ausdruck.',
+      info: 'Verzicht auf Erstattung von Aufwendungen: nein (Aufwandsspenden unterstützt die App nicht). Der Wortlaut folgt den amtlichen Mustern und ersetzt keine Steuerberatung.',
+      warnung: 'Nach dem Erstellen sind Nummer und Inhalt fest (Doppel). Korrektur nur durch Storno und neue Bestätigung.',
+      knopf: 'Erstellen und drucken',
+    },
+    druck: {
+      zurueck: 'Zurück', drucken: 'Drucken',
+      hinweis: 'Über „Drucken“ bzw. „Als PDF speichern“ des Browsers, DIN A4; von Hand unterschreiben.',
+      doppelHinweis: 'Doppel für die Akten des Vereins bzw. als Ersatz für den Spender – trägt den Vermerk „Doppel“.',
+      unbekannt: 'Diese Bestätigung gibt es nicht.',
+      musterUnbekannt: 'Für diese Fassung des Musters gibt es keine Vorlage.',
+      /** @param {string} am @param {string} grund */
+      storniert: (am, grund) => `Storniert am ${am}: ${grund} – nicht mehr gültig.`,
+      kopf: { einzel: 'Zuwendungsbestätigung', sammel: 'Sammelbestätigung', sach: 'Zuwendungsbestätigung' },
+      /** @param {string} nr */
+      nr: nr => `Nr. ${nr}`,
+      doppel: 'Doppel',
+      aussteller: 'Aussteller (Bezeichnung und Anschrift der steuerbegünstigten Einrichtung)',
+      titel: { einzel: 'Bestätigung über Geldzuwendungen/Mitgliedsbeitrag', sammel: 'Sammelbestätigung über Geldzuwendungen/Mitgliedsbeiträge', sach: 'Bestätigung über Sachzuwendungen' },
+      untertitel: 'im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen',
+      zuwendender: 'Name und Anschrift des Zuwendenden:',
+      betrag: { einzel: 'Betrag der Zuwendung – in Ziffern –', sammel: 'Gesamtbetrag der Zuwendung – in Ziffern –', sach: 'Wert der Zuwendung – in Ziffern –' },
+      buchstaben: '– in Buchstaben –',
+      tag: 'Tag der Zuwendung:', zeitraum: 'Zeitraum der Sammelbestätigung:',
+      verzicht: 'Es handelt sich um den Verzicht auf Erstattung von Aufwendungen', ja: 'Ja', nein: 'Nein',
+      bezeichnung: 'Genaue Bezeichnung der Sachzuwendung mit Alter, Zustand, Kaufpreis usw.',
+      /** @param {string} gegenstand @param {string} wertermittlung @param {string} nachweis */
+      sachText: (gegenstand, wertermittlung, nachweis) => `${gegenstand}; Wert nach ${wertermittlung}${nachweis ? ` (${nachweis})` : ''}`,
+      wertermittlung: { rechnung: 'Rechnung', marktpreis: 'Marktpreis', gutachten: 'Gutachten' },
+      betrieb: 'Die Sachzuwendung stammt nach den Angaben des Zuwendenden aus dem Betriebsvermögen. Die Zuwendung wurde nach dem Wert der Entnahme (ggf. mit dem niedrigeren gemeinen Wert) und nach der Umsatzsteuer, die auf die Entnahme entfällt, bewertet.',
+      privat: 'Die Sachzuwendung stammt nach den Angaben des Zuwendenden aus dem Privatvermögen.',
+      keineAngaben: 'Der Zuwendende hat trotz Aufforderung keine Angaben zur Herkunft der Sachzuwendung gemacht.',
+      unterlagen: 'Geeignete Unterlagen, die zur Wertermittlung gedient haben, z. B. Rechnung, Gutachten, liegen vor.',
+      freistellung: { a: 'Wir sind wegen Förderung', b: 'nach dem Freistellungsbescheid bzw. nach der Anlage zum Körperschaftsteuerbescheid des Finanzamtes', stnr: 'StNr.', vom: 'vom', c: 'für den letzten Veranlagungszeitraum', d: 'nach § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes von der Körperschaftsteuer und nach § 3 Nr. 6 des Gewerbesteuergesetzes von der Gewerbesteuer befreit.' },
+      feststellung: { a: 'Die Einhaltung der satzungsmäßigen Voraussetzungen nach den §§ 51, 59, 60 und 61 AO wurde vom', stnr: ', StNr.', vom: 'mit Bescheid vom', b: 'nach § 60a AO gesondert festgestellt. Wir fördern nach unserer Satzung', c: '.' },
+      verwendung: { a: 'Es wird bestätigt, dass die Zuwendung nur zur Förderung', b: 'verwendet wird.' },
+      sammelKeine: 'Es wird bestätigt, dass über die in der Gesamtsumme enthaltenen Zuwendungen keine weiteren Bestätigungen, weder formelle Zuwendungsbestätigungen noch Beitragsquittungen oder ähnliches ausgestellt wurden und werden.',
+      sammelVerzicht: 'Ob es sich um den Verzicht auf Erstattung von Aufwendungen handelt, ist der Anlage zur Sammelbestätigung zu entnehmen.',
+      /** @param {string} ort @param {string} datum @param {string} name @param {string} amt */
+      unterschrift: (ort, datum, name, amt) => `${ort}, ${datum} · ${name} (${amt})`,
+      unterschriftUnter: '(Ort, Datum und Unterschrift des Zuwendungsempfängers)',
+      hinweisTitel: 'Hinweis:',
+      hinweise: [
+        'Wer vorsätzlich oder grob fahrlässig eine unrichtige Zuwendungsbestätigung erstellt oder veranlasst, dass Zuwendungen nicht zu den in der Zuwendungsbestätigung angegebenen steuerbegünstigten Zwecken verwendet werden, haftet für die entgangene Steuer (§ 10b Abs. 4 EStG, § 9 Abs. 3 KStG, § 9 Nr. 5 GewStG).',
+        'Diese Bestätigung wird nicht als Nachweis für die steuerliche Berücksichtigung der Zuwendung anerkannt, wenn das Datum des Freistellungsbescheides länger als 5 Jahre bzw. das Datum der Feststellung der Einhaltung der satzungsmäßigen Voraussetzungen nach § 60a Abs. 1 AO länger als 3 Jahre seit Ausstellung des Bescheides zurückliegt (§ 63 Abs. 5 AO).',
+        'Ihre Angaben verarbeiten wir zur Erstellung dieser Bestätigung und zur Aufbewahrung des Doppels (Art. 6 Abs. 1 lit. c DSGVO); mehr in der Datenschutzerklärung des Vereins.',
+      ],
+      anlageKopf: 'Anlage zur Sammelbestätigung',
+      /** @param {string} nr */
+      anlageTitel: nr => `Anlage zur Sammelbestätigung Nr. ${nr}`,
+      /** @param {string} wer @param {string} zeitraum */
+      anlageZuwendender: (wer, zeitraum) => `Zuwendender: ${wer} · Zeitraum ${zeitraum}`,
+      anlageSpalten: { datum: 'Datum der Zuwendung', art: 'Art der Zuwendung (Geldzuwendung/Mitgliedsbeitrag)', verzicht: 'Verzicht auf die Erstattung von Aufwendungen (ja/nein)', betrag: 'Betrag' },
+      postenArten: { geld: 'Geldzuwendung', beitrag: 'Mitgliedsbeitrag', sach: 'Sachzuwendung' },
+      gesamtsumme: 'Gesamtsumme',
+    },
+    steuer: {
+      titel: 'Steuerbegünstigung',
+      bescheid: 'Bescheid', finanzamt: 'Finanzamt', vom: 'vom', zweck: 'Zweck', ort: 'Ort', unterzeichnet: 'Unterzeichnet',
+      /** @param {string} fa @param {string} stnr */
+      finanzamtWert: (fa, stnr) => `${fa} · StNr. ${stnr}`,
+      /** @param {string} vz */
+      zeitraum: vz => `letzter Veranlagungszeitraum ${vz}`,
+      /** @param {string} bis */
+      gueltig: bis => `gültig bis ${bis}`,
+      /** @param {string} bis */
+      bald: bis => `läuft ab am ${bis}`,
+      /** @param {string} bis */
+      abgelaufen: bis => `abgelaufen am ${bis}`,
+      /** @param {string} name */
+      unterzeichnetText: name => `Kassenwart (aktuell ${name}), vertretungsweise Vorsitz`,
+      unterzeichnetOhne: 'Kassenwart, vertretungsweise Vorsitz',
+      keiner: 'Noch kein Bescheid erfasst – ohne Bescheid keine Zuwendungsbestätigungen.',
+      neu: 'Neuer Bescheid', korrigieren: 'Korrigieren',
+      gesperrt: 'Auf diesen Bescheid verweisen Bestätigungen – Änderungen nur als neuer Bescheid.',
+      rechte: 'Pflegt der Kassenwart; ein neuer Bescheid gilt für künftige Bestätigungen, ausgestellte behalten ihren Bescheid.',
+      dialog: {
+        titel: 'Angaben zur Steuerbegünstigung',
+        art: 'Bescheid', artHilfe: 'Neu gegründete Vereine haben zunächst nur die Feststellung nach § 60a AO.',
+        finanzamt: 'Finanzamt', steuernummer: 'Steuernummer',
+        datum: 'Datum des Bescheids', datumHilfe: 'gültig für Bestätigungen 3 Jahre (Freistellung: 5 Jahre), § 63 Abs. 5 AO',
+        zeitraum: 'Letzter Veranlagungszeitraum', zeitraumPlatzhalter: 'nur beim Freistellungsbescheid',
+        zweck: 'Begünstigter Zweck', zweckHilfe: 'wie in der Satzung (§ 2 Abs. 1) und im Bescheid',
+        zweckAnders: 'Weicht vom Satzungszweck ab – bitte mit Satzung und Bescheid vergleichen.',
+        zweckVorgabe: 'der Erziehung und Bildung (§ 52 Abs. 2 Satz 1 Nr. 7 AO)',
+        ort: 'Ort der Ausstellung',
+        speichern: 'Speichern',
+        neuHinweis: 'Ein neuer Bescheid gilt für künftige Bestätigungen; ausgestellte behalten ihren Bescheid.',
+        fehler: { fehlt: 'Bitte ausfüllen.', lang: 'Zu lang.', format: 'Ungültiges Format.', zukunft: 'Nicht in der Zukunft.' },
+      },
+    },
+    fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Eine dieser Zuwendungen ist schon bestätigt.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
   },
   beitraege: {
     titel: 'Beiträge',

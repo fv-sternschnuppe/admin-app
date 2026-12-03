@@ -25,6 +25,7 @@ import { aufraeumen, belegeHochladen, BelegWahl, belegWahlFehler } from './beleg
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Meldung } from './kasse.jsx';
+import { BestaetigungDruck, Bestaetigungen } from './zuwendung.jsx';
 
 const S = Texte.spenden;
 const heute = () => datumIso(new Date());
@@ -34,7 +35,7 @@ const heute = () => datumIso(new Date());
 /** @typedef {{ spender: Spender[], spenden: Spende[], mitglieder: Map<string, MitgliedKurz>, mitgliederListe: MitgliedKurz[] }} Daten */
 
 /** Spender und Spenden mit den Mitgliedern laden */
-function useSpenden() {
+export function useSpenden() {
   const [d, setD] = useState(/** @type {Daten | null | 'laedt'} */ ('laedt'));
   const laden = () => {
     const client = supabase();
@@ -49,17 +50,18 @@ function useSpenden() {
 }
 
 /** Name eines Spenders (bzw. „anonym“) @param {Daten} d @param {string | null} id */
-const name = (d, id) => {
+export const name = (d, id) => {
   const s = id ? d.spender.find(x => x.id === id) : undefined;
   return s ? spenderName(s, s.mitglied_id ? d.mitglieder.get(s.mitglied_id) : undefined) : S.anonym;
 };
 
-/** Reiter des Bereichs @param {{ aktiv: 'spenden' | 'spender' }} props */
-function Reiter({ aktiv }) {
+/** Reiter des Bereichs @param {{ aktiv: 'spenden' | 'spender' | 'bestaetigungen' }} props */
+export function Reiter({ aktiv }) {
   return (
     <nav class="reiter" aria-label={S.titel}>
       <a href={adresse('spenden')} aria-current={aktiv === 'spenden' ? 'page' : undefined}>{S.reiter.spenden}</a>
       <a href={adresse('spenden/spender')} aria-current={aktiv === 'spender' ? 'page' : undefined}>{S.reiter.spender}</a>
+      <a href={adresse('spenden/bestaetigungen')} aria-current={aktiv === 'bestaetigungen' ? 'page' : undefined}>{S.reiter.bestaetigungen}</a>
     </nav>
   );
 }
@@ -67,6 +69,9 @@ function Reiter({ aktiv }) {
 /** @param {{ unter?: string }} props */
 export function Spenden({ unter }) {
   if (unter === 'spender') return <SpenderListe />;
+  if (unter === 'bestaetigungen') return <Bestaetigungen />;
+  const b = unter?.match(/^bestaetigung\/([^/]+)(\/doppel)?$/);
+  if (b) return <BestaetigungDruck key={unter} id={b[1]} doppel={!!b[2]} />;
   const m = unter?.match(/^spender\/([^/]+)$/);
   if (m) return <SpenderSeite key={m[1]} id={m[1]} />;
   return <SpendenSeite />;
