@@ -1190,7 +1190,8 @@ export const Texte = {
       hinweis: 'Fotos werden neu gespeichert (ohne Ort und Kameradaten), Dateinamen nicht übernommen. PDFs bleiben unverändert – möglichst ohne Autor und andere Angaben speichern. Keine Kinder, keine fremden Daten – ggf. vorher abdecken. Das Papier bleibt maßgeblich und wird aufbewahrt; die Buchungsnummer daraufschreiben.',
       bestaetigen: 'Vorschau geprüft: Der Beleg zeigt nur, was zur Buchung gehört.',
       eigenbeleg: 'ist ein Eigenbeleg',
-      art: { beleg: 'Beleg', eigenbeleg: 'Eigenbeleg' },
+      verwendungsbestaetigung: 'ist die Verwendungsbestätigung des Trägers',
+      art: { beleg: 'Beleg', eigenbeleg: 'Eigenbeleg', verwendungsbestaetigung: 'Verwendungsbestätigung des Trägers' },
       entfernen: 'Entfernen',
       /** @param {number} bytes */
       groesse: bytes => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`,
@@ -2313,7 +2314,7 @@ export const Texte = {
     titel: 'Förderung',
     laedt: 'Förderwünsche werden geladen …',
     ladeFehler: 'Die Förderwünsche konnten nicht geladen werden. Bitte später erneut versuchen.',
-    reiter: { wuensche: 'Förderwünsche', projekte: 'Projekte', mittelverwendung: 'Mittelverwendung (F2c)', teilhabe: 'Teilhabe (F3)' },
+    reiter: { wuensche: 'Förderwünsche', projekte: 'Projekte', mittelverwendung: 'Mittelverwendung', teilhabe: 'Teilhabe (F3)' },
     erfassen: 'Wunsch erfassen',
     kacheln: {
       offen: 'Offen',
@@ -2514,6 +2515,55 @@ export const Texte = {
     },
     fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Das gibt es schon.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
   },
+  mittelverwendung: {
+    laedt: 'Mittelverwendung wird geladen …',
+    ladeFehler: 'Die Mittelverwendung konnte nicht geladen werden. Bitte später erneut versuchen.',
+    druckansicht: 'Druckansicht',
+    drucken: 'Drucken',
+    zurueck: 'Zurück',
+    /** @param {number} jahr */
+    summeTitel: jahr => `Für die Kita ausgegeben ${jahr}`,
+    kurz: {
+      weiterleitung: 'a · Weiterleitung an den Träger', material: 'b · Spiel-, Lern- und Beschäftigungsmaterial', projekt: 'c · Projekte, Ausflüge, Veranstaltungen',
+      teilhabe: 'Teilhabe (§ 2 Abs. 3, mit F3)', ohne: 'Ausgaben im ideellen Bereich ohne Projekt', summe: 'Summe',
+    },
+    lang: {
+      weiterleitung: 'a – Weiterleitung von Mitteln an den Träger für Zwecke der Kita', material: 'b – Anschaffung von Spiel-, Lern- und Beschäftigungsmaterial',
+      projekt: 'c – pädagogische Projekte, Ausflüge, Veranstaltungen', teilhabe: 'Teilhabe einzelner Kinder (anonym)', ohne: 'sonstige Ausgaben im ideellen Bereich', summe: 'Summe',
+    },
+    summeHinweis: 'Nach Tag der Ausgabe; stimmt mit den Ausgaben des ideellen Bereichs in der Jahresrechnung (K6) überein. Laufende Projekte zählen mit, was bisher ausgegeben ist.',
+    /** @param {number} jahr */
+    projekteTitel: jahr => `Projekte ${jahr}`,
+    keine: 'Keine Projekte in diesem Jahr.',
+    spalten: { projekt: 'Projekt', ausgegeben: 'ausgegeben', stand: 'Stand' },
+    /** @param {string} kat @param {string} herkunft */
+    unter: (kat, herkunft) => `${kat} · ${herkunft}`,
+    hinweis: 'Für den Jahresbericht des Vorstands an die Mitgliederversammlung (§ 7 Abs. 2, § 9). Die Druckansicht enthält die Kurzberichte der abgerechneten Projekte.',
+    druck: {
+      /** @param {number} jahr */
+      titel: jahr => `Mittelverwendung ${jahr}`,
+      /** @param {string} stand */
+      unterzeile: stand => `Verwendung der Mittel für die Kita Sternschnuppe nach § 2 der Satzung · Stand ${stand} · laufende Projekte mit dem bisher Ausgegebenen`,
+      nachArt: 'Nach Art der Förderung (§ 2 Abs. 2 und 3)',
+      projekte: 'Projekte',
+      /** @param {string} budget @param {string} aus @param {boolean} fertig */
+      zahlen: (budget, aus, fertig) => `beschlossen ${budget} · ${fertig ? 'verwendet' : 'bisher'} ${aus}`,
+      herkunft: { kita: 'Wunsch der Kita', verein: 'Vorschlag aus dem Verein' },
+      /** @param {string} datum @param {boolean} umlauf */
+      beschluss: (datum, umlauf) => `${umlauf ? 'Umlaufbeschluss' : 'Beschluss'} ${datum}`,
+      /** @param {string} datum */
+      umgesetzt: datum => `umgesetzt ${datum}`,
+      /** @param {string} datum */
+      abgerechnet: datum => `abgerechnet ${datum}`,
+      inUmsetzung: 'in Umsetzung',
+      bestaetigungFehlt: 'Bestätigung des Trägers ausstehend',
+      /** @param {string} datum */
+      fuss: datum => `Abgelehnte und zurückgezogene Wünsche sind nicht aufgeführt. Erstellt mit der Vereinsverwaltung am ${datum}.`,
+      vorsitz: 'Vorsitz',
+      kassenwart: 'Kassenwart',
+      hinweis: 'Seite A4 über den Druckdialog des Browsers drucken oder als PDF speichern.',
+    },
+  },
   projekte: {
     laedt: 'Projekte werden geladen …',
     ladeFehler: 'Die Projekte konnten nicht geladen werden. Bitte später erneut versuchen.',
@@ -2545,7 +2595,7 @@ export const Texte = {
     /** @param {string} aus @param {string} bud */
     vonBudget: (aus, bud) => `${aus} von ${bud}`,
     keine: 'Keine Projekte in dieser Auswahl.',
-    hinweis: 'Ein Projekt entsteht mit dem Beschluss über einen Förderwunsch; der beschlossene Betrag ist das Budget (Obergrenze). Ausgaben bucht der Kassenwart in der Kasse und ordnet sie hier zu.',
+    hinweis: 'Ein Projekt entsteht mit dem Beschluss über einen Förderwunsch; der beschlossene Betrag ist das Budget (Obergrenze). Ausgaben bucht der Kassenwart in der Kasse und ordnet sie hier oder beim Buchen zu.',
     mobilHinweis: 'Zuordnen und abrechnen am Computer.',
     nurLesen: 'Projekte pflegt der Vorstand; zuordnen, Geld binden und abrechnen der Kassenwart (F57).',
     detail: {
@@ -2614,6 +2664,15 @@ export const Texte = {
       weiterleitungFehlt: 'Zum Abrechnen fehlt die Verwendungsbestätigung des Trägers.',
       weiterleitungText: 'Weitergeleitete Mittel muss der Träger für steuerbegünstigte Zwecke der Kita verwenden (§ 2 Abs. 2 a der Satzung, § 58 Nr. 1 AO). Die Bestätigung als Beleg an der Buchung der Weiterleitung hochladen. Wortlaut und Nachweis klärt der Vorstand mit dem Steuerberater (F56).',
       zurBuchung: 'zur Buchung',
+      nachreichen: 'Beleg nachreichen …',
+    },
+    buchen: {
+      feld: 'für Projekt',
+      keins: 'kein Projekt',
+      /** @param {string} titel @param {string} rest */
+      option: (titel, rest) => `${titel} – Rest ${rest}`,
+      hilfe: 'ordnet die Ausgabe nach dem Buchen dem Projekt zu (höchstens der Rest des Budgets); eine Zweckbindung des Projekts wird zuerst verwendet',
+      teilweise: 'Gebucht – die Zuordnung zum Projekt hat nicht geklappt. Bitte im Projekt zuordnen.',
     },
     zuordnenDialog: {
       titel: 'Ausgabe zuordnen',

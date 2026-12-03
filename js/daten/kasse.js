@@ -122,7 +122,7 @@ async function aufruf(client, name, args) {
  * Einnahme bzw. Ausgabe buchen (Vorzeichen aus „einnahme“), mit hochgeladenen Belegen in einer Transaktion.
  * @param {Abfrage} client
  * @param {BuchungFormular} f geprüft
- * @param {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' }[]} [belege]
+ * @param {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung' }[]} [belege]
  */
 export function buchen(client, f, belege = []) {
   const cent = centAus(f.betrag) ?? 0;

@@ -37,12 +37,13 @@ const heute = () => datumIso(new Date());
 /** @typedef {{ mitglied_id: string, von: string, bis: string | null }[]} Aemter */
 /** @typedef {{ ok: boolean, text: string } | null} M */
 
-/** Reiter im Bereich Förderung (Mittelverwendung folgt mit F2c, Teilhabe mit F3) @param {{ aktiv: 'wuensche' | 'projekte' }} props */
+/** Reiter im Bereich Förderung (Teilhabe folgt mit F3) @param {{ aktiv: 'wuensche' | 'projekte' | 'mittel' }} props */
 export const Reiter = ({ aktiv }) => (
   <nav class="reiter" aria-label={T.titel}>
     <a href={adresse('foerderung')} aria-current={aktiv === 'wuensche' ? 'page' : undefined}>{T.reiter.wuensche}</a>
     <a href={adresse('foerderung/projekte')} aria-current={aktiv === 'projekte' ? 'page' : undefined}>{T.reiter.projekte}</a>
-    <span class="spaeter">{T.reiter.mittelverwendung}</span><span class="spaeter">{T.reiter.teilhabe}</span>
+    <a href={adresse('foerderung/mittelverwendung')} aria-current={aktiv === 'mittel' ? 'page' : undefined}>{T.reiter.mittelverwendung}</a>
+    <span class="spaeter">{T.reiter.teilhabe}</span>
   </nav>
 );
 
@@ -57,6 +58,34 @@ const STATUS = /** @type {Record<Stand, [string, string]>} */ ({
 export const Status = ({ s, projekt }) => (projekt && s === 'beschlossen'
   ? <span class="status lila"><Icon name="bau" />{P.inUmsetzung}</span>
   : <span class={`status ${STATUS[s][0]}`}><Icon name={STATUS[s][1]} />{T.staende[s]}</span>);
+
+/**
+ * Feld „für Projekt“ im Dialog „Buchung erfassen“ (nur Ausgaben im ideellen Bereich oder Zweckbetrieb): laufende
+ * Projekte mit Rest, beschlossen bis zum Tag der Buchung.
+ * Satzung: § 3 Abs. 2
+ * @param {{ wert: string, setze: (id: string, rest: number) => void, datum: string }} props
+ */
+export function FuerProjekt({ wert, setze, datum }) {
+  const [liste, setListe] = useState(/** @type {Projekt[]} */ ([]));
+  useEffect(() => {
+    const client = supabase();
+    if (client) ladeProjekte(client).then(p => setListe(p ? p.filter(x => laeuft(x.stand) && x.rest > 0) : []));
+  }, []);
+  const passend = liste.filter(p => (p.beschluss_am ?? '9') <= datum);
+  if (passend.length === 0) return null;
+  const B = P.buchen;
+  return (
+    <div class="feld">
+      <label for="buchung-projekt">{B.feld}</label>
+      <select id="buchung-projekt" aria-describedby="buchung-projekt-hilfe" value={wert}
+        onChange={e => { const id = e.currentTarget.value; setze(id, passend.find(p => p.id === id)?.rest ?? 0); }}>
+        <option value="">{B.keins}</option>
+        {passend.map(p => <option value={p.id} key={p.id}>{B.option(p.titel, euro(p.rest))}</option>)}
+      </select>
+      <span class="hilfe" id="buchung-projekt-hilfe">{B.hilfe}</span>
+    </div>
+  );
+}
 
 /** Summe einer Spalte @param {Projekt[]} l @param {(p: Projekt) => number} f */
 const summe = (l, f) => l.reduce((s, p) => s + f(p), 0);
@@ -275,7 +304,8 @@ export function ProjektAnsicht({ id, aemter, frei, verlauf, korrigieren, geaende
             <p class="leise klein-text">{D.ausgabenHinweis}</p>
           </section>
           {laeuft(p.stand) && <section class="box" aria-labelledby="projekt-pruef"><h2 id="projekt-pruef">{D.pruefTitel}</h2>
-            <Pruefliste p={p} liste={liste} bindung={!!a.bindung?.offen} /></section>}
+            <Pruefliste p={p} liste={liste} bindung={!!a.bindung?.offen}
+              nachreichen={darfBuchen(r) && aktiv.length > 0 ? adresse(`kasse/buchung/${aktiv[0].buchung_id}`) : null} /></section>}
         </div>
         <div class="spalte">
           <section class="box" aria-labelledby="projekt-beschluss"><h2 id="projekt-beschluss">{D.beschlussTitel}</h2><dl>
@@ -315,10 +345,11 @@ export function ProjektAnsicht({ id, aemter, frei, verlauf, korrigieren, geaende
 }
 
 /**
- * Prüfliste vor dem Abrechnen (umgesetzt, Belege, Bestätigung des Trägers, Zweckbindung).
- * @param {{ p: Projekt, liste: ReturnType<typeof pruefliste>, bindung: boolean }} props
+ * Prüfliste vor dem Abrechnen (umgesetzt, Belege, Bestätigung des Trägers, Zweckbindung); nachreichen: Adresse der
+ * Buchung, an der die Bestätigung des Trägers hochgeladen wird (Kassenwart).
+ * @param {{ p: Projekt, liste: ReturnType<typeof pruefliste>, bindung: boolean, nachreichen?: string | null }} props
  */
-function Pruefliste({ p, liste, bindung }) {
+function Pruefliste({ p, liste, bindung, nachreichen = null }) {
   const D = P.detail;
   const n = p.ausgaben.filter(x => !x.geloest_am).length;
   /** @param {{ punkt: string, erfuellt: boolean }} x */
@@ -327,7 +358,8 @@ function Pruefliste({ p, liste, bindung }) {
       : x.erfuellt ? D.pBestaetigung : D.pBestaetigungFehlt);
   return (
     <ul class="pruefliste">
-      {liste.map(x => <li key={x.punkt} class={x.erfuellt ? 'ok' : 'warn'}><Icon name={x.erfuellt ? 'ok' : 'warnung'} /><span>{text(x)}</span></li>)}
+      {liste.map(x => <li key={x.punkt} class={x.erfuellt ? 'ok' : 'warn'}><Icon name={x.erfuellt ? 'ok' : 'warnung'} /><span>{text(x)}
+        {!x.erfuellt && x.punkt === 'bestaetigung' && nachreichen && <><br /><a class="knopf sekundaer klein" href={nachreichen}><Icon name="beleg" />{D.nachreichen}</a></>}</span></li>)}
       <li class="ok"><Icon name="ok" /><span>{bindung ? D.pBindung : D.pKeineBindung}</span></li>
     </ul>
   );

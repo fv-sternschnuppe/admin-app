@@ -203,7 +203,8 @@ function EinreichenDialog({ d, fertig }) {
         setFehler(null);
         const hoch = await belegeHochladen(client, geschaeftsjahr(f.ausgabeAm), liste, 'auslagen/');
         if ('fehler' in hoch) { setSendet(false); setFehler(hoch.fehler); return; }
-        const e = await einreichen(client, f, hoch.belege[0]);
+        // ohne Kennzeichnung als Verwendungsbestätigung (nur beim Nachreichen an Ausgaben): Beleg oder Eigenbeleg
+        const e = await einreichen(client, f, /** @type {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' }} */ (hoch.belege[0]));
         const rest = !('fehler' in e) || await aufraeumen(client, hoch.belege);
         setSendet(false);
         if ('fehler' in e) setFehler(`${A.fehler[e.fehler]}${rest ? '' : ` ${K.belege.fehler.reste}`}`); else fertig(true);

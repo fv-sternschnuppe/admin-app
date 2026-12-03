@@ -9,7 +9,7 @@ import { ergebnis } from './beitraege.js';
 /**
  * @typedef {import('./beitraege.js').Ergebnis} Ergebnis
  * @typedef {'image/jpeg' | 'application/pdf'} BelegTyp
- * @typedef {{ id: string, buchung_id: string, pfad: string, typ: BelegTyp, groesse: number, sha256: string, art: 'beleg' | 'eigenbeleg',
+ * @typedef {{ id: string, buchung_id: string, pfad: string, typ: BelegTyp, groesse: number, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung',
  *   hochgeladen_am: string, hochgeladen_von_mitglied: string | null, rueckzug_grund: string | null, rueckzug_beantragt_am: string | null,
  *   rueckzug_beantragt_von: string | null, rueckzug_freigegeben_am: string | null, rueckzug_freigegeben_von: string | null }} Beleg
  * @typedef {{ from: (tabelle: string) => any, rpc?: (name: string, args: object) => any,
@@ -188,7 +188,7 @@ async function aufruf(client, name, args) {
  * Beleg an eine Buchung hängen (nachreichen).
  * @param {Abfrage} client
  * @param {string} buchung
- * @param {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' }} b
+ * @param {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung' }} b
  */
 export const belegAnhaengen = (client, buchung, b) => aufruf(client, 'beleg_anhaengen', { buchung, pfad: b.pfad, sha256: b.sha256, art: b.art });
 

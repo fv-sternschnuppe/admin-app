@@ -29,8 +29,8 @@ const EINGANG_MAX = 30 * 1024 * 1024;
 /** @typedef {import('../daten/belege.js').Beleg} Beleg */
 /** @typedef {import('../daten/belege.js').BelegTyp} BelegTyp */
 /** @typedef {import('../daten/kasse.js').Buchung} Buchung */
-/** @typedef {{ nr: number, blob: Blob, typ: BelegTyp, sha256: string, url: string, eigenbeleg: boolean }} Gewaehlt */
-/** @typedef {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' }} Hochgeladen */
+/** @typedef {{ nr: number, blob: Blob, typ: BelegTyp, sha256: string, url: string, eigenbeleg: boolean, bestaetigung?: boolean }} Gewaehlt */
+/** @typedef {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung' }} Hochgeladen */
 
 /**
  * Datei für das Hochladen vorbereiten: Art an den ersten Bytes prüfen, Bilder neu als JPEG kodieren (Ausrichtung
@@ -86,7 +86,7 @@ export async function belegeHochladen(client, jahr, liste, praefix = '') {
       const rest = await aufraeumen(client, fertig);
       return { fehler: `${e.fehler === 'recht' ? B.recht : B.fehler.hochladen}${rest ? '' : ` ${B.fehler.reste}`}` };
     }
-    fertig.push({ pfad, sha256: g.sha256, art: g.eigenbeleg ? 'eigenbeleg' : 'beleg' });
+    fertig.push({ pfad, sha256: g.sha256, art: g.bestaetigung ? 'verwendungsbestaetigung' : g.eigenbeleg ? 'eigenbeleg' : 'beleg' });
   }
   return { belege: fertig };
 }
@@ -101,9 +101,10 @@ export const aufraeumen = async (client, belege) => (await Promise.all(belege.ma
 /**
  * Beleg wählen: „Foto aufnehmen“ (Kamera), „Datei wählen“ (Foto oder PDF), Vorschau, Eigenbeleg, Bestätigung.
  * @param {{ liste: Gewaehlt[], setListe: (l: Gewaehlt[]) => void, bestaetigt: boolean, setBestaetigt: (b: boolean) => void,
- *   pflicht: boolean, fehler?: string, vorlage: string }} props vorlage: Adresse der Druckvorlage Eigenbeleg
+ *   pflicht: boolean, fehler?: string, vorlage: string, bestaetigung?: boolean }} props vorlage: Adresse der Druckvorlage Eigenbeleg;
+ *   bestaetigung: Datei als Verwendungsbestätigung des Trägers kennzeichnen (Weiterleitung, F2c)
  */
-export function BelegWahl({ liste, setListe, bestaetigt, setBestaetigt, pflicht, fehler, vorlage }) {
+export function BelegWahl({ liste, setListe, bestaetigt, setBestaetigt, pflicht, fehler, vorlage, bestaetigung = false }) {
   const kamera = useRef(/** @type {HTMLInputElement | null} */ (null));
   const datei = useRef(/** @type {HTMLInputElement | null} */ (null));
   const [bereitet, setBereitet] = useState(false);
@@ -152,7 +153,9 @@ export function BelegWahl({ liste, setListe, bestaetigt, setBestaetigt, pflicht,
             <span class="beleg-angaben">
               <span>{g.typ === 'image/jpeg' ? B.bild(B.groesse(g.blob.size)) : B.pdf(B.groesse(g.blob.size))}</span>
               <label class="klein-text"><input type="checkbox" checked={g.eigenbeleg}
-                onChange={e => setListe(liste.map(x => x === g ? { ...x, eigenbeleg: e.currentTarget.checked } : x))} /> {B.eigenbeleg}</label>
+                onChange={e => setListe(liste.map(x => x === g ? { ...x, eigenbeleg: e.currentTarget.checked, bestaetigung: false } : x))} /> {B.eigenbeleg}</label>
+              {bestaetigung && <label class="klein-text"><input type="checkbox" checked={!!g.bestaetigung}
+                onChange={e => setListe(liste.map(x => x === g ? { ...x, bestaetigung: e.currentTarget.checked, eigenbeleg: false } : x))} /> {B.verwendungsbestaetigung}</label>}
               <button type="button" class="knopf sekundaer" onClick={() => weg(g)}>{B.entfernen}</button>
             </span>
           </li>
@@ -316,7 +319,7 @@ function NachreichenDialog({ buchung, pflicht, fertig }) {
       }}>
       <div class="zeile"><span>{K.storno.buchung}</span><span><b>{euro(Math.abs(buchung.betrag))}</b> · {datumKurz(buchung.datum)} · {buchung.text}</span></div>
       <BelegWahl liste={liste} setListe={setListe} bestaetigt={bestaetigt} setBestaetigt={setBestaetigt} pflicht={pflicht}
-        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse(`kasse/buchung/${buchung.id}/eigenbeleg`)} />
+        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse(`kasse/buchung/${buchung.id}/eigenbeleg`)} bestaetigung={buchung.betrag < 0} />
     </Dialog>
   );
 }
