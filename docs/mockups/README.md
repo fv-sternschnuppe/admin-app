@@ -22,6 +22,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B4 | [Mahnung](b4-mahnung.html) | umgesetzt (B4a/B4b) |
 | B5 | [SEPA-Lastschrift](b5-lastschrift.html) | freigegeben, umgesetzt (B5a–B5d) |
 | K1 | [Konten & Buchungen](k1-kasse.html) | freigegeben, umgesetzt (K1a–K1c) |
+| F1 | [Förderwünsche](f1-foerderwuensche.html) | zur Freigabe |
 
 ---
 
@@ -603,3 +604,19 @@ Bestätigung (F51); Doppel 10 Jahre aufbewahren (F52).
 | S8 | **Einstellungen → Verein**: Angaben zur Steuerbegünstigung | ![](s2-s8-einstellungen-hell.png) | ![](s2-s8-einstellungen-dunkel.png) |
 | S9 | **Hinweisblatt** vereinfachter Nachweis bis 300 € A4 | ![](s2-s9-hinweisblatt-hell.png) | – |
 | S10 | **Mobil**: Bestätigungen lesen (Vorsitz) | ![](s2-s10-mobil-hell.png) | ![](s2-s10-mobil-dunkel.png) |
+
+## F1 – Förderwünsche
+
+Quelle: [`f1-foerderwuensche.html`](f1-foerderwuensche.html). Geschäftsjahr 2027, alle Wünsche fiktiv. Konzept 2.5
+und Kap. 4 (Rechte); Satzung § 2 Abs. 2–5, § 7 Abs. 5 und 7. Vorschläge zur Freigabe und offene Entscheidungen
+(wer erfasst und beschließt, Betrag über dem frei verfügbaren Geld, Ablehnung endgültig, Weiterleitung an den Träger)
+stehen oben im Mockup. Umsetzung und Abrechnung folgen mit F2, Teilhabe mit F3, der Zugang der Kita mit F4.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Förderung → Förderwünsche**: Kacheln, offene Wünsche mit Kategorie, Herkunft, Stand | ![](f1-s1-liste-hell.png) | ![](f1-s1-liste-dunkel.png) |
+| S2 | **Wunsch erfassen**: Kategorie nach § 2 Abs. 2, Kita oder Verein, Hinweis § 2 Abs. 5 | ![](f1-s2-erfassen-hell.png) | ![](f1-s2-erfassen-dunkel.png) |
+| S3 | **Wunsch ansehen**: Ablauf, Angaben, Verlauf | ![](f1-s3-ansehen-hell.png) | ![](f1-s3-ansehen-dunkel.png) |
+| S4 | **Beschluss eintragen**: Sitzung (§ 7 Abs. 5) oder Umlauf (§ 7 Abs. 7), beschlossener Betrag | ![](f1-s4-beschluss-hell.png) | ![](f1-s4-beschluss-dunkel.png) |
+| S5 | **Alle Wünsche des Jahres**: beschlossen, abgelehnt, zurückgezogen, Summe | ![](f1-s5-alle-hell.png) | ![](f1-s5-alle-dunkel.png) |
+| S6 | **Mobil**: Förderwünsche lesen (Schriftwart) | ![](f1-s6-mobil-hell.png) | ![](f1-s6-mobil-dunkel.png) |
