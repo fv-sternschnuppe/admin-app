@@ -173,3 +173,13 @@ Beleg an der Buchung; mobil lesen.
 - Abrechnen ohne zugeordnete Ausgabe ist möglich (gesponsert, entfallen); der Kurzbericht erklärt es. Bei einer
   Weiterleitung genügt bis zur Klärung von F56 eine Verwendungsbestätigung an einer zugeordneten Ausgabe.
 - JS: `js/regeln/projekte.js`, `js/daten/projekte.js`; `summeBeschlossen` zählt umgesetzte und abgerechnete Projekte mit.
+
+## Nachtrag F2b (Oberfläche)
+
+- Ein Förderwunsch ab dem Beschluss zeigt unter `#/foerderung/wunsch/<id>` die Projektansicht; Beschreibung und Verlauf
+  des Wunsches stehen dort mit (statt des Links „Förderwunsch ansehen“ im Mockup). „Beschluss korrigieren“ bietet sie an,
+  solange die Datenbank es zulässt (keine Ausgabe, keine Erhöhung, keine Zweckbindung).
+- Als Projekt heißt der Stand „beschlossen“ „in Umsetzung“; in der Liste der Förderwünsche zählt der Filter
+  „Beschlossen“ umgesetzte und abgerechnete Projekte mit.
+- Die Verwendungsbestätigung des Trägers hochladen kommt mit F2c (Beleg-Art beim Nachreichen); bis dahin zeigt die
+  Prüfliste sie als fehlend und das Abrechnen einer Weiterleitung bleibt gesperrt.

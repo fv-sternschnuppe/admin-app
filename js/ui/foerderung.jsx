@@ -14,6 +14,7 @@ import { ladeNamen } from '../daten/mitglieder.js';
 import { darfFoerderung } from '../daten/rolle.js';
 import { supabase } from '../daten/supabase.js';
 import { beschlussfaehigFraglich, KATEGORIEN, offen, schritte, summeBeschlossen, ueberFrei } from '../regeln/foerderung.js';
+import { istProjekt } from '../regeln/projekte.js';
 import { adresse } from '../route.js';
 import { Texte } from '../texte.js';
 import { datumIso, datumKurz } from '../zeit.js';
@@ -21,6 +22,7 @@ import { gehe, rolle } from './core.js';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
 import { Meldung } from './kasse.jsx';
+import { ProjektAnsicht, ProjekteSeite, Reiter, Status } from './projekte.jsx';
 
 const T = Texte.foerderung;
 const heute = () => datumIso(new Date());
@@ -36,6 +38,7 @@ const eingabe = cent => (cent === null ? '' : (cent / 100).toFixed(2).replace('.
 export function Foerderung({ unter }) {
   const w = unter?.match(/^wunsch\/([^/]+)$/);
   if (w) return <WunschSeite key={w[1]} id={w[1]} />;
+  if (unter === 'projekte') return <ProjekteSeite />;
   return <WuenscheSeite />;
 }
 
@@ -51,22 +54,8 @@ function useFoerderung() {
   return /** @type {const} */ ([d, laden]);
 }
 
-/** Reiter (Projekte und Teilhabe folgen mit F2 und F3) */
-const Reiter = () => (
-  <nav class="reiter" aria-label={T.titel}>
-    <a href={adresse('foerderung')} aria-current="page">{T.reiter.wuensche}</a>
-    <span class="spaeter">{T.reiter.projekte}</span><span class="spaeter">{T.reiter.teilhabe}</span>
-  </nav>
-);
-
 /** Kategorie als Marke @param {{ k: Wunsch['kategorie'] }} props */
 const Kategorie = ({ k }) => <span class={`kat-marke ${KATEGORIEN[k]}`}>{T.kategorien[k]}</span>;
-
-const STATUS = /** @type {Record<Stand, [string, string]>} */ ({
-  eingereicht: ['neu', 'post'], beratung: ['warten', 'uhr'], beschlossen: ['ok', 'ok'], abgelehnt: ['nein', 'storno'], zurueckgezogen: ['keins', 'strich'],
-});
-/** Stand mit Symbol und Text (nicht nur Farbe) @param {{ s: Stand }} props */
-const Status = ({ s }) => <span class={`status ${STATUS[s][0]}`}><Icon name={STATUS[s][1]} />{T.staende[s]}</span>;
 
 /** Zeile unter dem Titel: Sitzung bzw. Beschluss mit Stimmen, Grund @param {{ w: Wunsch }} props */
 function Unterzeile({ w }) {
@@ -95,7 +84,7 @@ function WuenscheSeite() {
   const kopf = <>
     <div class="seitentitel"><h1>{T.titel}</h1>
       {darf && d && d !== 'laedt' && <button type="button" class="knopf primaer nur-breit" onClick={() => setDialog(true)}><Icon name="plus" />{T.erfassen}</button>}</div>
-    <Reiter />
+    <Reiter aktiv="wuensche" />
   </>;
   if (d === 'laedt') return <>{kopf}<p class="leise" role="status">{T.laedt}</p></>;
   if (d === null) return <>{kopf}<div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div></>;
@@ -103,7 +92,7 @@ function WuenscheSeite() {
   const imJahr = d.wuensche.filter(w => jahrVon(w) === jahr);
   const gruppe = {
     offen: offene,
-    beschlossen: imJahr.filter(w => w.stand === 'beschlossen'),
+    beschlossen: imJahr.filter(w => istProjekt(w.stand)),
     beendet: imJahr.filter(w => w.stand === 'abgelehnt' || w.stand === 'zurueckgezogen'),
     alle: d.wuensche.filter(w => offen(w.stand) || jahrVon(w) === jahr),
   };
@@ -111,7 +100,7 @@ function WuenscheSeite() {
   const zeilen = gruppe[filter].filter(w => !s || w.titel.toLocaleLowerCase('de').includes(s));
   const jahre = [...new Set([jetzt, ...d.wuensche.map(jahrVon)])].sort((a, b) => b - a);
   const mitBeschluss = filter !== 'offen';
-  const beschlossenJahr = d.wuensche.filter(w => w.stand === 'beschlossen' && w.beschluss_am?.startsWith(`${jetzt}-`));
+  const beschlossenJahr = d.wuensche.filter(w => istProjekt(w.stand) && w.beschluss_am?.startsWith(`${jetzt}-`));
   return (
     <>
       {kopf}
@@ -175,7 +164,7 @@ function WuenscheSeite() {
   );
 }
 
-/** Ablauf eingereicht → Beratung → Entscheidung → (F2) @param {{ w: Wunsch }} props */
+/** Ablauf eingereicht → Beratung → Entscheidung (danach als Projekt) @param {{ w: Wunsch }} props */
 function Ablauf({ w }) {
   const A = T.detail.ablaufSchritte;
   const entschieden = !offen(w.stand);
@@ -186,8 +175,8 @@ function Ablauf({ w }) {
       <li class={w.stand === 'beratung' ? 'jetzt' : beraten ? 'fertig' : undefined}><b>{A.beratung}</b>{w.beratung_am ? T.sitzung(datumKurz(w.beratung_am)) : ''}</li>
       <li class={entschieden ? 'jetzt' : undefined}><b>{entschieden ? T.staende[w.stand] : A.entscheidung}</b>
         {w.stand === 'beschlossen' ? euro(w.betrag_beschlossen ?? 0) : entschieden && w.entschieden_am ? datumKurz(w.beschluss_am ?? w.entschieden_am) : T.detail.beschlussVorstand}</li>
-      <li class="spaeter"><b>{A.umgesetzt}</b>{T.detail.mitF2}</li>
-      <li class="spaeter"><b>{A.abgerechnet}</b>{T.detail.mitF2}</li>
+      <li class="spaeter"><b>{A.umgesetzt}</b>{T.detail.alsProjekt}</li>
+      <li class="spaeter"><b>{A.abgerechnet}</b>{T.detail.alsProjekt}</li>
     </ol>
   );
 }
@@ -200,6 +189,7 @@ function wert(feld, v) {
   if (feld === 'kategorie') return T.kategorien[/** @type {Wunsch['kategorie']} */ (v)] ?? String(v);
   if (feld === 'herkunft') return T.herkunft[/** @type {'kita' | 'verein'} */ (v)] ?? String(v);
   if (feld === 'verfahren') return T.detail.verfahren[/** @type {'sitzung' | 'umlauf'} */ (v)] ?? String(v);
+  if (feld === 'zweckbindung_id') return T.detail.gebunden;
   if (typeof v === 'boolean') return v ? T.detail.ja : T.detail.nein;
   if (/^\d{4}-\d{2}-\d{2}$/.test(String(v))) return datumKurz(String(v));
   return String(v);
@@ -225,13 +215,33 @@ function WunschSeite({ id }) {
     const client = supabase();
     if (client && erfasser) ladeNamen(client, [erfasser]).then(setNamen);
   }, [erfasser]);
+  const [version, setVersion] = useState(0);
+  /** @param {string} text */
+  const fertig = text => { setDialog(null); setMeldung({ ok: true, text }); neuLaden(); setVersion(v => v + 1); };
   const pfad = <div class="pfad"><a href={adresse('foerderung')}>{T.titel}</a> › <a href={adresse('foerderung')}>{D.pfad}</a></div>;
   if (d === 'laedt') return <>{pfad}<p class="leise" role="status">{T.laedt}</p></>;
   if (d === null) return <>{pfad}<div class="meldung fehler" role="alert"><Icon name="warnung" /><span>{T.ladeFehler}</span></div></>;
   if (!w) return <>{pfad}<Meldung m={meldung} /><p>{D.unbekannt}</p></>;
+  const verlaufBox = (
+    <section class="box" aria-labelledby="wunsch-verlauf"><h2 id="wunsch-verlauf"><Icon name="verlauf" />{D.verlauf}</h2>
+      {verlauf === null ? <p class="leise klein-text">{T.laedt}</p> : verlauf.length === 0 ? <p class="leise klein-text">{D.verlaufLeer}</p> : (
+        <ol class="verlauf">{verlauf.map((e, i) => (
+          <li key={i}>
+            <span class="wann">{datumKurz(e.am.slice(0, 10))}<br />{e.am.slice(11, 16)}</span>
+            <span><b>{D.aktionen[e.aktion]}</b>
+              {e.felder.map(f => <span class="feldwechsel" key={f.feld}>{D.felder[/** @type {keyof typeof D.felder} */ (f.feld)] ?? f.feld}: <span class="alt">{wert(f.feld, f.alt)}</span> → {wert(f.feld, f.neu)}</span>)}
+              <span class="wer">{e.von ?? Texte.mitglieder.quelle[/** @type {keyof typeof Texte.mitglieder.quelle} */ (e.rolle)] ?? D.vorstand}</span></span>
+          </li>))}
+        </ol>)}
+    </section>
+  );
+  if (istProjekt(w.stand)) {
+    return <>
+      <ProjektAnsicht key={version} id={w.id} aemter={d.aemter} frei={d.frei} verlauf={verlaufBox} korrigieren={() => setDialog('korrigieren')} geaendert={neuLaden} meldung={meldung} />
+      {dialog === 'korrigieren' && <BeschlussDialog key={w.beschluss_am} w={w} d={d} fertig={ok => (ok ? fertig(T.beschlussDialog.korrigiert) : setDialog(null))} />}
+    </>;
+  }
   const moeglich = darfFoerderung(rolle.value) ? schritte(w.stand) : [];
-  /** @param {string} text */
-  const fertig = text => { setDialog(null); setMeldung({ ok: true, text }); neuLaden(); };
   /** @param {typeof dialog} x @param {string} text @param {boolean} [haupt] */
   const knopf = (x, text, haupt) => <button type="button" class={haupt ? 'knopf primaer' : 'knopf sekundaer'} onClick={() => setDialog(x)}>{x === 'aendern' && <Icon name="stift" />}{text}</button>;
   return (
@@ -267,19 +277,9 @@ function WunschSeite({ id }) {
             {w.grund && <><dt>{D.grund}</dt><dd>{w.grund}</dd></>}
             <dt>{D.erfasst}</dt><dd>{D.amVon(datumKurz(w.erfasst_am.slice(0, 10)), namen.get(w.erfasst_von_mitglied) ?? '')}</dd>
           </dl></section>
-          {(offen(w.stand) || w.stand === 'beschlossen') && <p class="kasten-info klein-text"><Icon name="info" /><span>{offen(w.stand) ? D.infoOffen : D.infoBeschlossen}</span></p>}
+          {offen(w.stand) && <p class="kasten-info klein-text"><Icon name="info" /><span>{D.infoOffen}</span></p>}
         </div>
-        <section class="box" aria-labelledby="wunsch-verlauf"><h2 id="wunsch-verlauf"><Icon name="verlauf" />{D.verlauf}</h2>
-          {verlauf === null ? <p class="leise klein-text">{T.laedt}</p> : verlauf.length === 0 ? <p class="leise klein-text">{D.verlaufLeer}</p> : (
-            <ol class="verlauf">{verlauf.map((e, i) => (
-              <li key={i}>
-                <span class="wann">{datumKurz(e.am.slice(0, 10))}<br />{e.am.slice(11, 16)}</span>
-                <span><b>{D.aktionen[e.aktion]}</b>
-                  {e.felder.map(f => <span class="feldwechsel" key={f.feld}>{D.felder[/** @type {keyof typeof D.felder} */ (f.feld)] ?? f.feld}: <span class="alt">{wert(f.feld, f.alt)}</span> → {wert(f.feld, f.neu)}</span>)}
-                  <span class="wer">{e.von ?? Texte.mitglieder.quelle[/** @type {keyof typeof Texte.mitglieder.quelle} */ (e.rolle)] ?? D.vorstand}</span></span>
-              </li>))}
-            </ol>)}
-        </section>
+        {verlaufBox}
       </div>
       {dialog === 'aendern' && <WunschDialog w={w} fertig={ok => (ok ? fertig(T.wunschDialog.gespeichert) : setDialog(null))} />}
       {dialog === 'beratung' && <BeratungDialog w={w} fertig={ok => (ok ? fertig(T.beratungDialog.gespeichert) : setDialog(null))} />}
