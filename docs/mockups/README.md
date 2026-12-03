@@ -23,7 +23,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | B5 | [SEPA-Lastschrift](b5-lastschrift.html) | freigegeben, umgesetzt (B5a–B5d) |
 | K1 | [Konten & Buchungen](k1-kasse.html) | freigegeben, umgesetzt (K1a–K1c) |
 | F1 | [Förderwünsche](f1-foerderwuensche.html) | freigegeben (ADR 0026) |
-| F2 | [Projekte und Mittelverwendung](f2-projekte.html) | zur Freigabe |
+| F2 | [Projekte und Mittelverwendung](f2-projekte.html) | freigegeben |
 
 ---
 
@@ -626,9 +626,11 @@ an den Träger mit dem Steuerberater bis F2 (F56). Umsetzung und Abrechnung folg
 ## F2 – Projekte und Mittelverwendung
 
 Quelle: [`f2-projekte.html`](f2-projekte.html). Geschäftsjahr 2027, alle Projekte fiktiv. Konzept 2.5; Satzung § 2
-Abs. 2–4, § 3 Abs. 2, § 7 Abs. 5 und 7. Vorschläge zur Freigabe und offene Entscheidungen (wer ordnet zu und rechnet
-ab, Budget überschritten, Projekt und Zweckbindung, Abrechnung zurücknehmen; Weiterleitung an den Träger F56) stehen
-oben im Mockup. Teilhabe folgt mit F3.
+Abs. 2–4, § 3 Abs. 2, § 7 Abs. 5 und 7. Vorschläge zur Freigabe stehen oben im Mockup.
+**Entschieden (2026-12-03):** zuordnen und abrechnen nur der Kassenwart, „umgesetzt“ jedes Vorstandsmitglied (F57);
+Budget überschreiten nur mit Erhöhungsbeschluss (F58); Zweckbindung optional, eine je Projekt (F59); Abrechnung
+zurücknehmen durch ein anderes Vorstandsmitglied im offenen Jahr (F60); Nachweis bei der Weiterleitung weiter mit dem
+Steuerberater zu klären (F56). Teilhabe folgt mit F3.
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|
