@@ -4,7 +4,10 @@
  * Vorstandsmitglied, über Funktionen der Datenbank. Ohne DOM, getestet. Die Datenbank prüft dasselbe und die Rechte.
  */
 import { KATEGORIEN, beschlussHindernis } from '../regeln/foerderung.js';
+import { frei, gebunden } from '../regeln/zweckbindung.js';
 import { centAus, ergebnis } from './beitraege.js';
+import { ladeNamen } from './mitglieder.js';
+import { ladeZweckbindungen } from './zweckbindung.js';
 
 export { vorstandAm } from './zweckbindung.js';
 
@@ -43,6 +46,47 @@ export async function ladeFoerderwuensche(client) {
   const fehler = w.error ?? a.error;
   if (fehler) { console.warn('Förderwünsche nicht geladen', fehler.code); return null; }
   return { wuensche: w.data ?? [], aemter: a.data ?? [] };
+}
+
+/**
+ * Frei verfügbares Geld: Kontostände ohne gebundene Mittel (nur als Hinweis, F54); null ohne Daten.
+ * Satzung: § 3 Abs. 2
+ * @param {Abfrage} client
+ * @returns {Promise<number | null>}
+ */
+export async function ladeFrei(client) {
+  const [z, st] = await Promise.all([ladeZweckbindungen(client), client.from('kontostaende').select('stand')]);
+  if (!z || st.error) return null;
+  const summe = (st.data ?? []).reduce((/** @type {number} */ s, /** @type {{ stand: number }} */ x) => s + Number(x.stand), 0);
+  return frei(summe, gebunden(z.bindungen));
+}
+
+/**
+ * @typedef {{ am: string, aktion: 'angelegt' | 'geaendert' | 'geloescht', felder: { feld: string, alt: unknown, neu: unknown }[],
+ *   von: string | null, rolle: string }} Eintrag
+ */
+
+/** Felder, die im Verlauf nicht erscheinen (technisch oder ohnehin sichtbar) */
+const OHNE = new Set(['id', 'erfasst_am', 'erfasst_von_mitglied', 'entschieden_am', 'entschieden_von_mitglied']);
+
+/**
+ * Verlauf eines Wunsches aus dem Änderungsprotokoll (neueste zuerst; RLS: Vorstand), Namen der Ändernden nachgeladen.
+ * @param {Abfrage} client
+ * @param {string} id
+ * @returns {Promise<Eintrag[] | null>}
+ */
+export async function ladeVerlauf(client, id) {
+  const { data, error } = await client.from('audit_log')
+    .select('geaendert_am, aktion, alt, neu, geaendert_von_mitglied, rolle')
+    .eq('tabelle', 'foerderwuensche').eq('datensatz_id', id).order('geaendert_am', { ascending: false }).limit(50);
+  if (error) { console.warn('Verlauf nicht geladen', error.code); return null; }
+  const zeilen = /** @type {any[]} */ (data ?? []);
+  const namen = await ladeNamen(client, [...new Set(zeilen.map(e => e.geaendert_von_mitglied).filter(Boolean))]);
+  return zeilen.map(e => ({
+    am: e.geaendert_am, aktion: e.aktion, rolle: e.rolle,
+    felder: e.aktion === 'geaendert' ? Object.keys(e.neu ?? {}).filter(k => !OHNE.has(k)).map(feld => ({ feld, alt: e.alt?.[feld] ?? null, neu: e.neu?.[feld] ?? null })) : [],
+    von: e.geaendert_von_mitglied ? namen.get(e.geaendert_von_mitglied) ?? null : null,
+  }));
 }
 
 /** Ganze Zahl 0–99 aus der Eingabe @param {string} t */

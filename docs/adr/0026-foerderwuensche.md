@@ -146,3 +146,15 @@ Stichentscheid oder Umlauf); zurückziehen mit Grund; mobil lesen.
 - JS: `js/regeln/foerderung.js` (Kategorien, offen, Schritte, Beschluss-Hindernis, Hinweis Beschlussfähigkeit, Summe je
   Jahr, über frei verfügbar), `js/daten/foerderung.js` (laden mit Ämtern, Wunsch und Beschluss prüfen, speichern,
   Beratung, Beschluss, zurückziehen, löschen).
+
+## Nachtrag F1b (Oberfläche)
+
+- Bereich „Förderung“ (`#/foerderung`, `#/foerderung/wunsch/<id>`) nach Mockup F1 in `js/ui/foerderung.jsx`; die Reiter
+  „Projekte“ und „Teilhabe“ stehen ausgegraut bis F2 und F3.
+- Liste: Filter „offen“ (alle Jahre), „beschlossen“, „abgelehnt / zurückgezogen“ und „alle“ je Jahr – das Jahr eines
+  Wunsches ist das des Beschlusses bzw. der Entscheidung, sonst des Eingangs; Summe der Beschlüsse je Jahr.
+- „Frei verfügbar“ (Kontostände ohne gebundene Mittel, `ladeFrei`) erscheint als Kachel und im Beschluss-Dialog nur als
+  Hinweis (F54). Der Stichentscheid wird nur bei Stimmengleichheit gesendet; im Umlauf ist „Ja“ mit der Zahl des
+  Vorstands am Tag vorbelegt, Nein und Enthaltungen entfallen.
+- Verlauf aus dem Änderungsprotokoll (`audit_log`, Tabelle `foerderwuensche`); Schaltflächen nur für Vorstandsmitglieder
+  mit eigenem Mitglied (`darfFoerderung`) und nur am breiten Bildschirm, mobil lesen.

@@ -505,3 +505,30 @@ td small { display: block; color: var(--farbe-text-leise); }
 .bestaetigungen-liste .nummer { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bestaetigungen-liste tr.storniert td { text-decoration: none; }
 .hinweisblatt h2 { font-size: 16px; margin: 16px 0 0; }
+/* Förderwünsche (F1b, Mockup F1): Kategorie, Stand „abgelehnt“, Ablauf, Stimmen und Ergebnis im Beschluss-Dialog */
+.kat-marke { display: inline-block; font-size: .75rem; font-weight: 600; padding: 0 .5rem; border-radius: 999px; background: var(--farbe-flaeche-2); color: var(--farbe-text); white-space: nowrap; }
+.kat-marke.a { background: var(--farbe-info-zart); color: var(--farbe-info); }
+.kat-marke.c { background: var(--farbe-akzent-zart); color: var(--farbe-akzent); }
+.status.nein { background: var(--farbe-fehler-zart); color: var(--farbe-fehler); }
+.ablauf { list-style: none; margin: var(--abstand-6) 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--abstand-2); }
+.ablauf li { border-top: 4px solid var(--farbe-rand); padding-top: var(--abstand-2); font-size: var(--text-s); color: var(--farbe-text-leise); }
+.ablauf li b { display: block; color: var(--farbe-text); }
+.ablauf li.fertig { border-color: var(--farbe-ok); }
+.ablauf li.jetzt { border-color: var(--farbe-akzent); }
+.ablauf li.jetzt b { color: var(--farbe-akzent); }
+.ablauf li.spaeter { border-top-style: dashed; }
+.mehrheit { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--abstand-3); }
+.berechnet { border: 1px solid var(--farbe-ok); background: var(--farbe-ok-zart); border-radius: var(--radius-klein); padding: var(--abstand-3); font-size: var(--text-s); margin: 0; }
+.berechnet b { font-size: var(--text-m); }
+.berechnet svg.i { width: 1rem; height: 1rem; vertical-align: -2px; color: var(--farbe-ok); }
+dd.zeilen { white-space: pre-line; }
+.foerder-werkzeug .suche { flex: 0 1 18rem; }
+@media (max-width: 48rem) {
+  .werkzeugleiste.foerder-werkzeug { display: flex; }
+  .ablauf { grid-template-columns: 1fr; gap: .25rem; }
+  .ablauf li { border-top: 0; border-left: 4px solid var(--farbe-rand); padding: 0 0 0 var(--abstand-2); }
+  .ablauf li.fertig { border-color: var(--farbe-ok); }
+  .ablauf li.jetzt { border-color: var(--farbe-akzent); }
+  .ablauf li.spaeter { border-left-style: dashed; }
+  .ablauf li b { display: inline; margin-right: .375rem; }
+}

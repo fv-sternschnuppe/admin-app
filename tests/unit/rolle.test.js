@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { darfBeitraege, darfBelegdateiLoeschen, darfBuchen, darfPruefen, darfRueckzugFreigeben, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
+import { darfBeitraege, darfBelegdateiLoeschen, darfBuchen, darfFoerderung, darfPruefen, darfRueckzugFreigeben, darfMahnen, darfMandate, darfVereinBank, darfMahnungStornieren, ladeRolle, namen, verwaltet } from '../../js/daten/rolle.js';
 import { aktuellesAmt, AMT_NAMEN } from '../../js/regeln/aemter.js';
 import { datumIso } from '../../js/zeit.js';
 
@@ -150,6 +150,14 @@ describe('ladeRolle', () => {
     expect(darfPruefen({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: true })).toBe(false);
     expect(darfPruefen({ art: 'admin', name: '', vorname: '' })).toBe(false);
     expect(darfPruefen(null)).toBe(false);
+  });
+
+  it('darfFoerderung: jedes Vorstandsmitglied mit eigenem Mitglied, nicht der Administrator ohne Amt (F53)', () => {
+    expect(darfFoerderung({ art: 'vorstand', name: '', vorname: '', amt: 'schriftwart', admin: false, mitgliedId: 'm1' })).toBe(true);
+    expect(darfFoerderung({ art: 'vorstand', name: '', vorname: '', amt: 'kassenwart', admin: false })).toBe(false);
+    expect(darfFoerderung({ art: 'admin', name: '', vorname: '', mitgliedId: 'm1' })).toBe(false);
+    expect(darfFoerderung({ art: 'mitglied', name: '', vorname: '' })).toBe(false);
+    expect(darfFoerderung(null)).toBe(false);
   });
 
   it('darfBuchen: nur der Kassenwart, keine Vertretung (F29)', () => {

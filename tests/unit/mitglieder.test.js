@@ -163,7 +163,7 @@ describe('Rechte für die Anzeige und Routen', () => {
   it('Unterseiten der Mitglieder', () => {
     expect(routeAus('#/mitglieder/neu')).toEqual({ seite: 'bereich', id: 'mitglieder', unter: 'neu' });
     expect(routeAus('#/mitglieder/abc/bearbeiten')).toEqual({ seite: 'bereich', id: 'mitglieder', unter: 'abc/bearbeiten' });
-    expect(routeAus('#/foerderung/abc')).toEqual({ seite: 'unbekannt', pfad: 'foerderung/abc' });
+    expect(routeAus('#/gremien/abc')).toEqual({ seite: 'unbekannt', pfad: 'gremien/abc' });
     expect(routeAus('#/kasse/buchung/b1')).toEqual({ seite: 'bereich', id: 'kasse', unter: 'buchung/b1' });
     expect(routeAus('#/mitglieder//x')).toEqual({ seite: 'unbekannt', pfad: 'mitglieder//x' });
   });

@@ -13,6 +13,7 @@ describe('routeAus', () => {
 
   it('erkennt Unterseiten der Spenden (S1b)', () => {
     expect(routeAus('#/spenden/spender')).toEqual({ seite: 'bereich', id: 'spenden', unter: 'spender' });
+    expect(routeAus('#/foerderung/wunsch/w1')).toEqual({ seite: 'bereich', id: 'foerderung', unter: 'wunsch/w1' });
     expect(routeAus('#/spenden/spender/s2')).toEqual({ seite: 'bereich', id: 'spenden', unter: 'spender/s2' });
   });
 

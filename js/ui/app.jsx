@@ -14,6 +14,7 @@ import { Mitglieder } from './mitglieder.jsx';
 import { Beitraege } from './beitraege.jsx';
 import { Kasse } from './kasse.jsx';
 import { Spenden } from './spenden.jsx';
+import { Foerderung } from './foerderung.jsx';
 import { Rahmen } from './rahmen.jsx';
 import { Platzhalter, Rechtliches, Satzung, Uebersicht, Unbekannt } from './seiten.jsx';
 
@@ -62,7 +63,8 @@ export function App() {
     <Rahmen aktiv={r.id}>
       {r.id === START ? <Uebersicht /> : r.id === 'satzung' ? <Satzung /> : r.id === 'einstellungen' ? <Einstellungen unter={r.unter} />
         : r.id === 'mitglieder' ? <Mitglieder unter={r.unter} /> : r.id === 'beitraege' ? <Beitraege unter={r.unter} />
-        : r.id === 'kasse' ? <Kasse unter={r.unter} /> : r.id === 'spenden' ? <Spenden unter={r.unter} /> : <Platzhalter id={r.id} />}
+        : r.id === 'kasse' ? <Kasse unter={r.unter} /> : r.id === 'spenden' ? <Spenden unter={r.unter} />
+        : r.id === 'foerderung' ? <Foerderung unter={r.unter} /> : <Platzhalter id={r.id} />}
     </Rahmen>
   );
 }
