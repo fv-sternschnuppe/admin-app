@@ -329,7 +329,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 | Mindestbeitrag (Betrag, gültig ab) lesen | ✅ | ✅ | ✅ | ✅ (auch ohne Anmeldung, Formular „Mitglied werden“) | ✅ |
 | Buchungen, Belege | lesen | ✅ + Rückfragen der Kassenprüfung beantworten | lesen + Prüfvermerk (nicht zu Buchungen, die ihn betreffen) | – | – |
 | Auslagen freigeben | ✅ (nicht eigene) | ✅ (nicht eigene) | ✅ (nicht eigene) | einreichen | – |
-| Spenden, Zuwendungsbestätigungen | lesen | ✅ | lesen | nur eigene | – |
+| Spenden, Zuwendungsbestätigungen | lesen | ✅ | lesen | nur eigene (D4; bis dahin nichts, ADR 0024/0025) | – |
 | Förderwünsche | ✅ | ✅ | ✅ | – | einreichen, eigene sehen |
 | Sitzungen, Beschlüsse, Protokolle | ✅ | ✅ | ✅ (Protokoll) | MV-Protokolle lesen | – |
 | Einstellungen, Ämter | ✅ | lesen | lesen | – | – |
