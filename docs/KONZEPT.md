@@ -197,6 +197,10 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Teilhabe-Fonds** (§ 2 Abs. 3): Kostenübernahmen für Kinder werden **anonym** erfasst (Anlass, Betrag, Anzahl der
   Kinder, Bestätigung der Kita-Leitung ohne Namen). Der Kontakt zu Familien läuft über die Kita, nicht über die App.
 - **Mittelverwendungsübersicht** für den Jahresbericht: was wurde für die Kita finanziert.
+- Umsetzung nach ADR 0026: Förderwünsche mit Stand eingereicht → Beratung → beschlossen/abgelehnt/zurückgezogen,
+  Beschluss am Wunsch (Sitzung mit Mehrheitsprüfung oder Umlauf mit allen, Fundstelle als Text bis V2), beschlossener
+  Betrag als Obergrenze ohne Bindung von Geld (F54); pflegen darf jedes Vorstandsmitglied (F53); abgelehnt und
+  zurückgezogen endgültig (F55).
 
 ### 2.6 Gremien (§§ 6–9)
 
@@ -667,10 +671,10 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F50 | Mitgliedsbeiträge bestätigen? | nur auf Wunsch, als Posten einer Einzel- oder Sammelbestätigung; bis 300 € genügt der Kontoauszug (Mockup S2, ADR 0025; 2026-12-03) |
 | F51 | Prüfung durch den Steuerberater | Wortlaut und Ablauf vor der ersten Bestätigung (Mockup S2, ADR 0025; 2026-12-03) |
 | F52 | Aufbewahrung der Doppel | 10 Jahre ab Ende des Kalenderjahres der Ausstellung (Mockup S2, ADR 0025; 2026-12-03) |
-| F53 | Wer pflegt Förderwünsche? | jedes Vorstandsmitglied erfasst und ändert Wünsche und trägt Beschlüsse ein; die Kita erst mit F4 (Mockup F1; 2026-12-03) |
-| F54 | Beschluss über dem frei verfügbaren Geld | nur Hinweis – ein Beschluss bindet noch kein Geld (Zweckbindung bzw. Projekt mit F2) (Mockup F1; 2026-12-03) |
-| F55 | Abgelehnte und zurückgezogene Wünsche | endgültig; ein neuer Anlauf ist ein neuer Wunsch (Mockup F1; 2026-12-03) |
-| F56 | Weiterleitung an den Träger (§ 2 Abs. 2 a, § 58 Nr. 1 AO) | Zweckangabe und Nachweis der Verwendung mit dem Steuerberater bis F2 zu klären (Mockup F1; 2026-12-03) |
+| F53 | Wer pflegt Förderwünsche? | jedes Vorstandsmitglied erfasst und ändert Wünsche und trägt Beschlüsse ein; die Kita erst mit F4 (Mockup F1, ADR 0026; 2026-12-03) |
+| F54 | Beschluss über dem frei verfügbaren Geld | nur Hinweis – ein Beschluss bindet noch kein Geld (Zweckbindung bzw. Projekt mit F2) (Mockup F1, ADR 0026; 2026-12-03) |
+| F55 | Abgelehnte und zurückgezogene Wünsche | endgültig; ein neuer Anlauf ist ein neuer Wunsch (Mockup F1, ADR 0026; 2026-12-03) |
+| F56 | Weiterleitung an den Träger (§ 2 Abs. 2 a, § 58 Nr. 1 AO) | Zweckangabe und Nachweis der Verwendung mit dem Steuerberater bis F2 zu klären (Mockup F1, ADR 0026; 2026-12-03) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 

@@ -116,7 +116,8 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 | S2a ✅ | Zuwendungsbestätigungen: Datenbank | ADR 0025: `steuerbescheide` (mit Verlauf, Gültigkeit § 63 Abs. 5 AO), `zuwendungsbestaetigungen` (Nummer `JJJJ-NNN` ohne Lücken, Doppel aus der Datenbank, Storno mit Grund), `zuwendungsbestaetigung_posten` (Spende oder Mitgliedsbeitrag, höchstens eine gültige Bestätigung); Funktionen nur Kassenwart; kein Storno einer bestätigten Spende oder Zahlung; `js/regeln/zuwendung.js` (Betrag in Worten), `js/daten/zuwendung.js` | pgTAP: Nummer läuft weiter, auch nach Storno; keine Bestätigung ohne Anschrift, bei Verzicht, mit abgelaufenem Bescheid; nur Kassenwart schreibt |
 | S2b ✅ | Zuwendungsbestätigungen: Oberfläche | nach Mockup [S2](mockups/s2-zuwendungsbestaetigungen.html): Reiter „Bestätigungen“ mit Stand je Spender, Erstellen (Beiträge auf Wunsch, Unterschrift), A4 nach den amtlichen Mustern (Einzel, Sammel mit Anlage, Sach), Doppel, Bescheid unter Einstellungen → Verein | Bestätigung erstellen und als PDF drucken; Nummer läuft weiter |
 | S2c ✅ | Zuwendungsbestätigungen am Spender | nach Mockup [S2](mockups/s2-zuwendungsbestaetigungen.html) (S7, S9): Bestätigungen am Spender mit Doppel und Storno, Hinweisblatt bis 300 € (vereinfachter Nachweis) | Bestätigung stornieren, neu erstellen; Hinweisblatt drucken |
-| F1 🎨 | Förderwünsche | Wunsch erfassen, Status, Beschlussverweis, Kategorie nach § 2 Abs. 2 | Wunsch „Bewegungsbaustelle“ bis „beschlossen“ |
+| F1a | Förderwünsche: Datenbank | ADR 0026: `foerderwuensche` (Kategorie nach § 2 Abs. 2, Kita oder Verein, Stand eingereicht → Beratung → beschlossen/abgelehnt/zurückgezogen, Beschluss in Sitzung oder Umlauf mit Prüfung der Mehrheit, beschlossener Betrag, Grund); Funktionen für jedes Vorstandsmitglied; `js/regeln/foerderung.js`, `js/daten/foerderung.js` | pgTAP: kein „beschlossen“ ohne Mehrheit, Umlauf nur mit allen; abgelehnt endgültig; Mitglied ohne Amt liest und schreibt nichts |
+| F1b 🎨 | Förderwünsche: Oberfläche | nach Mockup [F1](mockups/f1-foerderwuensche.html): Bereich „Förderung“ mit Liste, Kacheln, Wunsch erfassen, ansehen mit Ablauf und Verlauf, Beschluss eintragen, zurückziehen; mobil lesen | Wunsch „Bewegungsbaustelle“ bis „beschlossen“ |
 | F2 | Umsetzung & Mittelverwendung | Projekt mit Budget, Ausgaben/Weiterleitung an den Träger zuordnen, Abrechnung, Übersicht für den Jahresbericht | Projekt abrechnen, Übersicht zeigt Verwendung |
 | F3 | Teilhabe-Fonds | Anonyme Kostenübernahmen (§ 2 Abs. 3) ohne Personendaten | Erfassen; es gibt kein Namensfeld |
 | F4 | Zugang Kita-Leitung (später, Frage F7) | Rolle `kita`: Wünsche einreichen, Stand sehen | Als Kita anmelden, nur eigene Wünsche sichtbar |
@@ -178,6 +179,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 - 2026-12-02: S1 geteilt in S1a (Datenbank, ADR 0024) und S1b (Oberfläche, Mockup S1).
 - 2026-12-03: S2 geteilt in S2a (Datenbank, ADR 0025) und S2b (Oberfläche, Mockup S2).
 - 2026-12-03: S2b geteilt in S2b (Reiter „Bestätigungen“, Erstellen, Druck, Bescheid) und S2c (am Spender mit Storno, Hinweisblatt bis 300 €).
+- 2026-12-03: F1 geteilt in F1a (Datenbank, ADR 0026) und F1b (Oberfläche, Mockup F1).
 - 2026-12-02: K7 geteilt in K7a (Datenbank, ADR 0023) und K7b (Oberfläche, Mockup K7).
 - 2026-12-02: K6 geteilt in K6a (Datenbank, ADR 0022) und K6b (Oberfläche, Mockup K6); Entscheidungen F38–F40 zum Mockup K6.
 - 2026-12-02: K5 geteilt in K5a (Datenbank, ADR 0021) und K5b (Oberfläche, Mockup K5).
