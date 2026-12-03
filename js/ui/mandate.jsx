@@ -22,6 +22,7 @@ import { datumIso, datumKurz } from '../zeit.js';
 import { rolle, vereinStatus } from './core.js';
 import { Dialog, DFeld } from './dialog.jsx';
 import { Icon } from './icons.jsx';
+import { SteuerBox } from './zuwendung.jsx';
 
 const L = Texte.lastschrift;
 const MONATE = Texte.beitraege.monate;
@@ -82,6 +83,7 @@ export function VereinEinstellungen() {
         </dl>
           {!bank.glaeubiger_id && <p class="leise klein-text">{L.ohneGlaeubiger}</p>}
           {knopf}</section>
+        <SteuerBox />
       </div>
       <p class="leise klein-text">{L.rechteHinweis}</p>
       {bearbeiten && <BankDialog bank={bank} fertig={ok => { setBearbeiten(false); if (ok) laden(); }} />}

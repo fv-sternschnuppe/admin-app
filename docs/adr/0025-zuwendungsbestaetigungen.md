@@ -214,3 +214,22 @@ Spende. Keine Änderung in S2.
 - **Bewusst offen:** Der Kassenwart kann sich selbst eine Bestätigung ausstellen (auch über eigene Beiträge); ein
   Vier-Augen-Prinzip sieht F49 nicht vor – Frage an den Vorstand. `service_role` darf wie bei Spenden lesen (keine Edge
   Function braucht es; Schreiben ist entzogen). S2b lädt das Doppel möglichst erst zum Ansehen bzw. Drucken.
+
+## Nachtrag S2b (Oberfläche)
+
+- **Unterschrift im Erstellen-Dialog:** Mockup S2 (S8) zeigt „Unterzeichnet“ als Einstellung beim Bescheid. Umgesetzt ist
+  die Wahl im Erstellen-Dialog (Kassenwart bzw. vertretungsweise Vorsitz mit Namen aus der Besetzung), weil die Datenbank
+  den Unterzeichner je Bestätigung am Ausstellungstag prüft (S2a). Unter Einstellungen → Verein steht nur die Anzeige
+  „Kassenwart (aktuell …), vertretungsweise Vorsitz“.
+- **Bescheid korrigieren** bietet die Oberfläche nur an, solange keine Bestätigung auf ihn verweist; sonst nur „Neuer
+  Bescheid“ (die Datenbank lehnt die Korrektur ohnehin ab).
+- **Doppel nur zum Drucken:** Die Liste lädt Bestätigungen ohne `doppel`; `ladeBestaetigung` lädt das Doppel (Name und
+  Anschrift) erst auf der Druckseite.
+- **Original nur einmal:** Ohne Vermerk „Doppel“ druckt nur der Kassenwart, und nur direkt nach dem Erstellen; jeder
+  spätere Aufruf zeigt die Bestätigung als Doppel. Andere Vorstandsmitglieder sehen sie nur an, ohne Druckknopf. Für den
+  Dialog lädt die App nur Namen von Kassenwart und Vorsitz und die Nummern der gewählten Einnahmen (Datenschutzprüfung).
+- **Druck:** Der Wortlaut folgt den amtlichen Mustern (BMF-Schreiben vom 7. 11. 2013, `muster = 'bmf-2013-11-07'`); für
+  ein anderes Muster zeigt die App keine Vorlage. Die Vorlage füllt nur aus dem Doppel – spätere Änderungen an Spender,
+  Verein oder Bescheid ändern eine ausgestellte Bestätigung nicht. Ein Doppel trägt den Vermerk „Doppel“, eine stornierte
+  Bestätigung den Vermerk „storniert“ und lässt sich nicht drucken.
+- **Geteilt:** Bestätigungen am Spender mit Storno und das Hinweisblatt bis 300 € folgen mit S2c.
