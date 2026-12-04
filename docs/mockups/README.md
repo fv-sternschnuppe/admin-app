@@ -642,3 +642,22 @@ Steuerberater zu klären (F56). Teilhabe folgt mit F3.
 | S6 | **Mittelverwendung** je Jahr: nach Kategorie, Projekte, ohne Projekt | ![](f2-s6-mittelverwendung-hell.png) | ![](f2-s6-mittelverwendung-dunkel.png) |
 | S7 | **Druckansicht** Mittelverwendung für den Jahresbericht A4 | ![](f2-s7-druck-hell.png) | – |
 | S8 | **Mobil**: Projekte und Mittelverwendung lesen (Schriftwart) | ![](f2-s8-mobil-hell.png) | ![](f2-s8-mobil-dunkel.png) |
+
+## F3 – Teilhabe-Fonds
+
+Quelle: [`f3-teilhabe.html`](f3-teilhabe.html). Geschäftsjahr 2027, alle Anlässe fiktiv. Konzept 2.5 und 3.5; Satzung
+§ 2 Abs. 3, § 7 Abs. 5 und 7. Vorschläge zur Freigabe stehen oben im Mockup.
+**Entschieden (2026-12-04):** zusagen darf jedes Vorstandsmitglied (F61); Rahmen je Jahr optional, wenn beschlossen die
+Obergrenze (F62); Nachweis per Vordruck der Kita-Leitung ohne Namen (F63); Zahlung nur an Kita oder Veranstalter (F64);
+ein einzelnes Kind zulässig (F65).
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Förderung → Teilhabe**: Rahmen, übernommen, Rest; Kostenübernahmen ohne Namen; Beschlüsse zum Rahmen | ![](f3-s1-teilhabe-hell.png) | ![](f3-s1-teilhabe-dunkel.png) |
+| S2 | **Kostenübernahme erfassen**: Datum, Art, Anlass, Anzahl der Kinder, Betrag – kein Namensfeld | ![](f3-s2-erfassen-hell.png) | ![](f3-s2-erfassen-dunkel.png) |
+| S3 | **Als bezahlt eintragen**: Ausgabe zuordnen, Bestätigung der Kita-Leitung als Beleg (Kassenwart) | ![](f3-s3-bezahlt-hell.png) | ![](f3-s3-bezahlt-dunkel.png) |
+| S4 | **Rahmen erhöhen**: nur mit Beschluss (Sitzung oder Umlauf) | ![](f3-s4-rahmen-hell.png) | ![](f3-s4-rahmen-dunkel.png) |
+| S5 | **Vordruck** A4: Bestätigung der Kita-Leitung ohne Namen | ![](f3-s5-vordruck-hell.png) | – |
+| S6 | **Mittelverwendung**: Teilhabe als Summe mit Anzahl | ![](f3-s6-mittelverwendung-hell.png) | ![](f3-s6-mittelverwendung-dunkel.png) |
+| S7 | **Mobil**: Teilhabe lesen (Schriftwart) | ![](f3-s7-mobil-hell.png) | ![](f3-s7-mobil-dunkel.png) |
+| S8 | **Erfassen ohne Rahmen**: Hinweis auf das frei verfügbare Geld | ![](f3-s8-ohne-rahmen-hell.png) | ![](f3-s8-ohne-rahmen-dunkel.png) |
