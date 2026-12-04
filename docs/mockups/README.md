@@ -646,7 +646,8 @@ Steuerberater zu klären (F56). Teilhabe folgt mit F3.
 ## F3 – Teilhabe-Fonds
 
 Quelle: [`f3-teilhabe.html`](f3-teilhabe.html). Geschäftsjahr 2027, alle Anlässe fiktiv. Konzept 2.5 und 3.5; Satzung
-§ 2 Abs. 3, § 7 Abs. 5 und 7. Vorschläge zur Freigabe und offene Fragen (F61–F65) stehen oben im Mockup.
+§ 2 Abs. 3, § 7 Abs. 5 und 7. Vorschläge zur Freigabe und offene Fragen (F61, F63–F65) stehen oben im Mockup.
+**Entschieden (2026-12-04):** Der Rahmen je Jahr ist optional; ist einer beschlossen, ist er die Obergrenze (F62).
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|
@@ -657,3 +658,4 @@ Quelle: [`f3-teilhabe.html`](f3-teilhabe.html). Geschäftsjahr 2027, alle Anläs
 | S5 | **Vordruck** A4: Bestätigung der Kita-Leitung ohne Namen | ![](f3-s5-vordruck-hell.png) | – |
 | S6 | **Mittelverwendung**: Teilhabe als Summe mit Anzahl | ![](f3-s6-mittelverwendung-hell.png) | ![](f3-s6-mittelverwendung-dunkel.png) |
 | S7 | **Mobil**: Teilhabe lesen (Schriftwart) | ![](f3-s7-mobil-hell.png) | ![](f3-s7-mobil-dunkel.png) |
+| S8 | **Erfassen ohne Rahmen**: Hinweis auf das frei verfügbare Geld | ![](f3-s8-ohne-rahmen-hell.png) | ![](f3-s8-ohne-rahmen-dunkel.png) |
