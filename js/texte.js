@@ -1191,7 +1191,8 @@ export const Texte = {
       bestaetigen: 'Vorschau geprüft: Der Beleg zeigt nur, was zur Buchung gehört.',
       eigenbeleg: 'ist ein Eigenbeleg',
       verwendungsbestaetigung: 'ist die Verwendungsbestätigung des Trägers',
-      art: { beleg: 'Beleg', eigenbeleg: 'Eigenbeleg', verwendungsbestaetigung: 'Verwendungsbestätigung des Trägers' },
+      kitaBestaetigung: 'ist die Bestätigung der Kita-Leitung (Teilhabe)',
+      art: { beleg: 'Beleg', eigenbeleg: 'Eigenbeleg', verwendungsbestaetigung: 'Verwendungsbestätigung des Trägers', bestaetigung_kita: 'Bestätigung der Kita-Leitung' },
       entfernen: 'Entfernen',
       /** @param {number} bytes */
       groesse: bytes => bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`,
@@ -2314,7 +2315,7 @@ export const Texte = {
     titel: 'Förderung',
     laedt: 'Förderwünsche werden geladen …',
     ladeFehler: 'Die Förderwünsche konnten nicht geladen werden. Bitte später erneut versuchen.',
-    reiter: { wuensche: 'Förderwünsche', projekte: 'Projekte', mittelverwendung: 'Mittelverwendung', teilhabe: 'Teilhabe (F3)' },
+    reiter: { wuensche: 'Förderwünsche', projekte: 'Projekte', mittelverwendung: 'Mittelverwendung', teilhabe: 'Teilhabe' },
     erfassen: 'Wunsch erfassen',
     kacheln: {
       offen: 'Offen',
@@ -2515,6 +2516,196 @@ export const Texte = {
     },
     fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen.', doppelt: 'Das gibt es schon.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
   },
+  // Teilhabe-Fonds (F3b, Mockup F3, ADR 0028)
+  teilhabe: {
+    laedt: 'Kostenübernahmen werden geladen …',
+    ladeFehler: 'Die Kostenübernahmen konnten nicht geladen werden. Bitte später erneut versuchen.',
+    erfassen: 'Kostenübernahme erfassen …',
+    kacheln: {
+      /** @param {number} jahr */
+      rahmen: jahr => `Rahmen ${jahr}`,
+      /** @param {string} datum */
+      beschluss: datum => `Beschluss ${datum}`,
+      /** @param {number} n */
+      beschluesse: n => `${n} Beschlüsse`,
+      erhoehen: 'erhöhen …',
+      keinRahmen: 'kein Rahmen',
+      keinRahmenText: 'optional – Zusagen ohne Obergrenze',
+      eintragen: 'Rahmen eintragen …',
+      /** @param {number} jahr */
+      uebernommen: jahr => `Übernommen ${jahr}`,
+      /** @param {number} n @param {number} kinder @param {string} offen */
+      uebernommenText: (n, kinder, offen) => `${n === 1 ? '1 Kostenübernahme' : `${n} Kostenübernahmen`} · ${kinder === 1 ? '1 Kind' : `${kinder} Kinder`} · ${offen} noch nicht bezahlt`,
+      rest: 'Rest im Rahmen',
+      /** @param {string} frei */
+      restText: frei => `frei verfügbar in der Kasse: ${frei}`,
+      /** @param {string} rahmen */
+      restVon: rahmen => `von ${rahmen}`,
+      frei: 'Frei verfügbar',
+      freiText: 'aus der Kasse, ohne Zweckbindungen',
+    },
+    schutzTitel: 'Ohne Namen (§ 2 Abs. 3, Konzept 3.5).',
+    schutz: 'Erfasst werden nur Anlass, Datum, Anzahl der Kinder und Betrag. Welche Familien es betrifft, weiß nur die Kita – sie fragt beim Vorstand an und bestätigt auf dem Vordruck, ebenfalls ohne Namen. Gezahlt wird an die Kita oder den Veranstalter, nie an Familien.',
+    filterTitel: 'Stand',
+    filter: { alle: 'Alle', zugesagt: 'Zugesagt', fehlt: 'Bestätigung fehlt' },
+    jahr: 'Jahr',
+    keine: 'Keine Kostenübernahmen in dieser Auswahl.',
+    spalten: { datum: 'Datum', anlass: 'Anlass', art: 'Art', kinder: 'Kinder', betrag: 'übernommen', ausgabe: 'Ausgabe', stand: 'Stand' },
+    arten: { ausflug: 'Ausflug', projekt: 'Projekt', bildungsangebot: 'Bildungsangebot' },
+    artenLang: { ausflug: 'Ausflug', projekt: 'Projekt', bildungsangebot: 'sonstiges Bildungsangebot' },
+    umfang: { ganz: 'ganz', teilweise: 'teilweise' },
+    staende: { zugesagt: 'zugesagt', bezahlt: 'bezahlt', zurueckgezogen: 'zurückgezogen' },
+    /** @param {string} name */
+    zugesagtVon: name => `zugesagt von ${name}`,
+    bestaetigungDa: 'Bestätigung liegt vor',
+    bestaetigungFehlt: 'Bestätigung fehlt',
+    /** @param {string} grund */
+    geloest: grund => `Zahlung gelöst: ${grund}`,
+    /** @param {number} n */
+    kinder: n => (n === 1 ? '1 Kind' : `${n} Kinder`),
+    hinweis: 'Zusagen erfasst jedes Vorstandsmitglied; die Ausgabe ordnet der Kassenwart zu. Die Bestätigung der Kita-Leitung (Vordruck) hängt als Beleg an der Ausgabe.',
+    mobilHinweis: 'Erfassen und zuordnen am Computer.',
+    nurLesen: 'Kostenübernahmen pflegt der Vorstand.',
+    rahmenTitel: /** @param {number} jahr */ jahr => `Rahmen ${jahr} – Beschlüsse`,
+    rahmenSpalten: { beschluss: 'Beschluss', fundstelle: 'Fundstelle', betrag: 'Betrag' },
+    /** @param {number} ja @param {number} nein */
+    sitzung: (ja, nein) => `Sitzung · Ja ${ja}, Nein ${nein}`,
+    umlauf: 'Umlauf · alle zugestimmt',
+    loeschen: 'Löschen',
+    /** @param {string} datum */
+    loeschenLabel: datum => `Beschluss vom ${datum} löschen`,
+    summe: 'Summe',
+    ansicht: {
+      titel: 'Kostenübernahme',
+      datum: 'Datum des Angebots', art: 'Art', kinder: 'Anzahl der Kinder', betrag: 'Übernommen', angefragt: 'Angefragt durch die Kita am',
+      stand: 'Stand', ausgabe: 'Ausgabe', zugesagt: 'Zugesagt', zurueckgezogen: 'Zurückgezogen', grund: 'Grund',
+      /** @param {string} datum @param {string} name */
+      wann: (datum, name) => (name ? `${datum} von ${name}` : datum),
+      vordruck: 'Vordruck drucken',
+      bezahlt: 'Als bezahlt eintragen …',
+      aendern: 'Ändern …',
+      zurueckziehen: 'Zurückziehen …',
+      loesen: 'Zahlung lösen …',
+      schliessen: 'Schließen',
+    },
+    zusage: {
+      titel: 'Kostenübernahme erfassen',
+      titelAendern: 'Kostenübernahme ändern',
+      knopf: 'Zusagen',
+      knopfAendern: 'Speichern',
+      schutzTitel: 'Keine Namen',
+      schutz: ' von Kindern oder Eltern, keine Gruppe, keine Initialen. Die Kita kennt die Familien – hier steht nur, wofür und für wie viele Kinder.',
+      datum: 'Datum des Angebots', art: 'Art', anlass: 'Anlass',
+      anlassHilfe: 'Was wird ermöglicht, z. B. „Ausflug zum Bauernhof“ (höchstens 80 Zeichen)',
+      kinder: 'Anzahl der Kinder', betrag: 'Übernommener Betrag', betragHilfe: 'für alle Kinder zusammen',
+      umfang: 'Kosten', umfaenge: { ganz: 'ganz übernommen', teilweise: 'teilweise übernommen' },
+      angefragt: 'Angefragt durch die Kita am',
+      angefragtHilfe: 'Die Kita-Leitung bestätigt auf dem Vordruck, dass die Familien die Kosten nicht oder nicht vollständig tragen können.',
+      /** @param {number} jahr */
+      rahmen: jahr => `Rahmen ${jahr}`,
+      /** @param {string} rest @param {string} danach */
+      rest: (rest, danach) => `Rest ${rest} – danach ${danach}`,
+      /** @param {string} rest */
+      ueberTitel: rest => `Der Rest im Rahmen (${rest}) reicht nicht.`,
+      ueber: ' Mehr als beschlossen geht nur mit einem neuen Beschluss des Vorstands (§ 7 Abs. 5 bzw. 7).',
+      erhoehen: 'Rahmen erhöhen …',
+      /** @param {number} jahr */
+      ohneTitel: jahr => `Kein Rahmen für ${jahr} beschlossen.`,
+      /** @param {string} frei @param {string} danach */
+      ohne: (frei, danach) => ` Die Zusage ist trotzdem möglich (der Rahmen ist optional). Frei verfügbar in der Kasse: ${frei} – danach ${danach}.`,
+      ohneOhneFrei: ' Die Zusage ist trotzdem möglich (der Rahmen ist optional).',
+      eintragen: 'Rahmen eintragen …',
+      fehler: {
+        datum: { fehlt: 'Bitte das Datum des Angebots angeben.', format: 'Bitte ein gültiges Datum angeben.' },
+        art: { fehlt: 'Bitte die Art wählen.' },
+        anlass: { fehlt: 'Bitte den Anlass angeben – ohne Namen.', lang: 'Höchstens 80 Zeichen.', format: 'Ohne Steuerzeichen.' },
+        kinder: { fehlt: 'Bitte die Anzahl angeben.', format: 'Bitte eine Zahl von 1 bis 99 angeben.' },
+        betrag: { fehlt: 'Bitte den Betrag angeben.', format: 'Bitte einen Betrag über 0 angeben, z. B. 24,00.' },
+        angefragt: { format: 'Bitte ein gültiges Datum angeben.', zukunft: 'Die Anfrage liegt in der Zukunft.', spaet: 'Die Anfrage liegt mehr als ein Jahr nach dem Angebot.' },
+      },
+    },
+    bezahlt: {
+      titel: 'Als bezahlt eintragen',
+      knopf: 'Zuordnen',
+      kostenuebernahme: 'Kostenübernahme',
+      /** @param {string} anlass @param {string} datum @param {string} kinder @param {string} betrag */
+      zeile: (anlass, datum, kinder, betrag) => `${anlass} · ${datum} · ${kinder} · ${betrag}`,
+      ausgabe: 'Ausgabe',
+      waehlen: 'bitte wählen',
+      /** @param {string} nummer @param {string} datum @param {string} gegen @param {string} offen @param {string} text */
+      option: (nummer, datum, gegen, offen, text) => `${nummer} · ${datum} · ${gegen} · ${offen} offen · ${text}`,
+      hilfe: 'Ausgaben der Kategorie „Teilhabe (§ 2 Abs. 3)“, noch nicht ganz zugeordnet. Eine Sammelüberweisung an die Kita kann mehrere Kostenübernahmen abdecken.',
+      keine: 'Keine passende Ausgabe. Zuerst in der Kasse die Zahlung an Kita oder Veranstalter mit der Kategorie „Teilhabe (§ 2 Abs. 3)“ buchen.',
+      /** @param {string} offen */
+      zuWenig: offen => `An dieser Ausgabe sind nur noch ${offen} offen.`,
+      bestaetigung: 'Bestätigung der Kita-Leitung',
+      bestaetigungDa: 'liegt als Beleg an der Ausgabe',
+      bestaetigungFehlt: 'noch nicht an der Ausgabe',
+      bestaetigungHilfe: 'Vordruck ohne Namen, unterschrieben von der Kita-Leitung; sonst an der Buchung als Beleg nachreichen (Art „Bestätigung der Kita-Leitung“).',
+    },
+    grund: {
+      zurueckziehen: { titel: 'Kostenübernahme zurückziehen', knopf: 'Zurückziehen', hilfe: 'z. B. „Ausflug abgesagt“ – zurückgezogen ist endgültig.' },
+      loesen: { titel: 'Zahlung lösen', knopf: 'Lösen', hilfe: 'z. B. „falsche Ausgabe zugeordnet“ – die Kostenübernahme ist danach wieder zugesagt.' },
+      label: 'Grund',
+      fehler: { fehlt: 'Bitte einen Grund angeben.', lang: 'Höchstens 200 Zeichen.', format: 'Ohne Steuerzeichen.' },
+    },
+    rahmenDialog: {
+      /** @param {number} jahr */
+      titel: jahr => `Rahmen ${jahr} eintragen`,
+      /** @param {number} jahr */
+      titelErhoehen: jahr => `Rahmen ${jahr} erhöhen`,
+      knopf: 'Eintragen',
+      jahr: 'Jahr',
+      betrag: 'Betrag',
+      erhoehung: 'Erhöhung um',
+      danach: 'Rahmen danach',
+      beschluss: 'Beschluss',
+      am: 'Beschlossen am',
+      info: 'Den ersten Rahmen eines Jahres trägt der Vorstand genauso ein. Der Rahmen ist optional – ohne Rahmen sind Zusagen ohne Obergrenze möglich, die App zeigt dann nur das frei verfügbare Geld.',
+      fehler: {
+        jahr: { fehlt: 'Bitte das Jahr angeben.', jahr: 'Nur für das Jahr des Beschlusses oder das folgende Jahr.' },
+        datum: { fehlt: 'Bitte das Datum angeben.', format: 'Bitte ein gültiges Datum angeben.', zukunft: 'Der Beschluss liegt in der Zukunft.' },
+        betrag: { fehlt: 'Bitte den Betrag angeben.', format: 'Bitte einen Betrag über 0 angeben, z. B. 500,00.' },
+        fundstelle: { format: 'Höchstens 200 Zeichen, ohne Steuerzeichen.' },
+      },
+    },
+    rahmenLoeschen: {
+      titel: 'Beschluss zum Rahmen löschen',
+      knopf: 'Löschen',
+      /** @param {string} datum @param {string} betrag */
+      text: (datum, betrag) => `Den Beschluss vom ${datum} über ${betrag} löschen? Nur für Fehleingaben – ein aufgehobener Rahmen ist ein neuer Beschluss.`,
+      nicht: 'Der verbleibende Rahmen deckt die Zusagen nicht – erst Zusagen zurückziehen.',
+    },
+    vordruck: {
+      zurueck: 'Zurück',
+      drucken: 'Drucken',
+      hinweis: 'Ohne Namen – zum Ausfüllen durch die Kita-Leitung; über „Drucken“ bzw. „Als PDF speichern“ des Browsers.',
+      titel: 'Bestätigung der Kita-Leitung zur Kostenübernahme',
+      unterzeileA: 'Teilhabe nach § 2 Abs. 3 der Satzung · bitte ',
+      unterzeileB: 'ohne Namen',
+      unterzeileC: ' von Kindern oder Eltern ausfüllen',
+      einleitung: 'Der Förderverein übernimmt die Kosten für die Teilnahme von Kindern des Kindergartens Sternschnuppe, deren Familien diese nicht oder nicht vollständig tragen können.',
+      anlass: 'Angebot (Anlass)', datum: 'Datum', art: 'Art', kinder: 'Anzahl der Kinder', betrag: 'Übernommener Betrag', an: 'Zahlung an',
+      /** @param {string} betrag @param {string} umfang */
+      betragText: (betrag, umfang) => `${betrag} (${umfang})`,
+      punkte: [
+        'Ich bestätige, dass die Familien der genannten Anzahl von Kindern die Kosten nicht oder nicht vollständig tragen können.',
+        'Die Namen sind nur der Kita bekannt und werden nicht an den Förderverein weitergegeben.',
+        'Das Angebot hat stattgefunden; die Kinder haben teilgenommen.',
+      ],
+      /** @param {string} datum */
+      fuss: datum => `Vom Förderverein vorausgefüllt aus der Zusage vom ${datum}. Bitte nach dem Angebot unterschrieben an den Kassenwart; er legt die Bestätigung als Beleg zur Ausgabe.`,
+      ort: 'Ort, Datum',
+      leitung: 'Leitung Kindergarten Sternschnuppe',
+    },
+    fehler: { recht: 'Dafür fehlt die Berechtigung.', pruefung: 'Die Datenbank hat abgelehnt – bitte die Angaben prüfen (Rahmen, abgeschlossenes Jahr, Ausgabe).', doppelt: 'Das ist schon eingetragen.', fehler: 'Das hat nicht geklappt. Bitte später erneut versuchen.' },
+    gespeichert: 'Kostenübernahme gespeichert.',
+    zurueckgezogen: 'Kostenübernahme zurückgezogen.',
+    alsBezahlt: 'Als bezahlt eingetragen.',
+    geloestMeldung: 'Zahlung gelöst – die Kostenübernahme ist wieder zugesagt.',
+    rahmenEingetragen: 'Rahmen eingetragen.',
+    rahmenGeloescht: 'Beschluss zum Rahmen gelöscht.',
+  },
   mittelverwendung: {
     laedt: 'Mittelverwendung wird geladen …',
     ladeFehler: 'Die Mittelverwendung konnte nicht geladen werden. Bitte später erneut versuchen.',
@@ -2525,12 +2716,15 @@ export const Texte = {
     summeTitel: jahr => `Für die Kita ausgegeben ${jahr}`,
     kurz: {
       weiterleitung: 'a · Weiterleitung an den Träger', material: 'b · Spiel-, Lern- und Beschäftigungsmaterial', projekt: 'c · Projekte, Ausflüge, Veranstaltungen',
-      teilhabe: 'Teilhabe (§ 2 Abs. 3, mit F3)', ohne: 'Ausgaben im ideellen Bereich ohne Projekt', summe: 'Summe',
+      teilhabe: 'Teilhabe (§ 2 Abs. 3)', ohne: 'Ausgaben im ideellen Bereich ohne Projekt', summe: 'Summe',
     },
     lang: {
       weiterleitung: 'a – Weiterleitung von Mitteln an den Träger für Zwecke der Kita', material: 'b – Anschaffung von Spiel-, Lern- und Beschäftigungsmaterial',
       projekt: 'c – pädagogische Projekte, Ausflüge, Veranstaltungen', teilhabe: 'Teilhabe einzelner Kinder (anonym)', ohne: 'sonstige Ausgaben im ideellen Bereich', summe: 'Summe',
     },
+    /** @param {number} n @param {number} kinder */
+    teilhabeZahlen: (n, kinder) => ` · ${n === 1 ? '1 Kostenübernahme' : `${n} Kostenübernahmen`}, ${kinder === 1 ? '1 Kind' : `${kinder} Kinder`}`,
+    teilhabeHinweis: 'Teilhabe: bezahlte Kostenübernahmen nach Tag der Ausgabe. Im Druck nur Summe und Anzahl – keine einzelnen Anlässe.',
     summeHinweis: 'Nach Tag der Ausgabe; stimmt mit den Ausgaben des ideellen Bereichs in der Jahresrechnung (K6) überein. Laufende Projekte zählen mit, was bisher ausgegeben ist.',
     /** @param {number} jahr */
     projekteTitel: jahr => `Projekte ${jahr}`,

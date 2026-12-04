@@ -29,7 +29,7 @@ const EINGANG_MAX = 30 * 1024 * 1024;
 /** @typedef {import('../daten/belege.js').Beleg} Beleg */
 /** @typedef {import('../daten/belege.js').BelegTyp} BelegTyp */
 /** @typedef {import('../daten/kasse.js').Buchung} Buchung */
-/** @typedef {{ nr: number, blob: Blob, typ: BelegTyp, sha256: string, url: string, eigenbeleg: boolean, bestaetigung?: boolean }} Gewaehlt */
+/** @typedef {{ nr: number, blob: Blob, typ: BelegTyp, sha256: string, url: string, eigenbeleg: boolean, bestaetigung?: boolean, kita?: boolean }} Gewaehlt */
 /** @typedef {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung' | 'bestaetigung_kita' }} Hochgeladen */
 
 /**
@@ -86,7 +86,7 @@ export async function belegeHochladen(client, jahr, liste, praefix = '') {
       const rest = await aufraeumen(client, fertig);
       return { fehler: `${e.fehler === 'recht' ? B.recht : B.fehler.hochladen}${rest ? '' : ` ${B.fehler.reste}`}` };
     }
-    fertig.push({ pfad, sha256: g.sha256, art: g.bestaetigung ? 'verwendungsbestaetigung' : g.eigenbeleg ? 'eigenbeleg' : 'beleg' });
+    fertig.push({ pfad, sha256: g.sha256, art: g.kita ? 'bestaetigung_kita' : g.bestaetigung ? 'verwendungsbestaetigung' : g.eigenbeleg ? 'eigenbeleg' : 'beleg' });
   }
   return { belege: fertig };
 }
@@ -101,10 +101,11 @@ export const aufraeumen = async (client, belege) => (await Promise.all(belege.ma
 /**
  * Beleg wählen: „Foto aufnehmen“ (Kamera), „Datei wählen“ (Foto oder PDF), Vorschau, Eigenbeleg, Bestätigung.
  * @param {{ liste: Gewaehlt[], setListe: (l: Gewaehlt[]) => void, bestaetigt: boolean, setBestaetigt: (b: boolean) => void,
- *   pflicht: boolean, fehler?: string, vorlage: string, bestaetigung?: boolean }} props vorlage: Adresse der Druckvorlage Eigenbeleg;
- *   bestaetigung: Datei als Verwendungsbestätigung des Trägers kennzeichnen (Weiterleitung, F2c)
+ *   pflicht: boolean, fehler?: string, vorlage: string, bestaetigung?: boolean, kita?: boolean }} props vorlage: Adresse der Druckvorlage Eigenbeleg;
+ *   bestaetigung: Datei als Verwendungsbestätigung des Trägers kennzeichnen (Weiterleitung, F2c); kita: stattdessen als
+ *   Bestätigung der Kita-Leitung (Ausgabe der Kategorie Teilhabe, F63)
  */
-export function BelegWahl({ liste, setListe, bestaetigt, setBestaetigt, pflicht, fehler, vorlage, bestaetigung = false }) {
+export function BelegWahl({ liste, setListe, bestaetigt, setBestaetigt, pflicht, fehler, vorlage, bestaetigung = false, kita = false }) {
   const kamera = useRef(/** @type {HTMLInputElement | null} */ (null));
   const datei = useRef(/** @type {HTMLInputElement | null} */ (null));
   const [bereitet, setBereitet] = useState(false);
@@ -153,9 +154,11 @@ export function BelegWahl({ liste, setListe, bestaetigt, setBestaetigt, pflicht,
             <span class="beleg-angaben">
               <span>{g.typ === 'image/jpeg' ? B.bild(B.groesse(g.blob.size)) : B.pdf(B.groesse(g.blob.size))}</span>
               <label class="klein-text"><input type="checkbox" checked={g.eigenbeleg}
-                onChange={e => setListe(liste.map(x => x === g ? { ...x, eigenbeleg: e.currentTarget.checked, bestaetigung: false } : x))} /> {B.eigenbeleg}</label>
-              {bestaetigung && <label class="klein-text"><input type="checkbox" checked={!!g.bestaetigung}
-                onChange={e => setListe(liste.map(x => x === g ? { ...x, bestaetigung: e.currentTarget.checked, eigenbeleg: false } : x))} /> {B.verwendungsbestaetigung}</label>}
+                onChange={e => setListe(liste.map(x => x === g ? { ...x, eigenbeleg: e.currentTarget.checked, bestaetigung: false, kita: false } : x))} /> {B.eigenbeleg}</label>
+              {kita ? <label class="klein-text"><input type="checkbox" checked={!!g.kita}
+                onChange={e => setListe(liste.map(x => x === g ? { ...x, kita: e.currentTarget.checked, bestaetigung: false, eigenbeleg: false } : x))} /> {B.kitaBestaetigung}</label>
+                : bestaetigung && <label class="klein-text"><input type="checkbox" checked={!!g.bestaetigung}
+                  onChange={e => setListe(liste.map(x => x === g ? { ...x, bestaetigung: e.currentTarget.checked, eigenbeleg: false } : x))} /> {B.verwendungsbestaetigung}</label>}
               <button type="button" class="knopf sekundaer" onClick={() => weg(g)}>{B.entfernen}</button>
             </span>
           </li>
@@ -181,9 +184,10 @@ export function belegWahlFehler(liste, bestaetigt, pflicht) {
 /**
  * Belege einer Buchung (Buchungsansicht, Mockup K1 S4 „Beleg“): Vorschau bzw. Herunterladen, „Beleg fehlt“,
  * nachreichen, zurückziehen.
- * @param {{ buchung: Buchung, meldung: (m: { ok: boolean, text: string }) => void, gesperrt?: boolean }} props gesperrt: Jahr abgeschlossen (K6b)
+ * @param {{ buchung: Buchung, meldung: (m: { ok: boolean, text: string }) => void, gesperrt?: boolean, kita?: boolean }} props gesperrt: Jahr
+ *   abgeschlossen (K6b); kita: Ausgabe der Kategorie Teilhabe – Beleg als Bestätigung der Kita-Leitung (F3b)
  */
-export function BelegeAnBuchung({ buchung, meldung, gesperrt = false }) {
+export function BelegeAnBuchung({ buchung, meldung, gesperrt = false, kita = false }) {
   const [belege, setBelege] = useState(/** @type {Beleg[] | null | 'laedt'} */ ('laedt'));
   const [dialog, setDialog] = useState(/** @type {{ art: 'nachreichen' } | { art: 'rueckzug' | 'freigeben', beleg: Beleg } | null} */ (null));
   const [dateiReste, setDateiReste] = useState(/** @type {string[]} */ ([]));
@@ -249,7 +253,7 @@ export function BelegeAnBuchung({ buchung, meldung, gesperrt = false }) {
         ))}
       </ul>}
       {kassenwart && <button type="button" class="knopf sekundaer" onClick={() => setDialog({ art: 'nachreichen' })}><Icon name="plus" />{B.nachreichen}</button>}
-      {dialog?.art === 'nachreichen' && <NachreichenDialog buchung={buchung} pflicht={belegFehlt(buchung, belege)}
+      {dialog?.art === 'nachreichen' && <NachreichenDialog buchung={buchung} kita={kita} pflicht={belegFehlt(buchung, belege)}
         fertig={ok => { setDialog(null); if (ok) { meldung({ ok: true, text: B.angehaengt }); laden(); } }} />}
       {dialog?.art === 'rueckzug' && <RueckzugDialog beleg={dialog.beleg} fertig={ok => { setDialog(null); if (ok) { meldung({ ok: true, text: R.beantragtOk }); laden(); } }} />}
       {dialog?.art === 'freigeben' && <FreigabeDialog beleg={dialog.beleg} fertig={e => {
@@ -287,8 +291,8 @@ export function BelegDatei({ b, name, nr }) {
   return <a class="beleg-pdf" href={url} download={`${name}.pdf`}><Icon name="datei" />{B.herunterladen}</a>;
 }
 
-/** Beleg nachreichen @param {{ buchung: Buchung, pflicht: boolean, fertig: (ok: boolean) => void }} props */
-function NachreichenDialog({ buchung, pflicht, fertig }) {
+/** Beleg nachreichen @param {{ buchung: Buchung, pflicht: boolean, kita: boolean, fertig: (ok: boolean) => void }} props */
+function NachreichenDialog({ buchung, pflicht, kita, fertig }) {
   const [liste, setListe] = useState(/** @type {Gewaehlt[]} */ ([]));
   const [bestaetigt, setBestaetigt] = useState(false);
   const [gezeigt, setGezeigt] = useState(false);
@@ -319,7 +323,7 @@ function NachreichenDialog({ buchung, pflicht, fertig }) {
       }}>
       <div class="zeile"><span>{K.storno.buchung}</span><span><b>{euro(Math.abs(buchung.betrag))}</b> · {datumKurz(buchung.datum)} · {buchung.text}</span></div>
       <BelegWahl liste={liste} setListe={setListe} bestaetigt={bestaetigt} setBestaetigt={setBestaetigt} pflicht={pflicht}
-        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse(`kasse/buchung/${buchung.id}/eigenbeleg`)} bestaetigung={buchung.betrag < 0} />
+        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse(`kasse/buchung/${buchung.id}/eigenbeleg`)} bestaetigung={buchung.betrag < 0} kita={kita && buchung.betrag < 0} />
     </Dialog>
   );
 }

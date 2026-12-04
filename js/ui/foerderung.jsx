@@ -24,6 +24,7 @@ import { Icon } from './icons.jsx';
 import { Meldung } from './kasse.jsx';
 import { MittelverwendungSeite } from './mittelverwendung.jsx';
 import { ProjektAnsicht, ProjekteSeite, Reiter, Status } from './projekte.jsx';
+import { TeilhabeSeite } from './teilhabe.jsx';
 
 const T = Texte.foerderung;
 const heute = () => datumIso(new Date());
@@ -41,6 +42,7 @@ export function Foerderung({ unter }) {
   if (w) return <WunschSeite key={w[1]} id={w[1]} />;
   if (unter === 'projekte') return <ProjekteSeite />;
   if (unter === 'mittelverwendung') return <MittelverwendungSeite />;
+  if (unter === 'teilhabe') return <TeilhabeSeite />;
   return <WuenscheSeite />;
 }
 

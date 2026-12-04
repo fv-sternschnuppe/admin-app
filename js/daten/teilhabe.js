@@ -34,20 +34,23 @@ const DATUM = /^\d{4}-\d{2}-\d{2}$/;
 const STEUERZEICHEN = /[\u0000-\u001f\u007f]/;
 
 /**
- * Kostenübernahmen (neueste Angebote zuerst) und alle Beschlüsse zum Rahmen (Cent als Zahl).
+ * Kostenübernahmen (neueste Angebote zuerst), alle Beschlüsse zum Rahmen (Cent als Zahl) und die Ämter (Vorstand am Tag
+ * eines Beschlusses).
  * @param {Abfrage} client
- * @returns {Promise<{ liste: Kostenuebernahme[], rahmen: Rahmenbeschluss[] } | null>}
+ * @returns {Promise<{ liste: Kostenuebernahme[], rahmen: Rahmenbeschluss[], aemter: { mitglied_id: string, von: string, bis: string | null }[] } | null>}
  */
 export async function ladeTeilhabe(client) {
-  const [k, r] = await Promise.all([
+  const [k, r, a] = await Promise.all([
     client.from('kostenuebernahmen').select(SPALTEN).order('datum', { ascending: false }).order('zugesagt_am', { ascending: false }),
     client.from('teilhabe_rahmen').select(RAHMEN).order('beschluss_am'),
+    client.from('aemter').select('mitglied_id, von, bis'),
   ]);
-  const fehler = k.error ?? r.error;
+  const fehler = k.error ?? r.error ?? a.error;
   if (fehler) { console.warn('Teilhabe nicht geladen', fehler.code); return null; }
   return {
     liste: (k.data ?? []).map((/** @type {Kostenuebernahme} */ x) => ({ ...x, betrag: Number(x.betrag), kinder: Number(x.kinder) })),
     rahmen: (r.data ?? []).map((/** @type {Rahmenbeschluss} */ x) => ({ ...x, jahr: Number(x.jahr), betrag: Number(x.betrag) })),
+    aemter: a.data ?? [],
   };
 }
 
@@ -91,6 +94,19 @@ export async function ladeKitaBestaetigt(client) {
 
 /** Datum plus Tage (YYYY-MM-DD, ohne Zeitzone) @param {string} datum @param {number} tage */
 const plusTage = (datum, tage) => new Date(Date.parse(`${datum}T00:00:00Z`) + tage * 864e5).toISOString().slice(0, 10);
+
+/**
+ * Nummer und Gegenpartei der Ausgaben, die Kostenübernahmen bezahlen (für Liste und Ansicht).
+ * @param {Abfrage} client
+ * @param {string[]} ids
+ * @returns {Promise<Map<string, { nummer: string, gegenpartei: string | null }>>}
+ */
+export async function ladeAusgabenKurz(client, ids) {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await client.from('buchungen').select('id, nummer, gegenpartei').in('id', ids);
+  if (error) { console.warn('Ausgaben nicht geladen', error.code); return new Map(); }
+  return new Map((/** @type {{ id: string, nummer: string, gegenpartei: string | null }[]} */ (data ?? [])).map(x => [x.id, { nummer: x.nummer, gegenpartei: x.gegenpartei }]));
+}
 
 /** Ganze Zahl 0–99 aus der Eingabe @param {string} t */
 const zahl = t => (/^\d{1,2}$/.test(t.trim()) ? Number(t.trim()) : null);
