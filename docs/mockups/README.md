@@ -646,8 +646,10 @@ Steuerberater zu klären (F56). Teilhabe folgt mit F3.
 ## F3 – Teilhabe-Fonds
 
 Quelle: [`f3-teilhabe.html`](f3-teilhabe.html). Geschäftsjahr 2027, alle Anlässe fiktiv. Konzept 2.5 und 3.5; Satzung
-§ 2 Abs. 3, § 7 Abs. 5 und 7. Vorschläge zur Freigabe und offene Fragen (F61, F63–F65) stehen oben im Mockup.
-**Entschieden (2026-12-04):** Der Rahmen je Jahr ist optional; ist einer beschlossen, ist er die Obergrenze (F62).
+§ 2 Abs. 3, § 7 Abs. 5 und 7. Vorschläge zur Freigabe stehen oben im Mockup.
+**Entschieden (2026-12-04):** zusagen darf jedes Vorstandsmitglied (F61); Rahmen je Jahr optional, wenn beschlossen die
+Obergrenze (F62); Nachweis per Vordruck der Kita-Leitung ohne Namen (F63); Zahlung nur an Kita oder Veranstalter (F64);
+ein einzelnes Kind zulässig (F65).
 
 | # | Ansicht | Hell | Dunkel |
 |---|---|---|---|

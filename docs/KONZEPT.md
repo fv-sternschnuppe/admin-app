@@ -686,6 +686,11 @@ Beantwortet vom Vorstand am 2026-11-29.
 | F58 | Budget eines Projekts überschritten | nur mit Beschluss zur Erhöhung, keine Toleranz (Mockup F2, ADR 0027; 2026-12-03) |
 | F59 | Projekt und Zweckbindung | optional, höchstens eine Zweckbindung je Projekt; Verwendung wird automatisch mitgebucht (Mockup F2, ADR 0027; 2026-12-03) |
 | F60 | Abrechnung eines Projekts rückgängig | zurücknehmen mit Grund durch ein anderes Vorstandsmitglied, solange das Geschäftsjahr nicht abgeschlossen ist (Mockup F2, ADR 0027; 2026-12-03) |
+| F61 | Wer sagt eine Kostenübernahme (Teilhabe, § 2 Abs. 3) zu? | jedes Vorstandsmitglied; ist ein Rahmen beschlossen, gilt er als Beschluss dafür (Mockup F3; 2026-12-04) |
+| F62 | Rahmen für den Teilhabe-Fonds je Jahr | optional; ist einer beschlossen, ist er die Obergrenze (mehr nur mit Erhöhungsbeschluss); ohne Rahmen nur Hinweis auf das frei verfügbare Geld (Mockup F3; 2026-12-04) |
+| F63 | Nachweis einer Kostenübernahme | Vordruck „Bestätigung der Kita-Leitung“ ohne Namen als Beleg an der Ausgabe (Mockup F3; 2026-12-04) |
+| F64 | Empfänger der Zahlung bei Kostenübernahmen | nur die Kita (Träger) oder der Veranstalter, nie Familien – keine Bankdaten von Eltern (Mockup F3; 2026-12-04) |
+| F65 | Kostenübernahme für ein einzelnes Kind | zulässig; der Anlass nennt keine Gruppe, im Druck erscheinen nur Jahressummen (Mockup F3; 2026-12-04) |
 
 ### 10.1 Folgen aus F10: ein Administrator
 
