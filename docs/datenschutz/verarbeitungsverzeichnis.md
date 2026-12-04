@@ -116,10 +116,22 @@ Abs. 4).
 | Zweck | Förderwünsche der Kita und aus dem Verein beraten und beschließen (§ 2 Abs. 2, § 7 Abs. 5 und 7), Mittelverwendung nachweisen |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Vorstandsarbeit nach der Satzung) und lit. c (Nachweis der Mittelverwendung, § 63 Abs. 3 AO) |
 | Betroffene | Vorstandsmitglieder (wer erfasst, entschieden, Ausgaben zugeordnet, umgesetzt gemeldet, abgerechnet oder zurückgenommen hat); Gegenparteien der zugeordneten Buchungen nur über die Kasse |
-| Daten | Titel, Beschreibung, Kategorie, Herkunft (Kita oder Verein), Beträge, Stand, Beschluss (Datum, Verfahren, Stimmenzahlen ohne Namen, Fundstelle), Grund; Projekt: Erhöhungen mit Beschluss, zugeordnete Ausgaben (Verweis auf die Buchung), umgesetzt mit kurzer Angabe, Kurzbericht der Abrechnung, Grund einer Rücknahme; wer erfasst und entschieden hat (Mitglied) – **keine Angaben über Kinder** (Hinweis an den Freitextfeldern; Kosten für einzelne Kinder anonym mit F3) |
+| Daten | Titel, Beschreibung, Kategorie, Herkunft (Kita oder Verein), Beträge, Stand, Beschluss (Datum, Verfahren, Stimmenzahlen ohne Namen, Fundstelle), Grund; Projekt: Erhöhungen mit Beschluss, zugeordnete Ausgaben (Verweis auf die Buchung), umgesetzt mit kurzer Angabe, Kurzbericht der Abrechnung, Grund einer Rücknahme; wer erfasst und entschieden hat (Mitglied) – **keine Angaben über Kinder** (Hinweis an den Freitextfeldern; Kosten für einzelne Kinder anonym im Teilhabe-Fonds, 4f) |
 | Empfänger | Vorstand und Administrator (lesen); erfassen und Beschlüsse eintragen jedes Vorstandsmitglied (F53), Ausgaben zuordnen und abrechnen nur der Kassenwart (F57); Supabase als Auftragsverarbeiter |
 | Löschfrist | beschlossene Wünsche 10 Jahre ab Ende des Kalenderjahres des Beschlusses, Projekte mit Ausgaben und Erhöhungen ab der Abrechnung; abgelehnte und zurückgezogene 2 Jahre ab Ende des Kalenderjahres der Entscheidung; offene nie (D2) |
 | Tabellen | `foerderwuensche`, `projekt_ausgaben`, `projekt_erhoehungen` |
+
+### 4f. Teilhabe-Fonds (F3, ADR 0028)
+
+| | |
+|---|---|
+| Zweck | Kosten für Kinder übernehmen, deren Familien sie nicht tragen können (§ 2 Abs. 3), und die Verwendung nachweisen |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b DSGVO (Vorstandsarbeit nach der Satzung) und lit. c (Nachweis der Mittelverwendung, § 63 Abs. 3 AO) |
+| Betroffene | Vorstandsmitglieder (wer zugesagt, bezahlt eingetragen, zurückgezogen, einen Rahmen erfasst hat); **keine Kinder oder Familien** – es gibt kein Feld für Namen, Gruppe oder Geburtsdatum; gezahlt wird nur an Kita oder Veranstalter (F64) |
+| Daten | Tag und Art des Angebots, kurzer Anlass (bis 80 Zeichen, Hinweis „keine Namen, keine Gruppe, keine Initialen“), Anzahl der Kinder, Betrag, ganz/teilweise, Tag der Anfrage der Kita, Stand, Verweis auf die Ausgabe, Grund; Rahmen je Jahr mit Beschluss (Stimmenzahlen ohne Namen, Fundstelle); Vordruck „Bestätigung der Kita-Leitung“ ohne Namen als Beleg |
+| Empfänger | nur der Vorstand (lesen; zusagen und Rahmen jedes Vorstandsmitglied, als bezahlt eintragen nur der Kassenwart); der Administrator sieht nur Summen in der Mittelverwendung; Supabase als Auftragsverarbeiter |
+| Löschfrist | bezahlte 10 Jahre ab Ende des Kalenderjahres der Ausgabe; zurückgezogene 1 Jahr ab Ende des Jahres des Angebots; Rahmen 10 Jahre (D2) |
+| Tabellen | `kostenuebernahmen`, `teilhabe_rahmen` |
 
 ### 5. Änderungsprotokoll
 

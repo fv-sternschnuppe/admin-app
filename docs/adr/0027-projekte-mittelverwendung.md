@@ -186,6 +186,9 @@ Beleg an der Buchung; mobil lesen.
 
 ## Nachtrag F2c (Mittelverwendung)
 
+- Mit [ADR 0028](0028-teilhabe-fonds.md) (F3a) hat die Mittelverwendung eine Zeile „Teilhabe“ (§ 2 Abs. 3); „ohne
+  Projekt“ zieht sie ab.
+
 - Die Druckansicht öffnet sich auf der Seite „Mittelverwendung“ (Knopf „Druckansicht“, zurück mit „Zurück“) statt unter
   einer eigenen Adresse `…/druck`; gedruckt wird das gewählte Jahr. Mobil ist die Mittelverwendung ein Reiter wie am
   Computer (statt der Summen unter der Projektliste wie im Mockup S8).

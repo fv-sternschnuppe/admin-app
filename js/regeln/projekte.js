@@ -105,15 +105,17 @@ export function pruefliste(projekt, ausgaben) {
 export const abrechenbar = liste => liste.every(p => p.erfuellt);
 
 /**
- * Summen der Mittelverwendung eines Jahres: je Kategorie nach § 2 Abs. 2 (zugeordnete Ausgaben), ohne Projekt
- * (übrige Ausgaben des ideellen Bereichs) und gesamt.
- * Satzung: § 2 Abs. 2
- * @param {{ ideell: number, ideell_projekte: number, kategorien: Record<Kategorie, number> }} mv
+ * Summen der Mittelverwendung eines Jahres: je Kategorie nach § 2 Abs. 2 (zugeordnete Ausgaben), Teilhabe nach
+ * § 2 Abs. 3 (bezahlte Kostenübernahmen, ADR 0028), ohne Projekt (übrige Ausgaben des ideellen Bereichs) und gesamt.
+ * Satzung: § 2 Abs. 2, § 2 Abs. 3
+ * @param {{ ideell: number, ideell_projekte: number, ideell_teilhabe?: number, teilhabe?: { betrag: number },
+ *   kategorien: Record<Kategorie, number> }} mv
  */
 export function mittelverwendungSummen(mv) {
   const projekte = mv.kategorien.weiterleitung + mv.kategorien.material + mv.kategorien.projekt;
-  const ohneProjekt = mv.ideell - mv.ideell_projekte;
-  return { projekte, ohneProjekt, gesamt: projekte + ohneProjekt };
+  const teilhabe = mv.teilhabe?.betrag ?? 0;
+  const ohneProjekt = mv.ideell - mv.ideell_projekte - (mv.ideell_teilhabe ?? 0);
+  return { projekte, teilhabe, ohneProjekt, gesamt: projekte + teilhabe + ohneProjekt };
 }
 
 /**

@@ -205,6 +205,11 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
   Beschluss, F58); Stand in Umsetzung → umgesetzt → abgerechnet; Ausgaben ganz oder teilweise zuordnen und abrechnen nur
   der Kassenwart (F57), optional mit Zweckbindung (F59); Weiterleitung an den Träger mit Verwendungsbestätigung als Beleg
   (F56); Abrechnung zurücknehmen durch ein anderes Vorstandsmitglied (F60); Mittelverwendung je Jahr nach § 2 Abs. 2.
+- Umsetzung nach ADR 0028 (Teilhabe-Fonds): Kostenübernahme ohne Namensfeld (Tag, Art, Anlass bis 80 Zeichen, Anzahl
+  der Kinder, Betrag, ganz/teilweise), zusagen jedes Vorstandsmitglied (F61), optionaler Rahmen je Jahr per Beschluss
+  als Obergrenze (F62), bezahlt nur über eine Ausgabe der Kategorie „Teilhabe (§ 2 Abs. 3)“ an Kita oder Veranstalter
+  (F64) durch den Kassenwart, Vordruck „Bestätigung der Kita-Leitung“ als Beleg (F63); in der Mittelverwendung nur
+  Summen.
 
 ### 2.6 Gremien (§§ 6–9)
 
@@ -282,6 +287,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 | Auslagen (ADR 0020) | erstattet: 8 Jahre ab Ende des Kalenderjahres der Erstattung (wie der Beleg); abgelehnt oder zurückgezogen: Datei sofort gelöscht, Antrag 1 Jahr; IBAN nur bis zur Erstattung, Ablehnung oder zum Rückzug | Löschung (D2) |
 | Zweckbindungen (ADR 0021) | 10 Jahre ab Ende des Kalenderjahres der Auflösung bzw. der letzten Verwendung, wie die Buchungen; offene Bindungen nie | Löschung (D2) |
 | Förderwünsche und Projekte (ADR 0026, 0027) | beschlossene 10 Jahre ab Ende des Kalenderjahres des Beschlusses, Projekte mit Ausgaben und Erhöhungen ab der Abrechnung (Nachweis der Mittelverwendung); abgelehnte und zurückgezogene 2 Jahre ab Ende des Kalenderjahres der Entscheidung; offene nie; wer erfasst, entschieden, zugeordnet, abgerechnet oder zurückgenommen hat, bleibt bis dahin | Löschung (D2) |
+| Teilhabe-Fonds (ADR 0028) | bezahlte Kostenübernahmen 10 Jahre ab Ende des Kalenderjahres der Ausgabe; zurückgezogene 1 Jahr ab Ende des Jahres des Angebots; Beschlüsse zum Rahmen 10 Jahre ab Ende des Jahres | Löschung (D2) |
 | Spenden und Spender (ADR 0024) | Spenden und ihr Nachweis (auch die Datei) 10 Jahre ab Ende des Kalenderjahres der Spende, wie die Buchungen; nicht zugeordnete Dateien unter `spenden/` bei der Bereinigung; externe Spender 10 Jahre nach der letzten Spende, ohne Spende 1 Jahr; bei Mitgliedern folgt die Anonymisierung dem Mitglied (die Spender-Zeile vorher behandeln); wer angelegt, erfasst, storniert hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Kassenprüfungen und Prüfvermerke (ADR 0023) | Prüfung 10 Jahre ab Ende des Kalenderjahres des Prüfungsabschlusses; Vermerke mit ihrer Buchung (10 Jahre ab Ende des Buchungsjahres); wer vermerkt, gefragt, geantwortet, abgeschlossen hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
 | Jahresabschlüsse (ADR 0022) | 10 Jahre ab Ende des Kalenderjahres des Abschlusses (§ 147 AO, wie die Buchungen); der Stand der Rechnung enthält keine Gegenparteien; wer abgeschlossen, beantragt, freigegeben hat, wird mit dem Mitglied geleert | Löschung, Leeren (D2) |
@@ -340,6 +346,7 @@ Zugriff automatisch. Zusätzlich gibt es die technische Rolle `admin` (Einrichtu
 | Auslagen freigeben | ✅ (nicht eigene) | ✅ (nicht eigene) | ✅ (nicht eigene) | einreichen | – |
 | Spenden, Zuwendungsbestätigungen | lesen | ✅ | lesen | nur eigene (D4; bis dahin nichts, ADR 0024/0025) | – |
 | Förderwünsche | ✅ | ✅ | ✅ | – | einreichen, eigene sehen |
+| Teilhabe-Fonds (Kostenübernahmen ohne Namen, ADR 0028) | ✅ (zusagen, Rahmen) | ✅ + als bezahlt eintragen | ✅ (zusagen, Rahmen) | – | – |
 | Sitzungen, Beschlüsse, Protokolle | ✅ | ✅ | ✅ (Protokoll) | MV-Protokolle lesen | – |
 | Einstellungen, Ämter | ✅ | lesen | lesen | – | – |
 | Ein-/Austritt eines Mitglieds (Aushändigung nach Aufnahme: jedes Vorstandsmitglied, M3) | ✅ | – | – | – | – |

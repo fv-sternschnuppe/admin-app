@@ -71,7 +71,7 @@ select function_privs_are('public', f, a, 'anon', array[]::text[], 'anon ohne ' 
   from (values ('buchen', array['date', 'uuid', 'bigint', 'uuid', 'text', 'text', 'jsonb']), ('umbuchen', array['uuid', 'uuid', 'date', 'bigint', 'text']),
                ('buchung_stornieren', array['uuid', 'text', 'date'])) x(f, a);
 select is((select count(*)::int from public.konten), 2, 'genau zwei Konten');
-select is((select count(*)::int from public.kategorien), 11, 'Kategorien vorbelegt');
+select is((select count(*)::int from public.kategorien), 12, 'Kategorien vorbelegt (mit Teilhabe, F3a)');
 
 -- ---------- Kassenwart ----------
 select pg_temp.als('00000000-0000-4000-8000-000000000003');
@@ -178,7 +178,7 @@ begin
   return next throws_ok($q$ select public.buchung_stornieren((select id from public.buchungen where betrag = -1840), 'x') $q$, '42501', null, wer || ' storniert nicht');
   return next throws_ok($q$ select intern.umbuchen((select bar from k), (select giro from k), intern.heute(), 1, null) $q$, '42501', null, wer || ' bucht nicht um (direkt)');
   return next throws_ok($q$ select intern.buchung_stornieren((select id from public.buchungen where betrag = -1840), 'x') $q$, '42501', null, wer || ' storniert nicht (direkt)');
-  return next is((select count(*)::int from public.kategorien), 11, wer || ' liest die Kategorien');
+  return next is((select count(*)::int from public.kategorien), 12, wer || ' liest die Kategorien');
   return next is(pg_temp.schreibt_nicht(), 0, wer || ' ändert kein Konto und keine Kategorie');
   return next throws_ok($q$ insert into public.kategorien (name, bereich, richtung) values ('Test', 'ideell', 'einnahme') $q$, '42501', null, wer || ' legt keine Kategorie an');
   reset role;

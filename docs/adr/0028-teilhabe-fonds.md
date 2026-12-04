@@ -33,7 +33,7 @@ die Vorstandsmitglieder sind oft selbst Eltern in der Kita. Das Mockup F3 ist fr
 | `kinder` | Anzahl 1–99 (F65) |
 | `betrag` | Cent > 0, für alle Kinder zusammen |
 | `umfang` | `ganz` oder `teilweise` übernommen |
-| `angefragt_am` | optional, Tag der Anfrage der Kita (≤ heute) |
+| `angefragt_am` | optional, Tag der Anfrage der Kita (≤ heute, höchstens 366 Tage nach dem Angebot) |
 | `stand` | `zugesagt` → `bezahlt`; `zugesagt` → `zurueckgezogen` (endgültig) |
 | `zugesagt_am`, `zugesagt_von_mitglied` | aus dem Konto |
 | `buchung_id`, `bezahlt_am`, `bezahlt_von_mitglied` | die Ausgabe der Kasse – genau bei `bezahlt` |
@@ -134,3 +134,13 @@ einer Teilhabe-Ausgabe; Zeile „Teilhabe“ in der Mittelverwendung und ihrem D
   Rolle (Zugriff und Ablehnung, auch Administrator ohne Amt).
 - **Löschfrist:** bezahlte Kostenübernahmen 10 Jahre ab Ende des Kalenderjahres der Ausgabe (Buchungsgrundlage),
   zurückgezogene ein Jahr nach Ende des Jahres des Angebots; Rahmen 10 Jahre; Löschung mit D2.
+
+## Nachtrag F3a (Umsetzung)
+
+- Migration `20261217090000_teilhabe.sql`, pgTAP `supabase/tests/teilhabe.test.sql`; Regeln `js/regeln/teilhabe.js`,
+  Datenzugriff `js/daten/teilhabe.js`.
+- Die Ausgaben, die sich einem Projekt zuordnen lassen (`ladeZuordenbar`), lassen die Kategorie Teilhabe weg; die
+  Summen der Mittelverwendung (`mittelverwendungSummen`) haben eine Zeile `teilhabe`, „ohne Projekt“ zieht sie ab.
+  Ausgaben der Kategorie Teilhabe ohne zugeordnete Kostenübernahme bleiben in „ohne Projekt“.
+- Kostenübernahmen und Rahmen sind per Trigger gegen `delete` und `truncate` gesperrt. Die Löschfristen setzt D2 um und
+  muss dafür diese Sperren gezielt öffnen (wie bei den übrigen unveränderlichen Tabellen).
