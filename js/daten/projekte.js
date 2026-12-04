@@ -1,7 +1,7 @@
 /*
  * Projekte (F2a, ADR 0027): Projekte (beschlossene Förderwünsche) mit Budget, zugeordneten Ausgaben samt Buchung und
  * Belegen, Erhöhungen; Ausgaben zum Zuordnen; Formulare prüfen; zuordnen, lösen, Geld binden, abrechnen (Kassenwart),
- * umgesetzt melden, Erhöhung eintragen bzw. löschen, Abrechnung zurücknehmen (Vorstand); Mittelverwendung je Jahr.
+ * umgesetzt melden, Erhöhung eintragen bzw. löschen, Abrechnung zurücknehmen (Vorstand); Mittelverwendung je Jahr (mit Teilhabe als Summen).
  * Ohne DOM, getestet. Die Datenbank prüft dasselbe und die Rechte.
  */
 import { beschlussHindernis } from '../regeln/foerderung.js';
@@ -20,7 +20,8 @@ import { centAus, ergebnis } from './beitraege.js';
  * @typedef {{ id: string, nummer: string, datum: string, betrag: number, art: string, kategorie_id: string | null, gegenpartei: string | null,
  *   text: string, storno_von: string | null }} BuchungKurz
  * @typedef {{ id: string, buchung_id: string, art: string, rueckzug_freigegeben_am: string | null }} BelegKurz
- * @typedef {{ jahr: number, ideell: number, ideell_projekte: number, kategorien: Record<'weiterleitung' | 'material' | 'projekt', number>,
+ * @typedef {{ jahr: number, ideell: number, ideell_projekte: number, ideell_teilhabe: number, teilhabe: { betrag: number, anzahl: number, kinder: number },
+ *   kategorien: Record<'weiterleitung' | 'material' | 'projekt', number>,
  *   projekte: { id: string, titel: string, kategorie: 'weiterleitung' | 'material' | 'projekt', herkunft: 'kita' | 'verein',
  *     stand: import('../regeln/foerderung.js').Stand, umgesetzt_am: string | null, abgerechnet_am: string | null, bericht: string | null,
  *     ausgegeben: number }[] }} Mittelverwendung
@@ -115,7 +116,8 @@ export const ausgabenMitBelegen = (ausgaben, belege) => ausgaben.map(a => ({
 
 /**
  * Ausgaben, die sich einem Projekt zuordnen lassen: ab dem Beschluss, nicht storniert, ideeller Bereich oder
- * Zweckbetrieb, mit dem Teil, der noch keinem Projekt zugeordnet ist (> 0); neueste zuerst.
+ * Zweckbetrieb, nicht der Kategorie Teilhabe (ADR 0028), mit dem Teil, der noch keinem Projekt zugeordnet ist (> 0);
+ * neueste zuerst.
  * Satzung: § 3 Abs. 2
  * @param {Abfrage} client
  * @param {string} ab YYYY-MM-DD (Tag des Beschlusses)
@@ -125,13 +127,14 @@ export async function ladeZuordenbar(client, ab) {
   const [b, s, k, p] = await Promise.all([
     client.from('buchungen').select(BUCHUNG).eq('art', 'ausgabe').gte('datum', ab).order('datum', { ascending: false }),
     client.from('buchungen').select('storno_von').eq('art', 'storno').gte('datum', ab),
-    client.from('kategorien').select('id, bereich'),
+    client.from('kategorien').select('id, bereich, schluessel'),
     client.from('projekt_ausgaben').select('buchung_id, betrag').is('geloest_am', null),
   ]);
   const fehler = b.error ?? s.error ?? k.error ?? p.error;
   if (fehler) { console.warn('Ausgaben nicht geladen', fehler.code); return null; }
   const storniert = new Set((s.data ?? []).map((/** @type {{ storno_von: string }} */ x) => x.storno_von));
-  const bereich = new Map((k.data ?? []).map((/** @type {{ id: string, bereich: string }} */ x) => [x.id, x.bereich]));
+  const bereich = new Map((/** @type {{ id: string, bereich: string, schluessel: string | null }[]} */ (k.data ?? []))
+    .filter(x => x.schluessel !== 'teilhabe').map(x => [x.id, x.bereich]));
   /** @type {Map<string, number>} */
   const zu = new Map();
   for (const x of /** @type {{ buchung_id: string, betrag: number }[]} */ (p.data ?? [])) zu.set(x.buchung_id, (zu.get(x.buchung_id) ?? 0) + Number(x.betrag));
@@ -174,8 +177,11 @@ export async function ladeMittelverwendung(client, jahr) {
   const { data, error } = await client.rpc('mittelverwendung', { jahr });
   if (error || !data) { if (error) console.warn('Mittelverwendung nicht geladen', error.code); return null; }
   const k = data.kategorien ?? {};
+  const t = data.teilhabe ?? {};
   return {
     jahr: Number(data.jahr), ideell: Number(data.ideell ?? 0), ideell_projekte: Number(data.ideell_projekte ?? 0),
+    ideell_teilhabe: Number(data.ideell_teilhabe ?? 0),
+    teilhabe: { betrag: Number(t.betrag ?? 0), anzahl: Number(t.anzahl ?? 0), kinder: Number(t.kinder ?? 0) },
     kategorien: { weiterleitung: Number(k.weiterleitung ?? 0), material: Number(k.material ?? 0), projekt: Number(k.projekt ?? 0) },
     projekte: (data.projekte ?? []).map((/** @type {any} */ p) => ({ ...p, ausgegeben: Number(p.ausgegeben) })),
   };

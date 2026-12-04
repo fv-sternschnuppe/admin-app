@@ -30,7 +30,7 @@ const EINGANG_MAX = 30 * 1024 * 1024;
 /** @typedef {import('../daten/belege.js').BelegTyp} BelegTyp */
 /** @typedef {import('../daten/kasse.js').Buchung} Buchung */
 /** @typedef {{ nr: number, blob: Blob, typ: BelegTyp, sha256: string, url: string, eigenbeleg: boolean, bestaetigung?: boolean }} Gewaehlt */
-/** @typedef {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung' }} Hochgeladen */
+/** @typedef {{ pfad: string, sha256: string, art: 'beleg' | 'eigenbeleg' | 'verwendungsbestaetigung' | 'bestaetigung_kita' }} Hochgeladen */
 
 /**
  * Datei für das Hochladen vorbereiten: Art an den ersten Bytes prüfen, Bilder neu als JPEG kodieren (Ausrichtung

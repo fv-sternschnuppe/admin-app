@@ -69,7 +69,10 @@ describe('Regeln zu Projekten (ADR 0027)', () => {
 
   it('Mittelverwendung: Summen, ohne Projekt; Jahr eines Projekts', () => {
     expect(mittelverwendungSummen({ ideell: 207450, ideell_projekte: 202630, kategorien: { weiterleitung: 70000, material: 76390, projekt: 56240 } }))
-      .toEqual({ projekte: 202630, ohneProjekt: 4820, gesamt: 207450 });
+      .toEqual({ projekte: 202630, teilhabe: 0, ohneProjekt: 4820, gesamt: 207450 });
+    expect(mittelverwendungSummen({ ideell: 211350, ideell_projekte: 202630, ideell_teilhabe: 3900, teilhabe: { betrag: 3900 },
+      kategorien: { weiterleitung: 70000, material: 76390, projekt: 56240 } }))
+      .toEqual({ projekte: 202630, teilhabe: 3900, ohneProjekt: 4820, gesamt: 211350 });
     expect(projektJahr({ abgerechnet_am: '2028-01-10', beschluss_am: '2027-02-03' })).toBe(2028);
     expect(projektJahr({ abgerechnet_am: null, beschluss_am: '2027-02-03' })).toBe(2027);
   });
@@ -181,8 +184,9 @@ describe('Projekte laden und schreiben', () => {
         { id: 'b1', betrag: '-5840', kategorie_id: 'k1', datum: '2027-03-02', art: 'ausgabe' },
         { id: 'b2', betrag: '-1840', kategorie_id: 'k2', datum: '2027-03-02', art: 'ausgabe' },
         { id: 'b3', betrag: '-1000', kategorie_id: 'k1', datum: '2027-03-02', art: 'ausgabe' },
+        { id: 'b4', betrag: '-1300', kategorie_id: 'k3', datum: '2027-03-02', art: 'ausgabe' },
       ] },
-      kategorien: { data: [{ id: 'k1', bereich: 'ideell' }, { id: 'k2', bereich: 'wirtschaftlich' }] },
+      kategorien: { data: [{ id: 'k1', bereich: 'ideell' }, { id: 'k2', bereich: 'wirtschaftlich' }, { id: 'k3', bereich: 'ideell', schluessel: 'teilhabe' }] },
       projekt_ausgaben: { data: [{ buchung_id: 'b1', betrag: '3610' }, { buchung_id: 'b3', betrag: '1000' }] },
     });
     expect((/** @type {any[]} */ (await ladeZuordenbar(c, '2027-02-03'))).map(x => [x.id, x.offen, x.bereich])).toEqual([['b1', 2230, 'ideell']]);
@@ -205,13 +209,14 @@ describe('Projekte laden und schreiben', () => {
   });
 
   it('Mittelverwendung', async () => {
-    const c = client({ mittelverwendung: { data: { jahr: 2027, ideell: '207450', ideell_projekte: '202630', kategorien: { weiterleitung: '70000', material: '76390', projekt: '56240' },
+    const c = client({ mittelverwendung: { data: { jahr: 2027, ideell: '207450', ideell_projekte: '202630', ideell_teilhabe: '3900',
+      teilhabe: { betrag: '3900', anzahl: 2, kinder: 5 }, kategorien: { weiterleitung: '70000', material: '76390', projekt: '56240' },
       projekte: [{ id: 'w1', ausgegeben: '76390' }] } } });
     expect(await ladeMittelverwendung(c, 2027)).toEqual({ jahr: 2027, ideell: 207450, ideell_projekte: 202630,
-      kategorien: { weiterleitung: 70000, material: 76390, projekt: 56240 }, projekte: [{ id: 'w1', ausgegeben: 76390 }] });
+      ideell_teilhabe: 3900, teilhabe: { betrag: 3900, anzahl: 2, kinder: 5 }, kategorien: { weiterleitung: 70000, material: 76390, projekt: 56240 }, projekte: [{ id: 'w1', ausgegeben: 76390 }] });
     expect(c.aufrufe).toContainEqual(['rpc', 'mittelverwendung', { jahr: 2027 }]);
     expect(await ladeMittelverwendung(client({ mittelverwendung: { data: { jahr: 2026 } } }), 2026))
-      .toEqual({ jahr: 2026, ideell: 0, ideell_projekte: 0, kategorien: { weiterleitung: 0, material: 0, projekt: 0 }, projekte: [] });
+      .toEqual({ jahr: 2026, ideell: 0, ideell_projekte: 0, ideell_teilhabe: 0, teilhabe: { betrag: 0, anzahl: 0, kinder: 0 }, kategorien: { weiterleitung: 0, material: 0, projekt: 0 }, projekte: [] });
     expect(await ladeMittelverwendung(client({ mittelverwendung: { error: { code: '42501' } } }), 2027)).toBeNull();
     expect(await ladeMittelverwendung({ from: () => null }, 2027)).toBeNull();
   });
