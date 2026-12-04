@@ -1,6 +1,6 @@
 /*
  * Förderung → Mittelverwendung (F2c, Mockup F2 S6, S7, ADR 0027): Summen eines Jahres je Kategorie nach § 2 Abs. 2
- * (zugeordnete Ausgaben), ohne Projekt und gesamt; Projekte des Jahres; Druckansicht A4 mit Kurzberichten für den
+ * (zugeordnete Ausgaben), Teilhabe nach § 2 Abs. 3 nur als Summe mit Anzahl (F3b), ohne Projekt und gesamt; Projekte des Jahres; Druckansicht A4 mit Kurzberichten für den
  * Jahresbericht. Nur lesen (Vorstand, Administrator); Summen aus der Datenbank (`mittelverwendung(jahr)`).
  * Satzung: § 2 Abs. 2, § 3 Abs. 2, § 7 Abs. 2
  */
@@ -34,7 +34,7 @@ function Summen({ mv, texte, klasse }) {
       <span>{texte.weiterleitung}</span><b>{euro(mv.kategorien.weiterleitung)}</b>
       <span>{texte.material}</span><b>{euro(mv.kategorien.material)}</b>
       <span>{texte.projekt}</span><b>{euro(mv.kategorien.projekt)}</b>
-      <span>{texte.teilhabe}</span><b>–</b>
+      <span>{texte.teilhabe}{M.teilhabeZahlen(mv.teilhabe.anzahl, mv.teilhabe.kinder)}</span><b>{euro(s.teilhabe)}</b>
       <span>{texte.ohne}</span><b>{euro(s.ohneProjekt)}</b>
       <span class="gesamt">{texte.summe}</span><b class="gesamt">{euro(s.gesamt)}</b>
     </div>
@@ -72,6 +72,7 @@ export function MittelverwendungSeite() {
           <section class="box" aria-labelledby="mittel-summen"><h2 id="mittel-summen">{M.summeTitel(d.mv.jahr)}</h2>
             <Summen mv={d.mv} texte={M.kurz} klasse="kat-summe" />
             <p class="leise klein-text">{M.summeHinweis}</p>
+            {d.mv.teilhabe.anzahl > 0 && <p class="leise klein-text">{M.teilhabeHinweis}</p>}
           </section>
           <section class="box" aria-labelledby="mittel-projekte"><h2 id="mittel-projekte">{M.projekteTitel(d.mv.jahr)}</h2>
             {d.mv.projekte.length === 0 ? <p class="leise klein-text">{M.keine}</p> : (

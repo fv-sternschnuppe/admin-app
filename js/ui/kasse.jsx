@@ -358,10 +358,11 @@ function BuchungDialog({ d, abgeschlossen, fertig }) {
           })}
         </select>
       </Feld>
-      {zweckMoeglich && <FuerProjekt wert={projekt.id} setze={(id, rest) => setProjekt({ id, rest })} datum={f.datum} />}
+      {zweckMoeglich && kat?.schluessel !== 'teilhabe' && <FuerProjekt wert={projekt.id} setze={(id, rest) => setProjekt({ id, rest })} datum={f.datum} />}
       {zweckMoeglich && !projekt.id && <AusZweckbindung wert={zweck} setze={setZweck} datum={f.datum} />}
       <BelegWahl liste={liste} setListe={setListe} bestaetigt={bestaetigt} setBestaetigt={setBestaetigt} pflicht={!f.einnahme}
-        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse('kasse/eigenbeleg')} bestaetigung={!!projekt.id && zweckMoeglich} />
+        fehler={gezeigt ? wahlFehler : undefined} vorlage={adresse('kasse/eigenbeleg')} bestaetigung={!!projekt.id && zweckMoeglich}
+        kita={!f.einnahme && kat?.schluessel === 'teilhabe'} />
     </Dialog>
   );
 }
@@ -493,7 +494,7 @@ function BuchungSeite({ id }) {
             {b.gegenpartei && <><dt>{D.gegenpartei}</dt><dd>{b.gegenpartei}</dd></>}
             <dt>{D.text}</dt><dd>{b.text}</dd>
             {kat && <><dt>{D.kategorie}</dt><dd>{kat.name}<span class="unterzeile">{K.bereiche[kat.bereich]}</span></dd></>}
-            <dt>{D.beleg}</dt><dd><BelegeAnBuchung buchung={b} meldung={setMeldung} gesperrt={zu} /></dd>
+            <dt>{D.beleg}</dt><dd><BelegeAnBuchung buchung={b} meldung={setMeldung} gesperrt={zu} kita={kat?.schluessel === 'teilhabe'} /></dd>
             {original && <><dt>{D.herkunft}</dt><dd><a href={adresse(`kasse/buchung/${original.id}`)}>{D.stornoVon(original.nummer)}</a></dd></>}
             {b.storno_grund && <><dt>{D.grund}</dt><dd>{b.storno_grund}</dd></>}
             {gegen && <><dt>{K.storniert}</dt><dd><a href={adresse(`kasse/buchung/${gegen.id}`)}>{D.storniertDurch(gegen.nummer)}</a></dd></>}

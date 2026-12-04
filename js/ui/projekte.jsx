@@ -37,13 +37,13 @@ const heute = () => datumIso(new Date());
 /** @typedef {{ mitglied_id: string, von: string, bis: string | null }[]} Aemter */
 /** @typedef {{ ok: boolean, text: string } | null} M */
 
-/** Reiter im Bereich Förderung (Teilhabe folgt mit F3) @param {{ aktiv: 'wuensche' | 'projekte' | 'mittel' }} props */
+/** Reiter im Bereich Förderung @param {{ aktiv: 'wuensche' | 'projekte' | 'mittel' | 'teilhabe' }} props */
 export const Reiter = ({ aktiv }) => (
   <nav class="reiter" aria-label={T.titel}>
     <a href={adresse('foerderung')} aria-current={aktiv === 'wuensche' ? 'page' : undefined}>{T.reiter.wuensche}</a>
     <a href={adresse('foerderung/projekte')} aria-current={aktiv === 'projekte' ? 'page' : undefined}>{T.reiter.projekte}</a>
     <a href={adresse('foerderung/mittelverwendung')} aria-current={aktiv === 'mittel' ? 'page' : undefined}>{T.reiter.mittelverwendung}</a>
-    <span class="spaeter">{T.reiter.teilhabe}</span>
+    <a href={adresse('foerderung/teilhabe')} aria-current={aktiv === 'teilhabe' ? 'page' : undefined}>{T.reiter.teilhabe}</a>
   </nav>
 );
 

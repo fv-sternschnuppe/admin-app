@@ -144,3 +144,16 @@ einer Teilhabe-Ausgabe; Zeile „Teilhabe“ in der Mittelverwendung und ihrem D
   Ausgaben der Kategorie Teilhabe ohne zugeordnete Kostenübernahme bleiben in „ohne Projekt“.
 - Kostenübernahmen und Rahmen sind per Trigger gegen `delete` und `truncate` gesperrt. Die Löschfristen setzt D2 um und
   muss dafür diese Sperren gezielt öffnen (wie bei den übrigen unveränderlichen Tabellen).
+
+## Nachtrag F3b (Oberfläche)
+
+- Eine Kostenübernahme öffnet sich per Klick auf den Anlass als **Ansicht** (Dialog mit Angaben und den möglichen
+  Schritten: Vordruck drucken, als bezahlt eintragen, ändern, zurückziehen, Zahlung lösen) – das Mockup zeigt keine
+  eigene Ansicht.
+- Der Rahmen-Dialog heißt „Rahmen eintragen“, solange es für das Jahr keinen gibt, sonst „Rahmen erhöhen“; das Datum
+  heißt „Beschlossen am“. Ein Beschluss lässt sich in der Box „Rahmen – Beschlüsse“ löschen, wenn der verbleibende Rahmen
+  die Zusagen deckt.
+- Die Beleg-Art „Bestätigung der Kita-Leitung“ ist beim Nachreichen an einer Ausgabe der Kategorie Teilhabe und beim
+  Buchen einer solchen Ausgabe wählbar (statt „Verwendungsbestätigung des Trägers“); „für Projekt“ entfällt dort.
+- Der Vordruck öffnet sich auf der Seite (Knopf „Zurück“), ohne eigene Adresse – wie die Druckansicht der
+  Mittelverwendung.

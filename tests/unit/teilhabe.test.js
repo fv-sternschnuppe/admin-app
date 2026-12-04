@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bestaetigungFehlt, imRahmen, jahrVon, rahmen, rahmenLoeschbar, rest, schritte, summen, zugesagt } from '../../js/regeln/teilhabe.js';
 import {
-  bezahlt, ladeKitaBestaetigt, ladeTeilhabe, ladeTeilhabeAusgaben, loesen, pruefeGrund, pruefeRahmen, pruefeZusage, rahmenEintragen, rahmenLoeschen,
+  bezahlt, ladeAusgabenKurz, ladeKitaBestaetigt, ladeTeilhabe, ladeTeilhabeAusgaben, loesen, pruefeGrund, pruefeRahmen, pruefeZusage, rahmenEintragen, rahmenLoeschen,
   speichern, zurueckziehen,
 } from '../../js/daten/teilhabe.js';
 
@@ -90,7 +90,8 @@ describe('Teilhabe laden und schreiben', () => {
     const r = /** @type {any} */ (await ladeTeilhabe(c));
     expect([r.liste[0].betrag, r.liste[0].kinder, r.rahmen[0].jahr, r.rahmen[0].betrag]).toEqual([2400, 2, 2027, 30000]);
     expect(await ladeTeilhabe(client({ teilhabe_rahmen: { error: { code: '42501' } } }))).toBeNull();
-    expect(await ladeTeilhabe(client({}))).toEqual({ liste: [], rahmen: [] });
+    expect(await ladeTeilhabe(client({ aemter: { error: { code: '42501' } } }))).toBeNull();
+    expect(await ladeTeilhabe(client({}))).toEqual({ liste: [], rahmen: [], aemter: [] });
   });
 
   it('Ausgaben der Kategorie Teilhabe mit offenem Teil (Sammelüberweisung), nicht storniert', async () => {
@@ -106,6 +107,16 @@ describe('Teilhabe laden und schreiben', () => {
     expect(await ladeTeilhabeAusgaben(client({}))).toBeNull();
     expect(await ladeTeilhabeAusgaben(client({ kategorien: { error: { code: 'x' } } }))).toBeNull();
     expect(await ladeTeilhabeAusgaben(client({ kategorien: { data: { id: 'kt' } }, kostenuebernahmen: { error: { code: 'x' } } }))).toBeNull();
+  });
+
+  it('Nummer und Gegenpartei der Ausgaben; ohne Ausgaben keine Abfrage; Fehler', async () => {
+    const c = client({ buchungen: { data: [{ id: 'b1', nummer: '2027-0031', gegenpartei: 'Kita' }] } });
+    expect([...(await ladeAusgabenKurz(c, ['b1']))]).toEqual([['b1', { nummer: '2027-0031', gegenpartei: 'Kita' }]]);
+    expect(c.aufrufe).toContainEqual(['buchungen', 'in', 'id', ['b1']]);
+    const leer = client({});
+    expect((await ladeAusgabenKurz(leer, [])).size).toBe(0);
+    expect(leer.aufrufe).toEqual([]);
+    expect((await ladeAusgabenKurz(client({ buchungen: { error: { code: 'x' } } }), ['b1'])).size).toBe(0);
   });
 
   it('Buchungen mit Bestätigung der Kita-Leitung', async () => {
