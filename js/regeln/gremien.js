@@ -1,7 +1,8 @@
 /*
  * Regeln für Vorstand und Mitgliederversammlung (V1, Satzung §§ 4–10): Fristen der Einberufung, Q1-Prüfung,
  * 10 %-Verlangen, Beschlussfähigkeit, Mehrheiten je Beschlussart mit ihrer Bezugsgröße, Stichentscheid, Umlauf,
- * Amtszeit. Reine Funktionen ohne DOM; Datum als `YYYY-MM-DD` (Kalendertage, ohne Uhrzeit).
+ * Amtszeit. Reine Funktionen ohne DOM; Datum als `YYYY-MM-DD` (Kalendertage, ohne Uhrzeit) – den Tag in Europe/Berlin
+ * liefern die Aufrufer (`js/zeit.js`). Offene Auslegungen: Konzept Kap. 9 Nr. 16, 28–32.
  *
  * Die einfache Mehrheit im Vorstand steht in `vorstand.js`, die Zweidrittelmehrheit beim Ausschluss in
  * `mitgliedschaft.js` – `ergebnis` nutzt beide, damit jede Regel nur einmal existiert.
@@ -9,8 +10,12 @@
 import { ausschlussBeschlossen } from './mitgliedschaft.js';
 import { vorstandBeschlossen } from './vorstand.js';
 
-/** Tage, die die Satzung als „eine Woche“ bzw. „4 Wochen“ nennt */
+/**
+ * Tage, die die Satzung als „eine Woche“ bzw. „4 Wochen“ nennt.
+ * Satzung: § 7 Abs. 3, § 7 Abs. 4, § 8 Abs. 2, § 10 Abs. 2
+ */
 export const WOCHE = 7;
+/** Satzung: § 8 Abs. 2, § 10 Abs. 2 */
 export const VIER_WOCHEN = 28;
 
 /**
@@ -48,7 +53,7 @@ export const vorstandFristGewahrt = (einladung, sitzung) => einladung <= vorstan
  * Muss der Vorsitzende den Vorstand einberufen? Ja, wenn mindestens ein Drittel der Vorstandsmitglieder es verlangt.
  * Satzung: § 7 Abs. 3
  * @param {number} verlangen Zahl der Vorstandsmitglieder, die eine Sitzung verlangen
- * @param {number} vorstand Zahl der Vorstandsmitglieder
+ * @param {number} vorstand Zahl der Vorstandsmitglieder – besetzte Ämter (Auslegung, Konzept Kap. 9 Nr. 31)
  */
 export const vorstandEinberufungVerlangt = (verlangen, vorstand) => vorstand > 0 && verlangen >= 1 && verlangen * 3 >= vorstand;
 
@@ -62,7 +67,9 @@ export const vorstandJahressitzung = (sitzungen, jahr) => sitzungen.some(s => Nu
 
 /**
  * Ist der Vorstand beschlussfähig? Mehr als die Hälfte seiner Mitglieder anwesend; eine wegen Beschlussunfähigkeit
- * erneut einberufene Sitzung ist es ohne Rücksicht auf die Zahl der Erschienenen (darauf weist die Einladung hin).
+ * erneut einberufene Sitzung ist es ohne Rücksicht auf die Zahl der Erschienenen. `erneut` setzen die Aufrufer nur,
+ * wenn die Einberufung binnen einer Woche erfolgte (`erneuteEinberufungBis`) und die Einladung darauf hinweist.
+ * Bezugsgröße: besetzte Ämter (Konzept Kap. 9 Nr. 31).
  * Satzung: § 7 Abs. 4
  * @param {number} anwesend
  * @param {number} vorstand Zahl der Vorstandsmitglieder
@@ -79,7 +86,8 @@ export const erneuteEinberufungBis = sitzung => plusTage(sitzung, WOCHE);
 
 /**
  * Wessen Stimme entscheidet bei Stimmengleichheit im Vorstand? Die des Vorsitzenden, bei dessen Abwesenheit die des
- * stellvertretenden Vorsitzenden; sind beide abwesend, gibt es keinen Stichentscheid (dann nicht beschlossen).
+ * stellvertretenden Vorsitzenden; sind beide abwesend, gibt es keinen Stichentscheid (dann nicht beschlossen – Auslegung,
+ * Konzept Kap. 9 Nr. 32).
  * Satzung: § 7 Abs. 5
  * @param {{ vorsitz: boolean, stellvertretung: boolean }} anwesend
  * @returns {'vorsitz' | 'stv_vorsitz' | null}
@@ -96,29 +104,28 @@ export const stichentscheidDurch = anwesend => (anwesend.vorsitz ? 'vorsitz' : a
 export const umlaufMoeglich = (zustimmungen, vorstand) => vorstand > 0 && zustimmungen === vorstand;
 
 /**
- * Letzter Tag der regulären Amtszeit: gewählt auf zwei Jahre (Tag vor dem zweiten Jahrestag der Wahl). Danach bleibt das
+ * Ende der regulären Amtszeit: gewählt auf zwei Jahre, das Ende fällt auf den zweiten Jahrestag der Wahl (§ 187 Abs. 1,
+ * § 188 Abs. 2 BGB; fehlt der Tag – Wahl am 29.02. –, der letzte Tag des Monats, § 188 Abs. 3 BGB). Danach bleibt das
  * Vorstandsmitglied bis zur Wahl eines neuen Vorstands im Amt – das Datum zeigt nur, wann die Neuwahl fällig ist.
  * Satzung: § 7 Abs. 1
  * @param {string} wahl Tag der Wahl
  */
 export function amtszeitEnde(wahl) {
-  const d = new Date(`${wahl}T00:00:00Z`);
-  const jahr = d.getUTCFullYear() + 2;
-  d.setUTCFullYear(jahr);
-  // 29.02. → im Zieljahr ohne Schalttag wäre das der 01.03.; die Amtszeit endet dann am 28.02.
-  if (d.getUTCMonth() !== new Date(`${wahl}T00:00:00Z`).getUTCMonth()) d.setUTCDate(0);
-  else d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
+  const [j, m, t] = wahl.split('-').map(Number);
+  const letzter = new Date(Date.UTC(j + 2, m, 0)).getUTCDate();
+  return `${j + 2}-${String(m).padStart(2, '0')}-${String(Math.min(t, letzter)).padStart(2, '0')}`;
 }
 
 /**
- * Ist die Neuwahl fällig (reguläre Amtszeit am Tag abgelaufen)? Ein hinzugewähltes Mitglied (Ergänzung bis zur nächsten
- * Wahl) hat keine eigene Amtszeit – `wahl` null: fällig ist die nächste Wahl.
- * Satzung: § 7 Abs. 1
+ * Wählt eine Mitgliederversammlung neu? Ja, wenn sie im Kalenderjahr des Amtsendes oder später stattfindet – die
+ * ordentliche MV liegt im ersten Quartal, ein Warten auf die Versammlung des Folgejahres verlängerte die Amtszeit um fast
+ * ein Jahr (Auslegung, Konzept Kap. 9 Nr. 28). Ein hinzugewähltes Mitglied (Ergänzung bis zur nächsten Wahl) hat keine
+ * eigene Amtszeit – `wahl` null: die nächste Versammlung wählt.
+ * Satzung: § 7 Abs. 1, § 8 Abs. 1
  * @param {string | null} wahl Tag der Wahl durch die Mitgliederversammlung (null: hinzugewählt)
- * @param {string} tag
+ * @param {string} termin Tag der Mitgliederversammlung
  */
-export const neuwahlFaellig = (wahl, tag) => wahl === null || tag > amtszeitEnde(wahl);
+export const neuwahlFaellig = (wahl, termin) => wahl === null || termin.slice(0, 4) >= amtszeitEnde(wahl).slice(0, 4);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Mitgliederversammlung (§ 8, § 10 Abs. 2)
@@ -139,7 +146,8 @@ export const istErstesQuartal = termin => Number(termin.slice(5, 7)) <= 3;
 export const mvEinladungSpaetestens = termin => plusTage(termin, -VIER_WOCHEN);
 
 /**
- * Ist die Einladung zur Mitgliederversammlung rechtzeitig?
+ * Ist die Einladung zur Mitgliederversammlung rechtzeitig? Gerechnet ab dem Versand (Auslegung, Konzept Kap. 9 Nr. 29 –
+ * bei Briefen ein paar Tage Puffer einplanen).
  * Satzung: § 8 Abs. 2
  * @param {string} einladung Tag des Versands
  * @param {string} termin
@@ -178,8 +186,8 @@ export const minderheitsverlangenNoetig = mitglieder => Math.max(1, Math.ceil(mi
 export const minderheitsverlangenErreicht = (antragsteller, mitglieder) => antragsteller >= minderheitsverlangenNoetig(mitglieder);
 
 /**
- * Bis wann lädt der Vorstand ein, wenn die Auflösung oder Schließung des Kindergartens bekannt wird? Mit einer Frist
- * von vier Wochen nach Bekanntwerden.
+ * Bis wann lädt der Vorstand ein, wenn die Auflösung oder Schließung des Kindergartens bekannt wird? Gelesen als
+ * Einladung binnen vier Wochen nach Bekanntwerden (Auslegung, Konzept Kap. 9 Nr. 30).
  * Satzung: § 10 Abs. 2
  * @param {string} bekannt Tag des Bekanntwerdens
  */
@@ -199,12 +207,15 @@ export const einladungBeiSchliessungBis = bekannt => plusTage(bekannt, VIER_WOCH
  *   hindernis: null | 'stimmen' | 'zuviele' | 'anwesende' | 'top' | 'eigens' }} Ergebnis
  */
 
-/** Bezugsgröße je Beschlussart (Konzept Kap. 9 Nr. 2) */
+/**
+ * Bezugsgröße je Beschlussart (Konzept Kap. 9 Nr. 2).
+ * Satzung: § 4 Abs. 4, § 5 Abs. 2, § 7 Abs. 5, § 8 Abs. 3, § 8 Abs. 6, § 10 Abs. 1
+ */
 export const BEZUG = /** @type {const} */ ({
   vorstand: 'gueltige', // § 7 Abs. 5: Enthaltungen ungültig
   ausschluss: 'gueltige', // § 4 Abs. 4 mit § 7 Abs. 5 (F16)
   mv: 'abgegebene', // § 8 Abs. 3: ohne Enthaltungen (F5)
-  mindestbeitrag: 'anwesende_personen', // § 5 Abs. 2
+  mindestbeitrag: 'anwesende_personen', // § 5 Abs. 2: Mitglieder bzw. deren Vertretung, keine Gäste (F27)
   satzung: 'anwesende_stimmberechtigte', // § 8 Abs. 6
   zweck: 'anwesende_stimmberechtigte', // § 8 Abs. 6
   aufloesung: 'anwesende_mitglieder', // § 10 Abs. 1
@@ -217,13 +228,17 @@ const zahl = n => n === undefined || (Number.isInteger(n) && n >= 0);
  * Ergebnis einer Abstimmung je Beschlussart – mit der richtigen Mehrheit und Bezugsgröße:
  * - Vorstand: einfache Mehrheit der gültigen Stimmen, Enthaltungen ungültig, Stichentscheid (§ 7 Abs. 5).
  * - Ausschluss: Zweidrittelmehrheit der gültigen Stimmen im Vorstand (§ 4 Abs. 4, F16).
- * - MV allgemein (auch Wahlen, Entlastung): einfache Mehrheit der abgegebenen Stimmen ohne Enthaltungen (§ 8 Abs. 3,
- *   F5); bei Gleichstand entscheidet die Stimme des/der Vorsitzenden (§ 8 Abs. 4).
- * - Änderung des Mindestbeitrags: ⅔ der anwesenden Personen (§ 5 Abs. 2).
+ * - MV allgemein (Ja/Nein, z. B. Entlastung; Wahlen mit mehreren Kandidaten erst in V5): einfache Mehrheit der
+ *   abgegebenen Stimmen ohne Enthaltungen (§ 8 Abs. 3, F5); bei Gleichstand entscheidet die Stimme des/der Vorsitzenden
+ *   (§ 8 Abs. 4) – `stichentscheid` nur, wenn der/die Vorsitzende anwesend war und Ja gestimmt hat; eine Vertretung kennt
+ *   § 8 Abs. 4 nicht.
+ * - Änderung des Mindestbeitrags: ⅔ der anwesenden Personen – Mitglieder bzw. deren Vertretung, keine Gäste (§ 5 Abs. 2,
+ *   F27).
  * - Satzungs- bzw. Zweckänderung: ⅔ der anwesenden Stimmberechtigten, nur als eigener, angekündigter TOP (§ 8 Abs. 6).
  * - Auflösung: ⅔ der anwesenden Mitglieder, nur in einer eigens dazu einberufenen Versammlung (§ 10 Abs. 1).
  * `noetig`: mindestens nötige Ja-Stimmen bei einer festen Bezugsgröße (⅔ der Anwesenden), sonst null.
- * Die MV ist unabhängig von der Zahl der Anwesenden beschlussfähig (§ 8 Abs. 5).
+ * Die MV ist unabhängig von der Zahl der Anwesenden beschlussfähig (§ 8 Abs. 5). Die Beschlussfähigkeit des Vorstands
+ * prüfen die Aufrufer mit `vorstandBeschlussfaehig`.
  * Satzung: § 4 Abs. 4, § 5 Abs. 2, § 7 Abs. 5, § 8 Abs. 3, § 8 Abs. 4, § 8 Abs. 5, § 8 Abs. 6, § 10 Abs. 1
  * @param {Beschlussart} art
  * @param {Stimmen} s

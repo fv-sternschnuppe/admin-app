@@ -218,7 +218,7 @@ Förderantrag (Kita) ──> Beschluss ──> Projekt ──< Buchungen (Mittel
 - **Ämter** mit Amtszeit (2 Jahre, bleibt bis zur Neuwahl im Amt), Art „gewählt“ (MV) oder „hinzugewählt“
   (Nachwahl durch den Vorstand bei Ausscheiden, § 7 Abs. 1), Verweis auf den Wahlbeschluss.
 - **Sitzung:** Einladung (Soll-Frist 1 Woche), Teilnehmer, **Beschlussfähigkeit** (mehr als die Hälfte anwesend; sonst
-  zweite Sitzung binnen einer Woche, dann immer beschlussfähig – Hinweis in der Einladung), Beschlüsse mit
+  erneute Einberufung binnen einer Woche, dann immer beschlussfähig – Hinweis in der Einladung), Beschlüsse mit
   Ja/Nein/Enthaltung (**Enthaltungen ungültig**, einfache Mehrheit, Stichentscheid Vorsitz bzw. Stellvertretung),
   Niederschrift mit Unterzeichnung durch Vorsitz und Schriftwart.
 - **Umlaufbeschluss** (§ 7 Abs. 7): nur wenn **alle** Vorstandsmitglieder dem Verfahren zustimmen – die App sammelt die
@@ -627,6 +627,23 @@ Beim Lesen der Satzung aufgefallen – relevant für die App, ggf. für eine kü
     Vorstand zu. *Auslegung:* Der Abschluss in der App durch den Kassenwart ist nur die Sperre der Buchführung; der
     Vorstand stellt die Jahresrechnung auf bzw. billigt sie gesondert (ggf. als Beschluss nach § 7 Abs. 5) vor der
     Vorlage an die Mitgliederversammlung – *vom Vorstand zu entscheiden*, ob ein Beschluss gewollt ist.
+28. **Ende der Amtszeit und fällige Neuwahl** (§ 7 Abs. 1, § 8 Abs. 1; V1): „auf die Dauer von 2 Jahren“ – die App
+    rechnet das Ende nach §§ 187 f. BGB auf den zweiten Jahrestag der Wahl. Weil die ordentliche MV im ersten Quartal
+    liegt und der Tag schwankt, gilt die Neuwahl als fällig in jeder MV im Kalenderjahr des Amtsendes oder später (z. B.
+    gewählt am 15.03.2026 → Neuwahl in der MV 2028, auch am 10.03.2028). Hinzugewählte (Nachwahl durch den Vorstand)
+    wählt die nächste MV. *Auslegung – zur Bestätigung durch den Vorstand.*
+29. **Einladungsfrist der MV ab Versand oder Zugang** (§ 8 Abs. 2): „mindestens 4 Wochen vorher“. Die App rechnet ab dem
+    Versand und empfiehlt bei Briefen einige Tage Puffer. *Auslegung – zur Bestätigung durch den Vorstand.*
+30. **Einladung bei Schließung der Kita** (§ 10 Abs. 2): „mit einer Frist von vier Wochen nach Bekanntwerden“ liest die
+    App als Einladung spätestens vier Wochen nach Bekanntwerden (die Einladungsfrist von 4 Wochen nach § 8 Abs. 2 gilt
+    zusätzlich). Alternative: Versammlung binnen vier Wochen. *Auslegung – vom Vorstand zu klären.*
+31. **Bezugsgröße „Vorstandsmitglieder“ bei freiem Amt** (§ 7 Abs. 3, 4, 7): Ein Drittel (Verlangen), mehr als die Hälfte
+    (Beschlussfähigkeit) und „alle“ (Umlauf) rechnet die App mit den besetzten Ämtern, nicht mit den vier Sitzen der
+    Satzung. *Auslegung – zur Bestätigung durch den Vorstand.*
+32. **Stichentscheid ohne Vorsitz und Stellvertretung** (§ 7 Abs. 5, § 8 Abs. 4): Fehlen im Vorstand beide, gibt es keinen
+    Stichentscheid – bei Gleichstand ist der Antrag abgelehnt. In der MV entscheidet bei Gleichstand nur der/die
+    Vorsitzende; ist er/sie abwesend, ist der Antrag abgelehnt (§ 8 Abs. 4 kennt keine Vertretung). *Auslegung – zur
+    Bestätigung durch den Vorstand.*
 
 
 ---
