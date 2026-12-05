@@ -24,8 +24,8 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | K1 | [Konten & Buchungen](k1-kasse.html) | freigegeben, umgesetzt (K1a–K1c) |
 | F1 | [Förderwünsche](f1-foerderwuensche.html) | freigegeben (ADR 0026) |
 | F2 | [Projekte und Mittelverwendung](f2-projekte.html) | freigegeben (ADR 0027) |
-
 | V2 | [Vorstandssitzungen](v2-vorstandssitzungen.html) | Entwurf |
+
 ---
 
 ## G2 – App-Rahmen, Navigation, Startseite, Anmeldung, Druck
