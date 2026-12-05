@@ -131,7 +131,7 @@ Ziel: Die Mitgliederliste wird nur noch in der App geführt.
 
 | Nr. | Schritt | Inhalt | Prüfen |
 |---|---|---|---|
-| V1 | Regeln Gremien | `js/regeln/gremien.js`: Fristen MV/Vorstand, Q1-Prüfung, 10 %-Verlangen, Beschlussfähigkeit, Mehrheiten je Beschlussart mit Bezugsgröße, Stichentscheid, Amtszeit | Unit-Tests je Paragraph |
+| V1 ✅ | Regeln Gremien | `js/regeln/gremien.js`: Fristen MV/Vorstand, Q1-Prüfung, 10 %-Verlangen, Beschlussfähigkeit, Mehrheiten je Beschlussart mit Bezugsgröße, Stichentscheid, Amtszeit | Unit-Tests je Paragraph |
 | V2 🎨 | Vorstandssitzungen | Termin, Einladung (Frist), Anwesenheit, Beschlussfähigkeit, TOPs, Beschlüsse mit Stimmen, Niederschrift als PDF | Sitzung mit 2 von 4 Anwesenden → „nicht beschlussfähig“ und Hinweis zweite Sitzung |
 | V3 | Umlaufbeschluss | Vorschlag an alle Vorstandsmitglieder, Zustimmung zum Verfahren und Abstimmung digital, Dokumentation | Ein Nein zum Verfahren → Umlaufbeschluss nicht möglich |
 | V4 🎨 | Mitgliederversammlung vorbereiten | Termin, Fristrechner, Tagesordnung, Einladung (E-Mail/Brief), Versandnachweis, Ergänzungsanträge | MV am 15.03. → Einladung spätestens 15.02. angezeigt |

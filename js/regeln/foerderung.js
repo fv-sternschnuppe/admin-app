@@ -4,6 +4,7 @@
  * frei verfügbaren Geld. Reine Funktionen ohne DOM; die Datenbank prüft dasselbe (intern.foerderwunsch_pruefen).
  */
 import { vorstandBeschlossen } from './vorstand.js';
+import { vorstandBeschlussfaehig } from './gremien.js';
 
 /**
  * @typedef {'weiterleitung' | 'material' | 'projekt'} Kategorie
@@ -71,7 +72,7 @@ export function beschlussHindernis(ergebnis, verfahren, s, vorstand) {
  * @param {Stimmen} s
  * @param {number} vorstand
  */
-export const beschlussfaehigFraglich = (s, vorstand) => (s.ja + s.nein + s.enthaltungen) * 2 <= vorstand;
+export const beschlussfaehigFraglich = (s, vorstand) => !vorstandBeschlussfaehig(s.ja + s.nein + s.enthaltungen, vorstand);
 
 /**
  * Summe der beschlossenen Beträge eines Jahres (nach Tag des Beschlusses), auch umgesetzter und abgerechneter Projekte –

@@ -403,11 +403,12 @@ Verweis auf den Paragraphen im JSDoc. Beispiele:
 |---|---|
 | `kuendigungWirksamZum(eingangsdatum)` | § 4 Abs. 3 |
 | `ausschlussreif(beitrag, stichtag)`, `ausschlussMoeglichAb(einzugAm, gemahntAm)` | § 4 Abs. 3 |
-| `mvEinladungSpaetestens(termin)`, `ergaenzungsantragFrist(termin)`, `istErstesQuartal(termin)` | § 8 Abs. 1–2 |
+| `mvEinladungSpaetestens(termin)`, `ergaenzungsantragFrist(termin)`, `istErstesQuartal(termin)`, `einladungBeiSchliessungBis(bekannt)` | § 8 Abs. 1–2, § 10 Abs. 2 |
 | `minderheitsverlangenErreicht(anzahlAntragsteller, mitgliederzahl)` | § 8 Abs. 1 |
-| `vorstandBeschlussfaehig(anwesend, mitglieder)` | § 7 Abs. 4 |
-| `ergebnis(beschlussart, stimmen, anwesende)` – je Art die richtige Bezugsgröße und Mehrheit | § 4 Abs. 4, § 5 Abs. 2, § 7 Abs. 5, § 8 Abs. 3–6, § 10 |
-| `amtszeitEnde(wahldatum)` | § 7 Abs. 1 |
+| `vorstandEinladungSpaetestens(sitzung)`, `vorstandEinberufungVerlangt(verlangen, vorstand)`, `vorstandBeschlussfaehig(anwesend, vorstand, erneut)`, `erneuteEinberufungBis(sitzung)` | § 7 Abs. 3–4 |
+| `stichentscheidDurch(anwesend)`, `umlaufMoeglich(zustimmungen, vorstand)` | § 7 Abs. 5, 7 |
+| `ergebnis(beschlussart, stimmen, versammlung)` – je Art die richtige Bezugsgröße und Mehrheit | § 4 Abs. 4, § 5 Abs. 2, § 7 Abs. 5, § 8 Abs. 3–6, § 10 |
+| `amtszeitEnde(wahldatum)`, `neuwahlFaellig(wahl, tag)` | § 7 Abs. 1 |
 | `mindestbeitrag(jahr, beschluesse)`, `beitragGueltig(betrag, jahr)` | § 5 |
 | `spendeHindernis(buchung, kategorie, storniert)` – Spende nur aus einer Einnahme, nicht aus Beiträgen | § 2 Abs. 2 a, § 5 Abs. 1 |
 
