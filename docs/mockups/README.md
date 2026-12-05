@@ -25,6 +25,7 @@ Screenshots neu erzeugen: `node scripts/mockup-screenshots.js docs/mockups/<date
 | F1 | [Förderwünsche](f1-foerderwuensche.html) | freigegeben (ADR 0026) |
 | F2 | [Projekte und Mittelverwendung](f2-projekte.html) | freigegeben (ADR 0027) |
 
+| V2 | [Vorstandssitzungen](v2-vorstandssitzungen.html) | Entwurf |
 ---
 
 ## G2 – App-Rahmen, Navigation, Startseite, Anmeldung, Druck
@@ -661,3 +662,19 @@ ein einzelnes Kind zulässig (F65).
 | S6 | **Mittelverwendung**: Teilhabe als Summe mit Anzahl | ![](f3-s6-mittelverwendung-hell.png) | ![](f3-s6-mittelverwendung-dunkel.png) |
 | S7 | **Mobil**: Teilhabe lesen (Schriftwart) | ![](f3-s7-mobil-hell.png) | ![](f3-s7-mobil-dunkel.png) |
 | S8 | **Erfassen ohne Rahmen**: Hinweis auf das frei verfügbare Geld | ![](f3-s8-ohne-rahmen-hell.png) | ![](f3-s8-ohne-rahmen-dunkel.png) |
+
+## V2 – Vorstandssitzungen
+
+Quelle: [`v2-vorstandssitzungen.html`](v2-vorstandssitzungen.html). Geschäftsjahr 2027, alle Angaben fiktiv. Konzept 2.6;
+Satzung § 7 Abs. 3–6; Regeln aus V1 (`js/regeln/gremien.js`). Vorschläge zur Freigabe und Fragen an den Vorstand
+(F66–F70) stehen oben im Mockup.
+
+| # | Ansicht | Hell | Dunkel |
+|---|---|---|---|
+| S1 | **Vorstand & MV → Vorstandssitzungen**: nächste Sitzung, Sitzungen im Jahr, offene Niederschriften; Liste mit Einladungsfrist, Anwesenheit, Beschlussfähigkeit | ![](v2-s1-liste-hell.png) | ![](v2-s1-liste-dunkel.png) |
+| S2 | **Sitzung anlegen**: Termin, Ort, Einladung mit Soll-Frist, Tagesordnung, erneut einberufen, Einladungstext zum Kopieren | ![](v2-s2-anlegen-hell.png) | ![](v2-s2-anlegen-dunkel.png) |
+| S3 | **Sitzung**: Tagesordnung mit Beschlüssen, Anwesenheit, beschlussfähig, Gäste nur mit Funktion, Ablauf | ![](v2-s3-sitzung-hell.png) | ![](v2-s3-sitzung-dunkel.png) |
+| S4 | **Nicht beschlussfähig** (2 von 4): Hinweis auf erneute Einberufung binnen einer Woche, Beschlüsse gesperrt | ![](v2-s4-nicht-beschlussfaehig-hell.png) | ![](v2-s4-nicht-beschlussfaehig-dunkel.png) |
+| S5 | **Beschluss eintragen**: Wortlaut, Art, Stimmen, Stichentscheid bei Gleichstand, Ergebnis, „Gehört zu“ | ![](v2-s5-beschluss-hell.png) | ![](v2-s5-beschluss-dunkel.png) |
+| S6 | **Niederschrift A4** mit Anwesenheit, Beschlüssen und Stimmen, Unterschriften, Freigabe | ![](v2-s6-niederschrift-hell.png) | – |
+| S7 | **Mobil**: Sitzung lesen, Anwesenheit abhaken | ![](v2-s7-mobil-hell.png) | ![](v2-s7-mobil-dunkel.png) |
