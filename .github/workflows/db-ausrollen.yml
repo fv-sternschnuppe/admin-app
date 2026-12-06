@@ -50,7 +50,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         if: steps.bereit.outputs.ok == 'true'
         with:
           version: 2.122.1
